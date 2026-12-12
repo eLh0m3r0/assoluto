@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-12-12 15:00+0100\n"
+"POT-Creation-Date: 2026-12-12 17:55+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -24,56 +24,56 @@ msgstr "Alle Status"
 
 #: app/i18n_messages.py:35 app/templates/_audit_labels.html:78
 #: app/templates/orders/_status_badge.html:14
-#: app/templates/orders/detail.html:747
+#: app/templates/orders/detail.html:761 app/templates/www/features.html:49
 msgid "Draft"
 msgstr "Entwurf"
 
 #: app/i18n_messages.py:36 app/services/pdf_service.py:383
 #: app/templates/_audit_labels.html:79
 #: app/templates/orders/_status_badge.html:15
-#: app/templates/orders/detail.html:748
+#: app/templates/orders/detail.html:762
 msgid "Submitted"
 msgstr "Gesendet"
 
 #: app/i18n_messages.py:37 app/templates/_audit_labels.html:80
 #: app/templates/orders/_status_badge.html:16
-#: app/templates/orders/detail.html:749
+#: app/templates/orders/detail.html:763
 msgid "Quoted"
 msgstr "Angeboten"
 
 #: app/i18n_messages.py:38 app/templates/_audit_labels.html:81
 #: app/templates/orders/_status_badge.html:17
-#: app/templates/orders/detail.html:750
+#: app/templates/orders/detail.html:764
 msgid "Confirmed"
 msgstr "Bestätigt"
 
 #: app/i18n_messages.py:39 app/templates/_audit_labels.html:82
 #: app/templates/orders/_status_badge.html:18
-#: app/templates/orders/detail.html:751
+#: app/templates/orders/detail.html:765
 msgid "In production"
 msgstr "In Produktion"
 
 #: app/i18n_messages.py:40 app/templates/_audit_labels.html:83
 #: app/templates/orders/_status_badge.html:19
-#: app/templates/orders/detail.html:752
+#: app/templates/orders/detail.html:766
 msgid "Ready"
 msgstr "Fertig"
 
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:84
 #: app/templates/orders/_status_badge.html:20
-#: app/templates/orders/detail.html:753
+#: app/templates/orders/detail.html:767
 msgid "Delivered"
 msgstr "Geliefert"
 
 #: app/i18n_messages.py:42 app/templates/_audit_labels.html:85
 #: app/templates/orders/_status_badge.html:21
-#: app/templates/orders/detail.html:754
+#: app/templates/orders/detail.html:768
 msgid "Closed"
 msgstr "Abgeschlossen"
 
 #: app/i18n_messages.py:43 app/templates/_audit_labels.html:86
 #: app/templates/orders/_status_badge.html:22
-#: app/templates/orders/detail.html:755
+#: app/templates/orders/detail.html:769
 msgid "Cancelled"
 msgstr "Storniert"
 
@@ -113,7 +113,7 @@ msgstr "Auftrag abschließen"
 msgid "Cancel order"
 msgstr "Auftrag stornieren"
 
-#: app/i18n_messages.py:60
+#: app/i18n_messages.py:60 app/templates/_palette.html:31
 msgid "Close"
 msgstr "Schließen"
 
@@ -144,7 +144,8 @@ msgid "Customer"
 msgstr "Kunde"
 
 #: app/i18n_messages.py:68 app/templates/_audit_labels.html:91
-#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:510
+#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:518
+#: app/templates/orders/detail.html:520
 msgid "Product"
 msgstr "Produkt"
 
@@ -621,7 +622,7 @@ msgstr ""
 #: app/email/templates/order_assigned.html:12
 #: app/email/templates/order_assigned.txt:5 app/routers/orders.py:476
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
-#: app/templates/orders/list.html:49 app/templates/orders/list.html:123
+#: app/templates/orders/list.html:56 app/templates/orders/list.html:152
 #: app/templates/platform/admin/dashboard.html:66
 #: app/templates/platform/admin/tenant_edit.html:59
 #: app/templates/platform/billing/dashboard.html:318
@@ -650,7 +651,7 @@ msgstr "Dieser Auftrag wurde Ihnen zugewiesen."
 #: app/email/templates/order_comment.txt:8
 #: app/email/templates/order_created.txt:7
 #: app/email/templates/order_submitted.txt:5
-#: app/templates/orders/detail.html:571
+#: app/templates/orders/detail.html:585
 msgid "Open"
 msgstr "Öffnen"
 
@@ -739,9 +740,10 @@ msgid "New order %(order_number)s has been created for you"
 msgstr "Für Sie wurde der Auftrag %(order_number)s angelegt"
 
 #: app/email/templates/order_created.html:3
-#: app/templates/dashboard/index.html:272 app/templates/orders/form.html:3
-#: app/templates/orders/form.html:6 app/templates/orders/form.html:9
-#: app/templates/orders/list.html:28 app/templates/www/_hero_mock.html:53
+#: app/templates/dashboard/index.html:9 app/templates/dashboard/index.html:285
+#: app/templates/orders/form.html:3 app/templates/orders/form.html:6
+#: app/templates/orders/form.html:9 app/templates/orders/list.html:30
+#: app/templates/www/_hero_mock.html:53
 msgid "New order"
 msgstr "Neuer Auftrag"
 
@@ -1399,13 +1401,13 @@ msgstr[1] "Wochenübersicht von %(tenant_name)s: %(count)s Aufträge in Bearbeit
 
 #: app/email/templates/weekly_summary.html:16
 #: app/email/templates/weekly_summary.txt:4
-#: app/templates/customers/detail.html:78
+#: app/templates/customers/detail.html:80
 msgid "Promised"
 msgstr "Zugesagt"
 
 #: app/email/templates/weekly_summary.html:16
-#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:181
-#: app/templates/orders/list.html:216
+#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:207
+#: app/templates/orders/list.html:251
 msgid "Requested"
 msgstr "Gewünscht"
 
@@ -1862,7 +1864,7 @@ msgid "The file is empty."
 msgstr "Die Datei ist leer."
 
 #: app/routers/attachments.py:137 app/routers/attachments.py:180
-#: app/templates/orders/detail.html:638
+#: app/templates/orders/detail.html:652
 #, python-brace-format
 msgid "The file is larger than {mb} MB."
 msgstr "Die Datei ist größer als {mb} MB."
@@ -1968,8 +1970,8 @@ msgid "Confirmed without a promised date"
 msgstr "Bestätigt ohne zugesagten Liefertermin"
 
 #: app/routers/dashboard.py:94 app/routers/orders.py:140
-#: app/templates/orders/detail.html:245 app/templates/orders/list.html:181
-#: app/templates/orders/list.html:211
+#: app/templates/orders/detail.html:245 app/templates/orders/list.html:207
+#: app/templates/orders/list.html:246
 msgid "Overdue"
 msgstr "Überfällig"
 
@@ -2055,7 +2057,7 @@ msgid "Currency"
 msgstr "Währung"
 
 #: app/routers/orders.py:483 app/services/pdf_service.py:429
-#: app/templates/orders/detail.html:445
+#: app/templates/orders/detail.html:454
 msgid "Items"
 msgstr "Positionen"
 
@@ -2343,15 +2345,16 @@ msgstr "Der Name darf maximal {n} Zeichen lang sein."
 msgid "Message may be at most {n} characters."
 msgstr "Die Nachricht darf maximal {n} Zeichen lang sein."
 
-#: app/services/pdf_service.py:379 app/templates/orders/list.html:139
+#: app/services/pdf_service.py:379 app/templates/orders/list.html:163
+#: app/templates/orders/list.html:216
 #: app/templates/platform/admin/dashboard.html:65
 #: app/templates/platform/admin/funnel.html:64
 msgid "Created"
 msgstr "Erstellt"
 
 #: app/services/pdf_service.py:385 app/templates/_audit_labels.html:114
-#: app/templates/orders/detail.html:238 app/templates/orders/detail.html:341
-#: app/templates/orders/detail.html:412 app/templates/orders/edit.html:62
+#: app/templates/orders/detail.html:238 app/templates/orders/detail.html:350
+#: app/templates/orders/detail.html:421 app/templates/orders/edit.html:62
 msgid "Promised delivery"
 msgstr "Zugesagter Termin"
 
@@ -2370,7 +2373,7 @@ msgstr "Artikelnr."
 #: app/services/pdf_service.py:442 app/templates/_audit_labels.html:120
 #: app/templates/assets/form.html:41 app/templates/assets/list.html:24
 #: app/templates/orders/edit.html:17 app/templates/orders/form.html:17
-#: app/templates/orders/list.html:119
+#: app/templates/orders/list.html:144
 #: app/templates/platform/admin/dashboard.html:64
 #: app/templates/platform/admin/tenants.html:21
 #: app/templates/products/form.html:38 app/templates/products/list.html:21
@@ -2381,14 +2384,16 @@ msgstr "Name"
 #: app/services/pdf_service.py:443 app/templates/_audit_labels.html:117
 #: app/templates/assets/detail.html:51 app/templates/assets/detail.html:102
 #: app/templates/orders/_item_row.html:60
-#: app/templates/orders/_item_row.html:65 app/templates/orders/detail.html:459
-#: app/templates/orders/detail.html:530 app/templates/orders/detail.html:531
+#: app/templates/orders/_item_row.html:65 app/templates/orders/detail.html:468
+#: app/templates/orders/detail.html:540 app/templates/orders/detail.html:541
+#: app/templates/orders/detail.html:542
 msgid "Quantity"
 msgstr "Menge"
 
 #: app/services/pdf_service.py:446 app/templates/orders/_item_row.html:72
-#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:460
-#: app/templates/orders/detail.html:539 app/templates/orders/detail.html:540
+#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:469
+#: app/templates/orders/detail.html:551 app/templates/orders/detail.html:552
+#: app/templates/orders/detail.html:553
 msgid "Price per unit"
 msgstr "Preis/Einh."
 
@@ -2416,8 +2421,8 @@ msgstr "Erstellt"
 msgid "This document is for informational purposes only."
 msgstr "Dieses Dokument dient nur zu Informationszwecken."
 
-#: app/services/pdf_service.py:595 app/templates/admin/audit.html:198
-#: app/templates/orders/list.html:273
+#: app/services/pdf_service.py:595 app/templates/admin/audit.html:202
+#: app/templates/orders/list.html:308
 msgid "Page"
 msgstr "Seite"
 
@@ -2580,9 +2585,9 @@ msgstr "hat Benutzer eingeladen"
 #: app/templates/_audit_labels.html:90 app/templates/_palette_results.html:55
 #: app/templates/admin/exports.html:55 app/templates/assets/detail.html:16
 #: app/templates/assets/form.html:17 app/templates/assets/list.html:26
-#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:674
+#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:688
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
-#: app/templates/orders/list.html:59 app/templates/orders/list.html:121
+#: app/templates/orders/list.html:66 app/templates/orders/list.html:150
 #: app/templates/products/form.html:55 app/templates/products/list.html:22
 #: app/templates/www/_hero_mock.html:73
 msgid "Client"
@@ -2597,8 +2602,8 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: app/templates/_audit_labels.html:95 app/templates/_audit_labels.html:96
-#: app/templates/www/contact.html:3 app/templates/www/contact.html:14
-#: app/templates/www/www_base.html:80
+#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
+#: app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -2615,7 +2620,7 @@ msgstr "Anhang"
 msgid "Subscription"
 msgstr "Abonnement"
 
-#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:673
+#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:687
 msgid "Supplier team"
 msgstr "Lieferantenteam"
 
@@ -2623,8 +2628,8 @@ msgstr "Lieferantenteam"
 msgid "Client contact"
 msgstr "Kundenkontakt"
 
-#: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:126
-#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:675
+#: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:129
+#: app/templates/dashboard/index.html:187 app/templates/orders/detail.html:689
 msgid "System"
 msgstr "System"
 
@@ -2632,7 +2637,7 @@ msgstr "System"
 msgid "Title"
 msgstr "Bezeichnung"
 
-#: app/templates/_audit_labels.html:110 app/templates/customers/detail.html:95
+#: app/templates/_audit_labels.html:110 app/templates/customers/detail.html:97
 #: app/templates/customers/form.html:43
 msgid "Notes"
 msgstr "Notizen"
@@ -2642,13 +2647,14 @@ msgid "Requested delivery"
 msgstr "Wunschtermin"
 
 #: app/templates/_audit_labels.html:116 app/templates/assets/detail.html:34
-#: app/templates/assets/form.html:51 app/templates/orders/detail.html:458
+#: app/templates/assets/form.html:51 app/templates/orders/detail.html:467
 #: app/templates/products/detail.html:49 app/templates/products/form.html:43
 msgid "Description"
 msgstr "Beschreibung"
 
 #: app/templates/_audit_labels.html:118 app/templates/assets/form.html:35
-#: app/templates/products/form.html:32 app/templates/products/list.html:24
+#: app/templates/orders/detail.html:544 app/templates/products/form.html:32
+#: app/templates/products/list.html:24
 msgid "Unit"
 msgstr "Einheit"
 
@@ -2660,18 +2666,18 @@ msgstr "Einzelpreis"
 #: app/templates/admin/user_edit.html:25 app/templates/admin/users.html:22
 #: app/templates/admin/users.html:103 app/templates/auth/login.html:25
 #: app/templates/auth/password_reset_request.html:18
-#: app/templates/customers/detail.html:250 app/templates/me/profile.html:26
+#: app/templates/customers/detail.html:251 app/templates/me/profile.html:26
 #: app/templates/me/team.html:49 app/templates/platform/check_email.html:34
 #: app/templates/platform/login.html:18
 #: app/templates/platform/password_reset_request.html:18
-#: app/templates/www/contact.html:32 app/templates/www/contact.html:112
+#: app/templates/www/contact.html:34 app/templates/www/contact.html:114
 msgid "Email"
 msgstr "E-Mail"
 
 #: app/templates/_audit_labels.html:122 app/templates/admin/user_edit.html:40
 #: app/templates/admin/users.html:23 app/templates/admin/users.html:107
-#: app/templates/customers/detail.html:187
-#: app/templates/customers/detail.html:254
+#: app/templates/customers/detail.html:190
+#: app/templates/customers/detail.html:255
 msgid "Role"
 msgstr "Rolle"
 
@@ -2695,7 +2701,7 @@ msgid "Comment"
 msgstr "Kommentar"
 
 #: app/templates/_audit_labels.html:129 app/templates/orders/detail.html:116
-#: app/templates/orders/detail.html:635
+#: app/templates/orders/detail.html:649
 msgid "File"
 msgstr "Datei"
 
@@ -2758,6 +2764,124 @@ msgstr "Das Archivieren von Kunden ist in der öffentlichen Demo deaktiviert."
 #: app/templates/_demo_banner.html:26
 msgid "This action is turned off in the public demo."
 msgstr "Diese Aktion ist in der öffentlichen Demo deaktiviert."
+
+#: app/templates/_nav_links.html:15 app/templates/admin/audit.html:31
+#: app/templates/admin/exports.html:7 app/templates/admin/profile.html:8
+#: app/templates/admin/sla.html:7 app/templates/admin/tenant_settings.html:7
+#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:7
+#: app/templates/assets/detail.html:8 app/templates/assets/form.html:6
+#: app/templates/customers/detail.html:8 app/templates/customers/form.html:9
+#: app/templates/customers/form.html:13 app/templates/dashboard/index.html:3
+#: app/templates/dashboard/index.html:8 app/templates/me/profile.html:8
+#: app/templates/me/team.html:7 app/templates/orders/detail.html:122
+#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
+#: app/templates/platform/admin/_header.html:21
+#: app/templates/platform/admin/dashboard.html:3
+#: app/templates/platform/admin/dashboard.html:7
+#: app/templates/platform/admin/dashboard.html:10
+#: app/templates/platform/admin/funnel.html:7
+#: app/templates/products/detail.html:8 app/templates/products/form.html:9
+#: app/templates/products/form.html:13
+msgid "Dashboard"
+msgstr "Übersicht"
+
+#: app/templates/_nav_links.html:16 app/templates/_palette_results.html:22
+#: app/templates/_palette_results.html:23
+#: app/templates/customers/detail.html:61
+#: app/templates/dashboard/index.html:285 app/templates/orders/detail.html:122
+#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
+#: app/templates/orders/list.html:3 app/templates/orders/list.html:7
+#: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
+msgid "Orders"
+msgstr "Aufträge"
+
+#: app/templates/_nav_links.html:17 app/templates/assets/detail.html:8
+#: app/templates/assets/form.html:6 app/templates/assets/list.html:3
+msgid "Customer material"
+msgstr "Kundenmaterial"
+
+#: app/templates/_nav_links.html:19 app/templates/_palette_results.html:43
+#: app/templates/_palette_results.html:44 app/templates/customers/detail.html:8
+#: app/templates/customers/form.html:9 app/templates/customers/form.html:13
+#: app/templates/customers/list.html:3 app/templates/customers/list.html:7
+#: app/templates/dashboard/index.html:85 app/templates/www/_hero_mock.html:34
+msgid "Clients"
+msgstr "Kunden"
+
+#: app/templates/_nav_links.html:20 app/templates/_palette_results.html:64
+#: app/templates/_palette_results.html:65 app/templates/products/detail.html:8
+#: app/templates/products/form.html:9 app/templates/products/form.html:13
+#: app/templates/products/list.html:3 app/templates/www/_hero_mock.html:38
+msgid "Catalog"
+msgstr "Katalog"
+
+#: app/templates/_nav_links.html:21
+msgid "SLA"
+msgstr "SLA"
+
+#: app/templates/_nav_links.html:25 app/templates/_nav_links.html:29
+msgid "Admin"
+msgstr "Admin"
+
+#: app/templates/_nav_links.html:36 app/templates/admin/user_edit.html:8
+#: app/templates/admin/users.html:3
+msgid "Team"
+msgstr "Team"
+
+#: app/templates/_nav_links.html:37
+msgid "Audit"
+msgstr "Audit"
+
+#: app/templates/_nav_links.html:38 app/templates/admin/tenant_settings.html:3
+#: app/templates/admin/tenant_settings.html:7
+#: app/templates/admin/tenant_settings.html:11
+msgid "Portal settings"
+msgstr "Portal-Einstellungen"
+
+#: app/templates/_nav_links.html:39 app/templates/admin/exports.html:3
+#: app/templates/admin/exports.html:7 app/templates/admin/exports.html:11
+#: app/templates/dashboard/index.html:71
+msgid "Accounting export"
+msgstr "Buchhaltungsexport"
+
+#: app/templates/_nav_links.html:41
+msgid "Billing"
+msgstr "Abrechnung"
+
+#: app/templates/_nav_links.html:52
+msgid "Switch portal"
+msgstr "Portal wechseln"
+
+#: app/templates/_nav_links.html:54
+msgid "Switch"
+msgstr "Wechseln"
+
+#: app/templates/_nav_links.html:79 app/templates/_nav_links.html:81
+#: app/templates/admin/profile.html:4 app/templates/admin/profile.html:9
+#: app/templates/me/profile.html:4 app/templates/me/profile.html:9
+msgid "Profile"
+msgstr "Profil"
+
+#: app/templates/_nav_links.html:83 app/templates/me/team.html:3
+#: app/templates/me/team.html:8
+msgid "My team"
+msgstr "Mein Team"
+
+#: app/templates/_nav_links.html:89
+#: app/templates/platform/admin/_header.html:14
+#: app/templates/platform/admin/dashboard.html:3
+#: app/templates/platform/admin/dashboard.html:10
+#: app/templates/platform/admin/funnel.html:3
+#: app/templates/platform/admin/tenant_edit.html:3
+#: app/templates/platform/admin/tenants.html:3
+msgid "Platform admin"
+msgstr "Platform Admin"
+
+#: app/templates/_nav_links.html:99
+#: app/templates/platform/admin/_header.html:46
+#: app/templates/platform/select_tenant.html:18
+msgid "Sign out"
+msgstr "Abmelden"
 
 #: app/templates/_notification_prefs.html:16
 msgid "A customer submits an order"
@@ -2860,7 +2984,8 @@ msgstr ""
 "das Ereignis eingeschaltet haben."
 
 #: app/templates/_palette.html:14 app/templates/admin/audit.html:49
-#: app/templates/orders/detail.html:495 app/templates/orders/list.html:45
+#: app/templates/base.html:42 app/templates/orders/detail.html:504
+#: app/templates/orders/list.html:52
 msgid "Search"
 msgstr "Suchen"
 
@@ -2875,33 +3000,6 @@ msgstr "Aufträge, Kunden, Produkte suchen…"
 #: app/templates/_palette_results.html:18
 msgid "Nothing found for"
 msgstr "Nichts gefunden für"
-
-#: app/templates/_palette_results.html:22
-#: app/templates/_palette_results.html:23 app/templates/app_base.html:106
-#: app/templates/customers/detail.html:59
-#: app/templates/dashboard/index.html:272 app/templates/orders/detail.html:122
-#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
-#: app/templates/orders/list.html:3 app/templates/orders/list.html:7
-#: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
-msgid "Orders"
-msgstr "Aufträge"
-
-#: app/templates/_palette_results.html:43
-#: app/templates/_palette_results.html:44 app/templates/app_base.html:109
-#: app/templates/customers/detail.html:8 app/templates/customers/form.html:9
-#: app/templates/customers/form.html:13 app/templates/customers/list.html:3
-#: app/templates/customers/list.html:7 app/templates/dashboard/index.html:82
-#: app/templates/www/_hero_mock.html:34
-msgid "Clients"
-msgstr "Kunden"
-
-#: app/templates/_palette_results.html:64
-#: app/templates/_palette_results.html:65 app/templates/app_base.html:110
-#: app/templates/products/detail.html:8 app/templates/products/form.html:9
-#: app/templates/products/form.html:13 app/templates/products/list.html:3
-#: app/templates/www/_hero_mock.html:38
-msgid "Catalog"
-msgstr "Katalog"
 
 #: app/templates/app_base.html:30
 msgid "Free early access"
@@ -2969,128 +3067,36 @@ msgstr ""
 "Exportieren Sie Ihre Daten vorher, oder kontaktieren Sie uns innerhalb "
 "von 30 Tagen, um sie wiederherzustellen."
 
-#: app/templates/admin/audit.html:31 app/templates/admin/exports.html:7
-#: app/templates/admin/profile.html:8 app/templates/admin/sla.html:7
-#: app/templates/admin/tenant_settings.html:7
-#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:7
-#: app/templates/app_base.html:105 app/templates/assets/detail.html:8
-#: app/templates/assets/form.html:6 app/templates/customers/detail.html:8
-#: app/templates/customers/form.html:9 app/templates/customers/form.html:13
-#: app/templates/dashboard/index.html:3 app/templates/dashboard/index.html:7
-#: app/templates/me/profile.html:8 app/templates/me/team.html:7
-#: app/templates/orders/detail.html:122 app/templates/orders/edit.html:6
-#: app/templates/orders/form.html:6
-#: app/templates/platform/admin/_header.html:21
-#: app/templates/platform/admin/dashboard.html:3
-#: app/templates/platform/admin/dashboard.html:7
-#: app/templates/platform/admin/dashboard.html:10
-#: app/templates/platform/admin/funnel.html:7
-#: app/templates/products/detail.html:8 app/templates/products/form.html:9
-#: app/templates/products/form.html:13
-msgid "Dashboard"
-msgstr "Übersicht"
-
-#: app/templates/app_base.html:107 app/templates/assets/detail.html:8
-#: app/templates/assets/form.html:6 app/templates/assets/list.html:3
-msgid "Customer material"
-msgstr "Kundenmaterial"
-
-#: app/templates/app_base.html:111
-msgid "SLA"
-msgstr "SLA"
-
-#: app/templates/app_base.html:117
-msgid "Admin"
-msgstr "Admin"
-
-#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:3
-#: app/templates/app_base.html:123
-msgid "Team"
-msgstr "Team"
-
-#: app/templates/app_base.html:124
-msgid "Audit"
-msgstr "Audit"
-
-#: app/templates/admin/tenant_settings.html:3
-#: app/templates/admin/tenant_settings.html:7
-#: app/templates/admin/tenant_settings.html:11 app/templates/app_base.html:125
-msgid "Portal settings"
-msgstr "Portal-Einstellungen"
-
-#: app/templates/admin/exports.html:3 app/templates/admin/exports.html:7
-#: app/templates/admin/exports.html:11 app/templates/app_base.html:126
-#: app/templates/dashboard/index.html:68
-msgid "Accounting export"
-msgstr "Buchhaltungsexport"
-
-#: app/templates/app_base.html:128
-msgid "Billing"
-msgstr "Abrechnung"
-
-#: app/templates/app_base.html:145
-msgid "Switch portal"
-msgstr "Portal wechseln"
-
-#: app/templates/app_base.html:146
-msgid "Switch"
-msgstr "Wechseln"
-
-#: app/templates/admin/profile.html:4 app/templates/admin/profile.html:9
-#: app/templates/app_base.html:169 app/templates/app_base.html:173
-#: app/templates/me/profile.html:4 app/templates/me/profile.html:9
-msgid "Profile"
-msgstr "Profil"
-
-#: app/templates/app_base.html:177 app/templates/me/team.html:3
-#: app/templates/me/team.html:8
-msgid "My team"
-msgstr "Mein Team"
-
-#: app/templates/app_base.html:184 app/templates/platform/admin/_header.html:14
-#: app/templates/platform/admin/dashboard.html:3
-#: app/templates/platform/admin/dashboard.html:10
-#: app/templates/platform/admin/funnel.html:3
-#: app/templates/platform/admin/tenant_edit.html:3
-#: app/templates/platform/admin/tenants.html:3
-msgid "Platform admin"
-msgstr "Platform Admin"
-
-#: app/templates/app_base.html:194 app/templates/platform/admin/_header.html:46
-#: app/templates/platform/select_tenant.html:18
-msgid "Sign out"
-msgstr "Abmelden"
-
-#: app/templates/base.html:40
-msgid "Turned off in the public demo."
-msgstr "In der öffentlichen Demo deaktiviert."
-
-#: app/templates/base.html:43
-msgid "Home"
-msgstr "Startseite"
-
-#: app/templates/base.html:52
-msgid "Toggle menu"
-msgstr "Menü öffnen"
-
-#: app/templates/base.html:69 app/templates/base.html:70
-#: app/templates/base.html:87
+#: app/templates/base.html:55 app/templates/base.html:56
+#: app/templates/base.html:73
 msgid "Toggle theme"
 msgstr "Design wechseln"
 
-#: app/templates/base.html:71
+#: app/templates/base.html:57
 msgid "Theme: system"
 msgstr "Design: System"
 
-#: app/templates/base.html:72
+#: app/templates/base.html:58
 msgid "Theme: light"
 msgstr "Design: Hell"
 
-#: app/templates/base.html:73
+#: app/templates/base.html:59
 msgid "Theme: dark"
 msgstr "Design: Dunkel"
 
-#: app/templates/base.html:148
+#: app/templates/base.html:93
+msgid "Turned off in the public demo."
+msgstr "In der öffentlichen Demo deaktiviert."
+
+#: app/templates/base.html:96
+msgid "Home"
+msgstr "Startseite"
+
+#: app/templates/base.html:106
+msgid "Toggle menu"
+msgstr "Menü öffnen"
+
+#: app/templates/base.html:150
 msgid "Build"
 msgstr "Build"
 
@@ -3102,7 +3108,7 @@ msgstr "Kundenportal"
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
 #: app/templates/platform/login.html:31 app/templates/platform/signup.html:156
-#: app/templates/www/www_base.html:91
+#: app/templates/www/www_base.html:84
 msgid "Sign in"
 msgstr "Anmelden"
 
@@ -3115,7 +3121,7 @@ msgstr ""
 "Sie sich mit dem Konto aus Ihrer Einladungs-E-Mail an."
 
 #: app/templates/admin/audit.html:3 app/templates/admin/audit.html:32
-#: app/templates/dashboard/index.html:168
+#: app/templates/dashboard/index.html:172
 msgid "Audit log"
 msgstr "Audit-Log"
 
@@ -3141,7 +3147,7 @@ msgstr "Gefiltert nach"
 msgid "Entity"
 msgstr "Entität"
 
-#: app/templates/admin/audit.html:64 app/templates/orders/list.html:305
+#: app/templates/admin/audit.html:64 app/templates/orders/list.html:340
 msgid "Clear filters"
 msgstr "Filter löschen"
 
@@ -3157,7 +3163,7 @@ msgstr "Von"
 msgid "To"
 msgstr "Bis"
 
-#: app/templates/admin/audit.html:88 app/templates/orders/list.html:89
+#: app/templates/admin/audit.html:88 app/templates/orders/list.html:96
 msgid "Filter"
 msgstr "Filtern"
 
@@ -3177,27 +3183,27 @@ msgstr "Aktion"
 msgid "Change"
 msgstr "Änderung"
 
-#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:683
+#: app/templates/admin/audit.html:166 app/templates/orders/detail.html:697
 msgid "internal"
 msgstr "intern"
 
-#: app/templates/admin/audit.html:182
+#: app/templates/admin/audit.html:186
 msgid "Technical details"
 msgstr "Technische Details"
 
-#: app/templates/admin/audit.html:198 app/templates/orders/list.html:274
+#: app/templates/admin/audit.html:202 app/templates/orders/list.html:309
 msgid "records"
 msgstr "Einträge"
 
-#: app/templates/admin/audit.html:205 app/templates/orders/list.html:280
+#: app/templates/admin/audit.html:209 app/templates/orders/list.html:315
 msgid "Previous"
 msgstr "Zurück"
 
-#: app/templates/admin/audit.html:209 app/templates/orders/list.html:286
+#: app/templates/admin/audit.html:213 app/templates/orders/list.html:321
 msgid "Next"
 msgstr "Weiter"
 
-#: app/templates/admin/audit.html:216
+#: app/templates/admin/audit.html:220
 msgid "No audit events match the current filters."
 msgstr "Keine Ereignisse entsprechen den aktiven Filtern."
 
@@ -3238,7 +3244,7 @@ msgstr "Erstellt ab"
 msgid "Created to"
 msgstr "Erstellt bis"
 
-#: app/templates/admin/exports.html:58 app/templates/orders/list.html:62
+#: app/templates/admin/exports.html:58 app/templates/orders/list.html:69
 msgid "All clients"
 msgstr "Alle Kunden"
 
@@ -3300,8 +3306,8 @@ msgstr "Konto"
 
 #: app/templates/admin/profile.html:20 app/templates/admin/user_edit.html:33
 #: app/templates/admin/users.html:21 app/templates/admin/users.html:105
-#: app/templates/customers/detail.html:172
-#: app/templates/customers/detail.html:252 app/templates/me/profile.html:20
+#: app/templates/customers/detail.html:175
+#: app/templates/customers/detail.html:253 app/templates/me/profile.html:20
 #: app/templates/me/team.html:52
 msgid "Full name"
 msgstr "Name"
@@ -3312,7 +3318,7 @@ msgid "Email changes need an administrator."
 msgstr "Eine E-Mail-Änderung muss durch den Administrator erfolgen."
 
 #: app/templates/admin/profile.html:32 app/templates/admin/user_edit.html:50
-#: app/templates/customers/detail.html:177 app/templates/me/profile.html:32
+#: app/templates/customers/detail.html:180 app/templates/me/profile.html:32
 msgid "Email language"
 msgstr "E-Mail-Sprache"
 
@@ -3471,7 +3477,7 @@ msgstr "Letzte 90 Tage"
 msgid "Last 365 days"
 msgstr "Letzte 365 Tage"
 
-#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:419
+#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:428
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -3624,7 +3630,7 @@ msgstr "Verwalten Sie Team-Benutzer — voller Zugriff auf alle Mandantendaten."
 msgid "State"
 msgstr "Status"
 
-#: app/templates/admin/users.html:38 app/templates/customers/detail.html:204
+#: app/templates/admin/users.html:38 app/templates/customers/detail.html:207
 #: app/templates/me/team.html:30 app/templates/platform/admin/dashboard.html:79
 #: app/templates/platform/admin/tenant_edit.html:64
 #: app/templates/platform/admin/tenants.html:75
@@ -3649,7 +3655,7 @@ msgstr "Support-Zugang"
 msgid "pending invite"
 msgstr "wartet auf Annahme"
 
-#: app/templates/admin/users.html:47 app/templates/customers/detail.html:206
+#: app/templates/admin/users.html:47 app/templates/customers/detail.html:209
 #: app/templates/me/team.html:32 app/templates/platform/admin/dashboard.html:77
 #: app/templates/platform/admin/tenant_edit.html:62
 #: app/templates/platform/admin/tenants.html:50
@@ -3658,19 +3664,20 @@ msgid "active"
 msgstr "aktiv"
 
 #: app/templates/admin/users.html:55 app/templates/customers/detail.html:28
-#: app/templates/customers/form.html:9 app/templates/orders/detail.html:240
+#: app/templates/customers/detail.html:165 app/templates/customers/form.html:9
+#: app/templates/orders/detail.html:240
 #: app/templates/platform/admin/tenant_edit.html:10
 #: app/templates/platform/admin/tenants.html:98
 #: app/templates/products/detail.html:27 app/templates/products/form.html:9
-#: app/templates/products/list.html:48
+#: app/templates/products/list.html:50
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: app/templates/admin/users.html:62 app/templates/customers/detail.html:213
+#: app/templates/admin/users.html:62 app/templates/customers/detail.html:216
 msgid "Resend the invitation email?"
 msgstr "Einladungs-E-Mail erneut senden?"
 
-#: app/templates/admin/users.html:65 app/templates/customers/detail.html:216
+#: app/templates/admin/users.html:65 app/templates/customers/detail.html:219
 msgid "Resend invite"
 msgstr "Einladung erneut senden"
 
@@ -3678,12 +3685,12 @@ msgstr "Einladung erneut senden"
 msgid "Deactivate this user?"
 msgstr "Diesen Benutzer wirklich deaktivieren?"
 
-#: app/templates/admin/users.html:74 app/templates/customers/detail.html:225
+#: app/templates/admin/users.html:74 app/templates/customers/detail.html:228
 #: app/templates/platform/admin/tenants.html:132
 msgid "Deactivate"
 msgstr "Deaktivieren"
 
-#: app/templates/admin/users.html:81 app/templates/customers/detail.html:232
+#: app/templates/admin/users.html:81 app/templates/customers/detail.html:235
 #: app/templates/platform/admin/tenants.html:139
 msgid "Reactivate"
 msgstr "Reaktivieren"
@@ -3701,11 +3708,11 @@ msgid "Invite user"
 msgstr "Benutzer einladen"
 
 #: app/templates/admin/users.html:103 app/templates/auth/login.html:30
-#: app/templates/customers/detail.html:250 app/templates/me/team.html:50
+#: app/templates/customers/detail.html:251 app/templates/me/team.html:50
 msgid "name@company.com"
 msgstr "name@firma.de"
 
-#: app/templates/admin/users.html:105 app/templates/customers/detail.html:252
+#: app/templates/admin/users.html:105 app/templates/customers/detail.html:253
 #: app/templates/me/team.html:53
 msgid "Name Surname"
 msgstr "Vorname Nachname"
@@ -3719,7 +3726,8 @@ msgid "Current stock"
 msgstr "Aktueller Bestand"
 
 #: app/templates/assets/detail.html:30 app/templates/assets/form.html:46
-#: app/templates/assets/list.html:29 app/templates/www/_subprocessors.html:57
+#: app/templates/assets/list.html:29 app/templates/assets/list.html:48
+#: app/templates/www/_subprocessors.html:57
 msgid "Location"
 msgstr "Standort"
 
@@ -3776,7 +3784,7 @@ msgstr "Kunde auswählen"
 msgid "Code"
 msgstr "Code"
 
-#: app/templates/assets/form.html:60 app/templates/customers/detail.html:197
+#: app/templates/assets/form.html:60 app/templates/customers/detail.html:200
 #: app/templates/customers/form.html:113 app/templates/orders/detail.html:212
 #: app/templates/orders/edit.html:83 app/templates/products/form.html:73
 msgid "Save"
@@ -3798,11 +3806,11 @@ msgstr "Neuer Eintrag"
 msgid "Stock"
 msgstr "Bestand"
 
-#: app/templates/assets/list.html:61
+#: app/templates/assets/list.html:63
 msgid "No assets yet"
 msgstr "Bisher keine Assets"
 
-#: app/templates/assets/list.html:65
+#: app/templates/assets/list.html:67
 msgid ""
 "Assets are pieces of equipment you track on behalf of a client (machines "
 "at their site, rental tools, serialised items). Each asset has a code, "
@@ -3812,7 +3820,7 @@ msgstr ""
 "(Maschinen bei ihm vor Ort, Leihwerkzeug, Seriennummern-geführte Teile). "
 "Jedes Asset hat einen Code, Standort und Historie."
 
-#: app/templates/assets/list.html:67
+#: app/templates/assets/list.html:69
 msgid ""
 "This page lists machines, tools, or parts that your supplier tracks for "
 "you (equipment at your site, items in custody, serialised parts). Once "
@@ -3822,7 +3830,7 @@ msgstr ""
 "Sie führt (Ausrüstung an Ihrem Standort, verwahrte Gegenstände, "
 "seriennummerierte Teile). Sobald er etwas erfasst, erscheint es hier."
 
-#: app/templates/assets/list.html:73
+#: app/templates/assets/list.html:75
 msgid "Add the first asset"
 msgstr "Erstes Asset hinzufügen"
 
@@ -3939,78 +3947,78 @@ msgstr ""
 " in Auswahllisten ausgeblendet. Alle Aufträge und Dateien bleiben "
 "erhalten."
 
-#: app/templates/customers/detail.html:62
+#: app/templates/customers/detail.html:64
 msgid "All orders of this client"
 msgstr "Alle Aufträge dieses Kunden"
 
-#: app/templates/customers/detail.html:89
+#: app/templates/customers/detail.html:91
 msgid "No orders for this client yet."
 msgstr "Für diesen Kunden gibt es noch keine Aufträge."
 
-#: app/templates/customers/detail.html:101 app/templates/customers/form.html:67
+#: app/templates/customers/detail.html:103 app/templates/customers/form.html:67
 msgid "Client order permissions"
 msgstr "Kunden-Bestellrechte"
 
-#: app/templates/customers/detail.html:109 app/templates/customers/form.html:74
+#: app/templates/customers/detail.html:111 app/templates/customers/form.html:74
 msgid "Can add items to an order"
 msgstr "Darf Positionen zu einem Auftrag hinzufügen"
 
-#: app/templates/customers/detail.html:117 app/templates/customers/form.html:80
+#: app/templates/customers/detail.html:119 app/templates/customers/form.html:80
 msgid "Can pick from the product catalog"
 msgstr "Darf aus dem Produktkatalog auswählen"
 
-#: app/templates/customers/detail.html:125 app/templates/customers/form.html:86
+#: app/templates/customers/detail.html:127 app/templates/customers/form.html:86
 msgid "Can set item prices"
 msgstr "Darf Preise pro Position eingeben"
 
-#: app/templates/customers/detail.html:133 app/templates/customers/form.html:92
+#: app/templates/customers/detail.html:135 app/templates/customers/form.html:92
 msgid "Can upload attachments"
 msgstr "Darf Anhänge hochladen"
 
-#: app/templates/customers/detail.html:139
+#: app/templates/customers/detail.html:141
 msgid "Contacts"
 msgstr "Kontakte"
 
-#: app/templates/customers/detail.html:151
-#: app/templates/customers/detail.html:191
-#: app/templates/customers/detail.html:257 app/templates/me/team.html:23
+#: app/templates/customers/detail.html:153
+#: app/templates/customers/detail.html:194
+#: app/templates/customers/detail.html:258 app/templates/me/team.html:23
 msgid "Client admin"
 msgstr "Kunden-Admin"
 
-#: app/templates/customers/detail.html:157 app/templates/customers/list.html:60
+#: app/templates/customers/detail.html:159 app/templates/customers/list.html:60
 msgid "Last sign-in"
 msgstr "Letzte Anmeldung"
 
-#: app/templates/customers/detail.html:159 app/templates/customers/list.html:64
+#: app/templates/customers/detail.html:161 app/templates/customers/list.html:64
 msgid "Never signed in"
 msgstr "Nie angemeldet"
 
-#: app/templates/customers/detail.html:180
+#: app/templates/customers/detail.html:183
 msgid "auto"
 msgstr "auto"
 
-#: app/templates/customers/detail.html:191
-#: app/templates/customers/detail.html:257
+#: app/templates/customers/detail.html:194
+#: app/templates/customers/detail.html:258
 msgid "Client user"
 msgstr "Kundenbenutzer"
 
-#: app/templates/customers/detail.html:208 app/templates/me/team.html:34
+#: app/templates/customers/detail.html:211 app/templates/me/team.html:34
 msgid "invited"
 msgstr "eingeladen"
 
-#: app/templates/customers/detail.html:222
+#: app/templates/customers/detail.html:225
 msgid "Deactivate this contact?"
 msgstr "Diesen Kontakt deaktivieren?"
 
-#: app/templates/customers/detail.html:241
+#: app/templates/customers/detail.html:244
 msgid "This client has no contacts yet."
 msgstr "Dieser Kunde hat noch keine Kontakte."
 
-#: app/templates/customers/detail.html:262
+#: app/templates/customers/detail.html:263
 msgid "Invite contact"
 msgstr "Kontakt einladen"
 
-#: app/templates/customers/detail.html:265
+#: app/templates/customers/detail.html:266
 msgid "A client admin can invite colleagues from the same company themselves."
 msgstr "Ein Kunden-Admin kann Kollegen aus demselben Unternehmen selbst einladen."
 
@@ -4098,93 +4106,101 @@ msgstr "Ersten Kunden anlegen"
 msgid "Archived clients"
 msgstr "Archivierte Kunden"
 
-#: app/templates/dashboard/index.html:10
+#: app/templates/dashboard/index.html:13
 msgid "overview"
 msgstr "Übersicht"
 
-#: app/templates/dashboard/index.html:12
+#: app/templates/dashboard/index.html:15
 msgid "Welcome,"
 msgstr "Willkommen,"
 
-#: app/templates/dashboard/index.html:26
+#: app/templates/dashboard/index.html:29
 msgid "Where to start"
 msgstr "Wo Sie anfangen"
 
-#: app/templates/dashboard/index.html:27
+#: app/templates/dashboard/index.html:30
 msgid "A few places that show what the portal does for a job shop."
 msgstr ""
 "Ein paar Stellen, die zeigen, was das Portal einem Fertigungsbetrieb "
 "bringt."
 
-#: app/templates/dashboard/index.html:31 app/templates/dashboard/index.html:32
+#: app/templates/dashboard/index.html:34 app/templates/dashboard/index.html:35
 msgid "Hide this tip"
 msgstr "Tipp ausblenden"
 
-#: app/templates/dashboard/index.html:40
+#: app/templates/dashboard/index.html:43
 msgid "A quote with a drawing"
 msgstr "Ein Angebot mit Zeichnung"
 
-#: app/templates/dashboard/index.html:49
+#: app/templates/dashboard/index.html:52
 msgid "An overdue order"
 msgstr "Ein überfälliger Auftrag"
 
-#: app/templates/dashboard/index.html:58
+#: app/templates/dashboard/index.html:61
 msgid "Material the client keeps at your shop"
 msgstr "Material, das der Kunde bei Ihnen lagert"
 
-#: app/templates/dashboard/index.html:67 app/templates/orders/list.html:23
+#: app/templates/dashboard/index.html:70 app/templates/orders/list.html:24
 msgid "Export to POHODA"
 msgstr "Export nach POHODA"
 
-#: app/templates/dashboard/index.html:98
+#: app/templates/dashboard/index.html:101
 msgid "Open orders"
 msgstr "Offene Aufträge"
 
-#: app/templates/dashboard/index.html:102
+#: app/templates/dashboard/index.html:105
+msgid "Drafts"
+msgstr "Entwürfe"
+
+#: app/templates/dashboard/index.html:106
 #, python-format
 msgid "+ %(num)d draft not yet submitted"
 msgid_plural "+ %(num)d drafts not yet submitted"
 msgstr[0] "+ %(num)d Entwurf, noch nicht gesendet"
 msgstr[1] "+ %(num)d Entwürfe, noch nicht gesendet"
 
-#: app/templates/dashboard/index.html:119
+#: app/templates/dashboard/index.html:123
 msgid "Active client assets"
 msgstr "Aktive Kunden-Assets"
 
-#: app/templates/dashboard/index.html:119
+#: app/templates/dashboard/index.html:123
 msgid "My assets"
 msgstr "Mein Material"
 
-#: app/templates/dashboard/index.html:136
+#: app/templates/dashboard/index.html:140
 msgid "Needs action"
 msgstr "Handlungsbedarf"
 
-#: app/templates/dashboard/index.html:165
+#: app/templates/dashboard/index.html:169
 msgid "Recent activity"
 msgstr "Letzte Aktivität"
 
-#: app/templates/dashboard/index.html:223
+#: app/templates/dashboard/index.html:230
+msgid "Show older"
+msgstr "Ältere anzeigen"
+
+#: app/templates/dashboard/index.html:236
 msgid "No activity yet — actions will show up here as they happen."
 msgstr "Noch keine Aktivität — Aktionen erscheinen hier, sobald sie stattfinden."
 
-#: app/templates/dashboard/index.html:231
+#: app/templates/dashboard/index.html:244
 msgid "Recent orders"
 msgstr "Letzte Aufträge"
 
-#: app/templates/dashboard/index.html:233
+#: app/templates/dashboard/index.html:246
 #: app/templates/platform/admin/funnel.html:69
 msgid "All orders"
 msgstr "Alle Aufträge"
 
-#: app/templates/dashboard/index.html:270
+#: app/templates/dashboard/index.html:283
 msgid "Start a new order in"
 msgstr "Neuen Auftrag starten in"
 
-#: app/templates/dashboard/index.html:279
+#: app/templates/dashboard/index.html:292
 msgid "Start by adding your first client"
 msgstr "Beginnen Sie mit dem Anlegen des ersten Kunden"
 
-#: app/templates/dashboard/index.html:281
+#: app/templates/dashboard/index.html:294
 msgid ""
 "A client is a company whose contacts will place orders through the "
 "portal. Then add products to the catalog or track their assets at your "
@@ -4194,31 +4210,31 @@ msgstr ""
 "erteilen. Anschließend können Sie Produkte zum Katalog hinzufügen oder "
 "Material verwalten, das er bei Ihnen lagert."
 
-#: app/templates/dashboard/index.html:288
+#: app/templates/dashboard/index.html:301
 msgid "Add a client"
 msgstr "Kunde hinzufügen"
 
-#: app/templates/dashboard/index.html:289
+#: app/templates/dashboard/index.html:302
 msgid "A company you deliver to"
 msgstr "Ein Unternehmen, das Sie beliefern"
 
-#: app/templates/dashboard/index.html:296
+#: app/templates/dashboard/index.html:309
 msgid "Create a product"
 msgstr "Produkt anlegen"
 
-#: app/templates/dashboard/index.html:297
+#: app/templates/dashboard/index.html:310
 msgid "An item from your catalog"
 msgstr "Eine Position aus Ihrem Katalog"
 
-#: app/templates/dashboard/index.html:304 app/templates/me/team.html:43
+#: app/templates/dashboard/index.html:317 app/templates/me/team.html:43
 msgid "Invite a colleague"
 msgstr "Kollegen einladen"
 
-#: app/templates/dashboard/index.html:305
+#: app/templates/dashboard/index.html:318
 msgid "Staff / admin role"
 msgstr "Team / Admin-Rolle"
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:87
+#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Live-Demo"
 
@@ -4420,7 +4436,7 @@ msgstr ""
 "und sieht dieselben Aufträge wie Sie. Um jemanden zu entfernen, wenden "
 "Sie sich an Ihren Lieferanten."
 
-#: app/templates/orders/_item_row.html:40 app/templates/orders/detail.html:402
+#: app/templates/orders/_item_row.html:40 app/templates/orders/detail.html:411
 msgid "Note (optional)"
 msgstr "Notiz (optional)"
 
@@ -4432,8 +4448,8 @@ msgstr ""
 "Gespeichert. Der Auftrag wurde inzwischen anderswo geändert — laden Sie "
 "die Seite neu, um den aktuellen Betrag zu sehen."
 
-#: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:461
-#: app/templates/orders/list.html:127 app/templates/www/_hero_mock.html:75
+#: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:470
+#: app/templates/orders/list.html:156 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr "Gesamt"
 
@@ -4449,7 +4465,7 @@ msgstr "Gespeichert"
 msgid "Delete this item?"
 msgstr "Diese Position löschen?"
 
-#: app/templates/orders/_item_row.html:119 app/templates/orders/detail.html:619
+#: app/templates/orders/_item_row.html:119 app/templates/orders/detail.html:633
 #: app/templates/products/detail.html:34
 msgid "Delete"
 msgstr "Löschen"
@@ -4488,13 +4504,13 @@ msgstr "Einen neuen Auftragsentwurf mit denselben Positionen erstellen?"
 msgid "PDF"
 msgstr "PDF"
 
-#: app/templates/orders/detail.html:187 app/templates/orders/list.html:69
-#: app/templates/orders/list.html:125
+#: app/templates/orders/detail.html:187 app/templates/orders/list.html:76
+#: app/templates/orders/list.html:154 app/templates/orders/list.html:211
 msgid "Responsible"
 msgstr "Zuständig"
 
-#: app/templates/orders/detail.html:192 app/templates/orders/list.html:74
-#: app/templates/orders/list.html:200
+#: app/templates/orders/detail.html:192 app/templates/orders/list.html:81
+#: app/templates/orders/list.html:211 app/templates/orders/list.html:235
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
@@ -4523,7 +4539,7 @@ msgstr ""
 "Schaltfläche. Dies ist eine Demo: Es wird nichts bestellt und keine "
 "E-Mail versendet."
 
-#: app/templates/orders/detail.html:268 app/templates/orders/detail.html:295
+#: app/templates/orders/detail.html:268 app/templates/orders/detail.html:304
 msgid "Order status"
 msgstr "Auftragsstatus"
 
@@ -4543,107 +4559,116 @@ msgstr ""
 msgid "This order was cancelled."
 msgstr "Dieser Auftrag wurde storniert."
 
-#: app/templates/orders/detail.html:329
+#: app/templates/orders/detail.html:298
+msgid "Step"
+msgstr "Schritt"
+
+#: app/templates/orders/detail.html:298 app/templates/orders/list.html:308
+msgid "of"
+msgstr "von"
+
+#: app/templates/orders/detail.html:338
 msgid "You are confirming"
 msgstr "Sie bestätigen"
 
-#: app/templates/orders/detail.html:363
+#: app/templates/orders/detail.html:372
 msgid "Reopen as draft"
 msgstr "Als Entwurf wieder öffnen"
 
-#: app/templates/orders/detail.html:387
+#: app/templates/orders/detail.html:396
 msgid "Change status with a note"
 msgstr "Status mit Notiz ändern"
 
-#: app/templates/orders/detail.html:390
+#: app/templates/orders/detail.html:399
 msgid "Change the order status?"
 msgstr "Auftragsstatus ändern?"
 
-#: app/templates/orders/detail.html:393
+#: app/templates/orders/detail.html:402
 msgid "New status"
 msgstr "Neuer Status"
 
-#: app/templates/orders/detail.html:404
+#: app/templates/orders/detail.html:413
 msgid "Reason, shown to the client in the email"
 msgstr "Begründung, wird dem Kunden in der E-Mail angezeigt"
 
-#: app/templates/orders/detail.html:409
+#: app/templates/orders/detail.html:418
 msgid "The client sees the note in the order history, even without the e-mail."
 msgstr "Der Kunde sieht die Notiz im Auftragsverlauf, auch ohne E-Mail."
 
-#: app/templates/orders/detail.html:429 app/templates/orders/list.html:253
+#: app/templates/orders/detail.html:438 app/templates/orders/list.html:288
 msgid "Notify the customer by e-mail"
 msgstr "Kunden per E-Mail benachrichtigen"
 
-#: app/templates/orders/detail.html:434
+#: app/templates/orders/detail.html:443
 msgid "Send the quote even though some items have no price"
 msgstr "Angebot senden, obwohl einige Positionen keinen Preis haben"
 
-#: app/templates/orders/detail.html:468
+#: app/templates/orders/detail.html:477
 msgid "Not saved. Reload the page and try again."
 msgstr "Nicht gespeichert. Laden Sie die Seite neu und versuchen Sie es erneut."
 
-#: app/templates/orders/detail.html:480
+#: app/templates/orders/detail.html:489
 msgid "No items."
 msgstr "Keine Positionen."
 
-#: app/templates/orders/detail.html:490
+#: app/templates/orders/detail.html:499
 msgid "Search the catalog"
 msgstr "Katalog durchsuchen"
 
-#: app/templates/orders/detail.html:492
+#: app/templates/orders/detail.html:501
 msgid "SKU or name…"
 msgstr "SKU oder Name…"
 
-#: app/templates/orders/detail.html:498
+#: app/templates/orders/detail.html:507
 msgid "Showing"
 msgstr "Angezeigt:"
 
-#: app/templates/orders/detail.html:512
+#: app/templates/orders/detail.html:522
 msgid "custom item (free-text)"
 msgstr "individuelle Position (Freitext)"
 
-#: app/templates/orders/detail.html:522
+#: app/templates/orders/detail.html:532
 msgid "last price"
 msgstr "letzter Preis"
 
-#: app/templates/orders/detail.html:533 app/templates/orders/detail.html:534
+#: app/templates/orders/detail.html:545 app/templates/orders/detail.html:546
 msgid "unit"
 msgstr "Einh."
 
-#: app/templates/orders/detail.html:546 app/templates/orders/detail.html:547
+#: app/templates/orders/detail.html:559 app/templates/orders/detail.html:560
+#: app/templates/orders/detail.html:561
 msgid "Item description"
 msgstr "Positionsbeschreibung"
 
-#: app/templates/orders/detail.html:552
+#: app/templates/orders/detail.html:566
 msgid "Add item"
 msgstr "Position hinzufügen"
 
-#: app/templates/orders/detail.html:562
+#: app/templates/orders/detail.html:576
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: app/templates/orders/detail.html:582
+#: app/templates/orders/detail.html:596
 msgid "IMG"
 msgstr "FOTO"
 
-#: app/templates/orders/detail.html:583
+#: app/templates/orders/detail.html:597
 msgid "DWG"
 msgstr "ZEICH"
 
-#: app/templates/orders/detail.html:584
+#: app/templates/orders/detail.html:598
 msgid "DOC"
 msgstr "DOK"
 
-#: app/templates/orders/detail.html:585
+#: app/templates/orders/detail.html:599
 msgid "OST"
 msgstr "SONST"
 
-#: app/templates/orders/detail.html:601
+#: app/templates/orders/detail.html:615
 msgid "item"
 msgstr "Position"
 
-#: app/templates/orders/detail.html:616
+#: app/templates/orders/detail.html:630
 #, python-format
 msgid ""
 "This order is already confirmed. Delete the file %(name)s anyway? The "
@@ -4652,53 +4677,53 @@ msgstr ""
 "Dieser Auftrag ist bereits bestätigt. Die Datei %(name)s trotzdem "
 "löschen? Die Löschung wird im Audit-Log protokolliert."
 
-#: app/templates/orders/detail.html:616
+#: app/templates/orders/detail.html:630
 #, python-format
 msgid "Delete the file %(name)s?"
 msgstr "Datei %(name)s löschen?"
 
-#: app/templates/orders/detail.html:627
+#: app/templates/orders/detail.html:641
 msgid "No attachments."
 msgstr "Keine Anhänge."
 
-#: app/templates/orders/detail.html:640
+#: app/templates/orders/detail.html:654
 msgid "Attach to"
 msgstr "Zuordnen zu"
 
-#: app/templates/orders/detail.html:643
+#: app/templates/orders/detail.html:657
 msgid "to the whole order"
 msgstr "zum gesamten Auftrag"
 
-#: app/templates/orders/detail.html:652
+#: app/templates/orders/detail.html:666
 msgid "Upload"
 msgstr "Hochladen"
 
-#: app/templates/orders/detail.html:657
+#: app/templates/orders/detail.html:671
 #, python-brace-format
 msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 msgstr "Bis {mb} MB · PDF, Bilder, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 
-#: app/templates/orders/detail.html:666
+#: app/templates/orders/detail.html:680
 msgid "Comments"
 msgstr "Kommentare"
 
-#: app/templates/orders/detail.html:688
+#: app/templates/orders/detail.html:702
 msgid "No comments."
 msgstr "Keine Kommentare."
 
-#: app/templates/orders/detail.html:694 app/templates/orders/detail.html:695
+#: app/templates/orders/detail.html:708 app/templates/orders/detail.html:709
 msgid "Write a comment…"
 msgstr "Kommentar schreiben…"
 
-#: app/templates/orders/detail.html:701
+#: app/templates/orders/detail.html:715
 msgid "Internal (staff only)"
 msgstr "Intern (nur für das Team)"
 
-#: app/templates/orders/detail.html:708
+#: app/templates/orders/detail.html:722
 msgid "Add a comment"
 msgstr "Kommentar hinzufügen"
 
-#: app/templates/orders/detail.html:717
+#: app/templates/orders/detail.html:731
 msgid "Status history"
 msgstr "Statusverlauf"
 
@@ -4720,7 +4745,7 @@ msgstr ""
 msgid "Create draft"
 msgstr "Entwurf erstellen"
 
-#: app/templates/orders/list.html:21
+#: app/templates/orders/list.html:22
 msgid ""
 "Download the listed orders as XML for POHODA (only confirmed and later "
 "orders unless you filter by status)"
@@ -4728,27 +4753,31 @@ msgstr ""
 "Die aufgelisteten Aufträge als XML für POHODA herunterladen (nur "
 "bestätigte und weitere, sofern Sie nicht nach Status filtern)"
 
-#: app/templates/orders/list.html:38
+#: app/templates/orders/list.html:40
 msgid "Work queue"
 msgstr "Arbeitsliste"
 
-#: app/templates/orders/list.html:39
+#: app/templates/orders/list.html:41
 msgid "Show all orders"
 msgstr "Alle Aufträge anzeigen"
 
-#: app/templates/orders/list.html:47
+#: app/templates/orders/list.html:48
+msgid "Filters"
+msgstr "Filter"
+
+#: app/templates/orders/list.html:54
 msgid "Number or title…"
 msgstr "Nummer oder Titel…"
 
-#: app/templates/orders/list.html:72
+#: app/templates/orders/list.html:79
 msgid "Anyone responsible"
 msgstr "Beliebig zuständig"
 
-#: app/templates/orders/list.html:73
+#: app/templates/orders/list.html:80
 msgid "Assigned to me"
 msgstr "Mir zugewiesen"
 
-#: app/templates/orders/list.html:103
+#: app/templates/orders/list.html:111
 #, python-brace-format
 msgid ""
 "Change the status of {count} selected orders? Their clients may be "
@@ -4757,53 +4786,61 @@ msgstr ""
 "Status von {count} ausgewählten Aufträgen ändern? Die jeweiligen Kunden "
 "werden ggf. per E-Mail benachrichtigt."
 
-#: app/templates/orders/list.html:114
+#: app/templates/orders/list.html:122
+msgid "Sort by"
+msgstr "Sortieren nach"
+
+#: app/templates/orders/list.html:123 app/templates/orders/list.html:207
+msgid "Due"
+msgstr "Termin"
+
+#: app/templates/orders/list.html:125
+msgid "ascending"
+msgstr "aufsteigend"
+
+#: app/templates/orders/list.html:125
+msgid "descending"
+msgstr "absteigend"
+
+#: app/templates/orders/list.html:138
 msgid "Select all on page"
 msgstr "Alle auf der Seite auswählen"
 
-#: app/templates/orders/list.html:118
+#: app/templates/orders/list.html:143
 #: app/templates/platform/billing/dashboard.html:316
 #: app/templates/www/_hero_mock.html:71
 msgid "Number"
 msgstr "Nummer"
 
-#: app/templates/orders/list.html:135 app/templates/orders/list.html:181
-msgid "Due"
-msgstr "Termin"
-
-#: app/templates/orders/list.html:152
+#: app/templates/orders/list.html:177
 msgid "Select order"
 msgstr "Auftrag auswählen"
 
-#: app/templates/orders/list.html:239
+#: app/templates/orders/list.html:274
 msgid "selected"
 msgstr "ausgewählt"
 
-#: app/templates/orders/list.html:241 app/templates/orders/list.html:244
+#: app/templates/orders/list.html:276 app/templates/orders/list.html:279
 msgid "Set status to…"
 msgstr "Status setzen auf…"
 
-#: app/templates/orders/list.html:257
+#: app/templates/orders/list.html:292
 msgid "Apply to selected"
 msgstr "Auf ausgewählte anwenden"
 
-#: app/templates/orders/list.html:261
+#: app/templates/orders/list.html:296
 msgid "Clear selection"
 msgstr "Auswahl löschen"
 
-#: app/templates/orders/list.html:273
-msgid "of"
-msgstr "von"
-
-#: app/templates/orders/list.html:302
+#: app/templates/orders/list.html:337
 msgid "No orders match the filter."
 msgstr "Keine Aufträge entsprechen dem Filter."
 
-#: app/templates/orders/list.html:308
+#: app/templates/orders/list.html:343
 msgid "No orders yet."
 msgstr "Bisher keine Aufträge."
 
-#: app/templates/orders/list.html:311
+#: app/templates/orders/list.html:346
 msgid "Create the first order"
 msgstr "Ersten Auftrag erstellen"
 
@@ -4950,8 +4987,8 @@ msgid "Create your portal"
 msgstr "Erstellen Sie Ihr Portal"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
-#: app/templates/www/_plans.html:26 app/templates/www/index.html:7
-#: app/templates/www/index.html:403 app/templates/www/pricing.html:4
+#: app/templates/www/_plans.html:31 app/templates/www/index.html:9
+#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr "Early Access: kostenlos bis"
@@ -4993,7 +5030,7 @@ msgstr "Portal-Subdomain"
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Optional — leer ergibt sich diese aus dem Firmennamen."
 
-#: app/templates/platform/signup.html:96 app/templates/www/contact.html:105
+#: app/templates/platform/signup.html:96 app/templates/www/contact.html:107
 msgid "Your name"
 msgstr "Ihr Name"
 
@@ -5031,7 +5068,7 @@ msgstr "E-Mail erfolgreich bestätigt"
 
 #: app/templates/platform/billing/dashboard.html:107
 #: app/templates/platform/billing/dashboard.html:133
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:425
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr "Kostenloser Early Access bis"
@@ -5490,7 +5527,7 @@ msgstr ""
 "in der Zwischenzeit weiter."
 
 #: app/templates/platform/billing/dashboard.html:37
-#: app/templates/www/_plans.html:174
+#: app/templates/www/_plans.html:179
 msgid "Write to"
 msgstr "Schreiben Sie an"
 
@@ -5621,7 +5658,7 @@ msgid "Want to secure the founding price?"
 msgstr "Möchten Sie sich den Gründerpreis sichern?"
 
 #: app/templates/platform/billing/dashboard.html:144
-#: app/templates/www/contact.html:16 app/templates/www/contact.html:85
+#: app/templates/www/contact.html:18 app/templates/www/contact.html:87
 msgid "Write to us"
 msgstr "Schreiben Sie uns"
 
@@ -5683,7 +5720,7 @@ msgid "Price on request"
 msgstr "Preis auf Anfrage"
 
 #: app/templates/platform/billing/dashboard.html:232
-#: app/templates/www/_plans.html:122
+#: app/templates/www/_plans.html:127
 msgid "Free"
 msgstr "Kostenlos"
 
@@ -5704,7 +5741,7 @@ msgid "Storage:"
 msgstr "Speicher:"
 
 #: app/templates/platform/billing/dashboard.html:252
-#: app/templates/www/_plans.html:112
+#: app/templates/www/_plans.html:117
 msgid "Contact us"
 msgstr "Kontaktieren Sie uns"
 
@@ -5824,7 +5861,7 @@ msgid "Save & continue"
 msgstr "Speichern & weiter"
 
 #: app/templates/products/detail.html:20 app/templates/products/form.html:58
-#: app/templates/products/list.html:38
+#: app/templates/products/list.html:40
 msgid "shared"
 msgstr "geteilt"
 
@@ -5849,7 +5886,7 @@ msgstr "Produkt bearbeiten"
 msgid "New product"
 msgstr "Neues Produkt"
 
-#: app/templates/products/list.html:8 app/templates/www/pricing.html:76
+#: app/templates/products/list.html:8 app/templates/www/pricing.html:78
 msgid "Product catalog"
 msgstr "Produktkatalog"
 
@@ -5857,11 +5894,11 @@ msgstr "Produktkatalog"
 msgid "Price"
 msgstr "Preis"
 
-#: app/templates/products/list.html:65
+#: app/templates/products/list.html:67
 msgid "Catalog is empty"
 msgstr "Katalog ist leer."
 
-#: app/templates/products/list.html:68
+#: app/templates/products/list.html:70
 msgid ""
 "The catalog holds items your clients can pick when placing an order (SKU,"
 " name, unit, price). You can also narrow a product to a specific client."
@@ -5870,7 +5907,7 @@ msgstr ""
 "Auftragserstellung auswählen können (SKU, Name, Einheit, Preis). Ein "
 "Produkt kann auch auf einen bestimmten Kunden eingeschränkt werden."
 
-#: app/templates/products/list.html:72
+#: app/templates/products/list.html:74
 msgid "Add the first product"
 msgstr "Erstes Produkt hinzufügen"
 
@@ -5886,7 +5923,7 @@ msgstr "Kundenmaterial"
 msgid "bracket"
 msgstr "Konsole"
 
-#: app/templates/www/_hero_mock.html:79 app/templates/www/features.html:51
+#: app/templates/www/_hero_mock.html:79 app/templates/www/features.html:53
 msgid "IN PRODUCTION"
 msgstr "IN PRODUKTION"
 
@@ -5894,7 +5931,7 @@ msgstr "IN PRODUKTION"
 msgid "assembly"
 msgstr "Baugruppe"
 
-#: app/templates/www/_hero_mock.html:80 app/templates/www/features.html:49
+#: app/templates/www/_hero_mock.html:80 app/templates/www/features.html:51
 msgid "QUOTED"
 msgstr "ANGEBOTEN"
 
@@ -5902,7 +5939,7 @@ msgstr "ANGEBOTEN"
 msgid "railing"
 msgstr "Geländer"
 
-#: app/templates/www/_hero_mock.html:81 app/templates/www/features.html:52
+#: app/templates/www/_hero_mock.html:81 app/templates/www/features.html:54
 msgid "READY"
 msgstr "FERTIG"
 
@@ -5910,7 +5947,7 @@ msgstr "FERTIG"
 msgid "shaft"
 msgstr "Welle"
 
-#: app/templates/www/_hero_mock.html:82 app/templates/www/features.html:50
+#: app/templates/www/_hero_mock.html:82 app/templates/www/features.html:52
 msgid "CONFIRMED"
 msgstr "BESTÄTIGT"
 
@@ -6071,12 +6108,12 @@ msgstr ""
 "team@assoluto.eu. Für sofortige Löschung (DSGVO Art. 17) schreiben Sie "
 "uns ebenfalls — wir bearbeiten dies binnen 48 Stunden."
 
-#: app/templates/www/_plans.html:18 app/templates/www/features.html:227
-#: app/templates/www/index.html:42 app/templates/www/index.html:407
+#: app/templates/www/_plans.html:18 app/templates/www/features.html:229
+#: app/templates/www/index.html:44 app/templates/www/index.html:418
 msgid "Start free"
 msgstr "Kostenlos starten"
 
-#: app/templates/www/_plans.html:18 app/templates/www/features.html:227
+#: app/templates/www/_plans.html:18 app/templates/www/features.html:229
 msgid "Start 30-day trial"
 msgstr "30-tägige Testphase starten"
 
@@ -6088,11 +6125,11 @@ msgstr "Keine Karte. Jederzeit kündbar."
 msgid "30 days free. No card. Cancel any time."
 msgstr "30 Tage kostenlos. Ohne Kreditkarte. Jederzeit kündbar."
 
-#: app/templates/www/_plans.html:29
+#: app/templates/www/_plans.html:34
 msgid "Then Starter costs 1 490 CZK / month, your data stays."
 msgstr "Danach kostet Starter 1 490 CZK / Monat, Ihre Daten bleiben."
 
-#: app/templates/www/_plans.html:30
+#: app/templates/www/_plans.html:35
 msgid ""
 "The first 10 workshops keep the founding price for good: Starter 490 CZK,"
 " Pro 1 490 CZK / month."
@@ -6100,127 +6137,127 @@ msgstr ""
 "Die ersten 10 Werkstätten behalten den Gründerpreis dauerhaft: Starter "
 "490 CZK, Pro 1 490 CZK / Monat."
 
-#: app/templates/www/_plans.html:45 app/templates/www/_plans.html:53
+#: app/templates/www/_plans.html:50 app/templates/www/_plans.html:58
 msgid "CZK / month"
 msgstr "CZK / Monat"
 
-#: app/templates/www/_plans.html:47 app/templates/www/_plans.html:51
+#: app/templates/www/_plans.html:52 app/templates/www/_plans.html:56
 msgid "per month"
 msgstr "pro Monat"
 
-#: app/templates/www/_plans.html:56
+#: app/templates/www/_plans.html:61
 msgid "Annually:"
 msgstr "Jährlich:"
 
-#: app/templates/www/_plans.html:56
+#: app/templates/www/_plans.html:61
 msgid "2 months free, invoiced"
 msgstr "2 Monate gratis, auf Rechnung"
 
-#: app/templates/www/_plans.html:63
+#: app/templates/www/_plans.html:68
 msgid "Small workshop, up to 3 people in the office"
 msgstr "Kleine Werkstatt, bis zu 3 Personen im Büro"
 
-#: app/templates/www/_plans.html:66
+#: app/templates/www/_plans.html:71
 msgid "3 staff users"
 msgstr "3 Team-Benutzer"
 
-#: app/templates/www/_plans.html:67 app/templates/www/_plans.html:85
+#: app/templates/www/_plans.html:72 app/templates/www/_plans.html:90
 msgid "Unlimited client contacts"
 msgstr "Unbegrenzt viele Kundenkontakte"
 
-#: app/templates/www/_plans.html:68 app/templates/www/_plans.html:86
+#: app/templates/www/_plans.html:73 app/templates/www/_plans.html:91
 msgid "Unlimited orders"
 msgstr "Aufträge ohne Limit"
 
-#: app/templates/www/_plans.html:69
+#: app/templates/www/_plans.html:74
 msgid "10 GB for drawings and attachments"
 msgstr "10 GB für Zeichnungen und Anhänge"
 
-#: app/templates/www/_plans.html:70 app/templates/www/_plans.html:88
+#: app/templates/www/_plans.html:75 app/templates/www/_plans.html:93
 msgid "Email support, reply within 1 working day"
 msgstr "E-Mail-Support, Antwort binnen 1 Arbeitstag"
 
-#: app/templates/www/_plans.html:81
+#: app/templates/www/_plans.html:86
 msgid "Growing manufacturer, up to 10 people in the office"
 msgstr "Wachsender Fertigungsbetrieb, bis zu 10 Personen im Büro"
 
-#: app/templates/www/_plans.html:84
+#: app/templates/www/_plans.html:89
 msgid "10 staff users"
 msgstr "10 Team-Benutzer"
 
-#: app/templates/www/_plans.html:87
+#: app/templates/www/_plans.html:92
 msgid "50 GB for drawings and attachments"
 msgstr "50 GB für Zeichnungen und Anhänge"
 
-#: app/templates/www/_plans.html:99
+#: app/templates/www/_plans.html:104
 msgid "More than 10 people in the office, special requirements"
 msgstr "Mehr als 10 Personen im Büro, besondere Anforderungen"
 
-#: app/templates/www/_plans.html:101
+#: app/templates/www/_plans.html:106
 msgid "Talk to us"
 msgstr "Sprechen Sie uns an"
 
-#: app/templates/www/_plans.html:103
+#: app/templates/www/_plans.html:108
 msgid "We reply within 1 working day"
 msgstr "Wir antworten binnen 1 Arbeitstag"
 
-#: app/templates/www/_plans.html:105
+#: app/templates/www/_plans.html:110
 msgid "Limits on users and storage by agreement"
 msgstr "Limits für Benutzer und Speicher nach Vereinbarung"
 
-#: app/templates/www/_plans.html:106
+#: app/templates/www/_plans.html:111
 msgid "Invoice and bank transfer"
 msgstr "Rechnung und Überweisung"
 
-#: app/templates/www/_plans.html:107
+#: app/templates/www/_plans.html:112
 msgid "Written SLA by agreement"
 msgstr "Schriftliches SLA nach Vereinbarung"
 
-#: app/templates/www/_plans.html:108
+#: app/templates/www/_plans.html:113
 msgid "Custom domain on request"
 msgstr "Eigene Domain auf Anfrage"
 
-#: app/templates/www/_plans.html:109
+#: app/templates/www/_plans.html:114
 msgid "Installation on your own server possible"
 msgstr "Installation auf Ihrem eigenen Server möglich"
 
-#: app/templates/www/_plans.html:120
+#: app/templates/www/_plans.html:125
 msgid "Self-hosted, AGPL-3.0"
 msgstr "Self-Hosted, AGPL-3.0"
 
-#: app/templates/www/_plans.html:124
+#: app/templates/www/_plans.html:129
 msgid "Run it yourself, forever"
 msgstr "Bei Ihnen, für immer"
 
-#: app/templates/www/_plans.html:126
+#: app/templates/www/_plans.html:131
 msgid "No user limits"
 msgstr "Keine Benutzerlimits"
 
-#: app/templates/www/_plans.html:127
+#: app/templates/www/_plans.html:132
 msgid "Your own Postgres + S3"
 msgstr "Eigener Postgres + S3"
 
-#: app/templates/www/_plans.html:128
+#: app/templates/www/_plans.html:133
 msgid "Auditable open source"
 msgstr "Auditierbarer Open Source"
 
-#: app/templates/www/_plans.html:129
+#: app/templates/www/_plans.html:134
 msgid "GitHub issues + community"
 msgstr "GitHub-Issues + Community"
 
-#: app/templates/www/_plans.html:132
+#: app/templates/www/_plans.html:137
 msgid "Installation guide"
 msgstr "Installationsanleitung"
 
-#: app/templates/www/_plans.html:142
+#: app/templates/www/_plans.html:147
 msgid "Founding customers programme"
 msgstr "Programm für Gründungskunden"
 
-#: app/templates/www/_plans.html:143
+#: app/templates/www/_plans.html:148
 msgid "We are looking for the first 10 workshops"
 msgstr "Wir suchen die ersten 10 Werkstätten"
 
-#: app/templates/www/_plans.html:145
+#: app/templates/www/_plans.html:150
 msgid ""
 "Assoluto is new and we would rather say so than invent references. The "
 "first 10 workshops that start paying get:"
@@ -6228,7 +6265,7 @@ msgstr ""
 "Assoluto ist neu, und wir sagen das lieber offen, als Referenzen zu "
 "erfinden. Die ersten 10 Werkstätten, die zahlen, erhalten:"
 
-#: app/templates/www/_plans.html:148
+#: app/templates/www/_plans.html:153
 msgid ""
 "the original price for good: 490 CZK / month for Starter, 1 490 CZK / "
 "month for Pro,"
@@ -6236,11 +6273,11 @@ msgstr ""
 "den ursprünglichen Preis auf Dauer: 490 CZK / Monat für Starter, 1 490 "
 "CZK / Monat für Pro,"
 
-#: app/templates/www/_plans.html:149
+#: app/templates/www/_plans.html:154
 msgid "onboarding free of charge — we set the portal up together with you."
 msgstr "kostenloses Onboarding — wir richten das Portal gemeinsam mit Ihnen ein."
 
-#: app/templates/www/_plans.html:152
+#: app/templates/www/_plans.html:157
 msgid ""
 "In return we ask for a named reference: your company name and a sentence "
 "or two about how the portal works for you, published here."
@@ -6249,35 +6286,35 @@ msgstr ""
 "und ein, zwei Sätze dazu, wie das Portal für Sie funktioniert, "
 "veröffentlicht auf dieser Seite."
 
-#: app/templates/www/_plans.html:155
+#: app/templates/www/_plans.html:160
 msgid "I'm interested — write to us"
 msgstr "Ich bin interessiert — schreiben Sie uns"
 
-#: app/templates/www/_plans.html:168
+#: app/templates/www/_plans.html:173
 msgid "Who is behind Assoluto"
 msgstr "Wer hinter Assoluto steht"
 
-#: app/templates/www/_plans.html:170
+#: app/templates/www/_plans.html:175
 msgid "Assoluto is operated by"
 msgstr "Assoluto wird betrieben von"
 
-#: app/templates/www/_plans.html:171 app/templates/www/dpa.html:75
+#: app/templates/www/_plans.html:176 app/templates/www/dpa.html:75
 #: app/templates/www/privacy.html:24 app/templates/www/terms.html:24
 msgid "Company ID (IČO)"
 msgstr "Firmennummer (IČO)"
 
-#: app/templates/www/_plans.html:175
+#: app/templates/www/_plans.html:180
 msgid "we reply within 1 working day."
 msgstr "wir antworten binnen 1 Arbeitstag."
 
-#: app/templates/www/_plans.html:176 app/templates/www/imprint.html:3
-#: app/templates/www/imprint.html:7 app/templates/www/www_base.html:108
+#: app/templates/www/_plans.html:181 app/templates/www/imprint.html:3
+#: app/templates/www/imprint.html:7 app/templates/www/www_base.html:101
 msgid "Imprint"
 msgstr "Impressum"
 
-#: app/templates/www/_plans.html:178 app/templates/www/imprint.html:53
-#: app/templates/www/security.html:3 app/templates/www/security.html:29
-#: app/templates/www/www_base.html:110
+#: app/templates/www/_plans.html:183 app/templates/www/imprint.html:53
+#: app/templates/www/security.html:5 app/templates/www/security.html:31
+#: app/templates/www/www_base.html:103
 msgid "Security"
 msgstr "Sicherheit"
 
@@ -6339,7 +6376,7 @@ msgstr "Zweck"
 msgid "Data categories"
 msgstr "Datenkategorien"
 
-#: app/templates/www/contact.html:4
+#: app/templates/www/contact.html:6
 msgid ""
 "Email, demo, Enterprise plan, bug reports. Czech support, reply within "
 "one working day."
@@ -6347,7 +6384,7 @@ msgstr ""
 "E-Mail, Demo, Enterprise-Plan, Fehlermeldungen. Tschechischer Support, "
 "Antwort binnen eines Werktages."
 
-#: app/templates/www/contact.html:19
+#: app/templates/www/contact.html:21
 msgid ""
 "Questions about deployment, Enterprise plan, discount for schools, or a "
 "bug report? We get back to you within one working day."
@@ -6355,38 +6392,38 @@ msgstr ""
 "Fragen zum Einsatz, Enterprise-Plan, Rabatt für Schulen oder eine "
 "Fehlermeldung? Wir antworten binnen eines Werktages."
 
-#: app/templates/www/contact.html:34
+#: app/templates/www/contact.html:36
 msgid "Reply within 1 working day"
 msgstr "Antwort binnen 1 Arbeitstag"
 
-#: app/templates/www/contact.html:45
+#: app/templates/www/contact.html:47
 msgid "15-minute demo"
 msgstr "15-Minuten-Demo"
 
-#: app/templates/www/contact.html:46
+#: app/templates/www/contact.html:48
 msgid ""
 "Online walkthrough over Google Meet — real system, your questions, no "
 "slides."
 msgstr "Online-Demo per Google Meet — echtes System, Ihre Fragen, keine Folien."
 
-#: app/templates/www/contact.html:47
+#: app/templates/www/contact.html:49
 msgid "Write \"demo\" in the message"
 msgstr "Schreiben Sie „Demo“ in die Nachricht"
 
-#: app/templates/www/contact.html:58
+#: app/templates/www/contact.html:60
 msgid "Security disclosures"
 msgstr "Meldung von Sicherheitslücken"
 
-#: app/templates/www/contact.html:60
+#: app/templates/www/contact.html:62
 msgid "GPG key on request. We reply within 1 working day."
 msgstr "GPG-Schlüssel auf Anfrage. Antwort binnen 1 Arbeitstag."
 
-#: app/templates/www/contact.html:66 app/templates/www/index.html:317
-#: app/templates/www/pricing.html:81
+#: app/templates/www/contact.html:68 app/templates/www/index.html:328
+#: app/templates/www/pricing.html:83
 msgid "Czech support"
 msgstr "Tschechischer Support"
 
-#: app/templates/www/contact.html:67
+#: app/templates/www/contact.html:69
 msgid ""
 "We reply in Czech or English. Servers in the EU. Invoicing under Czech "
 "rules."
@@ -6394,11 +6431,11 @@ msgstr ""
 "Wir antworten auf Tschechisch, Englisch oder Deutsch. Server in der EU. "
 "Rechnungslegung nach tschechischem Recht."
 
-#: app/templates/www/contact.html:80
+#: app/templates/www/contact.html:82
 msgid "Message sent"
 msgstr "Nachricht gesendet"
 
-#: app/templates/www/contact.html:81
+#: app/templates/www/contact.html:83
 msgid ""
 "Thanks — we will reply within 1 working day. For anything urgent, email "
 "us directly at team@assoluto.eu."
@@ -6406,11 +6443,11 @@ msgstr ""
 "Vielen Dank — wir melden uns binnen 1 Arbeitstag. Bei dringenden Anliegen"
 " schreiben Sie direkt an team@assoluto.eu."
 
-#: app/templates/www/contact.html:119
+#: app/templates/www/contact.html:121
 msgid "Your message"
 msgstr "Ihre Nachricht *"
 
-#: app/templates/www/contact.html:121
+#: app/templates/www/contact.html:123
 msgid ""
 "Describe briefly — Enterprise plan? Questions about self-hosting? A demo?"
 " What kind of shop are you running?"
@@ -6418,11 +6455,11 @@ msgstr ""
 "Kurz beschreiben — Enterprise-Plan? Fragen zum Self-Hosting? Eine Demo? "
 "Welche Werkstatt betreiben Sie?"
 
-#: app/templates/www/contact.html:126
+#: app/templates/www/contact.html:128
 msgid "Send"
 msgstr "Senden"
 
-#: app/templates/www/contact.html:130
+#: app/templates/www/contact.html:132
 msgid ""
 "By sending, you agree to the processing of your data for the purpose of "
 "replying (one-off, no newsletter)."
@@ -6430,7 +6467,7 @@ msgstr ""
 "Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Daten zum Zweck der "
 "Antwort zu (einmalig, kein Newsletter)."
 
-#: app/templates/www/cookies.html:3 app/templates/www/www_base.html:106
+#: app/templates/www/cookies.html:3 app/templates/www/www_base.html:99
 msgid "Cookies"
 msgstr "Cookies"
 
@@ -6577,7 +6614,7 @@ msgid "Questions about this cookies policy? Write to"
 msgstr "Fragen zu dieser Cookie-Richtlinie? Schreiben Sie an"
 
 #: app/templates/www/dpa.html:27 app/templates/www/dpa.html:54
-#: app/templates/www/privacy.html:33 app/templates/www/security.html:101
+#: app/templates/www/privacy.html:33 app/templates/www/security.html:103
 msgid "Data Processing Agreement"
 msgstr "Auftragsverarbeitungsvertrag"
 
@@ -7287,13 +7324,13 @@ msgstr ""
 msgid "Access control and sign-in"
 msgstr "Zugriffskontrolle und Anmeldung"
 
-#: app/templates/www/dpa.html:286 app/templates/www/security.html:70
+#: app/templates/www/dpa.html:286 app/templates/www/security.html:72
 msgid "Passwords are stored only as Argon2id hashes — never in readable form."
 msgstr ""
 "Passwörter werden nur als Argon2id-Hashes gespeichert — nie in lesbarer "
 "Form."
 
-#: app/templates/www/dpa.html:287 app/templates/www/security.html:71
+#: app/templates/www/dpa.html:287 app/templates/www/security.html:73
 msgid ""
 "Sign-in, signup, password reset and the contact form are rate-limited "
 "against brute force."
@@ -7301,17 +7338,17 @@ msgstr ""
 "Anmeldung, Registrierung, Passwort-Zurücksetzung und das Kontaktformular "
 "sind gegen Brute-Force-Angriffe begrenzt."
 
-#: app/templates/www/dpa.html:288 app/templates/www/security.html:72
+#: app/templates/www/dpa.html:288 app/templates/www/security.html:74
 msgid "Password-reset and invitation links work only once."
 msgstr ""
 "Links zum Zurücksetzen des Passworts und Einladungslinks funktionieren "
 "nur einmal."
 
-#: app/templates/www/dpa.html:289 app/templates/www/security.html:73
+#: app/templates/www/dpa.html:289 app/templates/www/security.html:75
 msgid "Changing a password signs out every existing session."
 msgstr "Eine Passwortänderung meldet alle bestehenden Sitzungen ab."
 
-#: app/templates/www/dpa.html:290 app/templates/www/security.html:74
+#: app/templates/www/dpa.html:290 app/templates/www/security.html:76
 msgid ""
 "Session cookies are HttpOnly and SameSite=Lax, and sent only over HTTPS "
 "in production."
@@ -7319,7 +7356,7 @@ msgstr ""
 "Sitzungs-Cookies sind HttpOnly und SameSite=Lax und werden im "
 "Produktivbetrieb nur über HTTPS gesendet."
 
-#: app/templates/www/dpa.html:291 app/templates/www/security.html:75
+#: app/templates/www/dpa.html:291 app/templates/www/security.html:77
 msgid "Every form is protected against cross-site request forgery (CSRF)."
 msgstr "Jedes Formular ist gegen Cross-Site Request Forgery (CSRF) geschützt."
 
@@ -7338,7 +7375,7 @@ msgstr ""
 msgid "Transmission and hosting"
 msgstr "Übertragung und Hosting"
 
-#: app/templates/www/dpa.html:297 app/templates/www/security.html:80
+#: app/templates/www/dpa.html:297 app/templates/www/security.html:82
 msgid ""
 "All traffic is encrypted with HTTPS (HSTS enabled); pages are served with"
 " a strict Content-Security-Policy."
@@ -7346,7 +7383,7 @@ msgstr ""
 "Der gesamte Datenverkehr ist per HTTPS verschlüsselt (HSTS aktiviert); "
 "Seiten werden mit einer strengen Content-Security-Policy ausgeliefert."
 
-#: app/templates/www/dpa.html:298 app/templates/www/security.html:79
+#: app/templates/www/dpa.html:298 app/templates/www/security.html:81
 msgid ""
 "The application, the database and uploaded files are hosted by Hetzner "
 "Online GmbH in Germany (EU) — a server for the application and database, "
@@ -7445,7 +7482,7 @@ msgstr ""
 "Export und Löschung in Selbstbedienung für jeden Benutzer; ZIP-Export des"
 " gesamten Portals für Administratoren (Abschnitt 10)."
 
-#: app/templates/www/dpa.html:316 app/templates/www/security.html:94
+#: app/templates/www/dpa.html:316 app/templates/www/security.html:96
 msgid "The source code is open (AGPL-3.0), so anyone can check how it works."
 msgstr ""
 "Der Quellcode ist offen (AGPL-3.0), sodass jeder prüfen kann, wie er "
@@ -7467,16 +7504,16 @@ msgstr ""
 
 #: app/templates/www/dpa.html:324 app/templates/www/imprint.html:51
 #: app/templates/www/privacy.html:3 app/templates/www/privacy.html:9
-#: app/templates/www/security.html:99 app/templates/www/terms.html:127
+#: app/templates/www/security.html:101 app/templates/www/terms.html:127
 msgid "Privacy Policy"
 msgstr "Datenschutzerklärung"
 
-#: app/templates/www/features.html:3 app/templates/www/features.html:11
-#: app/templates/www/www_base.html:71
+#: app/templates/www/features.html:5 app/templates/www/features.html:13
+#: app/templates/www/www_base.html:70
 msgid "Features"
 msgstr "Funktionen"
 
-#: app/templates/www/features.html:4
+#: app/templates/www/features.html:6
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it: orders and quotes, drawings and "
@@ -7486,11 +7523,11 @@ msgstr ""
 "nicht an ihrer Stelle: Aufträge und Angebote, Zeichnungen und CAD, "
 "Kundenmaterial, Produktkatalog."
 
-#: app/templates/www/features.html:13
+#: app/templates/www/features.html:15
 msgid "Everything Assoluto can do"
 msgstr "Was Assoluto alles kann"
 
-#: app/templates/www/features.html:16
+#: app/templates/www/features.html:18
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it — built around drawings, quotes, "
@@ -7500,11 +7537,11 @@ msgstr ""
 "nicht an ihrer Stelle — gebaut rund um Zeichnungen, Angebote, "
 "Fertigungsstatus und das Material, das Ihre Kunden bei Ihnen lagern."
 
-#: app/templates/www/features.html:27 app/templates/www/index.html:190
+#: app/templates/www/features.html:29 app/templates/www/index.html:192
 msgid "Orders with a clear workflow"
 msgstr "Aufträge mit übersichtlichem Workflow"
 
-#: app/templates/www/features.html:28
+#: app/templates/www/features.html:30
 msgid ""
 "An eight-step process from request to delivery. Every transition is "
 "audited — who, when, why. Never guess where an order stands again."
@@ -7513,82 +7550,78 @@ msgstr ""
 "Übergang wird auditiert — wer, wann, warum. Nie wieder raten, wo ein "
 "Auftrag steht."
 
-#: app/templates/www/features.html:30
+#: app/templates/www/features.html:32
 msgid "Client enters items (free text or from the catalog)"
 msgstr "Kunde gibt Positionen ein (Freitext oder aus dem Katalog)"
 
-#: app/templates/www/features.html:31
+#: app/templates/www/features.html:33
 msgid "You quote the price and the promised delivery date"
 msgstr "Sie nennen den Preis und den zugesagten Liefertermin"
 
-#: app/templates/www/features.html:32
+#: app/templates/www/features.html:34
 msgid "Client confirms the quote or replies in a comment"
 msgstr "Der Kunde bestätigt das Angebot oder antwortet mit einem Kommentar"
 
-#: app/templates/www/features.html:33
+#: app/templates/www/features.html:35
 msgid "Comments inline, with team-only internal notes"
 msgstr "Kommentare direkt am Auftrag, interne Notizen nur für das Team"
 
-#: app/templates/www/features.html:34
+#: app/templates/www/features.html:36
 msgid "Email on status changes — each user picks which notifications they want"
 msgstr ""
 "E-Mail bei Statusänderungen — jeder Benutzer wählt, welche "
 "Benachrichtigungen er erhält"
 
-#: app/templates/www/features.html:47
-msgid "DRAFT"
-msgstr "ENTWURF"
-
-#: app/templates/www/features.html:48
+#: app/templates/www/features.html:50
 msgid "SUBMITTED"
 msgstr "GESENDET"
 
-#: app/templates/www/features.html:53
+#: app/templates/www/features.html:55
 msgid "DELIVERED"
 msgstr "GELIEFERT"
 
-#: app/templates/www/features.html:54
+#: app/templates/www/features.html:56
 msgid "CLOSED"
 msgstr "ABGESCHLOSSEN"
 
-#: app/templates/www/features.html:66 app/templates/www/index.html:144
+#: app/templates/www/features.html:68 app/templates/www/index.html:146
 msgid "Item"
 msgstr "Position"
 
-#: app/templates/www/features.html:67 app/templates/www/index.html:144
+#: app/templates/www/features.html:69 app/templates/www/index.html:146
 msgid "In"
 msgstr "Eingang"
 
-#: app/templates/www/features.html:68 app/templates/www/index.html:144
+#: app/templates/www/features.html:70 app/templates/www/index.html:146
 msgid "Out"
 msgstr "Ausgang"
 
-#: app/templates/www/features.html:69 app/templates/www/index.html:144
+#: app/templates/www/features.html:71 app/templates/www/index.html:146
 msgid "Balance"
 msgstr "Bestand"
 
-#: app/templates/www/features.html:73 app/templates/www/index.html:148
+#: app/templates/www/features.html:75 app/templates/www/index.html:150
 msgid "Steel sheet 2 mm"
 msgstr "Stahlblech 2 mm"
 
-#: app/templates/www/features.html:79 app/templates/www/index.html:154
+#: app/templates/www/features.html:81 app/templates/www/index.html:156
 msgid "Fixture F-04"
 msgstr "Vorrichtung F-04"
 
-#: app/templates/www/features.html:82 app/templates/www/features.html:88
-#: app/templates/www/index.html:157
+#: app/templates/www/features.html:84 app/templates/www/features.html:90
+#: app/templates/www/index.html:159
 msgid "pc"
 msgstr "Stk."
 
-#: app/templates/www/features.html:85
+#: app/templates/www/features.html:87
 msgid "Drill bit Ø 8.2"
 msgstr "Bohrer Ø 8,2"
 
-#: app/templates/www/features.html:98
+#: app/templates/www/features.html:100
 msgid "Customer material on your stock"
 msgstr "Kundenmaterial in Ihrem Lager"
 
-#: app/templates/www/features.html:99
+#: app/templates/www/features.html:101
 msgid ""
 "Clients keep material, tools, or semi-finished products at your place? "
 "Receipts, issues, consumption — all transparent. Balance is recalculated "
@@ -7598,7 +7631,7 @@ msgstr ""
 "Eingang, Ausgang, Verbrauch — alles transparent. Der Bestand wird "
 "automatisch nachgerechnet, der Kunde sieht seinen eigenen."
 
-#: app/templates/www/features.html:100
+#: app/templates/www/features.html:102
 msgid ""
 "Every movement has a date, a quantity, a note and optionally the order it"
 " belongs to. No more \"did we use 12 or 14?\" debates."
@@ -7607,11 +7640,11 @@ msgstr ""
 "zugehörigen Auftrag. Schluss mit Diskussionen à la „Waren es 12 oder "
 "14?“."
 
-#: app/templates/www/features.html:130
+#: app/templates/www/features.html:132
 msgid "Drawings and CAD in the right place"
 msgstr "Zeichnungen und CAD an der richtigen Stelle"
 
-#: app/templates/www/features.html:131
+#: app/templates/www/features.html:133
 msgid ""
 "PDF, PNG, JPG, DWG, DXF, STEP, STL — anything the shop floor needs. "
 "Direct upload to S3 (up to 50 MB / file). Thumbnails for PDFs and images."
@@ -7620,7 +7653,7 @@ msgstr ""
 "Direkter Upload nach S3 (bis 50 MB pro Datei). Vorschauen für PDFs und "
 "Bilder."
 
-#: app/templates/www/features.html:132
+#: app/templates/www/features.html:134
 msgid ""
 "Attachments go to the whole order, or to a specific line item. Clients "
 "see only their own files."
@@ -7628,11 +7661,11 @@ msgstr ""
 "Anhänge können zum gesamten Auftrag oder zu einer einzelnen Position "
 "gehören. Kunden sehen nur ihre eigenen Dateien."
 
-#: app/templates/www/features.html:142 app/templates/www/index.html:211
+#: app/templates/www/features.html:144 app/templates/www/index.html:213
 msgid "Product catalog that knows your clients"
 msgstr "Katalog, der Ihre Kunden kennt"
 
-#: app/templates/www/features.html:143
+#: app/templates/www/features.html:145
 msgid ""
 "A shared catalog for everyone, plus per-client customisation. One client "
 "sees their own negotiated prices; another only the items you actually "
@@ -7642,7 +7675,7 @@ msgstr ""
 "Kunde sieht seine eigenen verhandelten Preise, ein anderer nur das, was "
 "Sie tatsächlich für ihn fertigen."
 
-#: app/templates/www/features.html:144
+#: app/templates/www/features.html:146
 msgid ""
 "Autocomplete in the order form — client types, they pick, price and unit "
 "fill in automatically."
@@ -7650,35 +7683,35 @@ msgstr ""
 "Autovervollständigung im Auftragsformular — der Kunde tippt, wählt aus, "
 "Preis und Einheit werden automatisch ergänzt."
 
-#: app/templates/www/features.html:150
+#: app/templates/www/features.html:152
 msgid "Search: konz…"
 msgstr "Suche: kons…"
 
-#: app/templates/www/features.html:155
+#: app/templates/www/features.html:157
 msgid "Bracket 80×40"
 msgstr "Konsole 80×40"
 
-#: app/templates/www/features.html:156 app/templates/www/features.html:163
+#: app/templates/www/features.html:158 app/templates/www/features.html:165
 msgid "pcs"
 msgstr "Stk."
 
-#: app/templates/www/features.html:162
+#: app/templates/www/features.html:164
 msgid "Bracket 120×60"
 msgstr "Konsole 120×60"
 
-#: app/templates/www/features.html:169
+#: app/templates/www/features.html:171
 msgid "Console — custom"
 msgstr "Konsole — nach Maß"
 
-#: app/templates/www/features.html:170
+#: app/templates/www/features.html:172
 msgid "per drawing · quoted on request"
 msgstr "nach Zeichnung · Angebot auf Anfrage"
 
-#: app/templates/www/features.html:185 app/templates/www/index.html:225
+#: app/templates/www/features.html:187 app/templates/www/index.html:227
 msgid "Every client sees only their own"
 msgstr "Jeder Kunde sieht nur seine eigenen Daten"
 
-#: app/templates/www/features.html:186 app/templates/www/index.html:226
+#: app/templates/www/features.html:188 app/templates/www/index.html:228
 msgid ""
 "Data is separated by the database itself, not just by the application: a "
 "client can never open another client's orders. Data stays in the EU."
@@ -7687,23 +7720,23 @@ msgstr ""
 "Anwendung: Ein Kunde kann nie die Aufträge eines anderen Kunden öffnen. "
 "Die Daten bleiben in der EU."
 
-#: app/templates/www/features.html:188 app/templates/www/security.html:31
+#: app/templates/www/features.html:190 app/templates/www/security.html:33
 msgid "How we protect your data"
 msgstr "Wie wir Ihre Daten schützen"
 
-#: app/templates/www/features.html:198
+#: app/templates/www/features.html:200
 msgid "run your own copy"
 msgstr "eigene Kopie betreiben"
 
-#: app/templates/www/features.html:204
+#: app/templates/www/features.html:206
 msgid "ready on localhost:8000"
 msgstr "läuft auf localhost:8000"
 
-#: app/templates/www/features.html:211
+#: app/templates/www/features.html:213
 msgid "Open source, auditable, yours"
 msgstr "Open Source, auditierbar, Ihre"
 
-#: app/templates/www/features.html:212
+#: app/templates/www/features.html:214
 msgid ""
 "Full source on GitHub, AGPL-3.0. Host it on your own server, audit the "
 "security, fork it if you need to."
@@ -7711,7 +7744,7 @@ msgstr ""
 "Vollständiger Quellcode auf GitHub, AGPL-3.0. Auf eigenem Server hosten, "
 "Sicherheit auditieren, bei Bedarf forken."
 
-#: app/templates/www/features.html:213
+#: app/templates/www/features.html:215
 msgid ""
 "Or let us host it for you — identical code; we take care of backups and "
 "updates."
@@ -7719,15 +7752,15 @@ msgstr ""
 "Oder lassen Sie es von uns hosten — identischer Code; wir kümmern uns um "
 "Backups und Updates."
 
-#: app/templates/www/features.html:215 app/templates/www/self_hosted.html:22
+#: app/templates/www/features.html:217 app/templates/www/self_hosted.html:24
 msgid "Repository on GitHub"
 msgstr "Repository auf GitHub"
 
-#: app/templates/www/features.html:224
+#: app/templates/www/features.html:226
 msgid "See it in your own data"
 msgstr "Mit eigenen Daten ausprobieren"
 
-#: app/templates/www/features.html:225
+#: app/templates/www/features.html:227
 msgid "Sign up, invite one client, run one order through. 30 minutes, no card."
 msgstr ""
 "Registrieren, einen Kunden einladen, einen Auftrag durchspielen. 30 "
@@ -7776,11 +7809,11 @@ msgstr "Nutzungsbedingungen"
 msgid "Cookies Policy"
 msgstr "Cookie-Richtlinie"
 
-#: app/templates/www/index.html:3
+#: app/templates/www/index.html:5
 msgid "The customer portal for make-to-order manufacturers"
 msgstr "Das Kundenportal für Auftragsfertiger"
 
-#: app/templates/www/index.html:7 app/templates/www/www_base.html:10
+#: app/templates/www/index.html:9 app/templates/www/www_base.html:10
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it. Clients upload drawings, confirm "
@@ -7790,12 +7823,12 @@ msgstr ""
 "nicht an ihrer Stelle. Kunden laden Zeichnungen hoch, bestätigen Angebote"
 " und verfolgen den Fertigungsstatus selbst."
 
-#: app/templates/www/index.html:7 app/templates/www/pricing.html:4
+#: app/templates/www/index.html:9 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "no card."
 msgstr "keine Karte."
 
-#: app/templates/www/index.html:7 app/templates/www/www_base.html:10
+#: app/templates/www/index.html:9 app/templates/www/www_base.html:10
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it. Clients upload drawings, confirm "
@@ -7806,19 +7839,19 @@ msgstr ""
 " und verfolgen den Fertigungsstatus selbst. 30 Tage kostenlos, keine "
 "Karte."
 
-#: app/templates/www/index.html:27
+#: app/templates/www/index.html:29
 msgid "Open source · Data in the EU · AGPL-3.0"
 msgstr "Open Source · Daten in der EU · AGPL-3.0"
 
-#: app/templates/www/index.html:31
+#: app/templates/www/index.html:33
 msgid "The customer portal for make-to-order manufacturers."
 msgstr "Das Kundenportal für Auftragsfertiger."
 
-#: app/templates/www/index.html:32
+#: app/templates/www/index.html:34
 msgid "Next to your accounting software, not instead of it."
 msgstr "Neben Ihrer Buchhaltungssoftware, nicht an ihrer Stelle."
 
-#: app/templates/www/index.html:36
+#: app/templates/www/index.html:38
 msgid ""
 "Your clients upload drawings, confirm quotes and follow production status"
 " on their own — and see the material they keep at your shop. You stop "
@@ -7828,31 +7861,31 @@ msgstr ""
 " Fertigungsstatus selbst — und sehen das Material, das sie bei Ihnen "
 "lagern. Sie müssen nicht mehr ständig ans Telefon."
 
-#: app/templates/www/index.html:42 app/templates/www/index.html:407
+#: app/templates/www/index.html:44 app/templates/www/index.html:418
 msgid "Try free for 30 days"
 msgstr "30 Tage kostenlos testen"
 
-#: app/templates/www/index.html:51 app/templates/www/pricing.html:27
+#: app/templates/www/index.html:53 app/templates/www/pricing.html:29
 msgid "Try the live demo — no sign-up"
 msgstr "Live-Demo ausprobieren — ohne Registrierung"
 
-#: app/templates/www/index.html:58
+#: app/templates/www/index.html:60
 msgid "Request a 15-min demo"
 msgstr "15-Minuten-Demo anfragen"
 
-#: app/templates/www/index.html:63
+#: app/templates/www/index.html:65
 msgid "No credit card · Cancel anytime · Up and running in 30 minutes"
 msgstr "Keine Kreditkarte · Jederzeit kündbar · In 30 Minuten einsatzbereit"
 
-#: app/templates/www/index.html:82
+#: app/templates/www/index.html:84
 msgid "The situation today"
 msgstr "Die heutige Situation"
 
-#: app/templates/www/index.html:84
+#: app/templates/www/index.html:86
 msgid "You run a workshop, not an email client."
 msgstr "Sie führen eine Werkstatt, kein E-Mail-Postfach."
 
-#: app/templates/www/index.html:87
+#: app/templates/www/index.html:89
 msgid ""
 "Five calls before lunch asking \"where's my order?\" — and three "
 "different drawing versions in Outlook. It adds up fast."
@@ -7861,11 +7894,11 @@ msgstr ""
 "drei verschiedene Zeichnungsversionen in Outlook. Das summiert sich "
 "schnell."
 
-#: app/templates/www/index.html:97
+#: app/templates/www/index.html:99
 msgid "Phones that won't stop"
 msgstr "Telefone, die nicht still stehen"
 
-#: app/templates/www/index.html:99
+#: app/templates/www/index.html:101
 msgid ""
 "\"Every day twenty people call me asking where their order is. Then I "
 "have to walk to the shop floor and ask the foreman.\""
@@ -7873,11 +7906,11 @@ msgstr ""
 "„Jeden Tag rufen mich zwanzig Leute an und fragen, wo ihr Auftrag ist. "
 "Dann muss ich in die Werkstatt und den Meister fragen.”"
 
-#: app/templates/www/index.html:107
+#: app/templates/www/index.html:109
 msgid "Outlook as a drawing vault"
 msgstr "Outlook als Zeichnungsarchiv"
 
-#: app/templates/www/index.html:109
+#: app/templates/www/index.html:111
 msgid ""
 "\"I keep searching Outlook for which version of the drawing the client "
 "sent last week. And sometimes we make parts from the wrong revision.\""
@@ -7886,11 +7919,11 @@ msgstr ""
 "letzte Woche geschickt hat. Manchmal fertigen wir Teile nach der falschen"
 " Revision.”"
 
-#: app/templates/www/index.html:117
+#: app/templates/www/index.html:119
 msgid "Excel only Jana updates"
 msgstr "Excel, das nur Jana aktualisiert"
 
-#: app/templates/www/index.html:119
+#: app/templates/www/index.html:121
 msgid ""
 "\"We have a spreadsheet, but only Jana keeps it current. When she's sick,"
 " nobody knows anything.\""
@@ -7898,11 +7931,11 @@ msgstr ""
 "„Wir haben eine Tabelle, aber nur Jana hält sie aktuell. Wenn sie krank "
 "ist, weiß keiner etwas.”"
 
-#: app/templates/www/index.html:130 app/templates/www/pricing.html:75
+#: app/templates/www/index.html:132 app/templates/www/pricing.html:77
 msgid "Customer-owned material"
 msgstr "Kundenmaterial"
 
-#: app/templates/www/index.html:132
+#: app/templates/www/index.html:134
 msgid ""
 "Your client's sheet metal, blanks and fixtures — on record, not in "
 "someone's head"
@@ -7910,7 +7943,7 @@ msgstr ""
 "Blech, Rohlinge und Vorrichtungen Ihrer Kunden — erfasst, nicht nur im "
 "Kopf eines Mitarbeiters"
 
-#: app/templates/www/index.html:135
+#: app/templates/www/index.html:137
 msgid ""
 "Many workshops machine, cut or paint material the client supplied. "
 "Assoluto records every receipt, issue and consumption per client and "
@@ -7922,19 +7955,19 @@ msgstr ""
 "Verbrauch pro Kunde und hält den Bestand aktuell. Der Kunde sieht seinen "
 "eigenen Bestand im Portal — nur lesend."
 
-#: app/templates/www/index.html:138
+#: app/templates/www/index.html:140
 msgid "How material tracking works"
 msgstr "So funktioniert die Materialverfolgung"
 
-#: app/templates/www/index.html:168
+#: app/templates/www/index.html:170
 msgid "Everything that matters"
 msgstr "Alles, worauf es ankommt"
 
-#: app/templates/www/index.html:170
+#: app/templates/www/index.html:172
 msgid "Built specifically for manufacturing SMEs"
 msgstr "Speziell für produzierende KMU gebaut"
 
-#: app/templates/www/index.html:173
+#: app/templates/www/index.html:175
 msgid ""
 "Not a generic CRM. Not an oversized ERP. A portal built around drawings, "
 "quotes and production status."
@@ -7942,7 +7975,7 @@ msgstr ""
 "Kein generisches CRM. Kein überdimensioniertes ERP. Ein Portal rund um "
 "Zeichnungen, Angebote und Fertigungsstatus."
 
-#: app/templates/www/index.html:191
+#: app/templates/www/index.html:193
 msgid ""
 "Clear steps from request to delivery. Every status change is recorded — "
 "who, when and with what note. No more guessing."
@@ -7951,11 +7984,11 @@ msgstr ""
 "wird protokolliert — wer, wann und mit welcher Notiz. Kein Rätselraten "
 "mehr."
 
-#: app/templates/www/index.html:197
+#: app/templates/www/index.html:199
 msgid "Drawings and CAD attached to orders"
 msgstr "Zeichnungen und CAD am Auftrag"
 
-#: app/templates/www/index.html:198
+#: app/templates/www/index.html:200
 msgid ""
 "PDF, PNG, DWG, DXF, STEP. Direct upload, previews for PDFs and images. "
 "Every drawing attached to its order."
@@ -7963,11 +7996,11 @@ msgstr ""
 "PDF, PNG, DWG, DXF, STEP. Direkter Upload, Vorschau für PDFs und Bilder. "
 "Jede Zeichnung hängt an ihrem Auftrag."
 
-#: app/templates/www/index.html:204
+#: app/templates/www/index.html:206
 msgid "Status tracking in real time"
 msgstr "Statusverfolgung in Echtzeit"
 
-#: app/templates/www/index.html:205
+#: app/templates/www/index.html:207
 msgid ""
 "The client sees on their own: DRAFT · SUBMITTED · QUOTED · CONFIRMED · IN"
 " PRODUCTION · READY · DELIVERED · CLOSED. Most \"where's my order?\" "
@@ -7977,7 +8010,7 @@ msgstr ""
 "PRODUKTION · FERTIG · GELIEFERT · ABGESCHLOSSEN. Die meisten „Wo bleibt "
 "mein Auftrag?“-Anrufe erledigen sich von selbst."
 
-#: app/templates/www/index.html:212
+#: app/templates/www/index.html:214
 msgid ""
 "A shared catalog plus items and prices per client. In the order form the "
 "client types, picks, and price and unit fill in."
@@ -7986,11 +8019,11 @@ msgstr ""
 "Auftragsformular tippt der Kunde, wählt aus, und Preis und Einheit werden"
 " ausgefüllt."
 
-#: app/templates/www/index.html:218
+#: app/templates/www/index.html:220
 msgid "Email notifications that make sense"
 msgstr "E-Mail-Benachrichtigungen, die Sinn ergeben"
 
-#: app/templates/www/index.html:219
+#: app/templates/www/index.html:221
 msgid ""
 "Client comments, status changes, new drawings. Each user sets what they "
 "want to be notified about. No more inbox overload."
@@ -7999,23 +8032,23 @@ msgstr ""
 "stellt selbst ein, worüber er informiert werden möchte. Schluss mit "
 "überlaufenem Postfach."
 
-#: app/templates/www/index.html:233
+#: app/templates/www/index.html:235
 msgid "See all features"
 msgstr "Alle Funktionen"
 
-#: app/templates/www/index.html:244
+#: app/templates/www/index.html:246
 msgid "How it works"
 msgstr "So funktioniert es"
 
-#: app/templates/www/index.html:246
+#: app/templates/www/index.html:248
 msgid "Three steps, thirty minutes. No \"implementation project\"."
 msgstr "Drei Schritte, dreißig Minuten. Kein „Implementierungsprojekt“."
 
-#: app/templates/www/index.html:254
+#: app/templates/www/index.html:256
 msgid "Sign up, choose a subdomain"
 msgstr "Registrieren, Subdomain wählen"
 
-#: app/templates/www/index.html:257
+#: app/templates/www/index.html:259
 msgid ""
 "Email, password, company name. You'll get your own address — e.g. "
 "yourfirm.assoluto.eu — in 30 seconds."
@@ -8023,11 +8056,11 @@ msgstr ""
 "E-Mail, Passwort, Firmenname. In 30 Sekunden haben Sie Ihre eigene "
 "Adresse — z. B. ihrefirma.assoluto.eu."
 
-#: app/templates/www/index.html:263
+#: app/templates/www/index.html:265
 msgid "Invite your first clients"
 msgstr "Ihre ersten Kunden einladen"
 
-#: app/templates/www/index.html:266
+#: app/templates/www/index.html:268
 msgid ""
 "Click, enter their email, the invite goes out. They see only their own "
 "orders and drawings. Nothing else."
@@ -8035,11 +8068,11 @@ msgstr ""
 "Klick, E-Mail-Adresse eingeben, Einladung geht raus. Der Kunde sieht nur "
 "seine eigenen Aufträge und Zeichnungen. Nichts anderes."
 
-#: app/templates/www/index.html:272
+#: app/templates/www/index.html:274
 msgid "Orders run on their own"
 msgstr "Aufträge laufen von selbst"
 
-#: app/templates/www/index.html:275
+#: app/templates/www/index.html:277
 msgid ""
 "Client uploads a drawing, you quote, they confirm. The shop floor updates"
 " the status and the client sees it — fewer calls and emails asking where "
@@ -8049,15 +8082,15 @@ msgstr ""
 "bestätigt. Die Fertigung aktualisiert den Status und der Kunde sieht ihn "
 "— weniger Anrufe und E-Mails mit der Frage, wie weit alles ist."
 
-#: app/templates/www/index.html:286
+#: app/templates/www/index.html:288
 msgid "Why Assoluto"
 msgstr "Warum Assoluto"
 
-#: app/templates/www/index.html:288
+#: app/templates/www/index.html:290
 msgid "Halfway between Excel and a 600K CZK ERP"
 msgstr "Auf halbem Weg zwischen Excel und einem ERP für 600 Tsd. CZK"
 
-#: app/templates/www/index.html:291
+#: app/templates/www/index.html:293
 msgid ""
 "You outgrew the spreadsheet. You don't want a year-long ERP "
 "implementation. Here's what's in between."
@@ -8065,100 +8098,100 @@ msgstr ""
 "Sie sind aus der Tabelle herausgewachsen. Sie wollen keine einjährige "
 "ERP-Einführung. Das ist der Weg dazwischen."
 
-#: app/templates/www/index.html:300
+#: app/templates/www/index.html:302 app/templates/www/index.html:312
 msgid "Excel / email"
 msgstr "Excel / E-Mail"
 
-#: app/templates/www/index.html:302
+#: app/templates/www/index.html:304 app/templates/www/index.html:320
 msgid "Big ERP"
 msgstr "Großes ERP"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "Setup"
 msgstr "Einrichtung"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "0 CZK, 10 years of habits"
 msgstr "0 CZK, 10 Jahre Gewohnheit"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "30 minutes, zero training"
 msgstr "30 Minuten, keine Schulung"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "3–9 months, 200–800K CZK"
 msgstr "3–9 Monate, 200–800 Tsd. CZK"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "Monthly cost"
 msgstr "Monatliche Kosten"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "The cost of your patience"
 msgstr "Der Preis Ihrer Geduld"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "1 490 – 2 990 CZK"
 msgstr "1 490 – 2 990 CZK"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "5 – 25K CZK / user"
 msgstr "5 – 25 Tsd. CZK / Benutzer"
 
-#: app/templates/www/index.html:316
+#: app/templates/www/index.html:327
 msgid "Client sees order status"
 msgstr "Kunde sieht Auftragsstatus"
 
-#: app/templates/www/index.html:316
+#: app/templates/www/index.html:327
 msgid "often only via a separate B2B module"
 msgstr "oft nur über ein separates B2B-Modul"
 
-#: app/templates/www/index.html:317
+#: app/templates/www/index.html:328
 msgid "billable by the hour"
 msgstr "stundenweise abgerechnet"
 
-#: app/templates/www/index.html:318
+#: app/templates/www/index.html:329
 msgid "Audit trail"
 msgstr "Audit-Trail"
 
-#: app/templates/www/index.html:319 app/templates/www/pricing.html:80
+#: app/templates/www/index.html:330 app/templates/www/pricing.html:82
 msgid "Data in the EU"
 msgstr "Daten in der EU"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "your laptop"
 msgstr "Ihr Laptop"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "Hetzner DE"
 msgstr "Hetzner DE"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "depends on the vendor"
 msgstr "abhängig vom Anbieter"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "Can be cancelled"
 msgstr "Kann gekündigt werden"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "at any time"
 msgstr "jederzeit"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "12–36 month contracts"
 msgstr "Verträge über 12–36 Monate"
 
-#: app/templates/www/index.html:331 app/templates/www/pricing.html:3
-#: app/templates/www/pricing.html:13 app/templates/www/www_base.html:74
+#: app/templates/www/index.html:342 app/templates/www/pricing.html:5
+#: app/templates/www/pricing.html:15 app/templates/www/www_base.html:70
 msgid "Pricing"
 msgstr "Preise"
 
-#: app/templates/www/index.html:333
+#: app/templates/www/index.html:344
 msgid "An honest price list. No sales call required."
 msgstr "Eine ehrliche Preisliste. Kein Verkaufsgespräch nötig."
 
-#: app/templates/www/index.html:347 app/templates/www/pricing.html:20
+#: app/templates/www/index.html:358 app/templates/www/pricing.html:22
 msgid ""
 "We are not VAT-registered, so the listed price is the final price — no "
 "VAT is added."
@@ -8166,33 +8199,33 @@ msgstr ""
 "Wir sind nicht umsatzsteuerpflichtig, der angegebene Preis ist daher der "
 "Endpreis — es wird keine USt. berechnet."
 
-#: app/templates/www/index.html:351
+#: app/templates/www/index.html:362
 msgid "Need more?"
 msgstr "Brauchen Sie mehr?"
 
-#: app/templates/www/index.html:352
+#: app/templates/www/index.html:363
 msgid "Enterprise plan and full price list →"
 msgstr "Enterprise-Plan und vollständige Preisliste →"
 
-#: app/templates/www/index.html:372
+#: app/templates/www/index.html:383
 msgid "Frequently asked questions"
 msgstr "Häufige Fragen"
 
-#: app/templates/www/index.html:374
+#: app/templates/www/index.html:385
 msgid "Things people actually want to know"
 msgstr "Worauf Leute wirklich antworten wollen"
 
-#: app/templates/www/index.html:400
+#: app/templates/www/index.html:411
 msgid "Ready to stop picking up the phone?"
 msgstr "Bereit, das Telefon ruhen zu lassen?"
 
-#: app/templates/www/index.html:403
+#: app/templates/www/index.html:414
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 "Keine Karte. Kein „kurzes Gespräch mit dem Vertrieb“. Einfach "
 "registrieren und ausprobieren."
 
-#: app/templates/www/index.html:403
+#: app/templates/www/index.html:414
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
@@ -8200,25 +8233,25 @@ msgstr ""
 "30 Tage kostenlos. Keine Karte. Kein „kurzes Gespräch mit dem Vertrieb“. "
 "Einfach registrieren und ausprobieren."
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:422
 msgid "Or write to us"
 msgstr "Oder schreiben Sie uns"
 
-#: app/templates/www/index.html:415
+#: app/templates/www/index.html:426
 msgid "Up and running in 30 minutes · Data in the EU (Hetzner DE) · Czech support"
 msgstr ""
 "In 30 Minuten einsatzbereit · Daten in der EU (Hetzner DE) · "
 "Tschechischer Support"
 
-#: app/templates/www/index.html:425 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr "keine Kreditkarte erforderlich"
 
-#: app/templates/www/index.html:427 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr "30 Tage kostenlos testen, keine Kreditkarte erforderlich"
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -8226,7 +8259,7 @@ msgstr ""
 "Das Kundenportal für Auftragsfertiger — Aufträge, Zeichnungen, "
 "Fertigungsstatus, Kundenmaterial."
 
-#: app/templates/www/pricing.html:4
+#: app/templates/www/pricing.html:6
 msgid ""
 "Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited "
 "client contacts and orders, free self-hosted Community edition."
@@ -8235,7 +8268,7 @@ msgstr ""
 "viele Kundenkontakte und Aufträge, kostenlose selbst gehostete Community-"
 "Edition."
 
-#: app/templates/www/pricing.html:4
+#: app/templates/www/pricing.html:6
 msgid ""
 "Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited "
 "client contacts and orders, free self-hosted Community edition. 30 days "
@@ -8245,11 +8278,11 @@ msgstr ""
 "viele Kundenkontakte und Aufträge, kostenlose selbst gehostete Community-"
 "Edition. 30 Tage kostenlos, keine Karte."
 
-#: app/templates/www/pricing.html:15
+#: app/templates/www/pricing.html:17
 msgid "An honest price list"
 msgstr "Eine ehrliche Preisliste"
 
-#: app/templates/www/pricing.html:19
+#: app/templates/www/pricing.html:21
 msgid ""
 "You pay for the people in your office — your clients and their orders are"
 " never metered."
@@ -8257,11 +8290,11 @@ msgstr ""
 "Sie zahlen für die Personen in Ihrem Büro — Ihre Kunden und deren "
 "Aufträge werden nie gezählt."
 
-#: app/templates/www/pricing.html:51
+#: app/templates/www/pricing.html:53
 msgid "Annual billing: 2 months free"
 msgstr "Jährliche Abrechnung: 2 Monate gratis"
 
-#: app/templates/www/pricing.html:52
+#: app/templates/www/pricing.html:54
 msgid ""
 "Pay for 10 months, use 12: Starter 14 900 CZK / 590 € a year, Pro 29 900 "
 "CZK / 1 190 € a year. Annual plans are invoiced and paid by bank transfer"
@@ -8271,15 +8304,15 @@ msgstr ""
 " Pro 29 900 CZK / 1 190 € pro Jahr. Jahrespläne werden in Rechnung "
 "gestellt und per Überweisung bezahlt — schreiben Sie an team@assoluto.eu."
 
-#: app/templates/www/pricing.html:64
+#: app/templates/www/pricing.html:66
 msgid "What's included in every plan"
 msgstr "In jedem Plan enthalten"
 
-#: app/templates/www/pricing.html:72
+#: app/templates/www/pricing.html:74
 msgid "Orders and quotes"
 msgstr "Aufträge und Angebote"
 
-#: app/templates/www/pricing.html:72
+#: app/templates/www/pricing.html:74
 msgid ""
 "the full status pipeline, comments and internal notes, email "
 "notifications."
@@ -8287,79 +8320,79 @@ msgstr ""
 "der vollständige Status-Workflow, Kommentare und interne Notizen, E-Mail-"
 "Benachrichtigungen."
 
-#: app/templates/www/pricing.html:73
+#: app/templates/www/pricing.html:75
 msgid "Drawings and attachments"
 msgstr "Zeichnungen und Anhänge"
 
-#: app/templates/www/pricing.html:73
+#: app/templates/www/pricing.html:75
 msgid "PDF, DWG, DXF, STEP, STL and images up to 50 MB per file."
 msgstr "PDF, DWG, DXF, STEP, STL und Bilder bis 50 MB pro Datei."
 
-#: app/templates/www/pricing.html:74
+#: app/templates/www/pricing.html:76
 msgid "Promised delivery date"
 msgstr "Zugesagter Liefertermin"
 
-#: app/templates/www/pricing.html:74
+#: app/templates/www/pricing.html:76
 msgid "per order, with an on-time delivery report."
 msgstr "pro Auftrag, mit Bericht zur Liefertreue."
 
-#: app/templates/www/pricing.html:75
+#: app/templates/www/pricing.html:77
 msgid "receipts, issues and balance per client."
 msgstr "Eingänge, Ausgaben und Bestand pro Kunde."
 
-#: app/templates/www/pricing.html:76
+#: app/templates/www/pricing.html:78
 msgid "shared items plus items and prices per client."
 msgstr "gemeinsame Artikel plus Artikel und Preise pro Kunde."
 
-#: app/templates/www/pricing.html:77
+#: app/templates/www/pricing.html:79
 msgid "CSV and PDF export"
 msgstr "CSV- und PDF-Export"
 
-#: app/templates/www/pricing.html:77
+#: app/templates/www/pricing.html:79
 msgid "your data is yours. Leave any time."
 msgstr "Ihre Daten gehören Ihnen. Sie können jederzeit gehen."
 
-#: app/templates/www/pricing.html:79
+#: app/templates/www/pricing.html:81
 msgid "Export of orders to Pohoda (XML)"
 msgstr "Export von Aufträgen nach Pohoda (XML)"
 
-#: app/templates/www/pricing.html:79
+#: app/templates/www/pricing.html:81
 msgid "hand finished orders over to your accounting."
 msgstr "übergeben Sie abgeschlossene Aufträge an Ihre Buchhaltung."
 
-#: app/templates/www/pricing.html:80
+#: app/templates/www/pricing.html:82
 msgid "Hetzner, Germany. Daily database backups."
 msgstr "Hetzner, Deutschland. Tägliche Datenbank-Backups."
 
-#: app/templates/www/pricing.html:81
+#: app/templates/www/pricing.html:83
 msgid "real people, not a chatbot. Reply within 1 working day."
 msgstr "echte Menschen, kein Chatbot. Antwort binnen 1 Arbeitstag."
 
-#: app/templates/www/pricing.html:82
+#: app/templates/www/pricing.html:84
 msgid "GDPR-ready"
 msgstr "DSGVO-konform"
 
-#: app/templates/www/pricing.html:82
+#: app/templates/www/pricing.html:84
 msgid "subprocessor list, DPA on request."
 msgstr "Liste der Auftragsverarbeiter, AVV auf Anfrage."
 
-#: app/templates/www/pricing.html:86
+#: app/templates/www/pricing.html:88
 msgid "Uptime monitoring"
 msgstr "Verfügbarkeits-Monitoring"
 
-#: app/templates/www/pricing.html:86
+#: app/templates/www/pricing.html:88
 msgid "public status page"
 msgstr "öffentliche Statusseite"
 
-#: app/templates/www/pricing.html:94
+#: app/templates/www/pricing.html:96
 msgid "Pricing FAQ"
 msgstr "Häufige Fragen zu den Preisen"
 
-#: app/templates/www/pricing.html:106
+#: app/templates/www/pricing.html:108
 msgid "What counts as a staff user?"
 msgstr "Was zählt als Team-Benutzer?"
 
-#: app/templates/www/pricing.html:106
+#: app/templates/www/pricing.html:108
 msgid ""
 "Anyone in your own company who logs in to manage orders — office, "
 "foreman, owner. Your clients' contacts are not staff users and are "
@@ -8369,23 +8402,23 @@ msgstr ""
 "zu verwalten — Büro, Meister, Inhaber. Die Kontakte Ihrer Kunden sind "
 "keine Team-Benutzer und in jedem Plan unbegrenzt."
 
-#: app/templates/www/pricing.html:108 app/templates/www/pricing.html:110
+#: app/templates/www/pricing.html:110 app/templates/www/pricing.html:112
 msgid "Is a card required for the trial?"
 msgstr "Brauche ich für die Testphase eine Karte?"
 
-#: app/templates/www/pricing.html:108
+#: app/templates/www/pricing.html:110
 msgid "No. Sign up with just an email. Early access is free until"
 msgstr ""
 "Nein. Registrieren Sie sich einfach mit Ihrer E-Mail-Adresse. Der Early "
 "Access ist kostenlos bis"
 
-#: app/templates/www/pricing.html:108
+#: app/templates/www/pricing.html:110
 msgid "To continue after that, write to us — or let it lapse, nothing is charged."
 msgstr ""
 "Wenn Sie danach weitermachen möchten, schreiben Sie uns — oder lassen Sie"
 " ihn einfach auslaufen, es wird nichts berechnet."
 
-#: app/templates/www/pricing.html:110
+#: app/templates/www/pricing.html:112
 msgid ""
 "No. Sign up with just an email. When the 30 days are over, pick a plan to"
 " continue — or let the trial lapse, nothing is charged."
@@ -8394,11 +8427,11 @@ msgstr ""
 "wählen Sie einen Plan, um weiterzumachen — oder lassen die Testphase "
 "auslaufen, es wird nichts berechnet."
 
-#: app/templates/www/pricing.html:112
+#: app/templates/www/pricing.html:114
 msgid "What do I need to enter at first paid checkout?"
 msgstr "Was muss ich beim ersten kostenpflichtigen Checkout angeben?"
 
-#: app/templates/www/pricing.html:112
+#: app/templates/www/pricing.html:114
 msgid ""
 "Billing name, IČO (8 digits) and billing address. We need these to issue "
 "your invoice. We are not VAT-registered, so no VAT is charged and you "
@@ -8409,11 +8442,11 @@ msgstr ""
 "registriert, daher wird keine USt berechnet und Sie erhalten eine "
 "gewöhnliche Rechnung. Sie geben die Daten einmal ein — wir speichern sie."
 
-#: app/templates/www/pricing.html:114 app/templates/www/pricing.html:116
+#: app/templates/www/pricing.html:116 app/templates/www/pricing.html:118
 msgid "How does billing actually work?"
 msgstr "Wie funktioniert die Abrechnung?"
 
-#: app/templates/www/pricing.html:114
+#: app/templates/www/pricing.html:116
 msgid ""
 "Monthly plan: card via Stripe; the invoice is available to download in "
 "your account. Annual plan: invoiced and paid by bank transfer, 2 months "
@@ -8423,7 +8456,7 @@ msgstr ""
 "Download bereit. Jahresplan: auf Rechnung, Zahlung per Überweisung, 2 "
 "Monate gratis."
 
-#: app/templates/www/pricing.html:116
+#: app/templates/www/pricing.html:118
 msgid ""
 "Online card payment is being set up. Until then we invoice by bank "
 "transfer — monthly or annually (annual = 2 months free). Write to "
@@ -8434,11 +8467,11 @@ msgstr ""
 "Monate gratis). Schreiben Sie vor Ende Ihrer Testphase an "
 "team@assoluto.eu, und wir senden Ihnen die Rechnung."
 
-#: app/templates/www/pricing.html:118
+#: app/templates/www/pricing.html:120
 msgid "Can I change plans later?"
 msgstr "Kann ich später den Plan ändern?"
 
-#: app/templates/www/pricing.html:118
+#: app/templates/www/pricing.html:120
 msgid ""
 "Yes. Write to team@assoluto.eu and we will switch your plan within 1 "
 "working day."
@@ -8446,11 +8479,11 @@ msgstr ""
 "Ja. Schreiben Sie an team@assoluto.eu, und wir stellen Ihren Plan binnen "
 "1 Arbeitstag um."
 
-#: app/templates/www/pricing.html:119
+#: app/templates/www/pricing.html:121
 msgid "What happens when I cancel?"
 msgstr "Was passiert bei Kündigung?"
 
-#: app/templates/www/pricing.html:119
+#: app/templates/www/pricing.html:121
 msgid ""
 "You keep full access until the end of the current billing period, then "
 "have 3 days to export your data (CSV + attachments as ZIP). After that, "
@@ -8464,11 +8497,11 @@ msgstr ""
 "unter team@assoluto.eu. Für sofortige Löschung schreiben Sie uns — DSGVO "
 "Art. 17 bearbeiten wir binnen 48 Stunden."
 
-#: app/templates/www/pricing.html:120
+#: app/templates/www/pricing.html:122
 msgid "Can I get a refund?"
 msgstr "Bekomme ich eine Rückerstattung?"
 
-#: app/templates/www/pricing.html:120
+#: app/templates/www/pricing.html:122
 msgid ""
 "Monthly plans are not refunded mid-period — when you cancel, you keep "
 "full access until the end of the period you already paid for. Annual "
@@ -8480,11 +8513,11 @@ msgstr ""
 " Auf Anfrage vereinbarte Jahresrechnungen erstatten wir anteilig für "
 "ungenutzte volle Monate, nach Absprache über team@assoluto.eu."
 
-#: app/templates/www/pricing.html:121
+#: app/templates/www/pricing.html:123
 msgid "Does the self-hosted Community version cost anything?"
 msgstr "Kostet die Self-Hosted-Community-Version etwas?"
 
-#: app/templates/www/pricing.html:121
+#: app/templates/www/pricing.html:123
 msgid ""
 "No. It's AGPL-3.0 open source. You pay only for your own VPS and S3. No "
 "restrictions on users or features — only you need to run updates "
@@ -8494,11 +8527,11 @@ msgstr ""
 "Keine Beschränkungen bei Benutzern oder Funktionen — nur Updates müssen "
 "Sie selbst einspielen."
 
-#: app/templates/www/pricing.html:122
+#: app/templates/www/pricing.html:124
 msgid "Do you have a discount for schools / associations / non-profits?"
 msgstr "Gibt es einen Rabatt für Schulen / Vereine / Non-Profits?"
 
-#: app/templates/www/pricing.html:122
+#: app/templates/www/pricing.html:124
 msgid ""
 "Yes. Write to us at team@assoluto.eu with a description of the use — half"
 " price is typical, free access for small organisations."
@@ -8956,7 +8989,7 @@ msgstr ""
 "Mandanten-Administratoren bekannt gegeben. Versionsnummer und "
 "Geltungsdatum am Seitenanfang kennzeichnen die aktuelle Version."
 
-#: app/templates/www/security.html:4
+#: app/templates/www/security.html:6
 msgid ""
 "How Assoluto protects your data: tenant isolation in the database, "
 "Argon2id passwords, CSRF protection, hosting at Hetzner in Germany, daily"
@@ -8966,7 +8999,7 @@ msgstr ""
 "Argon2id-Passwörter, CSRF-Schutz, Hosting bei Hetzner in Deutschland, "
 "tägliche Backups, Datenexport und Löschung."
 
-#: app/templates/www/security.html:34
+#: app/templates/www/security.html:36
 msgid ""
 "What the service does today, in plain words. We list what is in place, "
 "not plans."
@@ -8974,11 +9007,11 @@ msgstr ""
 "Was der Dienst heute leistet, in einfachen Worten. Wir nennen, was "
 "umgesetzt ist, keine Pläne."
 
-#: app/templates/www/security.html:52
+#: app/templates/www/security.html:54
 msgid "Every supplier and every client sees only their own"
 msgstr "Jeder Lieferant und jeder Kunde sieht nur seine eigenen Daten"
 
-#: app/templates/www/security.html:53
+#: app/templates/www/security.html:55
 msgid ""
 "Each supplier's portal is a separate tenant. PostgreSQL Row-Level "
 "Security filters every query by tenant inside the database, and the "
@@ -8992,7 +9025,7 @@ msgstr ""
 "Richtlinien nicht abschalten kann — so kann selbst ein Fehler in der "
 "Anwendung keine Aufträge eines anderen Lieferanten liefern."
 
-#: app/templates/www/security.html:54
+#: app/templates/www/security.html:56
 msgid ""
 "Within a portal, each client contact sees only the orders, drawings and "
 "material of their own company."
@@ -9000,19 +9033,19 @@ msgstr ""
 "Innerhalb eines Portals sieht jeder Kundenkontakt nur die Aufträge, "
 "Zeichnungen und das Material seines eigenen Unternehmens."
 
-#: app/templates/www/security.html:63
+#: app/templates/www/security.html:65
 msgid "every SELECT/UPDATE/DELETE auto-filtered"
 msgstr "jedes SELECT/UPDATE/DELETE automatisch gefiltert"
 
-#: app/templates/www/security.html:69
+#: app/templates/www/security.html:71
 msgid "Accounts and sign-in"
 msgstr "Konten und Anmeldung"
 
-#: app/templates/www/security.html:78
+#: app/templates/www/security.html:80
 msgid "Hosting and backups"
 msgstr "Hosting und Backups"
 
-#: app/templates/www/security.html:81
+#: app/templates/www/security.html:83
 msgid ""
 "The database is backed up daily and encrypted; copies are kept 14 days on"
 " the server and 180 days in a second Hetzner location. Uploaded files are"
@@ -9022,7 +9055,7 @@ msgstr ""
 "Tage auf dem Server und 180 Tage an einem zweiten Hetzner-Standort "
 "aufbewahrt. Hochgeladene Dateien werden ebenfalls dorthin kopiert."
 
-#: app/templates/www/security.html:82
+#: app/templates/www/security.html:84
 msgid ""
 "Emails are delivered through Brevo (France, EU). Card payments, when "
 "enabled, are processed by Stripe — we never see card numbers."
@@ -9031,17 +9064,17 @@ msgstr ""
 "werden, sobald aktiviert, von Stripe abgewickelt — wir sehen nie "
 "Kartennummern."
 
-#: app/templates/www/security.html:85
+#: app/templates/www/security.html:87
 msgid "Who can see your data"
 msgstr "Wer Ihre Daten sehen kann"
 
-#: app/templates/www/security.html:86
+#: app/templates/www/security.html:88
 msgid "You decide who in your company and which of your clients gets an account."
 msgstr ""
 "Sie entscheiden, wer in Ihrem Unternehmen und welcher Ihrer Kunden ein "
 "Konto erhält."
 
-#: app/templates/www/security.html:87
+#: app/templates/www/security.html:89
 msgid ""
 "Our own operator account cannot browse your portal. Support access is "
 "granted to a specific portal only when needed, and the grant is recorded "
@@ -9051,17 +9084,17 @@ msgstr ""
 "Zugang wird nur bei Bedarf für ein bestimmtes Portal gewährt, und die "
 "Freigabe wird im Audit-Log dieses Portals protokolliert."
 
-#: app/templates/www/security.html:88
+#: app/templates/www/security.html:90
 msgid "Administrative actions inside your portal are recorded in an audit trail."
 msgstr ""
 "Administrative Aktionen in Ihrem Portal werden in einem Audit-Trail "
 "protokolliert."
 
-#: app/templates/www/security.html:91
+#: app/templates/www/security.html:93
 msgid "Your data stays yours"
 msgstr "Ihre Daten bleiben Ihre"
 
-#: app/templates/www/security.html:92
+#: app/templates/www/security.html:94
 msgid ""
 "Administrators can export all portal data at any time — orders and "
 "customers as CSV, attachments as ZIP."
@@ -9069,7 +9102,7 @@ msgstr ""
 "Administratoren können jederzeit alle Portaldaten exportieren — Aufträge "
 "und Kunden als CSV, Anhänge als ZIP."
 
-#: app/templates/www/security.html:93
+#: app/templates/www/security.html:95
 msgid ""
 "Every user can download their personal data and delete their own account "
 "from their profile (GDPR Art. 15, 17 and 20)."
@@ -9077,34 +9110,34 @@ msgstr ""
 "Jeder Benutzer kann seine personenbezogenen Daten herunterladen und sein "
 "eigenes Konto im Profil löschen (Art. 15, 17 und 20 DSGVO)."
 
-#: app/templates/www/security.html:98
+#: app/templates/www/security.html:100
 msgid "The full list of subprocessors and retention periods is in the"
 msgstr ""
 "Die vollständige Liste der Auftragsverarbeiter und Aufbewahrungsfristen "
 "finden Sie in der"
 
-#: app/templates/www/security.html:100
+#: app/templates/www/security.html:102
 msgid "Our processing of your clients' data is governed by the"
 msgstr "Die Verarbeitung der Daten Ihrer Kunden durch uns regelt der"
 
-#: app/templates/www/security.html:105
+#: app/templates/www/security.html:107
 msgid "Found a vulnerability?"
 msgstr "Eine Sicherheitslücke gefunden?"
 
-#: app/templates/www/security.html:107
+#: app/templates/www/security.html:109
 msgid "Please write to"
 msgstr "Bitte schreiben Sie an"
 
-#: app/templates/www/security.html:109
+#: app/templates/www/security.html:111
 msgid "— we reply within 1 working day. Machine-readable contact:"
 msgstr "— wir antworten binnen 1 Arbeitstag. Maschinenlesbarer Kontakt:"
 
-#: app/templates/www/self_hosted.html:3 app/templates/www/self_hosted.html:11
-#: app/templates/www/www_base.html:77
+#: app/templates/www/self_hosted.html:5 app/templates/www/self_hosted.html:13
+#: app/templates/www/www_base.html:71
 msgid "Self-hosted"
 msgstr "Self-Hosted"
 
-#: app/templates/www/self_hosted.html:4
+#: app/templates/www/self_hosted.html:6
 msgid ""
 "Run Assoluto on your own server. AGPL-3.0. Docker Compose. Free, no user "
 "limits, your data stays with you."
@@ -9112,11 +9145,11 @@ msgstr ""
 "Betreiben Sie Assoluto auf eigenem Server. AGPL-3.0. Docker Compose. "
 "Kostenlos, ohne Benutzerlimits, Ihre Daten bleiben bei Ihnen."
 
-#: app/templates/www/self_hosted.html:13
+#: app/templates/www/self_hosted.html:15
 msgid "Your server. Your data. Your rules."
 msgstr "Ihr Server. Ihre Daten. Ihre Regeln."
 
-#: app/templates/www/self_hosted.html:16
+#: app/templates/www/self_hosted.html:18
 msgid ""
 "Full source code under AGPL-3.0. Host Assoluto on your own VPS — free, no"
 " limits, with Docker Compose."
@@ -9124,71 +9157,71 @@ msgstr ""
 "Vollständiger Quellcode unter AGPL-3.0. Betreiben Sie Assoluto auf "
 "eigenem VPS — kostenlos, unbegrenzt, mit Docker Compose."
 
-#: app/templates/www/self_hosted.html:26
+#: app/templates/www/self_hosted.html:28
 msgid "Need help? Write to us"
 msgstr "Brauchen Sie Hilfe? Schreiben Sie uns"
 
-#: app/templates/www/self_hosted.html:34
+#: app/templates/www/self_hosted.html:36
 msgid "Requirements"
 msgstr "Anforderungen"
 
-#: app/templates/www/self_hosted.html:38
+#: app/templates/www/self_hosted.html:40
 msgid "Linux server with Docker 24+ (2 vCPU, 2 GB RAM to start)"
 msgstr "Linux-Server mit Docker 24+ (2 vCPU, 2 GB RAM zum Start)"
 
-#: app/templates/www/self_hosted.html:42
+#: app/templates/www/self_hosted.html:44
 msgid "PostgreSQL 16 (runs inside the Compose stack)"
 msgstr "PostgreSQL 16 (läuft im Compose-Stack)"
 
-#: app/templates/www/self_hosted.html:46
+#: app/templates/www/self_hosted.html:48
 msgid "S3-compatible storage (MinIO, Backblaze B2, Cloudflare R2, AWS S3)"
 msgstr "S3-kompatibler Speicher (MinIO, Backblaze B2, Cloudflare R2, AWS S3)"
 
-#: app/templates/www/self_hosted.html:50
+#: app/templates/www/self_hosted.html:52
 msgid "SMTP relay for outgoing emails"
 msgstr "SMTP-Relay für ausgehende E-Mails"
 
-#: app/templates/www/self_hosted.html:54
+#: app/templates/www/self_hosted.html:56
 msgid "Public hostname + TLS (Caddy or nginx recommended)"
 msgstr "Öffentlicher Hostname + TLS (empfohlen Caddy oder nginx)"
 
-#: app/templates/www/self_hosted.html:61
+#: app/templates/www/self_hosted.html:63
 msgid "Local demo in 60 seconds"
 msgstr "Lokale Demo in 60 Sekunden"
 
-#: app/templates/www/self_hosted.html:62
+#: app/templates/www/self_hosted.html:64
 msgid "clone, boot, done"
 msgstr "klonen, starten, fertig"
 
-#: app/templates/www/self_hosted.html:68
+#: app/templates/www/self_hosted.html:70
 msgid "in another terminal — seed demo data"
 msgstr "in einem zweiten Terminal — Demodaten einspielen"
 
-#: app/templates/www/self_hosted.html:71
+#: app/templates/www/self_hosted.html:73
 msgid "open http://4mex.localhost:8000 — the demo portal"
 msgstr "öffnen Sie http://4mex.localhost:8000 — das Demo-Portal"
 
-#: app/templates/www/self_hosted.html:72
+#: app/templates/www/self_hosted.html:74
 msgid "staff"
 msgstr "Team des Lieferanten"
 
-#: app/templates/www/self_hosted.html:73
+#: app/templates/www/self_hosted.html:75
 msgid "client contact"
 msgstr "Kundenkontakt"
 
-#: app/templates/www/self_hosted.html:78
+#: app/templates/www/self_hosted.html:80
 msgid "Production deployment"
 msgstr "Produktiv-Einsatz"
 
-#: app/templates/www/self_hosted.html:80
+#: app/templates/www/self_hosted.html:82
 msgid "The repo ships"
 msgstr "Das Repository enthält"
 
-#: app/templates/www/self_hosted.html:80
+#: app/templates/www/self_hosted.html:82
 msgid ", an overlay on top of the base"
 msgstr ", ein Overlay über der Basis"
 
-#: app/templates/www/self_hosted.html:81
+#: app/templates/www/self_hosted.html:83
 msgid ""
 "It puts Caddy in front with automatic HTTPS. The bundled Caddyfile "
 "obtains a wildcard certificate through the Porkbun DNS API — swap the DNS"
@@ -9203,27 +9236,27 @@ msgstr ""
 "Einstellungen (Datenbank-Passwörter, SMTP, S3, Domain) in eine env-Datei "
 "ein und führen Sie aus:"
 
-#: app/templates/www/self_hosted.html:86
+#: app/templates/www/self_hosted.html:88
 msgid "Step-by-step guides:"
 msgstr "Schritt-für-Schritt-Anleitungen:"
 
-#: app/templates/www/self_hosted.html:88
+#: app/templates/www/self_hosted.html:90
 msgid "env var list in"
 msgstr "Liste der Umgebungsvariablen in"
 
-#: app/templates/www/self_hosted.html:95
+#: app/templates/www/self_hosted.html:97
 msgid "Single-tenant vs. multi-tenant"
 msgstr "Single-Tenant vs. Multi-Tenant"
 
-#: app/templates/www/self_hosted.html:97
+#: app/templates/www/self_hosted.html:99
 msgid "By default the self-hosted install runs as"
 msgstr "Standardmäßig läuft die Self-Hosted-Installation als"
 
-#: app/templates/www/self_hosted.html:98
+#: app/templates/www/self_hosted.html:100
 msgid "single-tenant"
 msgstr "Single-Tenant"
 
-#: app/templates/www/self_hosted.html:98
+#: app/templates/www/self_hosted.html:100
 msgid ""
 "— one supplier, many client contacts. For running multiple independent "
 "suppliers on the same instance, set"
@@ -9231,7 +9264,7 @@ msgstr ""
 "— ein Lieferant, viele Kundenkontakte. Für mehrere unabhängige "
 "Lieferanten auf einer Instanz setzen Sie"
 
-#: app/templates/www/self_hosted.html:100
+#: app/templates/www/self_hosted.html:102
 msgid ""
 "— this enables the opt-in SaaS layer with cross-tenant identity, signup, "
 "and platform admin."
@@ -9239,33 +9272,33 @@ msgstr ""
 "— damit aktivieren Sie die optionale SaaS-Schicht mit Identität über "
 "Mandanten hinweg, Registrierung und Platform-Admin."
 
-#: app/templates/www/self_hosted.html:106
+#: app/templates/www/self_hosted.html:108
 msgid "Self-hoster support"
 msgstr "Support für Self-Hoster"
 
-#: app/templates/www/self_hosted.html:108
+#: app/templates/www/self_hosted.html:110
 msgid "Open an issue or a discussion:"
 msgstr "Eröffnen Sie ein Issue oder eine Diskussion:"
 
-#: app/templates/www/self_hosted.html:109
+#: app/templates/www/self_hosted.html:111
 msgid "GitHub issues"
 msgstr "GitHub-Issues"
 
-#: app/templates/www/self_hosted.html:112
+#: app/templates/www/self_hosted.html:114
 msgid "For commercial support, a security audit, or custom development, use the"
 msgstr ""
 "Für kommerziellen Support, Sicherheits-Audit oder individuelle "
 "Entwicklung nutzen Sie das"
 
-#: app/templates/www/self_hosted.html:113
+#: app/templates/www/self_hosted.html:115
 msgid "contact form"
 msgstr "Kontaktformular"
 
-#: app/templates/www/self_hosted.html:119
+#: app/templates/www/self_hosted.html:121
 msgid "A word on AGPL-3.0"
 msgstr "Ein paar Worte zu AGPL-3.0"
 
-#: app/templates/www/self_hosted.html:121
+#: app/templates/www/self_hosted.html:123
 msgid ""
 "Assoluto is released under AGPL-3.0. Practically: you may run it free of "
 "charge, modify it, and host it — even commercially. If you offer a "
@@ -9949,19 +9982,19 @@ msgstr ""
 "Eine Mitteilung gilt am Tag nach dem Versand als zugestellt, sofern der "
 "Absender keinen automatischen Unzustellbarkeits-Report erhält."
 
-#: app/templates/www/www_base.html:94
+#: app/templates/www/www_base.html:87
 msgid "Try free"
 msgstr "Kostenlos testen"
 
-#: app/templates/www/www_base.html:100
+#: app/templates/www/www_base.html:93
 msgid "Terms"
 msgstr "Bedingungen"
 
-#: app/templates/www/www_base.html:102
+#: app/templates/www/www_base.html:95
 msgid "Privacy"
 msgstr "Datenschutz"
 
-#: app/templates/www/www_base.html:104
+#: app/templates/www/www_base.html:97
 msgid "Processing agreement"
 msgstr "Auftragsverarbeitung"
 

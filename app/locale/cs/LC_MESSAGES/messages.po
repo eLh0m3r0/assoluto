@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-12 15:00+0100\n"
+"POT-Creation-Date: 2026-12-12 17:55+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: cs\n"
@@ -24,56 +24,56 @@ msgstr "Všechny stavy"
 
 #: app/i18n_messages.py:35 app/templates/_audit_labels.html:78
 #: app/templates/orders/_status_badge.html:14
-#: app/templates/orders/detail.html:747
+#: app/templates/orders/detail.html:761 app/templates/www/features.html:49
 msgid "Draft"
 msgstr "Koncept"
 
 #: app/i18n_messages.py:36 app/services/pdf_service.py:383
 #: app/templates/_audit_labels.html:79
 #: app/templates/orders/_status_badge.html:15
-#: app/templates/orders/detail.html:748
+#: app/templates/orders/detail.html:762
 msgid "Submitted"
 msgstr "Odesláno"
 
 #: app/i18n_messages.py:37 app/templates/_audit_labels.html:80
 #: app/templates/orders/_status_badge.html:16
-#: app/templates/orders/detail.html:749
+#: app/templates/orders/detail.html:763
 msgid "Quoted"
 msgstr "Naceněno"
 
 #: app/i18n_messages.py:38 app/templates/_audit_labels.html:81
 #: app/templates/orders/_status_badge.html:17
-#: app/templates/orders/detail.html:750
+#: app/templates/orders/detail.html:764
 msgid "Confirmed"
 msgstr "Potvrzeno"
 
 #: app/i18n_messages.py:39 app/templates/_audit_labels.html:82
 #: app/templates/orders/_status_badge.html:18
-#: app/templates/orders/detail.html:751
+#: app/templates/orders/detail.html:765
 msgid "In production"
 msgstr "Ve výrobě"
 
 #: app/i18n_messages.py:40 app/templates/_audit_labels.html:83
 #: app/templates/orders/_status_badge.html:19
-#: app/templates/orders/detail.html:752
+#: app/templates/orders/detail.html:766
 msgid "Ready"
 msgstr "Připraveno"
 
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:84
 #: app/templates/orders/_status_badge.html:20
-#: app/templates/orders/detail.html:753
+#: app/templates/orders/detail.html:767
 msgid "Delivered"
 msgstr "Dodáno"
 
 #: app/i18n_messages.py:42 app/templates/_audit_labels.html:85
 #: app/templates/orders/_status_badge.html:21
-#: app/templates/orders/detail.html:754
+#: app/templates/orders/detail.html:768
 msgid "Closed"
 msgstr "Uzavřeno"
 
 #: app/i18n_messages.py:43 app/templates/_audit_labels.html:86
 #: app/templates/orders/_status_badge.html:22
-#: app/templates/orders/detail.html:755
+#: app/templates/orders/detail.html:769
 msgid "Cancelled"
 msgstr "Zrušeno"
 
@@ -113,7 +113,7 @@ msgstr "Uzavřít zakázku"
 msgid "Cancel order"
 msgstr "Zrušit zakázku"
 
-#: app/i18n_messages.py:60
+#: app/i18n_messages.py:60 app/templates/_palette.html:31
 msgid "Close"
 msgstr "Uzavřít"
 
@@ -144,7 +144,8 @@ msgid "Customer"
 msgstr "Zákazník"
 
 #: app/i18n_messages.py:68 app/templates/_audit_labels.html:91
-#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:510
+#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:518
+#: app/templates/orders/detail.html:520
 msgid "Product"
 msgstr "Produkt"
 
@@ -594,7 +595,7 @@ msgstr ""
 #: app/email/templates/order_assigned.html:12
 #: app/email/templates/order_assigned.txt:5 app/routers/orders.py:476
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
-#: app/templates/orders/list.html:49 app/templates/orders/list.html:123
+#: app/templates/orders/list.html:56 app/templates/orders/list.html:152
 #: app/templates/platform/admin/dashboard.html:66
 #: app/templates/platform/admin/tenant_edit.html:59
 #: app/templates/platform/billing/dashboard.html:318
@@ -623,7 +624,7 @@ msgstr "Tato zakázka byla přiřazena vám."
 #: app/email/templates/order_comment.txt:8
 #: app/email/templates/order_created.txt:7
 #: app/email/templates/order_submitted.txt:5
-#: app/templates/orders/detail.html:571
+#: app/templates/orders/detail.html:585
 msgid "Open"
 msgstr "Otevřít"
 
@@ -712,9 +713,10 @@ msgid "New order %(order_number)s has been created for you"
 msgstr "Byla pro vás vytvořena zakázka %(order_number)s"
 
 #: app/email/templates/order_created.html:3
-#: app/templates/dashboard/index.html:272 app/templates/orders/form.html:3
-#: app/templates/orders/form.html:6 app/templates/orders/form.html:9
-#: app/templates/orders/list.html:28 app/templates/www/_hero_mock.html:53
+#: app/templates/dashboard/index.html:9 app/templates/dashboard/index.html:285
+#: app/templates/orders/form.html:3 app/templates/orders/form.html:6
+#: app/templates/orders/form.html:9 app/templates/orders/list.html:30
+#: app/templates/www/_hero_mock.html:53
 msgid "New order"
 msgstr "Nová zakázka"
 
@@ -1353,13 +1355,13 @@ msgstr[2] "Týdenní přehled od %(tenant_name)s: %(count)s rozpracovaných zak�
 
 #: app/email/templates/weekly_summary.html:16
 #: app/email/templates/weekly_summary.txt:4
-#: app/templates/customers/detail.html:78
+#: app/templates/customers/detail.html:80
 msgid "Promised"
 msgstr "Slíbeno"
 
 #: app/email/templates/weekly_summary.html:16
-#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:181
-#: app/templates/orders/list.html:216
+#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:207
+#: app/templates/orders/list.html:251
 msgid "Requested"
 msgstr "Požadováno"
 
@@ -1799,7 +1801,7 @@ msgid "The file is empty."
 msgstr "Soubor je prázdný."
 
 #: app/routers/attachments.py:137 app/routers/attachments.py:180
-#: app/templates/orders/detail.html:638
+#: app/templates/orders/detail.html:652
 #, python-brace-format
 msgid "The file is larger than {mb} MB."
 msgstr "Soubor je větší než {mb} MB."
@@ -1902,8 +1904,8 @@ msgstr "Potvrzeno bez slíbeného termínu"
 
 # --- dashboard + profile ---
 #: app/routers/dashboard.py:94 app/routers/orders.py:140
-#: app/templates/orders/detail.html:245 app/templates/orders/list.html:181
-#: app/templates/orders/list.html:211
+#: app/templates/orders/detail.html:245 app/templates/orders/list.html:207
+#: app/templates/orders/list.html:246
 msgid "Overdue"
 msgstr "Po termínu"
 
@@ -1991,7 +1993,7 @@ msgid "Currency"
 msgstr "Měna"
 
 #: app/routers/orders.py:483 app/services/pdf_service.py:429
-#: app/templates/orders/detail.html:445
+#: app/templates/orders/detail.html:454
 msgid "Items"
 msgstr "Položky"
 
@@ -2260,15 +2262,16 @@ msgstr "Jméno může mít nejvýše {n} znaků."
 msgid "Message may be at most {n} characters."
 msgstr "Zpráva může mít nejvýše {n} znaků."
 
-#: app/services/pdf_service.py:379 app/templates/orders/list.html:139
+#: app/services/pdf_service.py:379 app/templates/orders/list.html:163
+#: app/templates/orders/list.html:216
 #: app/templates/platform/admin/dashboard.html:65
 #: app/templates/platform/admin/funnel.html:64
 msgid "Created"
 msgstr "Vytvořeno"
 
 #: app/services/pdf_service.py:385 app/templates/_audit_labels.html:114
-#: app/templates/orders/detail.html:238 app/templates/orders/detail.html:341
-#: app/templates/orders/detail.html:412 app/templates/orders/edit.html:62
+#: app/templates/orders/detail.html:238 app/templates/orders/detail.html:350
+#: app/templates/orders/detail.html:421 app/templates/orders/edit.html:62
 msgid "Promised delivery"
 msgstr "Slíbený termín"
 
@@ -2287,7 +2290,7 @@ msgstr "Kód"
 #: app/services/pdf_service.py:442 app/templates/_audit_labels.html:120
 #: app/templates/assets/form.html:41 app/templates/assets/list.html:24
 #: app/templates/orders/edit.html:17 app/templates/orders/form.html:17
-#: app/templates/orders/list.html:119
+#: app/templates/orders/list.html:144
 #: app/templates/platform/admin/dashboard.html:64
 #: app/templates/platform/admin/tenants.html:21
 #: app/templates/products/form.html:38 app/templates/products/list.html:21
@@ -2298,14 +2301,16 @@ msgstr "Název"
 #: app/services/pdf_service.py:443 app/templates/_audit_labels.html:117
 #: app/templates/assets/detail.html:51 app/templates/assets/detail.html:102
 #: app/templates/orders/_item_row.html:60
-#: app/templates/orders/_item_row.html:65 app/templates/orders/detail.html:459
-#: app/templates/orders/detail.html:530 app/templates/orders/detail.html:531
+#: app/templates/orders/_item_row.html:65 app/templates/orders/detail.html:468
+#: app/templates/orders/detail.html:540 app/templates/orders/detail.html:541
+#: app/templates/orders/detail.html:542
 msgid "Quantity"
 msgstr "Množství"
 
 #: app/services/pdf_service.py:446 app/templates/orders/_item_row.html:72
-#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:460
-#: app/templates/orders/detail.html:539 app/templates/orders/detail.html:540
+#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:469
+#: app/templates/orders/detail.html:551 app/templates/orders/detail.html:552
+#: app/templates/orders/detail.html:553
 msgid "Price per unit"
 msgstr "Cena/j."
 
@@ -2333,8 +2338,8 @@ msgstr "Vygenerováno"
 msgid "This document is for informational purposes only."
 msgstr "Tento dokument má pouze informativní charakter."
 
-#: app/services/pdf_service.py:595 app/templates/admin/audit.html:198
-#: app/templates/orders/list.html:273
+#: app/services/pdf_service.py:595 app/templates/admin/audit.html:202
+#: app/templates/orders/list.html:308
 msgid "Page"
 msgstr "Strana"
 
@@ -2497,9 +2502,9 @@ msgstr "pozval/a uživatele"
 #: app/templates/_audit_labels.html:90 app/templates/_palette_results.html:55
 #: app/templates/admin/exports.html:55 app/templates/assets/detail.html:16
 #: app/templates/assets/form.html:17 app/templates/assets/list.html:26
-#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:674
+#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:688
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
-#: app/templates/orders/list.html:59 app/templates/orders/list.html:121
+#: app/templates/orders/list.html:66 app/templates/orders/list.html:150
 #: app/templates/products/form.html:55 app/templates/products/list.html:22
 #: app/templates/www/_hero_mock.html:73
 msgid "Client"
@@ -2514,8 +2519,8 @@ msgid "Settings"
 msgstr "Nastavení"
 
 #: app/templates/_audit_labels.html:95 app/templates/_audit_labels.html:96
-#: app/templates/www/contact.html:3 app/templates/www/contact.html:14
-#: app/templates/www/www_base.html:80
+#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
+#: app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -2532,7 +2537,7 @@ msgstr "Příloha"
 msgid "Subscription"
 msgstr "Předplatné"
 
-#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:673
+#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:687
 msgid "Supplier team"
 msgstr "Tým dodavatele"
 
@@ -2540,8 +2545,8 @@ msgstr "Tým dodavatele"
 msgid "Client contact"
 msgstr "Kontakt zákazníka"
 
-#: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:126
-#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:675
+#: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:129
+#: app/templates/dashboard/index.html:187 app/templates/orders/detail.html:689
 msgid "System"
 msgstr "Systém"
 
@@ -2549,7 +2554,7 @@ msgstr "Systém"
 msgid "Title"
 msgstr "Název"
 
-#: app/templates/_audit_labels.html:110 app/templates/customers/detail.html:95
+#: app/templates/_audit_labels.html:110 app/templates/customers/detail.html:97
 #: app/templates/customers/form.html:43
 msgid "Notes"
 msgstr "Poznámky"
@@ -2559,13 +2564,14 @@ msgid "Requested delivery"
 msgstr "Požadovaný termín"
 
 #: app/templates/_audit_labels.html:116 app/templates/assets/detail.html:34
-#: app/templates/assets/form.html:51 app/templates/orders/detail.html:458
+#: app/templates/assets/form.html:51 app/templates/orders/detail.html:467
 #: app/templates/products/detail.html:49 app/templates/products/form.html:43
 msgid "Description"
 msgstr "Popis"
 
 #: app/templates/_audit_labels.html:118 app/templates/assets/form.html:35
-#: app/templates/products/form.html:32 app/templates/products/list.html:24
+#: app/templates/orders/detail.html:544 app/templates/products/form.html:32
+#: app/templates/products/list.html:24
 msgid "Unit"
 msgstr "Jednotka"
 
@@ -2577,18 +2583,18 @@ msgstr "Cena/ks"
 #: app/templates/admin/user_edit.html:25 app/templates/admin/users.html:22
 #: app/templates/admin/users.html:103 app/templates/auth/login.html:25
 #: app/templates/auth/password_reset_request.html:18
-#: app/templates/customers/detail.html:250 app/templates/me/profile.html:26
+#: app/templates/customers/detail.html:251 app/templates/me/profile.html:26
 #: app/templates/me/team.html:49 app/templates/platform/check_email.html:34
 #: app/templates/platform/login.html:18
 #: app/templates/platform/password_reset_request.html:18
-#: app/templates/www/contact.html:32 app/templates/www/contact.html:112
+#: app/templates/www/contact.html:34 app/templates/www/contact.html:114
 msgid "Email"
 msgstr "E-mail"
 
 #: app/templates/_audit_labels.html:122 app/templates/admin/user_edit.html:40
 #: app/templates/admin/users.html:23 app/templates/admin/users.html:107
-#: app/templates/customers/detail.html:187
-#: app/templates/customers/detail.html:254
+#: app/templates/customers/detail.html:190
+#: app/templates/customers/detail.html:255
 msgid "Role"
 msgstr "Role"
 
@@ -2612,7 +2618,7 @@ msgid "Comment"
 msgstr "Komentář"
 
 #: app/templates/_audit_labels.html:129 app/templates/orders/detail.html:116
-#: app/templates/orders/detail.html:635
+#: app/templates/orders/detail.html:649
 msgid "File"
 msgstr "Soubor"
 
@@ -2672,6 +2678,126 @@ msgstr "Archivace zákazníků je ve veřejné ukázce vypnutá."
 #: app/templates/_demo_banner.html:26
 msgid "This action is turned off in the public demo."
 msgstr "Tato akce je ve veřejné ukázce vypnutá."
+
+#: app/templates/_nav_links.html:15 app/templates/admin/audit.html:31
+#: app/templates/admin/exports.html:7 app/templates/admin/profile.html:8
+#: app/templates/admin/sla.html:7 app/templates/admin/tenant_settings.html:7
+#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:7
+#: app/templates/assets/detail.html:8 app/templates/assets/form.html:6
+#: app/templates/customers/detail.html:8 app/templates/customers/form.html:9
+#: app/templates/customers/form.html:13 app/templates/dashboard/index.html:3
+#: app/templates/dashboard/index.html:8 app/templates/me/profile.html:8
+#: app/templates/me/team.html:7 app/templates/orders/detail.html:122
+#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
+#: app/templates/platform/admin/_header.html:21
+#: app/templates/platform/admin/dashboard.html:3
+#: app/templates/platform/admin/dashboard.html:7
+#: app/templates/platform/admin/dashboard.html:10
+#: app/templates/platform/admin/funnel.html:7
+#: app/templates/products/detail.html:8 app/templates/products/form.html:9
+#: app/templates/products/form.html:13
+msgid "Dashboard"
+msgstr "Přehled"
+
+#: app/templates/_nav_links.html:16 app/templates/_palette_results.html:22
+#: app/templates/_palette_results.html:23
+#: app/templates/customers/detail.html:61
+#: app/templates/dashboard/index.html:285 app/templates/orders/detail.html:122
+#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
+#: app/templates/orders/list.html:3 app/templates/orders/list.html:7
+#: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
+msgid "Orders"
+msgstr "Zakázky"
+
+# --- round-2 audit: landing + CRUD templates ---
+#: app/templates/_nav_links.html:17 app/templates/assets/detail.html:8
+#: app/templates/assets/form.html:6 app/templates/assets/list.html:3
+msgid "Customer material"
+msgstr "Materiál zákazníka"
+
+#: app/templates/_nav_links.html:19 app/templates/_palette_results.html:43
+#: app/templates/_palette_results.html:44 app/templates/customers/detail.html:8
+#: app/templates/customers/form.html:9 app/templates/customers/form.html:13
+#: app/templates/customers/list.html:3 app/templates/customers/list.html:7
+#: app/templates/dashboard/index.html:85 app/templates/www/_hero_mock.html:34
+msgid "Clients"
+msgstr "Zákazníci"
+
+#: app/templates/_nav_links.html:20 app/templates/_palette_results.html:64
+#: app/templates/_palette_results.html:65 app/templates/products/detail.html:8
+#: app/templates/products/form.html:9 app/templates/products/form.html:13
+#: app/templates/products/list.html:3 app/templates/www/_hero_mock.html:38
+msgid "Catalog"
+msgstr "Katalog"
+
+#: app/templates/_nav_links.html:21
+msgid "SLA"
+msgstr "SLA"
+
+#: app/templates/_nav_links.html:25 app/templates/_nav_links.html:29
+msgid "Admin"
+msgstr "Správa"
+
+#: app/templates/_nav_links.html:36 app/templates/admin/user_edit.html:8
+#: app/templates/admin/users.html:3
+msgid "Team"
+msgstr "Tým"
+
+#: app/templates/_nav_links.html:37
+msgid "Audit"
+msgstr "Audit"
+
+#: app/templates/_nav_links.html:38 app/templates/admin/tenant_settings.html:3
+#: app/templates/admin/tenant_settings.html:7
+#: app/templates/admin/tenant_settings.html:11
+msgid "Portal settings"
+msgstr "Nastavení portálu"
+
+#: app/templates/_nav_links.html:39 app/templates/admin/exports.html:3
+#: app/templates/admin/exports.html:7 app/templates/admin/exports.html:11
+#: app/templates/dashboard/index.html:71
+msgid "Accounting export"
+msgstr "Export do účetnictví"
+
+#: app/templates/_nav_links.html:41
+msgid "Billing"
+msgstr "Fakturace"
+
+# --- platform session nav additions ---
+#: app/templates/_nav_links.html:52
+msgid "Switch portal"
+msgstr "Přepnout portál"
+
+#: app/templates/_nav_links.html:54
+msgid "Switch"
+msgstr "Přepnout"
+
+#: app/templates/_nav_links.html:79 app/templates/_nav_links.html:81
+#: app/templates/admin/profile.html:4 app/templates/admin/profile.html:9
+#: app/templates/me/profile.html:4 app/templates/me/profile.html:9
+msgid "Profile"
+msgstr "Profil"
+
+#: app/templates/_nav_links.html:83 app/templates/me/team.html:3
+#: app/templates/me/team.html:8
+msgid "My team"
+msgstr "Můj tým"
+
+#: app/templates/_nav_links.html:89
+#: app/templates/platform/admin/_header.html:14
+#: app/templates/platform/admin/dashboard.html:3
+#: app/templates/platform/admin/dashboard.html:10
+#: app/templates/platform/admin/funnel.html:3
+#: app/templates/platform/admin/tenant_edit.html:3
+#: app/templates/platform/admin/tenants.html:3
+msgid "Platform admin"
+msgstr "Platform admin"
+
+#: app/templates/_nav_links.html:99
+#: app/templates/platform/admin/_header.html:46
+#: app/templates/platform/select_tenant.html:18
+msgid "Sign out"
+msgstr "Odhlásit"
 
 #: app/templates/_notification_prefs.html:16
 msgid "A customer submits an order"
@@ -2772,7 +2898,8 @@ msgstr ""
 
 # --- Sprint 1-3 roadmap additions ---
 #: app/templates/_palette.html:14 app/templates/admin/audit.html:49
-#: app/templates/orders/detail.html:495 app/templates/orders/list.html:45
+#: app/templates/base.html:42 app/templates/orders/detail.html:504
+#: app/templates/orders/list.html:52
 msgid "Search"
 msgstr "Hledat"
 
@@ -2787,33 +2914,6 @@ msgstr "Hledat zakázky, zákazníky, produkty…"
 #: app/templates/_palette_results.html:18
 msgid "Nothing found for"
 msgstr "Nic nenalezeno pro"
-
-#: app/templates/_palette_results.html:22
-#: app/templates/_palette_results.html:23 app/templates/app_base.html:106
-#: app/templates/customers/detail.html:59
-#: app/templates/dashboard/index.html:272 app/templates/orders/detail.html:122
-#: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
-#: app/templates/orders/list.html:3 app/templates/orders/list.html:7
-#: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
-msgid "Orders"
-msgstr "Zakázky"
-
-#: app/templates/_palette_results.html:43
-#: app/templates/_palette_results.html:44 app/templates/app_base.html:109
-#: app/templates/customers/detail.html:8 app/templates/customers/form.html:9
-#: app/templates/customers/form.html:13 app/templates/customers/list.html:3
-#: app/templates/customers/list.html:7 app/templates/dashboard/index.html:82
-#: app/templates/www/_hero_mock.html:34
-msgid "Clients"
-msgstr "Zákazníci"
-
-#: app/templates/_palette_results.html:64
-#: app/templates/_palette_results.html:65 app/templates/app_base.html:110
-#: app/templates/products/detail.html:8 app/templates/products/form.html:9
-#: app/templates/products/form.html:13 app/templates/products/list.html:3
-#: app/templates/www/_hero_mock.html:38
-msgid "Catalog"
-msgstr "Katalog"
 
 #: app/templates/app_base.html:30
 msgid "Free early access"
@@ -2879,130 +2979,36 @@ msgstr ""
 "Do té doby si exportujte data, nebo nás do 30 dní kontaktujte kvůli "
 "jejich obnově."
 
-#: app/templates/admin/audit.html:31 app/templates/admin/exports.html:7
-#: app/templates/admin/profile.html:8 app/templates/admin/sla.html:7
-#: app/templates/admin/tenant_settings.html:7
-#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:7
-#: app/templates/app_base.html:105 app/templates/assets/detail.html:8
-#: app/templates/assets/form.html:6 app/templates/customers/detail.html:8
-#: app/templates/customers/form.html:9 app/templates/customers/form.html:13
-#: app/templates/dashboard/index.html:3 app/templates/dashboard/index.html:7
-#: app/templates/me/profile.html:8 app/templates/me/team.html:7
-#: app/templates/orders/detail.html:122 app/templates/orders/edit.html:6
-#: app/templates/orders/form.html:6
-#: app/templates/platform/admin/_header.html:21
-#: app/templates/platform/admin/dashboard.html:3
-#: app/templates/platform/admin/dashboard.html:7
-#: app/templates/platform/admin/dashboard.html:10
-#: app/templates/platform/admin/funnel.html:7
-#: app/templates/products/detail.html:8 app/templates/products/form.html:9
-#: app/templates/products/form.html:13
-msgid "Dashboard"
-msgstr "Přehled"
-
-# --- round-2 audit: landing + CRUD templates ---
-#: app/templates/app_base.html:107 app/templates/assets/detail.html:8
-#: app/templates/assets/form.html:6 app/templates/assets/list.html:3
-msgid "Customer material"
-msgstr "Materiál zákazníka"
-
-#: app/templates/app_base.html:111
-msgid "SLA"
-msgstr "SLA"
-
-#: app/templates/app_base.html:117
-msgid "Admin"
-msgstr "Správa"
-
-#: app/templates/admin/user_edit.html:8 app/templates/admin/users.html:3
-#: app/templates/app_base.html:123
-msgid "Team"
-msgstr "Tým"
-
-#: app/templates/app_base.html:124
-msgid "Audit"
-msgstr "Audit"
-
-#: app/templates/admin/tenant_settings.html:3
-#: app/templates/admin/tenant_settings.html:7
-#: app/templates/admin/tenant_settings.html:11 app/templates/app_base.html:125
-msgid "Portal settings"
-msgstr "Nastavení portálu"
-
-#: app/templates/admin/exports.html:3 app/templates/admin/exports.html:7
-#: app/templates/admin/exports.html:11 app/templates/app_base.html:126
-#: app/templates/dashboard/index.html:68
-msgid "Accounting export"
-msgstr "Export do účetnictví"
-
-#: app/templates/app_base.html:128
-msgid "Billing"
-msgstr "Fakturace"
-
-# --- platform session nav additions ---
-#: app/templates/app_base.html:145
-msgid "Switch portal"
-msgstr "Přepnout portál"
-
-#: app/templates/app_base.html:146
-msgid "Switch"
-msgstr "Přepnout"
-
-#: app/templates/admin/profile.html:4 app/templates/admin/profile.html:9
-#: app/templates/app_base.html:169 app/templates/app_base.html:173
-#: app/templates/me/profile.html:4 app/templates/me/profile.html:9
-msgid "Profile"
-msgstr "Profil"
-
-#: app/templates/app_base.html:177 app/templates/me/team.html:3
-#: app/templates/me/team.html:8
-msgid "My team"
-msgstr "Můj tým"
-
-#: app/templates/app_base.html:184 app/templates/platform/admin/_header.html:14
-#: app/templates/platform/admin/dashboard.html:3
-#: app/templates/platform/admin/dashboard.html:10
-#: app/templates/platform/admin/funnel.html:3
-#: app/templates/platform/admin/tenant_edit.html:3
-#: app/templates/platform/admin/tenants.html:3
-msgid "Platform admin"
-msgstr "Platform admin"
-
-#: app/templates/app_base.html:194 app/templates/platform/admin/_header.html:46
-#: app/templates/platform/select_tenant.html:18
-msgid "Sign out"
-msgstr "Odhlásit"
-
-#: app/templates/base.html:40
-msgid "Turned off in the public demo."
-msgstr "Ve veřejné ukázce vypnuto."
-
-#: app/templates/base.html:43
-msgid "Home"
-msgstr "Domů"
-
-#: app/templates/base.html:52
-msgid "Toggle menu"
-msgstr "Otevřít menu"
-
-#: app/templates/base.html:69 app/templates/base.html:70
-#: app/templates/base.html:87
+#: app/templates/base.html:55 app/templates/base.html:56
+#: app/templates/base.html:73
 msgid "Toggle theme"
 msgstr "Přepnout motiv"
 
-#: app/templates/base.html:71
+#: app/templates/base.html:57
 msgid "Theme: system"
 msgstr "Motiv: systémový"
 
-#: app/templates/base.html:72
+#: app/templates/base.html:58
 msgid "Theme: light"
 msgstr "Motiv: světlý"
 
-#: app/templates/base.html:73
+#: app/templates/base.html:59
 msgid "Theme: dark"
 msgstr "Motiv: tmavý"
 
-#: app/templates/base.html:148
+#: app/templates/base.html:93
+msgid "Turned off in the public demo."
+msgstr "Ve veřejné ukázce vypnuto."
+
+#: app/templates/base.html:96
+msgid "Home"
+msgstr "Domů"
+
+#: app/templates/base.html:106
+msgid "Toggle menu"
+msgstr "Otevřít menu"
+
+#: app/templates/base.html:150
 msgid "Build"
 msgstr "Sestavení"
 
@@ -3014,7 +3020,7 @@ msgstr "Zákaznický portál"
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
 #: app/templates/platform/login.html:31 app/templates/platform/signup.html:156
-#: app/templates/www/www_base.html:91
+#: app/templates/www/www_base.html:84
 msgid "Sign in"
 msgstr "Přihlásit se"
 
@@ -3027,7 +3033,7 @@ msgstr ""
 " e-mailu s pozvánkou."
 
 #: app/templates/admin/audit.html:3 app/templates/admin/audit.html:32
-#: app/templates/dashboard/index.html:168
+#: app/templates/dashboard/index.html:172
 msgid "Audit log"
 msgstr "Auditní log"
 
@@ -3051,7 +3057,7 @@ msgstr "Filtrováno"
 msgid "Entity"
 msgstr "Entita"
 
-#: app/templates/admin/audit.html:64 app/templates/orders/list.html:305
+#: app/templates/admin/audit.html:64 app/templates/orders/list.html:340
 msgid "Clear filters"
 msgstr "Zrušit filtry"
 
@@ -3067,7 +3073,7 @@ msgstr "Od"
 msgid "To"
 msgstr "Do"
 
-#: app/templates/admin/audit.html:88 app/templates/orders/list.html:89
+#: app/templates/admin/audit.html:88 app/templates/orders/list.html:96
 msgid "Filter"
 msgstr "Filtrovat"
 
@@ -3088,27 +3094,27 @@ msgstr "Akce"
 msgid "Change"
 msgstr "Změna"
 
-#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:683
+#: app/templates/admin/audit.html:166 app/templates/orders/detail.html:697
 msgid "internal"
 msgstr "interní"
 
-#: app/templates/admin/audit.html:182
+#: app/templates/admin/audit.html:186
 msgid "Technical details"
 msgstr "Technické podrobnosti"
 
-#: app/templates/admin/audit.html:198 app/templates/orders/list.html:274
+#: app/templates/admin/audit.html:202 app/templates/orders/list.html:309
 msgid "records"
 msgstr "záznamů"
 
-#: app/templates/admin/audit.html:205 app/templates/orders/list.html:280
+#: app/templates/admin/audit.html:209 app/templates/orders/list.html:315
 msgid "Previous"
 msgstr "Předchozí"
 
-#: app/templates/admin/audit.html:209 app/templates/orders/list.html:286
+#: app/templates/admin/audit.html:213 app/templates/orders/list.html:321
 msgid "Next"
 msgstr "Další"
 
-#: app/templates/admin/audit.html:216
+#: app/templates/admin/audit.html:220
 msgid "No audit events match the current filters."
 msgstr "Žádné události neodpovídají aktivním filtrům."
 
@@ -3147,7 +3153,7 @@ msgstr "Vytvořeno od"
 msgid "Created to"
 msgstr "Vytvořeno do"
 
-#: app/templates/admin/exports.html:58 app/templates/orders/list.html:62
+#: app/templates/admin/exports.html:58 app/templates/orders/list.html:69
 msgid "All clients"
 msgstr "Všichni zákazníci"
 
@@ -3210,8 +3216,8 @@ msgstr "Účet"
 
 #: app/templates/admin/profile.html:20 app/templates/admin/user_edit.html:33
 #: app/templates/admin/users.html:21 app/templates/admin/users.html:105
-#: app/templates/customers/detail.html:172
-#: app/templates/customers/detail.html:252 app/templates/me/profile.html:20
+#: app/templates/customers/detail.html:175
+#: app/templates/customers/detail.html:253 app/templates/me/profile.html:20
 #: app/templates/me/team.html:52
 msgid "Full name"
 msgstr "Jméno"
@@ -3222,7 +3228,7 @@ msgid "Email changes need an administrator."
 msgstr "Změnu e-mailu musí provést správce."
 
 #: app/templates/admin/profile.html:32 app/templates/admin/user_edit.html:50
-#: app/templates/customers/detail.html:177 app/templates/me/profile.html:32
+#: app/templates/customers/detail.html:180 app/templates/me/profile.html:32
 msgid "Email language"
 msgstr "Jazyk e-mailů"
 
@@ -3378,7 +3384,7 @@ msgstr "Posledních 90 dní"
 msgid "Last 365 days"
 msgstr "Posledních 365 dní"
 
-#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:419
+#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:428
 msgid "Apply"
 msgstr "Použít"
 
@@ -3531,7 +3537,7 @@ msgstr "Spravujte členy týmu — mají přístup ke všem datům vašeho port�
 msgid "State"
 msgstr "Stav"
 
-#: app/templates/admin/users.html:38 app/templates/customers/detail.html:204
+#: app/templates/admin/users.html:38 app/templates/customers/detail.html:207
 #: app/templates/me/team.html:30 app/templates/platform/admin/dashboard.html:79
 #: app/templates/platform/admin/tenant_edit.html:64
 #: app/templates/platform/admin/tenants.html:75
@@ -3556,7 +3562,7 @@ msgstr "Přístup podpory"
 msgid "pending invite"
 msgstr "čeká na přijetí"
 
-#: app/templates/admin/users.html:47 app/templates/customers/detail.html:206
+#: app/templates/admin/users.html:47 app/templates/customers/detail.html:209
 #: app/templates/me/team.html:32 app/templates/platform/admin/dashboard.html:77
 #: app/templates/platform/admin/tenant_edit.html:62
 #: app/templates/platform/admin/tenants.html:50
@@ -3565,19 +3571,20 @@ msgid "active"
 msgstr "aktivní"
 
 #: app/templates/admin/users.html:55 app/templates/customers/detail.html:28
-#: app/templates/customers/form.html:9 app/templates/orders/detail.html:240
+#: app/templates/customers/detail.html:165 app/templates/customers/form.html:9
+#: app/templates/orders/detail.html:240
 #: app/templates/platform/admin/tenant_edit.html:10
 #: app/templates/platform/admin/tenants.html:98
 #: app/templates/products/detail.html:27 app/templates/products/form.html:9
-#: app/templates/products/list.html:48
+#: app/templates/products/list.html:50
 msgid "Edit"
 msgstr "Upravit"
 
-#: app/templates/admin/users.html:62 app/templates/customers/detail.html:213
+#: app/templates/admin/users.html:62 app/templates/customers/detail.html:216
 msgid "Resend the invitation email?"
 msgstr "Poslat pozvánkový e-mail znovu?"
 
-#: app/templates/admin/users.html:65 app/templates/customers/detail.html:216
+#: app/templates/admin/users.html:65 app/templates/customers/detail.html:219
 msgid "Resend invite"
 msgstr "Poslat pozvánku znovu"
 
@@ -3585,12 +3592,12 @@ msgstr "Poslat pozvánku znovu"
 msgid "Deactivate this user?"
 msgstr "Opravdu deaktivovat tohoto uživatele?"
 
-#: app/templates/admin/users.html:74 app/templates/customers/detail.html:225
+#: app/templates/admin/users.html:74 app/templates/customers/detail.html:228
 #: app/templates/platform/admin/tenants.html:132
 msgid "Deactivate"
 msgstr "Deaktivovat"
 
-#: app/templates/admin/users.html:81 app/templates/customers/detail.html:232
+#: app/templates/admin/users.html:81 app/templates/customers/detail.html:235
 #: app/templates/platform/admin/tenants.html:139
 msgid "Reactivate"
 msgstr "Reaktivovat"
@@ -3608,11 +3615,11 @@ msgid "Invite user"
 msgstr "Pozvat uživatele"
 
 #: app/templates/admin/users.html:103 app/templates/auth/login.html:30
-#: app/templates/customers/detail.html:250 app/templates/me/team.html:50
+#: app/templates/customers/detail.html:251 app/templates/me/team.html:50
 msgid "name@company.com"
 msgstr "jmeno@firma.cz"
 
-#: app/templates/admin/users.html:105 app/templates/customers/detail.html:252
+#: app/templates/admin/users.html:105 app/templates/customers/detail.html:253
 #: app/templates/me/team.html:53
 msgid "Name Surname"
 msgstr "Jméno Příjmení"
@@ -3626,7 +3633,8 @@ msgid "Current stock"
 msgstr "Aktuální stav"
 
 #: app/templates/assets/detail.html:30 app/templates/assets/form.html:46
-#: app/templates/assets/list.html:29 app/templates/www/_subprocessors.html:57
+#: app/templates/assets/list.html:29 app/templates/assets/list.html:48
+#: app/templates/www/_subprocessors.html:57
 msgid "Location"
 msgstr "Lokalita"
 
@@ -3683,7 +3691,7 @@ msgstr "vyberte zákazníka"
 msgid "Code"
 msgstr "Kód"
 
-#: app/templates/assets/form.html:60 app/templates/customers/detail.html:197
+#: app/templates/assets/form.html:60 app/templates/customers/detail.html:200
 #: app/templates/customers/form.html:113 app/templates/orders/detail.html:212
 #: app/templates/orders/edit.html:83 app/templates/products/form.html:73
 msgid "Save"
@@ -3705,11 +3713,11 @@ msgstr "Nový záznam"
 msgid "Stock"
 msgstr "Stav"
 
-#: app/templates/assets/list.html:61
+#: app/templates/assets/list.html:63
 msgid "No assets yet"
 msgstr "Zatím žádný materiál."
 
-#: app/templates/assets/list.html:65
+#: app/templates/assets/list.html:67
 msgid ""
 "Assets are pieces of equipment you track on behalf of a client (machines "
 "at their site, rental tools, serialised items). Each asset has a code, "
@@ -3719,7 +3727,7 @@ msgstr ""
 " u něj, zapůjčené nářadí, sériové díly). Každá položka má kód, umístění a"
 " historii."
 
-#: app/templates/assets/list.html:67
+#: app/templates/assets/list.html:69
 msgid ""
 "This page lists machines, tools, or parts that your supplier tracks for "
 "you (equipment at your site, items in custody, serialised parts). Once "
@@ -3729,7 +3737,7 @@ msgstr ""
 "eviduje (vybavení u vás na pracovišti, položky v úschově, sériové díly). "
 "Jakmile je zaeviduje, objeví se tady."
 
-#: app/templates/assets/list.html:73
+#: app/templates/assets/list.html:75
 msgid "Add the first asset"
 msgstr "Přidat první materiál"
 
@@ -3846,78 +3854,78 @@ msgstr ""
 "Archivovaný zákazník: jeho kontakty se nemohou přihlásit a ve výběrech se"
 " nenabízí. Všechny zakázky a soubory zůstávají zachovány."
 
-#: app/templates/customers/detail.html:62
+#: app/templates/customers/detail.html:64
 msgid "All orders of this client"
 msgstr "Všechny zakázky tohoto zákazníka"
 
-#: app/templates/customers/detail.html:89
+#: app/templates/customers/detail.html:91
 msgid "No orders for this client yet."
 msgstr "Tento zákazník zatím nemá žádné zakázky."
 
-#: app/templates/customers/detail.html:101 app/templates/customers/form.html:67
+#: app/templates/customers/detail.html:103 app/templates/customers/form.html:67
 msgid "Client order permissions"
 msgstr "Oprávnění zákazníka u zakázek"
 
-#: app/templates/customers/detail.html:109 app/templates/customers/form.html:74
+#: app/templates/customers/detail.html:111 app/templates/customers/form.html:74
 msgid "Can add items to an order"
 msgstr "Může přidávat položky na zakázku"
 
-#: app/templates/customers/detail.html:117 app/templates/customers/form.html:80
+#: app/templates/customers/detail.html:119 app/templates/customers/form.html:80
 msgid "Can pick from the product catalog"
 msgstr "Může vybírat z katalogu produktů"
 
-#: app/templates/customers/detail.html:125 app/templates/customers/form.html:86
+#: app/templates/customers/detail.html:127 app/templates/customers/form.html:86
 msgid "Can set item prices"
 msgstr "Může zadávat ceny u položek"
 
-#: app/templates/customers/detail.html:133 app/templates/customers/form.html:92
+#: app/templates/customers/detail.html:135 app/templates/customers/form.html:92
 msgid "Can upload attachments"
 msgstr "Může nahrávat přílohy"
 
-#: app/templates/customers/detail.html:139
+#: app/templates/customers/detail.html:141
 msgid "Contacts"
 msgstr "Kontakty"
 
-#: app/templates/customers/detail.html:151
-#: app/templates/customers/detail.html:191
-#: app/templates/customers/detail.html:257 app/templates/me/team.html:23
+#: app/templates/customers/detail.html:153
+#: app/templates/customers/detail.html:194
+#: app/templates/customers/detail.html:258 app/templates/me/team.html:23
 msgid "Client admin"
 msgstr "Správce za zákazníka"
 
-#: app/templates/customers/detail.html:157 app/templates/customers/list.html:60
+#: app/templates/customers/detail.html:159 app/templates/customers/list.html:60
 msgid "Last sign-in"
 msgstr "Poslední přihlášení"
 
-#: app/templates/customers/detail.html:159 app/templates/customers/list.html:64
+#: app/templates/customers/detail.html:161 app/templates/customers/list.html:64
 msgid "Never signed in"
 msgstr "Zatím bez přihlášení"
 
-#: app/templates/customers/detail.html:180
+#: app/templates/customers/detail.html:183
 msgid "auto"
 msgstr "auto"
 
-#: app/templates/customers/detail.html:191
-#: app/templates/customers/detail.html:257
+#: app/templates/customers/detail.html:194
+#: app/templates/customers/detail.html:258
 msgid "Client user"
 msgstr "Uživatel zákazníka"
 
-#: app/templates/customers/detail.html:208 app/templates/me/team.html:34
+#: app/templates/customers/detail.html:211 app/templates/me/team.html:34
 msgid "invited"
 msgstr "pozván"
 
-#: app/templates/customers/detail.html:222
+#: app/templates/customers/detail.html:225
 msgid "Deactivate this contact?"
 msgstr "Deaktivovat tento kontakt?"
 
-#: app/templates/customers/detail.html:241
+#: app/templates/customers/detail.html:244
 msgid "This client has no contacts yet."
 msgstr "Zákazník zatím nemá žádné kontakty."
 
-#: app/templates/customers/detail.html:262
+#: app/templates/customers/detail.html:263
 msgid "Invite contact"
 msgstr "Pozvat kontakt"
 
-#: app/templates/customers/detail.html:265
+#: app/templates/customers/detail.html:266
 msgid "A client admin can invite colleagues from the same company themselves."
 msgstr "Správce za zákazníka může sám zvát kolegy ze stejné firmy."
 
@@ -4008,47 +4016,51 @@ msgid "Archived clients"
 msgstr "Archivovaní zákazníci"
 
 # --- dashboard + profile ---
-#: app/templates/dashboard/index.html:10
+#: app/templates/dashboard/index.html:13
 msgid "overview"
 msgstr "přehled"
 
-#: app/templates/dashboard/index.html:12
+#: app/templates/dashboard/index.html:15
 msgid "Welcome,"
 msgstr "Vítejte,"
 
-#: app/templates/dashboard/index.html:26
+#: app/templates/dashboard/index.html:29
 msgid "Where to start"
 msgstr "Kde začít"
 
-#: app/templates/dashboard/index.html:27
+#: app/templates/dashboard/index.html:30
 msgid "A few places that show what the portal does for a job shop."
 msgstr "Pár míst, kde uvidíte, co portál dílně přinese."
 
-#: app/templates/dashboard/index.html:31 app/templates/dashboard/index.html:32
+#: app/templates/dashboard/index.html:34 app/templates/dashboard/index.html:35
 msgid "Hide this tip"
 msgstr "Skrýt tip"
 
-#: app/templates/dashboard/index.html:40
+#: app/templates/dashboard/index.html:43
 msgid "A quote with a drawing"
 msgstr "Nabídka s výkresem"
 
-#: app/templates/dashboard/index.html:49
+#: app/templates/dashboard/index.html:52
 msgid "An overdue order"
 msgstr "Zakázka po termínu"
 
-#: app/templates/dashboard/index.html:58
+#: app/templates/dashboard/index.html:61
 msgid "Material the client keeps at your shop"
 msgstr "Materiál, který má zákazník uložený u vás"
 
-#: app/templates/dashboard/index.html:67 app/templates/orders/list.html:23
+#: app/templates/dashboard/index.html:70 app/templates/orders/list.html:24
 msgid "Export to POHODA"
 msgstr "Export do POHODY"
 
-#: app/templates/dashboard/index.html:98
+#: app/templates/dashboard/index.html:101
 msgid "Open orders"
 msgstr "Otevřené zakázky"
 
-#: app/templates/dashboard/index.html:102
+#: app/templates/dashboard/index.html:105
+msgid "Drafts"
+msgstr "Koncepty"
+
+#: app/templates/dashboard/index.html:106
 #, python-format
 msgid "+ %(num)d draft not yet submitted"
 msgid_plural "+ %(num)d drafts not yet submitted"
@@ -4056,45 +4068,49 @@ msgstr[0] "+ %(num)d rozpracovaná, zatím neodeslaná"
 msgstr[1] "+ %(num)d rozpracované, zatím neodeslané"
 msgstr[2] "+ %(num)d rozpracovaných, zatím neodeslaných"
 
-#: app/templates/dashboard/index.html:119
+#: app/templates/dashboard/index.html:123
 msgid "Active client assets"
 msgstr "Aktivní materiál zákazníků"
 
-#: app/templates/dashboard/index.html:119
+#: app/templates/dashboard/index.html:123
 msgid "My assets"
 msgstr "Můj materiál"
 
 # --- Bulk CS translations (sweep) ---
-#: app/templates/dashboard/index.html:136
+#: app/templates/dashboard/index.html:140
 msgid "Needs action"
 msgstr "Vyžaduje akci"
 
-#: app/templates/dashboard/index.html:165
+#: app/templates/dashboard/index.html:169
 msgid "Recent activity"
 msgstr "Poslední aktivita"
 
-#: app/templates/dashboard/index.html:223
+#: app/templates/dashboard/index.html:230
+msgid "Show older"
+msgstr "Zobrazit starší"
+
+#: app/templates/dashboard/index.html:236
 msgid "No activity yet — actions will show up here as they happen."
 msgstr "Zatím žádná aktivita — akce se objeví zde, jakmile proběhnou."
 
-#: app/templates/dashboard/index.html:231
+#: app/templates/dashboard/index.html:244
 msgid "Recent orders"
 msgstr "Poslední zakázky"
 
-#: app/templates/dashboard/index.html:233
+#: app/templates/dashboard/index.html:246
 #: app/templates/platform/admin/funnel.html:69
 msgid "All orders"
 msgstr "Všechny zakázky"
 
-#: app/templates/dashboard/index.html:270
+#: app/templates/dashboard/index.html:283
 msgid "Start a new order in"
 msgstr "Novou zakázku založíte v sekci"
 
-#: app/templates/dashboard/index.html:279
+#: app/templates/dashboard/index.html:292
 msgid "Start by adding your first client"
 msgstr "Začněte tím, že přidáte prvního zákazníka"
 
-#: app/templates/dashboard/index.html:281
+#: app/templates/dashboard/index.html:294
 msgid ""
 "A client is a company whose contacts will place orders through the "
 "portal. Then add products to the catalog or track their assets at your "
@@ -4104,31 +4120,31 @@ msgstr ""
 "Následně přidejte produkty do katalogu nebo evidujte materiál, který u "
 "vás mají."
 
-#: app/templates/dashboard/index.html:288
+#: app/templates/dashboard/index.html:301
 msgid "Add a client"
 msgstr "Přidat zákazníka"
 
-#: app/templates/dashboard/index.html:289
+#: app/templates/dashboard/index.html:302
 msgid "A company you deliver to"
 msgstr "Firma, které dodáváte"
 
-#: app/templates/dashboard/index.html:296
+#: app/templates/dashboard/index.html:309
 msgid "Create a product"
 msgstr "Založit produkt"
 
-#: app/templates/dashboard/index.html:297
+#: app/templates/dashboard/index.html:310
 msgid "An item from your catalog"
 msgstr "Položka z vašeho katalogu"
 
-#: app/templates/dashboard/index.html:304 app/templates/me/team.html:43
+#: app/templates/dashboard/index.html:317 app/templates/me/team.html:43
 msgid "Invite a colleague"
 msgstr "Pozvat kolegu"
 
-#: app/templates/dashboard/index.html:305
+#: app/templates/dashboard/index.html:318
 msgid "Staff / admin role"
 msgstr "Role pracovník nebo správce"
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:87
+#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Ukázka naživo"
 
@@ -4326,7 +4342,7 @@ msgstr ""
 "Přijde jim e-mail k nastavení hesla a uvidí stejné zakázky jako vy. Pokud"
 " chcete někoho odebrat, kontaktujte svého dodavatele."
 
-#: app/templates/orders/_item_row.html:40 app/templates/orders/detail.html:402
+#: app/templates/orders/_item_row.html:40 app/templates/orders/detail.html:411
 msgid "Note (optional)"
 msgstr "Poznámka (nepovinné)"
 
@@ -4338,8 +4354,8 @@ msgstr ""
 "Uloženo. Zakázku mezitím změnil někdo jiný — obnovte stránku, ať vidíte "
 "aktuální částku."
 
-#: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:461
-#: app/templates/orders/list.html:127 app/templates/www/_hero_mock.html:75
+#: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:470
+#: app/templates/orders/list.html:156 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr "Celkem"
 
@@ -4355,7 +4371,7 @@ msgstr "Uloženo"
 msgid "Delete this item?"
 msgstr "Smazat tuto položku?"
 
-#: app/templates/orders/_item_row.html:119 app/templates/orders/detail.html:619
+#: app/templates/orders/_item_row.html:119 app/templates/orders/detail.html:633
 #: app/templates/products/detail.html:34
 msgid "Delete"
 msgstr "Smazat"
@@ -4394,13 +4410,13 @@ msgstr "Vytvořit nový koncept zakázky se stejnými položkami?"
 msgid "PDF"
 msgstr "PDF"
 
-#: app/templates/orders/detail.html:187 app/templates/orders/list.html:69
-#: app/templates/orders/list.html:125
+#: app/templates/orders/detail.html:187 app/templates/orders/list.html:76
+#: app/templates/orders/list.html:154 app/templates/orders/list.html:211
 msgid "Responsible"
 msgstr "Odpovídá"
 
-#: app/templates/orders/detail.html:192 app/templates/orders/list.html:74
-#: app/templates/orders/list.html:200
+#: app/templates/orders/detail.html:192 app/templates/orders/list.html:81
+#: app/templates/orders/list.html:211 app/templates/orders/list.html:235
 msgid "Unassigned"
 msgstr "Nepřiřazeno"
 
@@ -4428,7 +4444,7 @@ msgstr ""
 "Zkontrolujte položky a cenu a pak stiskněte tlačítko níže. Je to ukázka: "
 "nic se neobjedná a žádný e-mail se neodešle."
 
-#: app/templates/orders/detail.html:268 app/templates/orders/detail.html:295
+#: app/templates/orders/detail.html:268 app/templates/orders/detail.html:304
 msgid "Order status"
 msgstr "Stav zakázky"
 
@@ -4446,107 +4462,116 @@ msgstr ""
 msgid "This order was cancelled."
 msgstr "Tato zakázka byla zrušena."
 
-#: app/templates/orders/detail.html:329
+#: app/templates/orders/detail.html:298
+msgid "Step"
+msgstr "Krok"
+
+#: app/templates/orders/detail.html:298 app/templates/orders/list.html:308
+msgid "of"
+msgstr "z"
+
+#: app/templates/orders/detail.html:338
 msgid "You are confirming"
 msgstr "Potvrzujete"
 
-#: app/templates/orders/detail.html:363
+#: app/templates/orders/detail.html:372
 msgid "Reopen as draft"
 msgstr "Znovu otevřít jako koncept"
 
-#: app/templates/orders/detail.html:387
+#: app/templates/orders/detail.html:396
 msgid "Change status with a note"
 msgstr "Změnit stav s poznámkou"
 
-#: app/templates/orders/detail.html:390
+#: app/templates/orders/detail.html:399
 msgid "Change the order status?"
 msgstr "Změnit stav zakázky?"
 
-#: app/templates/orders/detail.html:393
+#: app/templates/orders/detail.html:402
 msgid "New status"
 msgstr "Nový stav"
 
-#: app/templates/orders/detail.html:404
+#: app/templates/orders/detail.html:413
 msgid "Reason, shown to the client in the email"
 msgstr "Důvod (zákazník ho uvidí v e-mailu)"
 
-#: app/templates/orders/detail.html:409
+#: app/templates/orders/detail.html:418
 msgid "The client sees the note in the order history, even without the e-mail."
 msgstr "Poznámku zákazník uvidí v historii zakázky, i když e-mail nedostane."
 
-#: app/templates/orders/detail.html:429 app/templates/orders/list.html:253
+#: app/templates/orders/detail.html:438 app/templates/orders/list.html:288
 msgid "Notify the customer by e-mail"
 msgstr "Upozornit zákazníka e-mailem"
 
-#: app/templates/orders/detail.html:434
+#: app/templates/orders/detail.html:443
 msgid "Send the quote even though some items have no price"
 msgstr "Odeslat nabídku, i když některé položky nemají cenu"
 
-#: app/templates/orders/detail.html:468
+#: app/templates/orders/detail.html:477
 msgid "Not saved. Reload the page and try again."
 msgstr "Neuloženo. Obnovte stránku a zkuste to znovu."
 
-#: app/templates/orders/detail.html:480
+#: app/templates/orders/detail.html:489
 msgid "No items."
 msgstr "Žádné položky."
 
-#: app/templates/orders/detail.html:490
+#: app/templates/orders/detail.html:499
 msgid "Search the catalog"
 msgstr "Hledat v katalogu"
 
-#: app/templates/orders/detail.html:492
+#: app/templates/orders/detail.html:501
 msgid "SKU or name…"
 msgstr "SKU nebo název…"
 
-#: app/templates/orders/detail.html:498
+#: app/templates/orders/detail.html:507
 msgid "Showing"
 msgstr "Zobrazeno"
 
-#: app/templates/orders/detail.html:512
+#: app/templates/orders/detail.html:522
 msgid "custom item (free-text)"
 msgstr "vlastní položka (volný text)"
 
-#: app/templates/orders/detail.html:522
+#: app/templates/orders/detail.html:532
 msgid "last price"
 msgstr "poslední cena"
 
-#: app/templates/orders/detail.html:533 app/templates/orders/detail.html:534
+#: app/templates/orders/detail.html:545 app/templates/orders/detail.html:546
 msgid "unit"
 msgstr "jed."
 
-#: app/templates/orders/detail.html:546 app/templates/orders/detail.html:547
+#: app/templates/orders/detail.html:559 app/templates/orders/detail.html:560
+#: app/templates/orders/detail.html:561
 msgid "Item description"
 msgstr "Popis položky"
 
-#: app/templates/orders/detail.html:552
+#: app/templates/orders/detail.html:566
 msgid "Add item"
 msgstr "Přidat položku"
 
-#: app/templates/orders/detail.html:562
+#: app/templates/orders/detail.html:576
 msgid "Attachments"
 msgstr "Přílohy"
 
-#: app/templates/orders/detail.html:582
+#: app/templates/orders/detail.html:596
 msgid "IMG"
 msgstr "FOTO"
 
-#: app/templates/orders/detail.html:583
+#: app/templates/orders/detail.html:597
 msgid "DWG"
 msgstr "VYK"
 
-#: app/templates/orders/detail.html:584
+#: app/templates/orders/detail.html:598
 msgid "DOC"
 msgstr "DOK"
 
-#: app/templates/orders/detail.html:585
+#: app/templates/orders/detail.html:599
 msgid "OST"
 msgstr "OST"
 
-#: app/templates/orders/detail.html:601
+#: app/templates/orders/detail.html:615
 msgid "item"
 msgstr "položka"
 
-#: app/templates/orders/detail.html:616
+#: app/templates/orders/detail.html:630
 #, python-format
 msgid ""
 "This order is already confirmed. Delete the file %(name)s anyway? The "
@@ -4555,53 +4580,53 @@ msgstr ""
 "Tato zakázka je už potvrzená. Přesto smazat soubor %(name)s? Smazání se "
 "zaznamená do auditního logu."
 
-#: app/templates/orders/detail.html:616
+#: app/templates/orders/detail.html:630
 #, python-format
 msgid "Delete the file %(name)s?"
 msgstr "Smazat soubor %(name)s?"
 
-#: app/templates/orders/detail.html:627
+#: app/templates/orders/detail.html:641
 msgid "No attachments."
 msgstr "Žádné přílohy."
 
-#: app/templates/orders/detail.html:640
+#: app/templates/orders/detail.html:654
 msgid "Attach to"
 msgstr "Přiřadit k"
 
-#: app/templates/orders/detail.html:643
+#: app/templates/orders/detail.html:657
 msgid "to the whole order"
 msgstr "k celé zakázce"
 
-#: app/templates/orders/detail.html:652
+#: app/templates/orders/detail.html:666
 msgid "Upload"
 msgstr "Nahrát"
 
-#: app/templates/orders/detail.html:657
+#: app/templates/orders/detail.html:671
 #, python-brace-format
 msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 msgstr "Do {mb} MB · PDF, obrázky, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 
-#: app/templates/orders/detail.html:666
+#: app/templates/orders/detail.html:680
 msgid "Comments"
 msgstr "Komentáře"
 
-#: app/templates/orders/detail.html:688
+#: app/templates/orders/detail.html:702
 msgid "No comments."
 msgstr "Žádné komentáře."
 
-#: app/templates/orders/detail.html:694 app/templates/orders/detail.html:695
+#: app/templates/orders/detail.html:708 app/templates/orders/detail.html:709
 msgid "Write a comment…"
 msgstr "Napište komentář…"
 
-#: app/templates/orders/detail.html:701
+#: app/templates/orders/detail.html:715
 msgid "Internal (staff only)"
 msgstr "Interní (jen pro tým)"
 
-#: app/templates/orders/detail.html:708
+#: app/templates/orders/detail.html:722
 msgid "Add a comment"
 msgstr "Přidat komentář"
 
-#: app/templates/orders/detail.html:717
+#: app/templates/orders/detail.html:731
 msgid "Status history"
 msgstr "Historie stavů"
 
@@ -4623,7 +4648,7 @@ msgstr ""
 msgid "Create draft"
 msgstr "Vytvořit koncept"
 
-#: app/templates/orders/list.html:21
+#: app/templates/orders/list.html:22
 msgid ""
 "Download the listed orders as XML for POHODA (only confirmed and later "
 "orders unless you filter by status)"
@@ -4631,27 +4656,31 @@ msgstr ""
 "Stáhnout zobrazené zakázky jako XML pro POHODU (jen potvrzené a další, "
 "pokud nefiltrujete podle stavu)"
 
-#: app/templates/orders/list.html:38
+#: app/templates/orders/list.html:40
 msgid "Work queue"
 msgstr "Pracovní fronta"
 
-#: app/templates/orders/list.html:39
+#: app/templates/orders/list.html:41
 msgid "Show all orders"
 msgstr "Zobrazit všechny zakázky"
 
-#: app/templates/orders/list.html:47
+#: app/templates/orders/list.html:48
+msgid "Filters"
+msgstr "Filtr"
+
+#: app/templates/orders/list.html:54
 msgid "Number or title…"
 msgstr "Číslo nebo název…"
 
-#: app/templates/orders/list.html:72
+#: app/templates/orders/list.html:79
 msgid "Anyone responsible"
 msgstr "Kdokoli odpovědný"
 
-#: app/templates/orders/list.html:73
+#: app/templates/orders/list.html:80
 msgid "Assigned to me"
 msgstr "Přiřazené mně"
 
-#: app/templates/orders/list.html:103
+#: app/templates/orders/list.html:111
 #, python-brace-format
 msgid ""
 "Change the status of {count} selected orders? Their clients may be "
@@ -4660,54 +4689,62 @@ msgstr ""
 "Změnit stav {count} vybraných zakázek? Zákazníci mohou dostat upozornění "
 "e-mailem."
 
-#: app/templates/orders/list.html:114
+#: app/templates/orders/list.html:122
+msgid "Sort by"
+msgstr "Řadit"
+
+#: app/templates/orders/list.html:123 app/templates/orders/list.html:207
+msgid "Due"
+msgstr "Termín"
+
+#: app/templates/orders/list.html:125
+msgid "ascending"
+msgstr "vzestupně"
+
+#: app/templates/orders/list.html:125
+msgid "descending"
+msgstr "sestupně"
+
+#: app/templates/orders/list.html:138
 msgid "Select all on page"
 msgstr "Vybrat vše na stránce"
 
-#: app/templates/orders/list.html:118
+#: app/templates/orders/list.html:143
 #: app/templates/platform/billing/dashboard.html:316
 #: app/templates/www/_hero_mock.html:71
 msgid "Number"
 msgstr "Číslo"
 
-#: app/templates/orders/list.html:135 app/templates/orders/list.html:181
-msgid "Due"
-msgstr "Termín"
-
-#: app/templates/orders/list.html:152
+#: app/templates/orders/list.html:177
 msgid "Select order"
 msgstr "Vybrat zakázku"
 
-#: app/templates/orders/list.html:239
+#: app/templates/orders/list.html:274
 msgid "selected"
 msgstr "vybráno"
 
-#: app/templates/orders/list.html:241 app/templates/orders/list.html:244
+#: app/templates/orders/list.html:276 app/templates/orders/list.html:279
 msgid "Set status to…"
 msgstr "Nastavit stav na…"
 
-#: app/templates/orders/list.html:257
+#: app/templates/orders/list.html:292
 msgid "Apply to selected"
 msgstr "Použít na vybrané"
 
-#: app/templates/orders/list.html:261
+#: app/templates/orders/list.html:296
 msgid "Clear selection"
 msgstr "Zrušit výběr"
 
-#: app/templates/orders/list.html:273
-msgid "of"
-msgstr "z"
-
 # --- filter + empty-state polish ---
-#: app/templates/orders/list.html:302
+#: app/templates/orders/list.html:337
 msgid "No orders match the filter."
 msgstr "Žádné zakázky neodpovídají filtru."
 
-#: app/templates/orders/list.html:308
+#: app/templates/orders/list.html:343
 msgid "No orders yet."
 msgstr "Zatím žádné zakázky."
 
-#: app/templates/orders/list.html:311
+#: app/templates/orders/list.html:346
 msgid "Create the first order"
 msgstr "Vytvořit první zakázku"
 
@@ -4848,8 +4885,8 @@ msgid "Create your portal"
 msgstr "Vytvořte si svůj portál"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
-#: app/templates/www/_plans.html:26 app/templates/www/index.html:7
-#: app/templates/www/index.html:403 app/templates/www/pricing.html:4
+#: app/templates/www/_plans.html:31 app/templates/www/index.html:9
+#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr "Předběžný přístup: zdarma do"
@@ -4891,7 +4928,7 @@ msgstr "Subdoména portálu"
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Volitelné — pokud necháte prázdné, odvodíme z názvu firmy."
 
-#: app/templates/platform/signup.html:96 app/templates/www/contact.html:105
+#: app/templates/platform/signup.html:96 app/templates/www/contact.html:107
 msgid "Your name"
 msgstr "Vaše jméno"
 
@@ -4929,7 +4966,7 @@ msgstr "E-mail úspěšně ověřen"
 
 #: app/templates/platform/billing/dashboard.html:107
 #: app/templates/platform/billing/dashboard.html:133
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:425
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr "Předběžný přístup zdarma do"
@@ -5380,7 +5417,7 @@ msgid ""
 msgstr "Napište nám a pošleme vám fakturu; portál mezitím běží dál."
 
 #: app/templates/platform/billing/dashboard.html:37
-#: app/templates/www/_plans.html:174
+#: app/templates/www/_plans.html:179
 msgid "Write to"
 msgstr "Napište na"
 
@@ -5509,7 +5546,7 @@ msgid "Want to secure the founding price?"
 msgstr "Chcete si zajistit původní cenu?"
 
 #: app/templates/platform/billing/dashboard.html:144
-#: app/templates/www/contact.html:16 app/templates/www/contact.html:85
+#: app/templates/www/contact.html:18 app/templates/www/contact.html:87
 msgid "Write to us"
 msgstr "Napište nám"
 
@@ -5575,7 +5612,7 @@ msgid "Price on request"
 msgstr "Cena na vyžádání"
 
 #: app/templates/platform/billing/dashboard.html:232
-#: app/templates/www/_plans.html:122
+#: app/templates/www/_plans.html:127
 msgid "Free"
 msgstr "Zdarma"
 
@@ -5596,7 +5633,7 @@ msgid "Storage:"
 msgstr "Úložiště:"
 
 #: app/templates/platform/billing/dashboard.html:252
-#: app/templates/www/_plans.html:112
+#: app/templates/www/_plans.html:117
 msgid "Contact us"
 msgstr "Kontaktujte nás"
 
@@ -5713,7 +5750,7 @@ msgid "Save & continue"
 msgstr "Uložit a pokračovat"
 
 #: app/templates/products/detail.html:20 app/templates/products/form.html:58
-#: app/templates/products/list.html:38
+#: app/templates/products/list.html:40
 msgid "shared"
 msgstr "sdílené"
 
@@ -5738,7 +5775,7 @@ msgstr "Upravit produkt"
 msgid "New product"
 msgstr "Nový produkt"
 
-#: app/templates/products/list.html:8 app/templates/www/pricing.html:76
+#: app/templates/products/list.html:8 app/templates/www/pricing.html:78
 msgid "Product catalog"
 msgstr "Katalog produktů"
 
@@ -5746,11 +5783,11 @@ msgstr "Katalog produktů"
 msgid "Price"
 msgstr "Cena"
 
-#: app/templates/products/list.html:65
+#: app/templates/products/list.html:67
 msgid "Catalog is empty"
 msgstr "Katalog je prázdný."
 
-#: app/templates/products/list.html:68
+#: app/templates/products/list.html:70
 msgid ""
 "The catalog holds items your clients can pick when placing an order (SKU,"
 " name, unit, price). You can also narrow a product to a specific client."
@@ -5759,7 +5796,7 @@ msgstr ""
 "zakázky (SKU, název, jednotka, cena). Produkt lze omezit i pro "
 "konkrétního zákazníka."
 
-#: app/templates/products/list.html:72
+#: app/templates/products/list.html:74
 msgid "Add the first product"
 msgstr "Přidat první produkt"
 
@@ -5775,7 +5812,7 @@ msgstr "Materiál zákazníka"
 msgid "bracket"
 msgstr "konzola"
 
-#: app/templates/www/_hero_mock.html:79 app/templates/www/features.html:51
+#: app/templates/www/_hero_mock.html:79 app/templates/www/features.html:53
 msgid "IN PRODUCTION"
 msgstr "VE VÝROBĚ"
 
@@ -5783,7 +5820,7 @@ msgstr "VE VÝROBĚ"
 msgid "assembly"
 msgstr "sestava"
 
-#: app/templates/www/_hero_mock.html:80 app/templates/www/features.html:49
+#: app/templates/www/_hero_mock.html:80 app/templates/www/features.html:51
 msgid "QUOTED"
 msgstr "NACENĚNO"
 
@@ -5791,7 +5828,7 @@ msgstr "NACENĚNO"
 msgid "railing"
 msgstr "zábradlí"
 
-#: app/templates/www/_hero_mock.html:81 app/templates/www/features.html:52
+#: app/templates/www/_hero_mock.html:81 app/templates/www/features.html:54
 msgid "READY"
 msgstr "PŘIPRAVENO"
 
@@ -5799,7 +5836,7 @@ msgstr "PŘIPRAVENO"
 msgid "shaft"
 msgstr "hřídel"
 
-#: app/templates/www/_hero_mock.html:82 app/templates/www/features.html:50
+#: app/templates/www/_hero_mock.html:82 app/templates/www/features.html:52
 msgid "CONFIRMED"
 msgstr "POTVRZENO"
 
@@ -5950,12 +5987,12 @@ msgstr ""
 " e-mailem na team@assoluto.eu. Pro okamžité smazání (GDPR čl. 17) napište"
 " také na team@assoluto.eu — vyřídíme do 48 hodin."
 
-#: app/templates/www/_plans.html:18 app/templates/www/features.html:227
-#: app/templates/www/index.html:42 app/templates/www/index.html:407
+#: app/templates/www/_plans.html:18 app/templates/www/features.html:229
+#: app/templates/www/index.html:44 app/templates/www/index.html:418
 msgid "Start free"
 msgstr "Začít zdarma"
 
-#: app/templates/www/_plans.html:18 app/templates/www/features.html:227
+#: app/templates/www/_plans.html:18 app/templates/www/features.html:229
 msgid "Start 30-day trial"
 msgstr "Spustit 30denní zkušební období"
 
@@ -5967,11 +6004,11 @@ msgstr "Bez platební karty. Lze kdykoliv ukončit."
 msgid "30 days free. No card. Cancel any time."
 msgstr "30 dní zdarma. Bez platební karty. Lze kdykoliv ukončit."
 
-#: app/templates/www/_plans.html:29
+#: app/templates/www/_plans.html:34
 msgid "Then Starter costs 1 490 CZK / month, your data stays."
 msgstr "Poté Starter za 1 490 Kč / měsíc, data vám zůstanou."
 
-#: app/templates/www/_plans.html:30
+#: app/templates/www/_plans.html:35
 msgid ""
 "The first 10 workshops keep the founding price for good: Starter 490 CZK,"
 " Pro 1 490 CZK / month."
@@ -5979,134 +6016,134 @@ msgstr ""
 "Prvních 10 dílen si zakladatelskou cenu ponechá natrvalo: Starter 490 Kč,"
 " Pro 1 490 Kč / měsíc."
 
-#: app/templates/www/_plans.html:45 app/templates/www/_plans.html:53
+#: app/templates/www/_plans.html:50 app/templates/www/_plans.html:58
 msgid "CZK / month"
 msgstr "Kč / měsíc"
 
-#: app/templates/www/_plans.html:47 app/templates/www/_plans.html:51
+#: app/templates/www/_plans.html:52 app/templates/www/_plans.html:56
 msgid "per month"
 msgstr "měsíčně"
 
-#: app/templates/www/_plans.html:56
+#: app/templates/www/_plans.html:61
 msgid "Annually:"
 msgstr "Ročně:"
 
-#: app/templates/www/_plans.html:56
+#: app/templates/www/_plans.html:61
 msgid "2 months free, invoiced"
 msgstr "2 měsíce zdarma, na fakturu"
 
-#: app/templates/www/_plans.html:63
+#: app/templates/www/_plans.html:68
 msgid "Small workshop, up to 3 people in the office"
 msgstr "Malá dílna, do 3 lidí v kanceláři"
 
 # "Ready", "Delivered", "Cancel" reuse the existing msgids from
 # orders/_status_badge.html and products/form.html (they share the
 # same Czech translation, so we don't duplicate entries).
-#: app/templates/www/_plans.html:66
+#: app/templates/www/_plans.html:71
 msgid "3 staff users"
 msgstr "3 uživatelé v týmu"
 
-#: app/templates/www/_plans.html:67 app/templates/www/_plans.html:85
+#: app/templates/www/_plans.html:72 app/templates/www/_plans.html:90
 msgid "Unlimited client contacts"
 msgstr "Neomezeně kontaktů zákazníků"
 
-#: app/templates/www/_plans.html:68 app/templates/www/_plans.html:86
+#: app/templates/www/_plans.html:73 app/templates/www/_plans.html:91
 msgid "Unlimited orders"
 msgstr "Zakázky bez limitu"
 
-#: app/templates/www/_plans.html:69
+#: app/templates/www/_plans.html:74
 msgid "10 GB for drawings and attachments"
 msgstr "10 GB na výkresy a přílohy"
 
-#: app/templates/www/_plans.html:70 app/templates/www/_plans.html:88
+#: app/templates/www/_plans.html:75 app/templates/www/_plans.html:93
 msgid "Email support, reply within 1 working day"
 msgstr "E-mailová podpora, odpověď do 1 pracovního dne"
 
-#: app/templates/www/_plans.html:81
+#: app/templates/www/_plans.html:86
 msgid "Growing manufacturer, up to 10 people in the office"
 msgstr "Rostoucí výrobce, do 10 lidí v kanceláři"
 
 # "Ready", "Delivered", "Cancel" reuse the existing msgids from
 # orders/_status_badge.html and products/form.html (they share the
 # same Czech translation, so we don't duplicate entries).
-#: app/templates/www/_plans.html:84
+#: app/templates/www/_plans.html:89
 msgid "10 staff users"
 msgstr "10 uživatelů týmu"
 
-#: app/templates/www/_plans.html:87
+#: app/templates/www/_plans.html:92
 msgid "50 GB for drawings and attachments"
 msgstr "50 GB na výkresy a přílohy"
 
-#: app/templates/www/_plans.html:99
+#: app/templates/www/_plans.html:104
 msgid "More than 10 people in the office, special requirements"
 msgstr "Více než 10 lidí v kanceláři, zvláštní požadavky"
 
-#: app/templates/www/_plans.html:101
+#: app/templates/www/_plans.html:106
 msgid "Talk to us"
 msgstr "Napište nám"
 
-#: app/templates/www/_plans.html:103
+#: app/templates/www/_plans.html:108
 msgid "We reply within 1 working day"
 msgstr "Odpovídáme do 1 pracovního dne"
 
-#: app/templates/www/_plans.html:105
+#: app/templates/www/_plans.html:110
 msgid "Limits on users and storage by agreement"
 msgstr "Limity uživatelů a úložiště dle dohody"
 
-#: app/templates/www/_plans.html:106
+#: app/templates/www/_plans.html:111
 msgid "Invoice and bank transfer"
 msgstr "Faktura a bankovní převod"
 
-#: app/templates/www/_plans.html:107
+#: app/templates/www/_plans.html:112
 msgid "Written SLA by agreement"
 msgstr "Písemné SLA dle dohody"
 
 # --- round-2 audit: landing + CRUD templates ---
-#: app/templates/www/_plans.html:108
+#: app/templates/www/_plans.html:113
 msgid "Custom domain on request"
 msgstr "Vlastní doména na přání"
 
-#: app/templates/www/_plans.html:109
+#: app/templates/www/_plans.html:114
 msgid "Installation on your own server possible"
 msgstr "Možnost instalace na vlastní server"
 
-#: app/templates/www/_plans.html:120
+#: app/templates/www/_plans.html:125
 msgid "Self-hosted, AGPL-3.0"
 msgstr "Vlastní hosting, AGPL-3.0"
 
-#: app/templates/www/_plans.html:124
+#: app/templates/www/_plans.html:129
 msgid "Run it yourself, forever"
 msgstr "Běží u vás, navždy"
 
-#: app/templates/www/_plans.html:126
+#: app/templates/www/_plans.html:131
 msgid "No user limits"
 msgstr "Bez limitu uživatelů"
 
-#: app/templates/www/_plans.html:127
+#: app/templates/www/_plans.html:132
 msgid "Your own Postgres + S3"
 msgstr "Váš Postgres a S3"
 
-#: app/templates/www/_plans.html:128
+#: app/templates/www/_plans.html:133
 msgid "Auditable open source"
 msgstr "Auditovatelný open source"
 
-#: app/templates/www/_plans.html:129
+#: app/templates/www/_plans.html:134
 msgid "GitHub issues + community"
 msgstr "GitHub issues + komunita"
 
-#: app/templates/www/_plans.html:132
+#: app/templates/www/_plans.html:137
 msgid "Installation guide"
 msgstr "Návod k instalaci"
 
-#: app/templates/www/_plans.html:142
+#: app/templates/www/_plans.html:147
 msgid "Founding customers programme"
 msgstr "Program pro zakládající zákazníky"
 
-#: app/templates/www/_plans.html:143
+#: app/templates/www/_plans.html:148
 msgid "We are looking for the first 10 workshops"
 msgstr "Hledáme prvních 10 dílen"
 
-#: app/templates/www/_plans.html:145
+#: app/templates/www/_plans.html:150
 msgid ""
 "Assoluto is new and we would rather say so than invent references. The "
 "first 10 workshops that start paying get:"
@@ -6114,17 +6151,17 @@ msgstr ""
 "Assoluto je nové a raději to řekneme na rovinu, než abychom si vymýšleli "
 "reference. Prvních 10 dílen, které začnou platit, získá:"
 
-#: app/templates/www/_plans.html:148
+#: app/templates/www/_plans.html:153
 msgid ""
 "the original price for good: 490 CZK / month for Starter, 1 490 CZK / "
 "month for Pro,"
 msgstr "původní cenu natrvalo: 490 Kč / měsíc za Starter, 1 490 Kč / měsíc za Pro,"
 
-#: app/templates/www/_plans.html:149
+#: app/templates/www/_plans.html:154
 msgid "onboarding free of charge — we set the portal up together with you."
 msgstr "zavedení zdarma — portál nastavíme společně s vámi."
 
-#: app/templates/www/_plans.html:152
+#: app/templates/www/_plans.html:157
 msgid ""
 "In return we ask for a named reference: your company name and a sentence "
 "or two about how the portal works for you, published here."
@@ -6132,35 +6169,35 @@ msgstr ""
 "Na oplátku vás požádáme o referenci pod vaším jménem: název firmy a větu "
 "či dvě o tom, jak vám portál slouží, zveřejněné zde."
 
-#: app/templates/www/_plans.html:155
+#: app/templates/www/_plans.html:160
 msgid "I'm interested — write to us"
 msgstr "Mám zájem — napsat vám"
 
-#: app/templates/www/_plans.html:168
+#: app/templates/www/_plans.html:173
 msgid "Who is behind Assoluto"
 msgstr "Kdo stojí za Assoluto"
 
-#: app/templates/www/_plans.html:170
+#: app/templates/www/_plans.html:175
 msgid "Assoluto is operated by"
 msgstr "Assoluto provozuje"
 
-#: app/templates/www/_plans.html:171 app/templates/www/dpa.html:75
+#: app/templates/www/_plans.html:176 app/templates/www/dpa.html:75
 #: app/templates/www/privacy.html:24 app/templates/www/terms.html:24
 msgid "Company ID (IČO)"
 msgstr "IČO"
 
-#: app/templates/www/_plans.html:175
+#: app/templates/www/_plans.html:180
 msgid "we reply within 1 working day."
 msgstr "odpovídáme do 1 pracovního dne."
 
-#: app/templates/www/_plans.html:176 app/templates/www/imprint.html:3
-#: app/templates/www/imprint.html:7 app/templates/www/www_base.html:108
+#: app/templates/www/_plans.html:181 app/templates/www/imprint.html:3
+#: app/templates/www/imprint.html:7 app/templates/www/www_base.html:101
 msgid "Imprint"
 msgstr "Impressum"
 
-#: app/templates/www/_plans.html:178 app/templates/www/imprint.html:53
-#: app/templates/www/security.html:3 app/templates/www/security.html:29
-#: app/templates/www/www_base.html:110
+#: app/templates/www/_plans.html:183 app/templates/www/imprint.html:53
+#: app/templates/www/security.html:5 app/templates/www/security.html:31
+#: app/templates/www/www_base.html:103
 msgid "Security"
 msgstr "Bezpečnost"
 
@@ -6220,7 +6257,7 @@ msgstr "Účel"
 msgid "Data categories"
 msgstr "Kategorie dat"
 
-#: app/templates/www/contact.html:4
+#: app/templates/www/contact.html:6
 msgid ""
 "Email, demo, Enterprise plan, bug reports. Czech support, reply within "
 "one working day."
@@ -6228,7 +6265,7 @@ msgstr ""
 "E-mail, ukázka, Enterprise plán, hlášení chyb. Česká podpora, odpověď do "
 "1 pracovního dne."
 
-#: app/templates/www/contact.html:19
+#: app/templates/www/contact.html:21
 msgid ""
 "Questions about deployment, Enterprise plan, discount for schools, or a "
 "bug report? We get back to you within one working day."
@@ -6236,38 +6273,38 @@ msgstr ""
 "Dotazy k nasazení, Enterprise plánu, slevě pro školy nebo hlášení chyby? "
 "Ozveme se do 1 pracovního dne."
 
-#: app/templates/www/contact.html:34
+#: app/templates/www/contact.html:36
 msgid "Reply within 1 working day"
 msgstr "Odpovídáme do 1 pracovního dne"
 
-#: app/templates/www/contact.html:45
+#: app/templates/www/contact.html:47
 msgid "15-minute demo"
 msgstr "15minutová ukázka"
 
-#: app/templates/www/contact.html:46
+#: app/templates/www/contact.html:48
 msgid ""
 "Online walkthrough over Google Meet — real system, your questions, no "
 "slides."
 msgstr "Online ukázka přes Google Meet — reálný systém, vaše dotazy, žádné slajdy."
 
-#: app/templates/www/contact.html:47
+#: app/templates/www/contact.html:49
 msgid "Write \"demo\" in the message"
 msgstr "Do zprávy napište „ukázka“"
 
-#: app/templates/www/contact.html:58
+#: app/templates/www/contact.html:60
 msgid "Security disclosures"
 msgstr "Hlášení bezpečnostních chyb"
 
-#: app/templates/www/contact.html:60
+#: app/templates/www/contact.html:62
 msgid "GPG key on request. We reply within 1 working day."
 msgstr "GPG klíč na vyžádání. Odpovídáme do 1 pracovního dne."
 
-#: app/templates/www/contact.html:66 app/templates/www/index.html:317
-#: app/templates/www/pricing.html:81
+#: app/templates/www/contact.html:68 app/templates/www/index.html:328
+#: app/templates/www/pricing.html:83
 msgid "Czech support"
 msgstr "Česká podpora"
 
-#: app/templates/www/contact.html:67
+#: app/templates/www/contact.html:69
 msgid ""
 "We reply in Czech or English. Servers in the EU. Invoicing under Czech "
 "rules."
@@ -6275,11 +6312,11 @@ msgstr ""
 "Odpovídáme česky nebo anglicky. Servery v EU. Fakturace podle českých "
 "pravidel."
 
-#: app/templates/www/contact.html:80
+#: app/templates/www/contact.html:82
 msgid "Message sent"
 msgstr "Zpráva odeslána"
 
-#: app/templates/www/contact.html:81
+#: app/templates/www/contact.html:83
 msgid ""
 "Thanks — we will reply within 1 working day. For anything urgent, email "
 "us directly at team@assoluto.eu."
@@ -6287,11 +6324,11 @@ msgstr ""
 "Děkujeme — ozveme se do 1 pracovního dne. Pokud je to urgentní, napište "
 "přímo na team@assoluto.eu."
 
-#: app/templates/www/contact.html:119
+#: app/templates/www/contact.html:121
 msgid "Your message"
 msgstr "Vaše zpráva"
 
-#: app/templates/www/contact.html:121
+#: app/templates/www/contact.html:123
 msgid ""
 "Describe briefly — Enterprise plan? Questions about self-hosting? A demo?"
 " What kind of shop are you running?"
@@ -6299,11 +6336,11 @@ msgstr ""
 "Popište krátce — Enterprise plán? Dotazy k self-hostingu? Ukázka? Jakou "
 "dílnu provozujete?"
 
-#: app/templates/www/contact.html:126
+#: app/templates/www/contact.html:128
 msgid "Send"
 msgstr "Odeslat"
 
-#: app/templates/www/contact.html:130
+#: app/templates/www/contact.html:132
 msgid ""
 "By sending, you agree to the processing of your data for the purpose of "
 "replying (one-off, no newsletter)."
@@ -6311,7 +6348,7 @@ msgstr ""
 "Odesláním souhlasíte se zpracováním údajů za účelem odpovědi "
 "(jednorázově, bez newsletteru)."
 
-#: app/templates/www/cookies.html:3 app/templates/www/www_base.html:106
+#: app/templates/www/cookies.html:3 app/templates/www/www_base.html:99
 msgid "Cookies"
 msgstr "Cookies"
 
@@ -6455,7 +6492,7 @@ msgid "Questions about this cookies policy? Write to"
 msgstr "Dotazy k zásadám cookies? Napište nám na"
 
 #: app/templates/www/dpa.html:27 app/templates/www/dpa.html:54
-#: app/templates/www/privacy.html:33 app/templates/www/security.html:101
+#: app/templates/www/privacy.html:33 app/templates/www/security.html:103
 msgid "Data Processing Agreement"
 msgstr "Smlouva o zpracování osobních údajů"
 
@@ -7118,11 +7155,11 @@ msgstr ""
 msgid "Access control and sign-in"
 msgstr "Řízení přístupu a přihlašování"
 
-#: app/templates/www/dpa.html:286 app/templates/www/security.html:70
+#: app/templates/www/dpa.html:286 app/templates/www/security.html:72
 msgid "Passwords are stored only as Argon2id hashes — never in readable form."
 msgstr "Hesla ukládáme pouze jako hashe Argon2id — nikdy v čitelné podobě."
 
-#: app/templates/www/dpa.html:287 app/templates/www/security.html:71
+#: app/templates/www/dpa.html:287 app/templates/www/security.html:73
 msgid ""
 "Sign-in, signup, password reset and the contact form are rate-limited "
 "against brute force."
@@ -7130,15 +7167,15 @@ msgstr ""
 "Přihlášení, registrace, obnova hesla i kontaktní formulář mají omezený "
 "počet pokusů jako ochranu proti útokům hrubou silou."
 
-#: app/templates/www/dpa.html:288 app/templates/www/security.html:72
+#: app/templates/www/dpa.html:288 app/templates/www/security.html:74
 msgid "Password-reset and invitation links work only once."
 msgstr "Odkazy na obnovu hesla a pozvánky fungují jen jednou."
 
-#: app/templates/www/dpa.html:289 app/templates/www/security.html:73
+#: app/templates/www/dpa.html:289 app/templates/www/security.html:75
 msgid "Changing a password signs out every existing session."
 msgstr "Změna hesla odhlásí všechna existující přihlášení."
 
-#: app/templates/www/dpa.html:290 app/templates/www/security.html:74
+#: app/templates/www/dpa.html:290 app/templates/www/security.html:76
 msgid ""
 "Session cookies are HttpOnly and SameSite=Lax, and sent only over HTTPS "
 "in production."
@@ -7146,7 +7183,7 @@ msgstr ""
 "Session cookies mají příznaky HttpOnly a SameSite=Lax a v produkci se "
 "posílají jen přes HTTPS."
 
-#: app/templates/www/dpa.html:291 app/templates/www/security.html:75
+#: app/templates/www/dpa.html:291 app/templates/www/security.html:77
 msgid "Every form is protected against cross-site request forgery (CSRF)."
 msgstr "Každý formulář je chráněn proti podvržení požadavku (CSRF)."
 
@@ -7164,7 +7201,7 @@ msgstr ""
 msgid "Transmission and hosting"
 msgstr "Přenos a hosting"
 
-#: app/templates/www/dpa.html:297 app/templates/www/security.html:80
+#: app/templates/www/dpa.html:297 app/templates/www/security.html:82
 msgid ""
 "All traffic is encrypted with HTTPS (HSTS enabled); pages are served with"
 " a strict Content-Security-Policy."
@@ -7172,7 +7209,7 @@ msgstr ""
 "Veškerý provoz je šifrován přes HTTPS (se zapnutým HSTS); stránky se "
 "odesílají s přísnou Content-Security-Policy."
 
-#: app/templates/www/dpa.html:298 app/templates/www/security.html:79
+#: app/templates/www/dpa.html:298 app/templates/www/security.html:81
 msgid ""
 "The application, the database and uploaded files are hosted by Hetzner "
 "Online GmbH in Germany (EU) — a server for the application and database, "
@@ -7267,7 +7304,7 @@ msgstr ""
 "Samoobslužný export a výmaz pro každého uživatele; export celého portálu "
 "v ZIP pro administrátory (článek 10)."
 
-#: app/templates/www/dpa.html:316 app/templates/www/security.html:94
+#: app/templates/www/dpa.html:316 app/templates/www/security.html:96
 msgid "The source code is open (AGPL-3.0), so anyone can check how it works."
 msgstr ""
 "Zdrojový kód je otevřený (AGPL-3.0), takže si kdokoli může ověřit, jak "
@@ -7289,16 +7326,16 @@ msgstr ""
 
 #: app/templates/www/dpa.html:324 app/templates/www/imprint.html:51
 #: app/templates/www/privacy.html:3 app/templates/www/privacy.html:9
-#: app/templates/www/security.html:99 app/templates/www/terms.html:127
+#: app/templates/www/security.html:101 app/templates/www/terms.html:127
 msgid "Privacy Policy"
 msgstr "Zásady ochrany osobních údajů"
 
-#: app/templates/www/features.html:3 app/templates/www/features.html:11
-#: app/templates/www/www_base.html:71
+#: app/templates/www/features.html:5 app/templates/www/features.html:13
+#: app/templates/www/www_base.html:70
 msgid "Features"
 msgstr "Funkce"
 
-#: app/templates/www/features.html:4
+#: app/templates/www/features.html:6
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it: orders and quotes, drawings and "
@@ -7308,11 +7345,11 @@ msgstr ""
 "ne místo něj: zakázky a nabídky, výkresy a CAD, materiál zákazníka, "
 "katalog produktů."
 
-#: app/templates/www/features.html:13
+#: app/templates/www/features.html:15
 msgid "Everything Assoluto can do"
 msgstr "Co všechno Assoluto umí"
 
-#: app/templates/www/features.html:16
+#: app/templates/www/features.html:18
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it — built around drawings, quotes, "
@@ -7322,11 +7359,11 @@ msgstr ""
 "ne místo něj — postavený kolem výkresů, nabídek, stavu výroby a "
 "materiálu, který u vás zákazníci mají."
 
-#: app/templates/www/features.html:27 app/templates/www/index.html:190
+#: app/templates/www/features.html:29 app/templates/www/index.html:192
 msgid "Orders with a clear workflow"
 msgstr "Zakázky s přehledným postupem"
 
-#: app/templates/www/features.html:28
+#: app/templates/www/features.html:30
 msgid ""
 "An eight-step process from request to delivery. Every transition is "
 "audited — who, when, why. Never guess where an order stands again."
@@ -7334,83 +7371,79 @@ msgstr ""
 "Osmikrokový proces od poptávky k dodání. Každý přechod je auditovaný — "
 "kdo, kdy, proč. Už nikdy nebudete hádat, kde zakázka stojí."
 
-#: app/templates/www/features.html:30
+#: app/templates/www/features.html:32
 msgid "Client enters items (free text or from the catalog)"
 msgstr "Zákazník zadá položky (text nebo z katalogu)"
 
-#: app/templates/www/features.html:31
+#: app/templates/www/features.html:33
 msgid "You quote the price and the promised delivery date"
 msgstr "Vy stanovíte cenu a slíbený termín dodání"
 
-#: app/templates/www/features.html:32
+#: app/templates/www/features.html:34
 msgid "Client confirms the quote or replies in a comment"
 msgstr "Zákazník potvrdí nabídku nebo odpoví komentářem"
 
-#: app/templates/www/features.html:33
+#: app/templates/www/features.html:35
 msgid "Comments inline, with team-only internal notes"
 msgstr "Komentáře přímo u zakázky, interní poznámky jen pro tým"
 
-#: app/templates/www/features.html:34
+#: app/templates/www/features.html:36
 msgid "Email on status changes — each user picks which notifications they want"
 msgstr ""
 "E-mail při změně stavu — každý uživatel si vybere, která upozornění chce "
 "dostávat"
 
-#: app/templates/www/features.html:47
-msgid "DRAFT"
-msgstr "ROZPRACOVÁNO"
-
-#: app/templates/www/features.html:48
+#: app/templates/www/features.html:50
 msgid "SUBMITTED"
 msgstr "ODESLÁNO"
 
-#: app/templates/www/features.html:53
+#: app/templates/www/features.html:55
 msgid "DELIVERED"
 msgstr "DODÁNO"
 
-#: app/templates/www/features.html:54
+#: app/templates/www/features.html:56
 msgid "CLOSED"
 msgstr "UZAVŘENO"
 
-#: app/templates/www/features.html:66 app/templates/www/index.html:144
+#: app/templates/www/features.html:68 app/templates/www/index.html:146
 msgid "Item"
 msgstr "Položka"
 
-#: app/templates/www/features.html:67 app/templates/www/index.html:144
+#: app/templates/www/features.html:69 app/templates/www/index.html:146
 msgid "In"
 msgstr "Příjem"
 
-#: app/templates/www/features.html:68 app/templates/www/index.html:144
+#: app/templates/www/features.html:70 app/templates/www/index.html:146
 msgid "Out"
 msgstr "Výdej"
 
-#: app/templates/www/features.html:69 app/templates/www/index.html:144
+#: app/templates/www/features.html:71 app/templates/www/index.html:146
 msgid "Balance"
 msgstr "Zůstatek"
 
-#: app/templates/www/features.html:73 app/templates/www/index.html:148
+#: app/templates/www/features.html:75 app/templates/www/index.html:150
 msgid "Steel sheet 2 mm"
 msgstr "Plech ocelový 2 mm"
 
-#: app/templates/www/features.html:79 app/templates/www/index.html:154
+#: app/templates/www/features.html:81 app/templates/www/index.html:156
 msgid "Fixture F-04"
 msgstr "Přípravek F-04"
 
-#: app/templates/www/features.html:82 app/templates/www/features.html:88
-#: app/templates/www/index.html:157
+#: app/templates/www/features.html:84 app/templates/www/features.html:90
+#: app/templates/www/index.html:159
 msgid "pc"
 msgstr "ks"
 
-#: app/templates/www/features.html:85
+#: app/templates/www/features.html:87
 msgid "Drill bit Ø 8.2"
 msgstr "Vrták Ø 8,2"
 
 # --- round-2 audit: landing + CRUD templates ---
-#: app/templates/www/features.html:98
+#: app/templates/www/features.html:100
 msgid "Customer material on your stock"
 msgstr "Materiál zákazníka u vás na skladě"
 
-#: app/templates/www/features.html:99
+#: app/templates/www/features.html:101
 msgid ""
 "Clients keep material, tools, or semi-finished products at your place? "
 "Receipts, issues, consumption — all transparent. Balance is recalculated "
@@ -7420,7 +7453,7 @@ msgstr ""
 "spotřeba — všechno průhledné. Stav se přepočítává sám, zákazník vidí to "
 "své."
 
-#: app/templates/www/features.html:100
+#: app/templates/www/features.html:102
 msgid ""
 "Every movement has a date, a quantity, a note and optionally the order it"
 " belongs to. No more \"did we use 12 or 14?\" debates."
@@ -7428,11 +7461,11 @@ msgstr ""
 "Každý pohyb má datum, množství, poznámku a volitelně zakázku, ke které "
 "patří. Konec dohadů typu „spotřebovali jsme 12, nebo 14?“"
 
-#: app/templates/www/features.html:130
+#: app/templates/www/features.html:132
 msgid "Drawings and CAD in the right place"
 msgstr "Výkresy a CAD na správném místě"
 
-#: app/templates/www/features.html:131
+#: app/templates/www/features.html:133
 msgid ""
 "PDF, PNG, JPG, DWG, DXF, STEP, STL — anything the shop floor needs. "
 "Direct upload to S3 (up to 50 MB / file). Thumbnails for PDFs and images."
@@ -7440,7 +7473,7 @@ msgstr ""
 "PDF, PNG, JPG, DWG, DXF, STEP, STL — cokoliv potřebuje dílna. Nahrání "
 "rovnou do S3 (až 50 MB / soubor). Náhledy u PDF a obrázků."
 
-#: app/templates/www/features.html:132
+#: app/templates/www/features.html:134
 msgid ""
 "Attachments go to the whole order, or to a specific line item. Clients "
 "see only their own files."
@@ -7448,11 +7481,11 @@ msgstr ""
 "Přílohy připojíte k celé zakázce, nebo ke konkrétní položce. Zákazník "
 "vidí jen své soubory."
 
-#: app/templates/www/features.html:142 app/templates/www/index.html:211
+#: app/templates/www/features.html:144 app/templates/www/index.html:213
 msgid "Product catalog that knows your clients"
 msgstr "Katalog, který zná vaše zákazníky"
 
-#: app/templates/www/features.html:143
+#: app/templates/www/features.html:145
 msgid ""
 "A shared catalog for everyone, plus per-client customisation. One client "
 "sees their own negotiated prices; another only the items you actually "
@@ -7462,7 +7495,7 @@ msgstr ""
 "zákazník vidí vlastní sjednané ceny, druhý jen to, co pro něj reálně "
 "vyrábíte."
 
-#: app/templates/www/features.html:144
+#: app/templates/www/features.html:146
 msgid ""
 "Autocomplete in the order form — client types, they pick, price and unit "
 "fill in automatically."
@@ -7471,35 +7504,35 @@ msgstr ""
 "se doplní samy."
 
 # --- Sprint 1-3 roadmap additions ---
-#: app/templates/www/features.html:150
+#: app/templates/www/features.html:152
 msgid "Search: konz…"
 msgstr "Hledat: konz…"
 
-#: app/templates/www/features.html:155
+#: app/templates/www/features.html:157
 msgid "Bracket 80×40"
 msgstr "Konzola 80×40"
 
-#: app/templates/www/features.html:156 app/templates/www/features.html:163
+#: app/templates/www/features.html:158 app/templates/www/features.html:165
 msgid "pcs"
 msgstr "ks"
 
-#: app/templates/www/features.html:162
+#: app/templates/www/features.html:164
 msgid "Bracket 120×60"
 msgstr "Konzola 120×60"
 
-#: app/templates/www/features.html:169
+#: app/templates/www/features.html:171
 msgid "Console — custom"
 msgstr "Konzola — na míru"
 
-#: app/templates/www/features.html:170
+#: app/templates/www/features.html:172
 msgid "per drawing · quoted on request"
 msgstr "podle výkresu · oceníme na vyžádání"
 
-#: app/templates/www/features.html:185 app/templates/www/index.html:225
+#: app/templates/www/features.html:187 app/templates/www/index.html:227
 msgid "Every client sees only their own"
 msgstr "Každý zákazník vidí jen své"
 
-#: app/templates/www/features.html:186 app/templates/www/index.html:226
+#: app/templates/www/features.html:188 app/templates/www/index.html:228
 msgid ""
 "Data is separated by the database itself, not just by the application: a "
 "client can never open another client's orders. Data stays in the EU."
@@ -7507,23 +7540,23 @@ msgstr ""
 "Data odděluje přímo databáze, nejen aplikace: zákazník nikdy neotevře "
 "zakázky jiného zákazníka. Data zůstávají v EU."
 
-#: app/templates/www/features.html:188 app/templates/www/security.html:31
+#: app/templates/www/features.html:190 app/templates/www/security.html:33
 msgid "How we protect your data"
 msgstr "Jak chráníme vaše data"
 
-#: app/templates/www/features.html:198
+#: app/templates/www/features.html:200
 msgid "run your own copy"
 msgstr "spusťte si vlastní kopii"
 
-#: app/templates/www/features.html:204
+#: app/templates/www/features.html:206
 msgid "ready on localhost:8000"
 msgstr "běží na localhost:8000"
 
-#: app/templates/www/features.html:211
+#: app/templates/www/features.html:213
 msgid "Open source, auditable, yours"
 msgstr "Open source, auditovatelné, vaše"
 
-#: app/templates/www/features.html:212
+#: app/templates/www/features.html:214
 msgid ""
 "Full source on GitHub, AGPL-3.0. Host it on your own server, audit the "
 "security, fork it if you need to."
@@ -7531,7 +7564,7 @@ msgstr ""
 "Celý zdrojový kód na GitHubu, AGPL-3.0. Hostujte na vlastním serveru, "
 "auditujte bezpečnost, forkněte si, pokud potřebujete."
 
-#: app/templates/www/features.html:213
+#: app/templates/www/features.html:215
 msgid ""
 "Or let us host it for you — identical code; we take care of backups and "
 "updates."
@@ -7539,15 +7572,15 @@ msgstr ""
 "Nebo ho nechte hostovat u nás — stejný kód, o zálohy a aktualizace se "
 "postaráme my."
 
-#: app/templates/www/features.html:215 app/templates/www/self_hosted.html:22
+#: app/templates/www/features.html:217 app/templates/www/self_hosted.html:24
 msgid "Repository on GitHub"
 msgstr "Repozitář na GitHubu"
 
-#: app/templates/www/features.html:224
+#: app/templates/www/features.html:226
 msgid "See it in your own data"
 msgstr "Podívejte se na to na vlastních datech"
 
-#: app/templates/www/features.html:225
+#: app/templates/www/features.html:227
 msgid "Sign up, invite one client, run one order through. 30 minutes, no card."
 msgstr ""
 "Zaregistrujte se, pozvěte jednoho zákazníka a projeďte jednu zakázku. 30 "
@@ -7594,11 +7627,11 @@ msgstr "Obchodní podmínky"
 msgid "Cookies Policy"
 msgstr "Zásady cookies"
 
-#: app/templates/www/index.html:3
+#: app/templates/www/index.html:5
 msgid "The customer portal for make-to-order manufacturers"
 msgstr "Zákaznický portál pro zakázkovou výrobu"
 
-#: app/templates/www/index.html:7 app/templates/www/www_base.html:10
+#: app/templates/www/index.html:9 app/templates/www/www_base.html:10
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it. Clients upload drawings, confirm "
@@ -7608,12 +7641,12 @@ msgstr ""
 "ne místo něj. Zákazníci sami nahrávají výkresy, potvrzují nabídky a "
 "sledují stav výroby."
 
-#: app/templates/www/index.html:7 app/templates/www/pricing.html:4
+#: app/templates/www/index.html:9 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "no card."
 msgstr "bez karty."
 
-#: app/templates/www/index.html:7 app/templates/www/www_base.html:10
+#: app/templates/www/index.html:9 app/templates/www/www_base.html:10
 msgid ""
 "The customer portal for make-to-order manufacturers. Next to your "
 "accounting software, not instead of it. Clients upload drawings, confirm "
@@ -7623,19 +7656,19 @@ msgstr ""
 "ne místo něj. Zákazníci sami nahrávají výkresy, potvrzují nabídky a "
 "sledují stav výroby. 30 dní zdarma, bez karty."
 
-#: app/templates/www/index.html:27
+#: app/templates/www/index.html:29
 msgid "Open source · Data in the EU · AGPL-3.0"
 msgstr "Open source · Data v EU · AGPL-3.0"
 
-#: app/templates/www/index.html:31
+#: app/templates/www/index.html:33
 msgid "The customer portal for make-to-order manufacturers."
 msgstr "Zákaznický portál pro zakázkovou výrobu."
 
-#: app/templates/www/index.html:32
+#: app/templates/www/index.html:34
 msgid "Next to your accounting software, not instead of it."
 msgstr "Vedle vašeho účetního programu, ne místo něj."
 
-#: app/templates/www/index.html:36
+#: app/templates/www/index.html:38
 msgid ""
 "Your clients upload drawings, confirm quotes and follow production status"
 " on their own — and see the material they keep at your shop. You stop "
@@ -7645,31 +7678,31 @@ msgstr ""
 "výroby — a vidí i materiál, který mají u vás. Vy přestanete pořád zvedat "
 "telefon."
 
-#: app/templates/www/index.html:42 app/templates/www/index.html:407
+#: app/templates/www/index.html:44 app/templates/www/index.html:418
 msgid "Try free for 30 days"
 msgstr "Vyzkoušet 30 dní zdarma"
 
-#: app/templates/www/index.html:51 app/templates/www/pricing.html:27
+#: app/templates/www/index.html:53 app/templates/www/pricing.html:29
 msgid "Try the live demo — no sign-up"
 msgstr "Vyzkoušejte ukázku naživo — bez registrace"
 
-#: app/templates/www/index.html:58
+#: app/templates/www/index.html:60
 msgid "Request a 15-min demo"
 msgstr "Vyžádat si 15min demo"
 
-#: app/templates/www/index.html:63
+#: app/templates/www/index.html:65
 msgid "No credit card · Cancel anytime · Up and running in 30 minutes"
 msgstr "Bez platební karty · Lze kdykoliv ukončit · Spustíte do 30 minut"
 
-#: app/templates/www/index.html:82
+#: app/templates/www/index.html:84
 msgid "The situation today"
 msgstr "Jak to dnes vypadá"
 
-#: app/templates/www/index.html:84
+#: app/templates/www/index.html:86
 msgid "You run a workshop, not an email client."
 msgstr "Máte dílnu, ne e-mailovou centrálu."
 
-#: app/templates/www/index.html:87
+#: app/templates/www/index.html:89
 msgid ""
 "Five calls before lunch asking \"where's my order?\" — and three "
 "different drawing versions in Outlook. It adds up fast."
@@ -7677,11 +7710,11 @@ msgstr ""
 "Pět telefonů do oběda s dotazem „kde je má zakázka?“ — a tři různé verze "
 "výkresu v Outlooku. Nasčítá se to rychle."
 
-#: app/templates/www/index.html:97
+#: app/templates/www/index.html:99
 msgid "Phones that won't stop"
 msgstr "Telefony, které nekončí"
 
-#: app/templates/www/index.html:99
+#: app/templates/www/index.html:101
 msgid ""
 "\"Every day twenty people call me asking where their order is. Then I "
 "have to walk to the shop floor and ask the foreman.\""
@@ -7689,11 +7722,11 @@ msgstr ""
 "„Každý den mi dvacet lidí volá, kde je jejich zakázka. A já se pak musím "
 "jít zeptat mistra do dílny.“"
 
-#: app/templates/www/index.html:107
+#: app/templates/www/index.html:109
 msgid "Outlook as a drawing vault"
 msgstr "Outlook jako archiv výkresů"
 
-#: app/templates/www/index.html:109
+#: app/templates/www/index.html:111
 msgid ""
 "\"I keep searching Outlook for which version of the drawing the client "
 "sent last week. And sometimes we make parts from the wrong revision.\""
@@ -7701,11 +7734,11 @@ msgstr ""
 "„Furt hledám v Outlooku, kterou verzi výkresu zákazník poslal minulý "
 "týden. A občas uděláme díl podle špatné revize.“"
 
-#: app/templates/www/index.html:117
+#: app/templates/www/index.html:119
 msgid "Excel only Jana updates"
 msgstr "Excel, který aktualizuje jenom Jana"
 
-#: app/templates/www/index.html:119
+#: app/templates/www/index.html:121
 msgid ""
 "\"We have a spreadsheet, but only Jana keeps it current. When she's sick,"
 " nobody knows anything.\""
@@ -7714,17 +7747,17 @@ msgstr ""
 "nic.“"
 
 # --- round-2 audit: landing + CRUD templates ---
-#: app/templates/www/index.html:130 app/templates/www/pricing.html:75
+#: app/templates/www/index.html:132 app/templates/www/pricing.html:77
 msgid "Customer-owned material"
 msgstr "Materiál zákazníka"
 
-#: app/templates/www/index.html:132
+#: app/templates/www/index.html:134
 msgid ""
 "Your client's sheet metal, blanks and fixtures — on record, not in "
 "someone's head"
 msgstr "Plechy, polotovary a přípravky zákazníka — v evidenci, ne v něčí hlavě"
 
-#: app/templates/www/index.html:135
+#: app/templates/www/index.html:137
 msgid ""
 "Many workshops machine, cut or paint material the client supplied. "
 "Assoluto records every receipt, issue and consumption per client and "
@@ -7735,19 +7768,19 @@ msgstr ""
 "Assoluto eviduje každý příjem, výdej i spotřebu po zákaznících a udržuje "
 "aktuální stav. Zákazník vidí svou zásobu v portálu — jen pro čtení."
 
-#: app/templates/www/index.html:138
+#: app/templates/www/index.html:140
 msgid "How material tracking works"
 msgstr "Jak funguje evidence materiálu"
 
-#: app/templates/www/index.html:168
+#: app/templates/www/index.html:170
 msgid "Everything that matters"
 msgstr "Všechno, na čem záleží"
 
-#: app/templates/www/index.html:170
+#: app/templates/www/index.html:172
 msgid "Built specifically for manufacturing SMEs"
 msgstr "Postavené přímo pro výrobní firmy"
 
-#: app/templates/www/index.html:173
+#: app/templates/www/index.html:175
 msgid ""
 "Not a generic CRM. Not an oversized ERP. A portal built around drawings, "
 "quotes and production status."
@@ -7755,7 +7788,7 @@ msgstr ""
 "Ne obecné CRM. Ne předimenzované ERP. Portál postavený kolem výkresů, "
 "nabídek a stavu výroby."
 
-#: app/templates/www/index.html:191
+#: app/templates/www/index.html:193
 msgid ""
 "Clear steps from request to delivery. Every status change is recorded — "
 "who, when and with what note. No more guessing."
@@ -7763,11 +7796,11 @@ msgstr ""
 "Jasné kroky od poptávky po dodání. Každá změna stavu se zaznamená — kdo, "
 "kdy a s jakou poznámkou. Konec dohadování."
 
-#: app/templates/www/index.html:197
+#: app/templates/www/index.html:199
 msgid "Drawings and CAD attached to orders"
 msgstr "Výkresy a CAD u zakázky"
 
-#: app/templates/www/index.html:198
+#: app/templates/www/index.html:200
 msgid ""
 "PDF, PNG, DWG, DXF, STEP. Direct upload, previews for PDFs and images. "
 "Every drawing attached to its order."
@@ -7775,11 +7808,11 @@ msgstr ""
 "PDF, PNG, DWG, DXF, STEP. Přímé nahrání, náhledy PDF a obrázků. Každý "
 "výkres u své zakázky."
 
-#: app/templates/www/index.html:204
+#: app/templates/www/index.html:206
 msgid "Status tracking in real time"
 msgstr "Sledování stavu v reálném čase"
 
-#: app/templates/www/index.html:205
+#: app/templates/www/index.html:207
 msgid ""
 "The client sees on their own: DRAFT · SUBMITTED · QUOTED · CONFIRMED · IN"
 " PRODUCTION · READY · DELIVERED · CLOSED. Most \"where's my order?\" "
@@ -7789,7 +7822,7 @@ msgstr ""
 "· PŘIPRAVENO · DODÁNO · UZAVŘENO. Většina telefonátů „kde je moje "
 "zakázka?“ odpadne sama."
 
-#: app/templates/www/index.html:212
+#: app/templates/www/index.html:214
 msgid ""
 "A shared catalog plus items and prices per client. In the order form the "
 "client types, picks, and price and unit fill in."
@@ -7798,11 +7831,11 @@ msgstr ""
 "formuláři zakázky zákazník začne psát, vybere položku a cena s jednotkou "
 "se doplní samy."
 
-#: app/templates/www/index.html:218
+#: app/templates/www/index.html:220
 msgid "Email notifications that make sense"
 msgstr "E-mailová upozornění, která dávají smysl"
 
-#: app/templates/www/index.html:219
+#: app/templates/www/index.html:221
 msgid ""
 "Client comments, status changes, new drawings. Each user sets what they "
 "want to be notified about. No more inbox overload."
@@ -7810,23 +7843,23 @@ msgstr ""
 "Komentáře od zákazníka, změny stavu, nové výkresy. Každý uživatel si "
 "nastaví, o čem chce vědět. Konec přehlcené schránky."
 
-#: app/templates/www/index.html:233
+#: app/templates/www/index.html:235
 msgid "See all features"
 msgstr "Všechny funkce"
 
-#: app/templates/www/index.html:244
+#: app/templates/www/index.html:246
 msgid "How it works"
 msgstr "Jak to funguje"
 
-#: app/templates/www/index.html:246
+#: app/templates/www/index.html:248
 msgid "Three steps, thirty minutes. No \"implementation project\"."
 msgstr "Tři kroky, třicet minut. Žádný „implementační projekt“."
 
-#: app/templates/www/index.html:254
+#: app/templates/www/index.html:256
 msgid "Sign up, choose a subdomain"
 msgstr "Zaregistrujete se, vyberete subdoménu"
 
-#: app/templates/www/index.html:257
+#: app/templates/www/index.html:259
 msgid ""
 "Email, password, company name. You'll get your own address — e.g. "
 "yourfirm.assoluto.eu — in 30 seconds."
@@ -7834,11 +7867,11 @@ msgstr ""
 "E-mail, heslo, název firmy. Za 30 vteřin máte vlastní adresu — třeba "
 "vasefirma.assoluto.eu."
 
-#: app/templates/www/index.html:263
+#: app/templates/www/index.html:265
 msgid "Invite your first clients"
 msgstr "Pozvete své první zákazníky"
 
-#: app/templates/www/index.html:266
+#: app/templates/www/index.html:268
 msgid ""
 "Click, enter their email, the invite goes out. They see only their own "
 "orders and drawings. Nothing else."
@@ -7846,11 +7879,11 @@ msgstr ""
 "Kliknete, zadáte e-mail, pozvánka odchází. Zákazník vidí jen své zakázky "
 "a výkresy. Nic víc."
 
-#: app/templates/www/index.html:272
+#: app/templates/www/index.html:274
 msgid "Orders run on their own"
 msgstr "Zakázky běží samy"
 
-#: app/templates/www/index.html:275
+#: app/templates/www/index.html:277
 msgid ""
 "Client uploads a drawing, you quote, they confirm. The shop floor updates"
 " the status and the client sees it — fewer calls and emails asking where "
@@ -7859,15 +7892,15 @@ msgstr ""
 "Zákazník nahraje výkres, vy naceníte, on potvrdí. Dílna aktualizuje stav "
 "a zákazník ho vidí — méně telefonátů a e-mailů s dotazy, jak to vypadá."
 
-#: app/templates/www/index.html:286
+#: app/templates/www/index.html:288
 msgid "Why Assoluto"
 msgstr "Proč Assoluto"
 
-#: app/templates/www/index.html:288
+#: app/templates/www/index.html:290
 msgid "Halfway between Excel and a 600K CZK ERP"
 msgstr "Na půl cesty mezi Excelem a 600tisícovým ERP"
 
-#: app/templates/www/index.html:291
+#: app/templates/www/index.html:293
 msgid ""
 "You outgrew the spreadsheet. You don't want a year-long ERP "
 "implementation. Here's what's in between."
@@ -7875,100 +7908,100 @@ msgstr ""
 "Z tabulky jste vyrostli. Ale roční implementaci ERP si nepřejete. Tohle "
 "je ta cesta mezi."
 
-#: app/templates/www/index.html:300
+#: app/templates/www/index.html:302 app/templates/www/index.html:312
 msgid "Excel / email"
 msgstr "Excel / e-mail"
 
-#: app/templates/www/index.html:302
+#: app/templates/www/index.html:304 app/templates/www/index.html:320
 msgid "Big ERP"
 msgstr "Velký ERP"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "Setup"
 msgstr "Nasazení"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "0 CZK, 10 years of habits"
 msgstr "0 Kč, 10 let zvyků"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "30 minutes, zero training"
 msgstr "30 minut, bez školení"
 
-#: app/templates/www/index.html:314
+#: app/templates/www/index.html:325
 msgid "3–9 months, 200–800K CZK"
 msgstr "3–9 měsíců, 200–800 tis. Kč"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "Monthly cost"
 msgstr "Měsíční náklad"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "The cost of your patience"
 msgstr "Cena vaší trpělivosti"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "1 490 – 2 990 CZK"
 msgstr "1 490 – 2 990 Kč"
 
-#: app/templates/www/index.html:315
+#: app/templates/www/index.html:326
 msgid "5 – 25K CZK / user"
 msgstr "5 – 25 tis. Kč / uživatel"
 
-#: app/templates/www/index.html:316
+#: app/templates/www/index.html:327
 msgid "Client sees order status"
 msgstr "Zákazník vidí stav zakázky"
 
-#: app/templates/www/index.html:316
+#: app/templates/www/index.html:327
 msgid "often only via a separate B2B module"
 msgstr "často jen přes samostatný B2B modul"
 
-#: app/templates/www/index.html:317
+#: app/templates/www/index.html:328
 msgid "billable by the hour"
 msgstr "hodinová sazba"
 
-#: app/templates/www/index.html:318
+#: app/templates/www/index.html:329
 msgid "Audit trail"
 msgstr "Audit trail"
 
-#: app/templates/www/index.html:319 app/templates/www/pricing.html:80
+#: app/templates/www/index.html:330 app/templates/www/pricing.html:82
 msgid "Data in the EU"
 msgstr "Data v EU"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "your laptop"
 msgstr "váš notebook"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "Hetzner DE"
 msgstr "Hetzner DE"
 
-#: app/templates/www/index.html:319
+#: app/templates/www/index.html:330
 msgid "depends on the vendor"
 msgstr "záleží na dodavateli"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "Can be cancelled"
 msgstr "Lze ukončit"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "at any time"
 msgstr "kdykoliv"
 
-#: app/templates/www/index.html:320
+#: app/templates/www/index.html:331
 msgid "12–36 month contracts"
 msgstr "smlouvy na 12–36 měsíců"
 
-#: app/templates/www/index.html:331 app/templates/www/pricing.html:3
-#: app/templates/www/pricing.html:13 app/templates/www/www_base.html:74
+#: app/templates/www/index.html:342 app/templates/www/pricing.html:5
+#: app/templates/www/pricing.html:15 app/templates/www/www_base.html:70
 msgid "Pricing"
 msgstr "Ceník"
 
-#: app/templates/www/index.html:333
+#: app/templates/www/index.html:344
 msgid "An honest price list. No sales call required."
 msgstr "Férový ceník. Nemusíte nám volat."
 
-#: app/templates/www/index.html:347 app/templates/www/pricing.html:20
+#: app/templates/www/index.html:358 app/templates/www/pricing.html:22
 msgid ""
 "We are not VAT-registered, so the listed price is the final price — no "
 "VAT is added."
@@ -7976,33 +8009,33 @@ msgstr ""
 "Nejsme plátci DPH, uvedená cena je proto cenou konečnou — DPH se "
 "nepřipočítává."
 
-#: app/templates/www/index.html:351
+#: app/templates/www/index.html:362
 msgid "Need more?"
 msgstr "Potřebujete víc?"
 
-#: app/templates/www/index.html:352
+#: app/templates/www/index.html:363
 msgid "Enterprise plan and full price list →"
 msgstr "Plán Enterprise a kompletní ceník →"
 
-#: app/templates/www/index.html:372
+#: app/templates/www/index.html:383
 msgid "Frequently asked questions"
 msgstr "Časté otázky"
 
-#: app/templates/www/index.html:374
+#: app/templates/www/index.html:385
 msgid "Things people actually want to know"
 msgstr "Na co se lidé opravdu ptají"
 
-#: app/templates/www/index.html:400
+#: app/templates/www/index.html:411
 msgid "Ready to stop picking up the phone?"
 msgstr "Připraveni přestat zvedat telefon?"
 
-#: app/templates/www/index.html:403
+#: app/templates/www/index.html:414
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 "Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen se zaregistrujte"
 " a vyzkoušejte."
 
-#: app/templates/www/index.html:403
+#: app/templates/www/index.html:414
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
@@ -8010,23 +8043,23 @@ msgstr ""
 "30 dní zdarma. Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen "
 "se zaregistrujte a vyzkoušejte."
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:422
 msgid "Or write to us"
 msgstr "Nebo nám napište"
 
-#: app/templates/www/index.html:415
+#: app/templates/www/index.html:426
 msgid "Up and running in 30 minutes · Data in the EU (Hetzner DE) · Czech support"
 msgstr "Spustíte do 30 minut · Data v EU (Hetzner DE) · Česká podpora"
 
-#: app/templates/www/index.html:425 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr "bez platební karty"
 
-#: app/templates/www/index.html:427 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr "30denní zkušební verze, bez karty"
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -8034,7 +8067,7 @@ msgstr ""
 "Zákaznický portál pro zakázkovou výrobu — zakázky, výkresy, stav výroby, "
 "materiál zákazníka."
 
-#: app/templates/www/pricing.html:4
+#: app/templates/www/pricing.html:6
 msgid ""
 "Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited "
 "client contacts and orders, free self-hosted Community edition."
@@ -8042,7 +8075,7 @@ msgstr ""
 "Ceník: Starter 1 490 Kč / měsíc, Pro 2 990 Kč / měsíc, neomezeně kontaktů"
 " zákazníků i zakázek, bezplatná edice Community pro vlastní server."
 
-#: app/templates/www/pricing.html:4
+#: app/templates/www/pricing.html:6
 msgid ""
 "Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited "
 "client contacts and orders, free self-hosted Community edition. 30 days "
@@ -8052,11 +8085,11 @@ msgstr ""
 " zákazníků i zakázek, bezplatná edice Community pro vlastní server. 30 "
 "dní zdarma, bez karty."
 
-#: app/templates/www/pricing.html:15
+#: app/templates/www/pricing.html:17
 msgid "An honest price list"
 msgstr "Férový ceník"
 
-#: app/templates/www/pricing.html:19
+#: app/templates/www/pricing.html:21
 msgid ""
 "You pay for the people in your office — your clients and their orders are"
 " never metered."
@@ -8064,11 +8097,11 @@ msgstr ""
 "Platíte za lidi ve své kanceláři — zákazníky a jejich zakázky nikdy "
 "nepočítáme."
 
-#: app/templates/www/pricing.html:51
+#: app/templates/www/pricing.html:53
 msgid "Annual billing: 2 months free"
 msgstr "Roční platba: 2 měsíce zdarma"
 
-#: app/templates/www/pricing.html:52
+#: app/templates/www/pricing.html:54
 msgid ""
 "Pay for 10 months, use 12: Starter 14 900 CZK / 590 € a year, Pro 29 900 "
 "CZK / 1 190 € a year. Annual plans are invoiced and paid by bank transfer"
@@ -8078,93 +8111,93 @@ msgstr ""
 "29 900 Kč / 1 190 € ročně. Roční plány fakturujeme a platí se bankovním "
 "převodem — napište na team@assoluto.eu."
 
-#: app/templates/www/pricing.html:64
+#: app/templates/www/pricing.html:66
 msgid "What's included in every plan"
 msgstr "Co obsahuje každý plán"
 
-#: app/templates/www/pricing.html:72
+#: app/templates/www/pricing.html:74
 msgid "Orders and quotes"
 msgstr "Zakázky a nabídky"
 
-#: app/templates/www/pricing.html:72
+#: app/templates/www/pricing.html:74
 msgid ""
 "the full status pipeline, comments and internal notes, email "
 "notifications."
 msgstr "všechny stavy zakázky, komentáře a interní poznámky, upozornění e-mailem."
 
-#: app/templates/www/pricing.html:73
+#: app/templates/www/pricing.html:75
 msgid "Drawings and attachments"
 msgstr "Výkresy a přílohy"
 
-#: app/templates/www/pricing.html:73
+#: app/templates/www/pricing.html:75
 msgid "PDF, DWG, DXF, STEP, STL and images up to 50 MB per file."
 msgstr "PDF, DWG, DXF, STEP, STL a obrázky do 50 MB na soubor."
 
-#: app/templates/www/pricing.html:74
+#: app/templates/www/pricing.html:76
 msgid "Promised delivery date"
 msgstr "Slíbený termín dodání"
 
-#: app/templates/www/pricing.html:74
+#: app/templates/www/pricing.html:76
 msgid "per order, with an on-time delivery report."
 msgstr "u každé zakázky, s přehledem dodržení termínů."
 
-#: app/templates/www/pricing.html:75
+#: app/templates/www/pricing.html:77
 msgid "receipts, issues and balance per client."
 msgstr "příjmy, výdeje a stav po zákaznících."
 
-#: app/templates/www/pricing.html:76
+#: app/templates/www/pricing.html:78
 msgid "shared items plus items and prices per client."
 msgstr "společné položky a k tomu položky a ceny pro jednotlivé zákazníky."
 
-#: app/templates/www/pricing.html:77
+#: app/templates/www/pricing.html:79
 msgid "CSV and PDF export"
 msgstr "Export do CSV a PDF"
 
-#: app/templates/www/pricing.html:77
+#: app/templates/www/pricing.html:79
 msgid "your data is yours. Leave any time."
 msgstr "data jsou vaše. Odejděte kdykoliv."
 
-#: app/templates/www/pricing.html:79
+#: app/templates/www/pricing.html:81
 msgid "Export of orders to Pohoda (XML)"
 msgstr "Export zakázek do Pohody (XML)"
 
-#: app/templates/www/pricing.html:79
+#: app/templates/www/pricing.html:81
 msgid "hand finished orders over to your accounting."
 msgstr "předejte hotové zakázky do účetnictví."
 
-#: app/templates/www/pricing.html:80
+#: app/templates/www/pricing.html:82
 msgid "Hetzner, Germany. Daily database backups."
 msgstr "Hetzner, Německo. Denní zálohy databáze."
 
-#: app/templates/www/pricing.html:81
+#: app/templates/www/pricing.html:83
 msgid "real people, not a chatbot. Reply within 1 working day."
 msgstr "skuteční lidé, ne chatbot. Odpověď do 1 pracovního dne."
 
-#: app/templates/www/pricing.html:82
+#: app/templates/www/pricing.html:84
 msgid "GDPR-ready"
 msgstr "GDPR-ready"
 
-#: app/templates/www/pricing.html:82
+#: app/templates/www/pricing.html:84
 msgid "subprocessor list, DPA on request."
 msgstr "seznam zpracovatelů, DPA na vyžádání."
 
-#: app/templates/www/pricing.html:86
+#: app/templates/www/pricing.html:88
 msgid "Uptime monitoring"
 msgstr "Monitoring dostupnosti"
 
-#: app/templates/www/pricing.html:86
+#: app/templates/www/pricing.html:88
 msgid "public status page"
 msgstr "veřejná status page"
 
-#: app/templates/www/pricing.html:94
+#: app/templates/www/pricing.html:96
 msgid "Pricing FAQ"
 msgstr "Časté otázky k ceníku"
 
-#: app/templates/www/pricing.html:106
+#: app/templates/www/pricing.html:108
 msgid "What counts as a staff user?"
 msgstr "Kdo se počítá jako uživatel týmu?"
 
-#: app/templates/www/pricing.html:106
+#: app/templates/www/pricing.html:108
 msgid ""
 "Anyone in your own company who logs in to manage orders — office, "
 "foreman, owner. Your clients' contacts are not staff users and are "
@@ -8174,21 +8207,21 @@ msgstr ""
 "mistr, majitel. Kontakty vašich zákazníků nejsou uživatelé týmu a ve "
 "všech plánech jsou neomezené."
 
-#: app/templates/www/pricing.html:108 app/templates/www/pricing.html:110
+#: app/templates/www/pricing.html:110 app/templates/www/pricing.html:112
 msgid "Is a card required for the trial?"
 msgstr "Potřebuji pro zkušebku kartu?"
 
-#: app/templates/www/pricing.html:108
+#: app/templates/www/pricing.html:110
 msgid "No. Sign up with just an email. Early access is free until"
 msgstr "Ne. K registraci stačí e-mail. Předběžný přístup je zdarma do"
 
-#: app/templates/www/pricing.html:108
+#: app/templates/www/pricing.html:110
 msgid "To continue after that, write to us — or let it lapse, nothing is charged."
 msgstr ""
 "Pokud budete chtít pokračovat i poté, napište nám — nebo ho nechte "
 "vypršet, nic se neúčtuje."
 
-#: app/templates/www/pricing.html:110
+#: app/templates/www/pricing.html:112
 msgid ""
 "No. Sign up with just an email. When the 30 days are over, pick a plan to"
 " continue — or let the trial lapse, nothing is charged."
@@ -8196,11 +8229,11 @@ msgstr ""
 "Ne. K registraci stačí e-mail. Po 30 dnech si pro pokračování vyberete "
 "plán — nebo necháte zkušební období vypršet a nic se neúčtuje."
 
-#: app/templates/www/pricing.html:112
+#: app/templates/www/pricing.html:114
 msgid "What do I need to enter at first paid checkout?"
 msgstr "Co potřebuju zadat při prvním placeném checkoutu?"
 
-#: app/templates/www/pricing.html:112
+#: app/templates/www/pricing.html:114
 msgid ""
 "Billing name, IČO (8 digits) and billing address. We need these to issue "
 "your invoice. We are not VAT-registered, so no VAT is charged and you "
@@ -8210,11 +8243,11 @@ msgstr ""
 "vystavení faktury. Nejsme plátci DPH, DPH proto neúčtujeme a dostanete "
 "běžnou fakturu. Zadáte je jednou — uložíme si je."
 
-#: app/templates/www/pricing.html:114 app/templates/www/pricing.html:116
+#: app/templates/www/pricing.html:116 app/templates/www/pricing.html:118
 msgid "How does billing actually work?"
 msgstr "Jak vlastně funguje fakturace?"
 
-#: app/templates/www/pricing.html:114
+#: app/templates/www/pricing.html:116
 msgid ""
 "Monthly plan: card via Stripe; the invoice is available to download in "
 "your account. Annual plan: invoiced and paid by bank transfer, 2 months "
@@ -8223,7 +8256,7 @@ msgstr ""
 "Měsíční plán: kartou přes Stripe; fakturu si stáhnete ve svém účtu. Roční"
 " plán: na fakturu bankovním převodem, 2 měsíce zdarma."
 
-#: app/templates/www/pricing.html:116
+#: app/templates/www/pricing.html:118
 msgid ""
 "Online card payment is being set up. Until then we invoice by bank "
 "transfer — monthly or annually (annual = 2 months free). Write to "
@@ -8233,21 +8266,21 @@ msgstr ""
 "převod — měsíčně nebo ročně (ročně = 2 měsíce zdarma). Před koncem "
 "zkušebního období napište na team@assoluto.eu a pošleme vám fakturu."
 
-#: app/templates/www/pricing.html:118
+#: app/templates/www/pricing.html:120
 msgid "Can I change plans later?"
 msgstr "Lze plán později změnit?"
 
-#: app/templates/www/pricing.html:118
+#: app/templates/www/pricing.html:120
 msgid ""
 "Yes. Write to team@assoluto.eu and we will switch your plan within 1 "
 "working day."
 msgstr "Ano. Napište na team@assoluto.eu a plán vám přepneme do 1 pracovního dne."
 
-#: app/templates/www/pricing.html:119
+#: app/templates/www/pricing.html:121
 msgid "What happens when I cancel?"
 msgstr "Co se stane při ukončení?"
 
-#: app/templates/www/pricing.html:119
+#: app/templates/www/pricing.html:121
 msgid ""
 "You keep full access until the end of the current billing period, then "
 "have 3 days to export your data (CSV + attachments as ZIP). After that, "
@@ -8260,11 +8293,11 @@ msgstr ""
 "Pozdější obnovu dat vyřídíme do 30 dní e-mailem na team@assoluto.eu. Pro "
 "okamžité smazání nám napište — GDPR čl. 17 vyřídíme do 48 hodin."
 
-#: app/templates/www/pricing.html:120
+#: app/templates/www/pricing.html:122
 msgid "Can I get a refund?"
 msgstr "Mohu dostat peníze zpět?"
 
-#: app/templates/www/pricing.html:120
+#: app/templates/www/pricing.html:122
 msgid ""
 "Monthly plans are not refunded mid-period — when you cancel, you keep "
 "full access until the end of the period you already paid for. Annual "
@@ -8276,11 +8309,11 @@ msgstr ""
 "individuálně vracíme poměrně za nevyužité celé měsíce, po dohodě přes "
 "team@assoluto.eu."
 
-#: app/templates/www/pricing.html:121
+#: app/templates/www/pricing.html:123
 msgid "Does the self-hosted Community version cost anything?"
 msgstr "Stojí Community (self-hosted) verze něco?"
 
-#: app/templates/www/pricing.html:121
+#: app/templates/www/pricing.html:123
 msgid ""
 "No. It's AGPL-3.0 open source. You pay only for your own VPS and S3. No "
 "restrictions on users or features — only you need to run updates "
@@ -8289,11 +8322,11 @@ msgstr ""
 "Ne. AGPL-3.0 open source. Platíte jen vlastní VPS a S3. Bez omezení "
 "uživatelů a funkcí — jen aktualizace si musíte pouštět sami."
 
-#: app/templates/www/pricing.html:122
+#: app/templates/www/pricing.html:124
 msgid "Do you have a discount for schools / associations / non-profits?"
 msgstr "Máte slevu pro školy / spolky / neziskovky?"
 
-#: app/templates/www/pricing.html:122
+#: app/templates/www/pricing.html:124
 msgid ""
 "Yes. Write to us at team@assoluto.eu with a description of the use — half"
 " price is typical, free access for small organisations."
@@ -8733,7 +8766,7 @@ msgstr ""
 " verze je identifikována číslem verze a datem účinnosti v záhlaví "
 "stránky."
 
-#: app/templates/www/security.html:4
+#: app/templates/www/security.html:6
 msgid ""
 "How Assoluto protects your data: tenant isolation in the database, "
 "Argon2id passwords, CSRF protection, hosting at Hetzner in Germany, daily"
@@ -8743,7 +8776,7 @@ msgstr ""
 "databázi, hesla Argon2id, ochrana proti CSRF, hosting u Hetzneru v "
 "Německu, denní zálohy, export a výmaz dat."
 
-#: app/templates/www/security.html:34
+#: app/templates/www/security.html:36
 msgid ""
 "What the service does today, in plain words. We list what is in place, "
 "not plans."
@@ -8751,11 +8784,11 @@ msgstr ""
 "Co služba dělá už dnes, srozumitelně. Uvádíme, co skutečně funguje, ne "
 "plány."
 
-#: app/templates/www/security.html:52
+#: app/templates/www/security.html:54
 msgid "Every supplier and every client sees only their own"
 msgstr "Každý dodavatel i každý zákazník vidí jen své"
 
-#: app/templates/www/security.html:53
+#: app/templates/www/security.html:55
 msgid ""
 "Each supplier's portal is a separate tenant. PostgreSQL Row-Level "
 "Security filters every query by tenant inside the database, and the "
@@ -8769,7 +8802,7 @@ msgstr ""
 "vypnout — takže ani chyba v aplikaci nemůže vrátit zakázky jiného "
 "dodavatele."
 
-#: app/templates/www/security.html:54
+#: app/templates/www/security.html:56
 msgid ""
 "Within a portal, each client contact sees only the orders, drawings and "
 "material of their own company."
@@ -8777,19 +8810,19 @@ msgstr ""
 "V rámci portálu vidí každý kontakt zákazníka jen zakázky, výkresy a "
 "materiál své vlastní firmy."
 
-#: app/templates/www/security.html:63
+#: app/templates/www/security.html:65
 msgid "every SELECT/UPDATE/DELETE auto-filtered"
 msgstr "každý SELECT/UPDATE/DELETE filtrovaný automaticky"
 
-#: app/templates/www/security.html:69
+#: app/templates/www/security.html:71
 msgid "Accounts and sign-in"
 msgstr "Účty a přihlášení"
 
-#: app/templates/www/security.html:78
+#: app/templates/www/security.html:80
 msgid "Hosting and backups"
 msgstr "Hosting a zálohy"
 
-#: app/templates/www/security.html:81
+#: app/templates/www/security.html:83
 msgid ""
 "The database is backed up daily and encrypted; copies are kept 14 days on"
 " the server and 180 days in a second Hetzner location. Uploaded files are"
@@ -8799,7 +8832,7 @@ msgstr ""
 "dní na serveru a 180 dní ve druhé lokalitě Hetzner. Kopírují se tam i "
 "nahrané soubory."
 
-#: app/templates/www/security.html:82
+#: app/templates/www/security.html:84
 msgid ""
 "Emails are delivered through Brevo (France, EU). Card payments, when "
 "enabled, are processed by Stripe — we never see card numbers."
@@ -8807,15 +8840,15 @@ msgstr ""
 "E-maily doručujeme přes Brevo (Francie, EU). Platby kartou, pokud jsou "
 "zapnuté, zpracovává Stripe — čísla karet nikdy nevidíme."
 
-#: app/templates/www/security.html:85
+#: app/templates/www/security.html:87
 msgid "Who can see your data"
 msgstr "Kdo vidí vaše data"
 
-#: app/templates/www/security.html:86
+#: app/templates/www/security.html:88
 msgid "You decide who in your company and which of your clients gets an account."
 msgstr "Vy rozhodujete, kdo z vaší firmy a kteří z vašich zákazníků dostanou účet."
 
-#: app/templates/www/security.html:87
+#: app/templates/www/security.html:89
 msgid ""
 "Our own operator account cannot browse your portal. Support access is "
 "granted to a specific portal only when needed, and the grant is recorded "
@@ -8825,15 +8858,15 @@ msgstr ""
 "uděluje ke konkrétnímu portálu jen v případě potřeby a udělení se "
 "zaznamená do auditního logu daného portálu."
 
-#: app/templates/www/security.html:88
+#: app/templates/www/security.html:90
 msgid "Administrative actions inside your portal are recorded in an audit trail."
 msgstr "Administrativní úkony ve vašem portálu se zaznamenávají do auditního logu."
 
-#: app/templates/www/security.html:91
+#: app/templates/www/security.html:93
 msgid "Your data stays yours"
 msgstr "Vaše data zůstávají vaše"
 
-#: app/templates/www/security.html:92
+#: app/templates/www/security.html:94
 msgid ""
 "Administrators can export all portal data at any time — orders and "
 "customers as CSV, attachments as ZIP."
@@ -8841,7 +8874,7 @@ msgstr ""
 "Správci mohou kdykoli exportovat všechna data portálu — zakázky a "
 "zákazníky jako CSV, přílohy jako ZIP."
 
-#: app/templates/www/security.html:93
+#: app/templates/www/security.html:95
 msgid ""
 "Every user can download their personal data and delete their own account "
 "from their profile (GDPR Art. 15, 17 and 20)."
@@ -8849,32 +8882,32 @@ msgstr ""
 "Každý uživatel si může ve svém profilu stáhnout své osobní údaje a smazat"
 " svůj účet (GDPR čl. 15, 17 a 20)."
 
-#: app/templates/www/security.html:98
+#: app/templates/www/security.html:100
 msgid "The full list of subprocessors and retention periods is in the"
 msgstr "Úplný seznam dílčích zpracovatelů a dob uchovávání najdete v dokumentu"
 
-#: app/templates/www/security.html:100
+#: app/templates/www/security.html:102
 msgid "Our processing of your clients' data is governed by the"
 msgstr "Pro zpracování údajů vašich zákazníků platí"
 
-#: app/templates/www/security.html:105
+#: app/templates/www/security.html:107
 msgid "Found a vulnerability?"
 msgstr "Našli jste zranitelnost?"
 
-#: app/templates/www/security.html:107
+#: app/templates/www/security.html:109
 msgid "Please write to"
 msgstr "Napište prosím na"
 
-#: app/templates/www/security.html:109
+#: app/templates/www/security.html:111
 msgid "— we reply within 1 working day. Machine-readable contact:"
 msgstr "— odpovíme do 1 pracovního dne. Strojově čitelný kontakt:"
 
-#: app/templates/www/self_hosted.html:3 app/templates/www/self_hosted.html:11
-#: app/templates/www/www_base.html:77
+#: app/templates/www/self_hosted.html:5 app/templates/www/self_hosted.html:13
+#: app/templates/www/www_base.html:71
 msgid "Self-hosted"
 msgstr "Vlastní hosting"
 
-#: app/templates/www/self_hosted.html:4
+#: app/templates/www/self_hosted.html:6
 msgid ""
 "Run Assoluto on your own server. AGPL-3.0. Docker Compose. Free, no user "
 "limits, your data stays with you."
@@ -8882,11 +8915,11 @@ msgstr ""
 "Spusťte si Assoluto na vlastním serveru. AGPL-3.0. Docker Compose. "
 "Zdarma, bez limitu uživatelů, data zůstávají u vás."
 
-#: app/templates/www/self_hosted.html:13
+#: app/templates/www/self_hosted.html:15
 msgid "Your server. Your data. Your rules."
 msgstr "Váš server. Vaše data. Vaše pravidla."
 
-#: app/templates/www/self_hosted.html:16
+#: app/templates/www/self_hosted.html:18
 msgid ""
 "Full source code under AGPL-3.0. Host Assoluto on your own VPS — free, no"
 " limits, with Docker Compose."
@@ -8894,74 +8927,74 @@ msgstr ""
 "Celý zdrojový kód pod AGPL-3.0. Hostujte Assoluto na vlastním VPS — "
 "zdarma, bez limitů, s Docker Compose."
 
-#: app/templates/www/self_hosted.html:26
+#: app/templates/www/self_hosted.html:28
 msgid "Need help? Write to us"
 msgstr "Potřebujete pomoc? Napište"
 
-#: app/templates/www/self_hosted.html:34
+#: app/templates/www/self_hosted.html:36
 msgid "Requirements"
 msgstr "Požadavky"
 
-#: app/templates/www/self_hosted.html:38
+#: app/templates/www/self_hosted.html:40
 msgid "Linux server with Docker 24+ (2 vCPU, 2 GB RAM to start)"
 msgstr "Linux server s Docker 24+ (stačí 2 vCPU, 2 GB RAM)"
 
-#: app/templates/www/self_hosted.html:42
+#: app/templates/www/self_hosted.html:44
 msgid "PostgreSQL 16 (runs inside the Compose stack)"
 msgstr "PostgreSQL 16 (běží uvnitř Compose stacku)"
 
-#: app/templates/www/self_hosted.html:46
+#: app/templates/www/self_hosted.html:48
 msgid "S3-compatible storage (MinIO, Backblaze B2, Cloudflare R2, AWS S3)"
 msgstr "S3-kompatibilní úložiště (MinIO, Backblaze B2, Cloudflare R2, AWS S3)"
 
-#: app/templates/www/self_hosted.html:50
+#: app/templates/www/self_hosted.html:52
 msgid "SMTP relay for outgoing emails"
 msgstr "SMTP relay pro odchozí e-maily"
 
-#: app/templates/www/self_hosted.html:54
+#: app/templates/www/self_hosted.html:56
 msgid "Public hostname + TLS (Caddy or nginx recommended)"
 msgstr "Veřejný hostname + TLS (doporučujeme Caddy nebo nginx)"
 
-#: app/templates/www/self_hosted.html:61
+#: app/templates/www/self_hosted.html:63
 msgid "Local demo in 60 seconds"
 msgstr "Lokální demo za 60 sekund"
 
-#: app/templates/www/self_hosted.html:62
+#: app/templates/www/self_hosted.html:64
 msgid "clone, boot, done"
 msgstr "naklonovat, spustit, hotovo"
 
-#: app/templates/www/self_hosted.html:68
+#: app/templates/www/self_hosted.html:70
 msgid "in another terminal — seed demo data"
 msgstr "v druhém terminálu — naplňte demo data"
 
-#: app/templates/www/self_hosted.html:71
+#: app/templates/www/self_hosted.html:73
 msgid "open http://4mex.localhost:8000 — the demo portal"
 msgstr "otevřít http://4mex.localhost:8000 — ukázkový portál"
 
 # "Ready", "Delivered", "Cancel" reuse the existing msgids from
 # orders/_status_badge.html and products/form.html (they share the
 # same Czech translation, so we don't duplicate entries).
-#: app/templates/www/self_hosted.html:72
+#: app/templates/www/self_hosted.html:74
 msgid "staff"
 msgstr "tým dodavatele"
 
-#: app/templates/www/self_hosted.html:73
+#: app/templates/www/self_hosted.html:75
 msgid "client contact"
 msgstr "kontakt zákazníka"
 
-#: app/templates/www/self_hosted.html:78
+#: app/templates/www/self_hosted.html:80
 msgid "Production deployment"
 msgstr "Nasazení do produkce"
 
-#: app/templates/www/self_hosted.html:80
+#: app/templates/www/self_hosted.html:82
 msgid "The repo ships"
 msgstr "Repozitář obsahuje"
 
-#: app/templates/www/self_hosted.html:80
+#: app/templates/www/self_hosted.html:82
 msgid ", an overlay on top of the base"
 msgstr ", nadstavbu nad základním"
 
-#: app/templates/www/self_hosted.html:81
+#: app/templates/www/self_hosted.html:83
 msgid ""
 "It puts Caddy in front with automatic HTTPS. The bundled Caddyfile "
 "obtains a wildcard certificate through the Porkbun DNS API — swap the DNS"
@@ -8975,27 +9008,27 @@ msgstr ""
 "docker/nginx.conf.example. Nastavení (hesla k databázi, SMTP, S3, doménu)"
 " uložte do env souboru a spusťte:"
 
-#: app/templates/www/self_hosted.html:86
+#: app/templates/www/self_hosted.html:88
 msgid "Step-by-step guides:"
 msgstr "Návody krok za krokem:"
 
-#: app/templates/www/self_hosted.html:88
+#: app/templates/www/self_hosted.html:90
 msgid "env var list in"
 msgstr "seznam env proměnných v"
 
-#: app/templates/www/self_hosted.html:95
+#: app/templates/www/self_hosted.html:97
 msgid "Single-tenant vs. multi-tenant"
 msgstr "Single-tenant vs. multi-tenant"
 
-#: app/templates/www/self_hosted.html:97
+#: app/templates/www/self_hosted.html:99
 msgid "By default the self-hosted install runs as"
 msgstr "Self-hosted instalace běží ve výchozím nastavení jako"
 
-#: app/templates/www/self_hosted.html:98
+#: app/templates/www/self_hosted.html:100
 msgid "single-tenant"
 msgstr "single-tenant"
 
-#: app/templates/www/self_hosted.html:98
+#: app/templates/www/self_hosted.html:100
 msgid ""
 "— one supplier, many client contacts. For running multiple independent "
 "suppliers on the same instance, set"
@@ -9003,7 +9036,7 @@ msgstr ""
 "— jeden dodavatel, mnoho kontaktů zákazníků. Pro víc nezávislých "
 "dodavatelů na jedné instanci nastavte"
 
-#: app/templates/www/self_hosted.html:100
+#: app/templates/www/self_hosted.html:102
 msgid ""
 "— this enables the opt-in SaaS layer with cross-tenant identity, signup, "
 "and platform admin."
@@ -9011,31 +9044,31 @@ msgstr ""
 "— tím zapnete opt-in SaaS vrstvu s identitou napříč tenanty, registrací a"
 " platform adminem."
 
-#: app/templates/www/self_hosted.html:106
+#: app/templates/www/self_hosted.html:108
 msgid "Self-hoster support"
 msgstr "Podpora pro self-hostery"
 
-#: app/templates/www/self_hosted.html:108
+#: app/templates/www/self_hosted.html:110
 msgid "Open an issue or a discussion:"
 msgstr "Založte issue nebo diskuzi:"
 
-#: app/templates/www/self_hosted.html:109
+#: app/templates/www/self_hosted.html:111
 msgid "GitHub issues"
 msgstr "GitHub issues"
 
-#: app/templates/www/self_hosted.html:112
+#: app/templates/www/self_hosted.html:114
 msgid "For commercial support, a security audit, or custom development, use the"
 msgstr "Pro komerční podporu, bezpečnostní audit nebo custom vývoj použijte"
 
-#: app/templates/www/self_hosted.html:113
+#: app/templates/www/self_hosted.html:115
 msgid "contact form"
 msgstr "kontaktní formulář"
 
-#: app/templates/www/self_hosted.html:119
+#: app/templates/www/self_hosted.html:121
 msgid "A word on AGPL-3.0"
 msgstr "Pár slov k AGPL-3.0"
 
-#: app/templates/www/self_hosted.html:121
+#: app/templates/www/self_hosted.html:123
 msgid ""
 "Assoluto is released under AGPL-3.0. Practically: you may run it free of "
 "charge, modify it, and host it — even commercially. If you offer a "
@@ -9686,19 +9719,19 @@ msgstr ""
 "Oznámení se považuje za doručené den po odeslání, pokud odesílatel "
 "neobdrží automatickou zprávu o nedoručení."
 
-#: app/templates/www/www_base.html:94
+#: app/templates/www/www_base.html:87
 msgid "Try free"
 msgstr "Vyzkoušet"
 
-#: app/templates/www/www_base.html:100
+#: app/templates/www/www_base.html:93
 msgid "Terms"
 msgstr "Podmínky"
 
-#: app/templates/www/www_base.html:102
+#: app/templates/www/www_base.html:95
 msgid "Privacy"
 msgstr "Soukromí"
 
-#: app/templates/www/www_base.html:104
+#: app/templates/www/www_base.html:97
 msgid "Processing agreement"
 msgstr "Smlouva o zpracování"
 
