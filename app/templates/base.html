@@ -144,7 +144,7 @@
     </main>
 
     <footer class="border-t border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-xs text-gray-400 sm:px-6 dark:text-slate-500">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 text-xs text-slate-500 sm:px-6 dark:text-slate-400">
             {# No version number in the footer (P3-17): "v0.1.0" read as
                "unfinished". Staff can still hover for the build id. #}
             <span{% if principal is defined and principal and principal.is_staff %} title="{{ _('Build') }} {{ asset_version|string|truncate(12, True, '') }}"{% endif %}>Assoluto</span>

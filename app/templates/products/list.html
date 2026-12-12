@@ -37,7 +37,7 @@
                                 {% if p.customer_id %}
                                     {{ customer_by_id[p.customer_id].name if customer_by_id.get(p.customer_id) else "—" }}
                                 {% else %}
-                                    <span class="text-slate-400 dark:text-slate-500">({{ _('shared') }})</span>
+                                    <span class="text-slate-500 dark:text-slate-400">({{ _('shared') }})</span>
                                 {% endif %}
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap max-lg:font-semibold text-right text-slate-700 dark:text-slate-300">

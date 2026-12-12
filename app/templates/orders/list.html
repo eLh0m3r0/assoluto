@@ -215,7 +215,7 @@
                                     {% if order.assigned_to_user_id %}
                                         {{ assignee_by_id.get(order.assigned_to_user_id, "—") }}
                                     {% else %}
-                                        <span class="text-slate-400 dark:text-slate-500">{{ _('Unassigned') }}</span>
+                                        <span class="text-slate-500 dark:text-slate-400">{{ _('Unassigned') }}</span>
                                     {% endif %}
                                 </td>
                             {% endif %}
@@ -233,7 +233,7 @@
                                        urgent without opening each (W2-12). #}
                                     <span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} <span class="block text-xs">({{ _('Requested')|lower }})</span></span>
                                 {% else %}
-                                    <span class="text-slate-400 dark:text-slate-500">—</span>
+                                    <span class="text-slate-500 dark:text-slate-400">—</span>
                                 {% endif %}
                             </td>
                             <td class="hidden px-2 py-3 xl:px-3 text-slate-500 dark:text-slate-400 whitespace-nowrap xl:table-cell">
