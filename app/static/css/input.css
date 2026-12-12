@@ -73,7 +73,13 @@ html.dark { color-scheme: dark; }
 }
 
 /* Long names, translations or an extra tenant switcher can exhaust the row. */
-header[data-compact] [data-user-name] { display: none; }
+/* Let the account name absorb the shortfall before switching to the drawer. */
+header[data-compact] [data-user-name] {
+    max-width: max(3.25rem, var(--name-space, 100vw));
+}
+header[data-compact] #site-nav { gap: 0; }
+header[data-compact] #site-nav > a,
+header[data-compact] #site-nav > details:not([data-account]) > summary { padding-inline: 0.25rem; }
 header[data-drawer] #site-nav { display: none; }
 header[data-drawer] [data-drawer-controls] { display: flex; }
 header[data-drawer] #mobile-nav:not(.hidden) { display: block; }

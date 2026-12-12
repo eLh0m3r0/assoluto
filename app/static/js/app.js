@@ -627,17 +627,22 @@
       drawer.classList.add("hidden");
       button.setAttribute("aria-expanded", "false");
     }
-    function fits() {
+    function remainingSpace() {
       var row = nav.parentElement;
-      return nav.getBoundingClientRect().right <= row.getBoundingClientRect().right -
-        parseFloat(getComputedStyle(row).paddingRight) + 0.5;
+      return row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight) -
+        nav.getBoundingClientRect().right;
     }
     function fitNavigation() {
       header.removeAttribute("data-drawer");
       header.removeAttribute("data-compact");
       if (!nav.offsetWidth) return;
-      if (!fits()) header.setAttribute("data-compact", "");
-      if (!fits()) header.setAttribute("data-drawer", "");
+      var name = nav.querySelector("[data-user-name]");
+      if (name && remainingSpace() < -0.5) {
+        header.setAttribute("data-compact", "");
+        name.style.removeProperty("--name-space");
+        name.style.setProperty("--name-space", (name.getBoundingClientRect().width + remainingSpace()) + "px");
+      }
+      if (remainingSpace() < -0.5) header.setAttribute("data-drawer", "");
       else closeDrawer();
     }
     fitNavigation();
