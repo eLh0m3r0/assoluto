@@ -71,6 +71,17 @@ jobs:
       - name: Ruff lint
         run: uv run ruff check .
 
+      # The committed app.css is what local dev, screenshots and E2E runs
+      # use (production rebuilds it in Docker). It silently drifted for
+      # months once (polish 2026-12, ARCH-1): rebuild and fail on any diff.
+      - name: Tailwind CSS is up to date
+        run: |
+          ./scripts/build_tailwind.sh
+          git diff --exit-code --stat app/static/css/app.css || {
+            echo "::error::app/static/css/app.css is stale - run ./scripts/build_tailwind.sh and commit it"
+            exit 1
+          }
+
       - name: Ruff format check
         run: uv run ruff format --check .
 

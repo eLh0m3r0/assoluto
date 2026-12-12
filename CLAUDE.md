@@ -524,6 +524,15 @@ The data comes from ``app/demo/seed.py`` (``python -m app.demo.seed``),
 re-run nightly by ``app/tasks/demo_reset.py``. Operator docs:
 ``docs/OPERATOR_PLAYBOOK.md`` §9.
 
+### 22. Rebuild Tailwind after template edits
+
+``app/static/css/app.css`` is committed and is what local dev, screenshots
+and browser E2E load; production rebuilds it in Docker. It drifted for
+months once (classes like ``md:table-cell`` missing locally), which made a
+whole round of visual review chase phantom bugs. After changing classes in
+templates or ``app/static/js``, run ``./scripts/build_tailwind.sh`` and
+commit the result — CI fails on a stale build.
+
 ## Test fixtures quick reference
 
 | Fixture | Needs PG | What |
