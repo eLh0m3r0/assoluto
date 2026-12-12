@@ -49,3 +49,27 @@ html.dark { color-scheme: dark; }
         display: none !important;
     }
 }
+
+#mobile-nav {
+    max-height: calc(100vh - 3.5rem - 1px);
+    max-height: calc(100dvh - 3.5rem - 1px);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+#mobile-nav :is(a, button) {
+    @apply flex min-h-11 min-w-11 items-center;
+}
+#mobile-nav a[href^="/set-lang"] {
+    justify-content: center;
+}
+#site-nav [data-nav-dropdown] > div { white-space: normal; }
+@media (pointer: coarse) {
+    #site-nav :is(a, button, summary) {
+        @apply flex min-h-11 items-center;
+    }
+}
+
+/* Long names, translations or an extra tenant switcher can exhaust the row. */
+header[data-compact] [data-user-name] { display: none; }
+header[data-drawer] #site-nav { display: none; }
+header[data-drawer] [data-drawer-controls] { display: flex; }
+header[data-drawer] #mobile-nav:not(.hidden) { display: block; }

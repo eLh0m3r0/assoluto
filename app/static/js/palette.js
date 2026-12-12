@@ -138,6 +138,10 @@
 
   // ---------- click outside closes ----------
   document.addEventListener("click", function (e) {
+    if (e.target.closest("[data-open-palette]")) {
+      open();
+      return;
+    }
     if (!isOpen()) return;
     var root = getRoot();
     if (!root) return;
