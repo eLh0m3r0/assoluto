@@ -117,16 +117,22 @@
                             {% set named_order = k.endswith('order_id') and order_numbers.get(v|string) %}
                             {% if k not in keys and k not in hidden_diff_keys and (not is_id or named_order) %}{{ keys.append(k) or '' }}{% endif %}
                         {% endfor %}
+                        {% set when %}
+                            <time datetime="{{ ev.occurred_at|localtime('iso') }}"
+                                  title="{{ ev.occurred_at|localtime('%d.%m.%Y %H:%M %Z') }}">{{ ev.occurred_at|localtime('%d.%m.%Y %H:%M') }}</time>
+                        {% endset %}
                         <tr>
-                            <td class="px-4 py-3 align-top whitespace-nowrap text-slate-600 dark:text-slate-300">
-                                <time datetime="{{ ev.occurred_at|localtime('iso') }}"
-                                      title="{{ ev.occurred_at|localtime('%d.%m.%Y %H:%M %Z') }}">{{ ev.occurred_at|localtime('%d.%m.%Y %H:%M') }}</time>
+                            <td class="hidden px-4 py-3 align-top whitespace-nowrap text-slate-600 dark:text-slate-300 lg:table-cell">
+                                {{ when }}
                             </td>
-                            <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-300">
-                                <div>{{ ev.actor_label if ev.actor_type != 'system' else _('System') }}</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ actor_type_labels.get(ev.actor_type, ev.actor_type) }}</div>
+                            <td class="px-4 py-3 align-top text-slate-700 dark:text-slate-300 max-lg:w-full max-lg:text-xs">
+                                {{ ev.actor_label if ev.actor_type != 'system' else _('System') }}
+                                <span class="text-xs text-slate-500 dark:text-slate-400 lg:block">
+                                    <span class="lg:hidden">·</span> {{ actor_type_labels.get(ev.actor_type, ev.actor_type) }}
+                                </span>
+                                <span class="whitespace-nowrap lg:hidden">· {{ when }}</span>
                             </td>
-                            <td class="px-4 py-3 align-top max-lg:w-full max-lg:font-medium text-slate-800 dark:text-slate-200">
+                            <td class="px-4 py-3 align-top max-lg:order-first max-lg:font-semibold text-slate-800 dark:text-slate-200">
                                 {% set verb = activity_verbs.get(ev.action) %}
                                 {% if verb %}
                                     {{ verb[:1]|upper }}{{ verb[1:] }}
@@ -134,17 +140,17 @@
                                     <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-800 dark:bg-slate-800 dark:text-slate-200">{{ ev.action }}</code>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 align-top">
-                                <div class="text-slate-900 dark:text-slate-100">
+                            <td class="px-4 py-3 align-top max-lg:order-first">
+                                <span class="text-slate-900 dark:text-slate-100 max-lg:font-medium">
                                     {% if ev.entity_type == 'order' and ev.entity_id %}
                                         <a href="/app/orders/{{ ev.entity_id }}" class="font-medium hover:underline">{{ ev.entity_label or order_numbers.get(ev.entity_id|string, '') }}</a>
                                     {% else %}
                                         {{ ev.entity_label }}
                                     {% endif %}
-                                </div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ entity_type_labels.get(ev.entity_type, ev.entity_type) }}</div>
+                                </span>
+                                <span class="text-xs text-slate-500 dark:text-slate-400 lg:block">{{ entity_type_labels.get(ev.entity_type, ev.entity_type) }}</span>
                             </td>
-                            <td class="px-4 py-3 align-top max-lg:w-full text-xs text-slate-600 dark:text-slate-400">
+                            <td class="px-4 py-3 align-top max-lg:w-full text-xs text-slate-600 dark:text-slate-400{% if not keys and not (show_technical and ev.diff) %} max-lg:hidden{% endif %}">
                                 {% if keys %}
                                     {# Readable diff: field — before → after. #}
                                     <dl class="space-y-0.5" data-audit-diff>
@@ -173,8 +179,6 @@
                                             <div class="text-slate-500 dark:text-slate-400">+ {{ keys|length - 4 }}</div>
                                         {% endif %}
                                     </dl>
-                                {% elif not ev.diff %}
-                                    <span class="text-slate-500 dark:text-slate-400">—</span>
                                 {% endif %}
                                 {% if show_technical and ev.diff %}
                                     <details class="mt-1">
