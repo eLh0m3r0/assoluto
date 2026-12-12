@@ -131,7 +131,8 @@ async def test_canceled_banner_shows_hard_cut_date(
     )
     await _login(tenant_client, "admin@4mex.cz", "adminpass")
     page = await tenant_client.get("/app")
-    assert (period_end + timedelta(days=3)).strftime("%d.%m.%Y") in page.text
+    hard_cut = (period_end + timedelta(days=3)).astimezone(ZoneInfo("Europe/Prague"))
+    assert hard_cut.strftime("%d.%m.%Y") in page.text
 
 
 async def test_trial_countdown_for_admin_only(
