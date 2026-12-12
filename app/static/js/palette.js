@@ -148,7 +148,7 @@
     // The inner card is the direct child; clicks inside it stay.
     var inner = root.firstElementChild;
     if (!inner) return;
-    if (e.target === root) {
+    if (e.target === root || e.target.closest("[data-close-palette]")) {
       close();
     } else if (!inner.contains(e.target)) {
       close();

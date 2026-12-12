@@ -58,12 +58,18 @@ html.dark { color-scheme: dark; }
 #mobile-nav :is(a, button) {
     @apply flex min-h-11 min-w-11 items-center;
 }
+#mobile-nav nav > :is(a, div:not(:first-child)), #mobile-nav form > button {
+    padding-inline: 0.5rem;
+}
 #mobile-nav a[href^="/set-lang"] {
     justify-content: center;
 }
 #site-nav [data-nav-dropdown] > div { white-space: normal; }
 #site-nav [data-nav-dropdown] :is(a, button) {
     @apply flex min-h-11 items-center;
+}
+@media (any-pointer: coarse) {
+    [data-close-palette] { display: inline-flex; }
 }
 @media (pointer: coarse) {
     [data-open-palette] kbd, #palette-root kbd { display: none; }

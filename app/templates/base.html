@@ -49,9 +49,9 @@
     {% endif %}
 {% endmacro %}
 
-{% macro preferences() %}
+{% macro preferences(drawer=false) %}
     <button type="button" data-theme-toggle
-            class="inline-flex h-11 w-11 items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            class="inline-flex h-11 {% if drawer %}gap-2 px-2 text-sm{% else %}w-11{% endif %} items-center justify-center rounded-md text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
             aria-label="{{ _('Toggle theme') }}"
             title="{{ _('Toggle theme') }}"
             data-label-system="{{ _('Theme: system') }}"
@@ -70,7 +70,7 @@
         <svg data-theme-icon="dark" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="hidden h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
         </svg>
-        <span class="sr-only" data-theme-label>{{ _('Toggle theme') }}</span>
+        <span {% if not drawer %}class="sr-only" {% endif %}data-theme-label>{{ _('Toggle theme') }}</span>
     </button>
     {# Language switcher — one-line, no JS. #}
     {% set _next = request.url.path ~ ('?' ~ request.url.query if request.url.query else '') %}
@@ -122,8 +122,8 @@
         <div id="mobile-nav"
              class="hidden overflow-y-auto overscroll-contain border-t border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900 {% if staff_nav %}lg:hidden{% else %}md:hidden{% endif %}">
             <nav class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 text-sm sm:px-6">
-                <div class="mb-1 flex items-center gap-2 border-b border-gray-100 pb-1 dark:border-slate-800">
-                    {{ preferences() }}
+                <div class="mb-1 flex flex-wrap items-center justify-between gap-1 border-b border-gray-100 pb-1 dark:border-slate-800">
+                    {{ preferences(drawer=true) }}
                 </div>
                 {% block nav_mobile %}{{ self.nav() }}{% endblock %}
             </nav>

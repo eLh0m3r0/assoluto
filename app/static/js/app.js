@@ -617,6 +617,13 @@
   if (preference.addEventListener) preference.addEventListener("change", followSystem);
   else preference.addListener(followSystem);
 
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform;
+  if (/^mac/i.test(platform)) {
+    document.querySelectorAll("[data-open-palette] kbd").forEach(function (hint) {
+      hint.textContent = "⌘K";
+    });
+  }
+
   (function navigation() {
     var nav = document.getElementById("site-nav");
     var drawer = document.getElementById("mobile-nav");
