@@ -47,6 +47,10 @@ ALLOWED_CONTENT_TYPES: set[str] = {
     "application/sla",
     "application/vnd.ms-pki.stl",
     "application/iges",
+    # Bills of materials and specifications (Fable PLAN_REVIEW #11):
+    # macro-free Office formats only; .xlsm / .docm stay blocked below.
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 
 #: CAD files are accepted by extension whatever MIME type the browser
@@ -145,7 +149,7 @@ async def create_attachment_row(
     if not is_allowed_upload(normalized_ct, filename):
         raise AttachmentTypeNotAllowed(
             f"content type {normalized_ct!r} is not allowed; "
-            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF and STEP/STL/IGES drawings"
+            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF/STEP/STL/IGES drawings, XLSX/DOCX"
         )
 
     # Plan storage quota — 2 GB on Starter, 20 GB on Pro, unlimited on

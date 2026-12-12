@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-12-12 14:28+0100\n"
+"POT-Creation-Date: 2026-12-12 14:36+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -137,7 +137,7 @@ msgstr "Alle Entitäten"
 msgid "Order"
 msgstr "Auftrag"
 
-#: app/i18n_messages.py:67 app/routers/orders.py:469
+#: app/i18n_messages.py:67 app/routers/orders.py:477
 #: app/services/pdf_service.py:404 app/templates/admin/sla.html:129
 #: app/templates/demo/enter.html:46
 msgid "Customer"
@@ -619,7 +619,7 @@ msgstr ""
 "zugewiesen."
 
 #: app/email/templates/order_assigned.html:12
-#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:468
+#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:476
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
 #: app/templates/orders/list.html:49 app/templates/orders/list.html:123
 #: app/templates/platform/admin/dashboard.html:66
@@ -823,7 +823,7 @@ msgstr "Status geändert zu <strong>%(status_label)s</strong>."
 #: app/email/templates/order_status_changed.html:20
 #: app/email/templates/order_status_changed.txt:6
 #: app/email/templates/quote_reminder.html:9
-#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:473
+#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:481
 #: app/templates/orders/_total_card.html:29
 msgid "Quoted total"
 msgstr "Angebotspreis"
@@ -1868,11 +1868,12 @@ msgstr "Die Datei ist größer als {mb} MB."
 
 #: app/routers/attachments.py:187
 msgid ""
-"This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP)"
-" and drawings (DWG, DXF, STEP, STL, IGES)."
+"This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, "
+"WebP), drawings (DWG, DXF, STEP, STL, IGES) and XLSX / DOCX."
 msgstr ""
 "Dieser Dateityp kann nicht hochgeladen werden. Erlaubt sind PDF, Bilder "
-"(PNG, JPEG, WebP) und Zeichnungen (DWG, DXF, STEP, STL, IGES)."
+"(PNG, JPEG, WebP), Zeichnungen (DWG, DXF, STEP, STL, IGES) und XLSX / "
+"DOCX."
 
 #: app/routers/attachments.py:193
 msgid "The file could not be uploaded."
@@ -2032,68 +2033,68 @@ msgstr "Benachrichtigungseinstellungen gespeichert."
 msgid "New passwords do not match."
 msgstr "Die neuen Passwörter stimmen nicht überein."
 
-#: app/routers/orders.py:467
+#: app/routers/orders.py:475
 msgid "Order number"
 msgstr "Auftragsnummer"
 
-#: app/routers/orders.py:470
+#: app/routers/orders.py:478
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: app/routers/orders.py:471
+#: app/routers/orders.py:479
 msgid "Submitted at"
 msgstr "Gesendet am"
 
-#: app/routers/orders.py:472
+#: app/routers/orders.py:480
 msgid "Promised delivery at"
 msgstr "Zugesagter Liefertermin"
 
-#: app/routers/orders.py:474
+#: app/routers/orders.py:482
 msgid "Currency"
 msgstr "Währung"
 
-#: app/routers/orders.py:475 app/services/pdf_service.py:429
+#: app/routers/orders.py:483 app/services/pdf_service.py:429
 #: app/templates/orders/detail.html:445
 msgid "Items"
 msgstr "Positionen"
 
-#: app/routers/orders.py:588 app/routers/orders.py:2007
+#: app/routers/orders.py:596 app/routers/orders.py:2015
 msgid "Choose a client."
 msgstr "Wählen Sie einen Kunden."
 
-#: app/routers/orders.py:613
+#: app/routers/orders.py:621
 msgid "The order name is too long (max. 255 characters)."
 msgstr "Der Auftragsname ist zu lang (max. 255 Zeichen)."
 
-#: app/routers/orders.py:670
+#: app/routers/orders.py:678
 msgid "Order created."
 msgstr "Auftrag angelegt."
 
-#: app/routers/orders.py:1005
+#: app/routers/orders.py:1013
 msgid "This order has no items yet. Continue anyway?"
 msgstr "Dieser Auftrag hat noch keine Positionen. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:1006
+#: app/routers/orders.py:1014
 msgid "Some items have no price yet. Continue anyway?"
 msgstr "Einige Positionen haben noch keinen Preis. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:1011
+#: app/routers/orders.py:1019
 msgid "Cancel this order?"
 msgstr "Diesen Auftrag wirklich stornieren?"
 
-#: app/routers/orders.py:1020
+#: app/routers/orders.py:1028
 #, python-brace-format
 msgid "This jumps straight to {target} and skips {skipped}. Continue?"
 msgstr ""
 "Damit springen Sie direkt zu {target} und überspringen: {skipped}. "
 "Fortfahren?"
 
-#: app/routers/orders.py:1028
+#: app/routers/orders.py:1036
 #, python-brace-format
 msgid "This moves the order back to {target}. Continue?"
 msgstr "Damit wird der Auftrag zurück auf {target} gesetzt. Fortfahren?"
 
-#: app/routers/orders.py:1087
+#: app/routers/orders.py:1095
 msgid ""
 "The supplier has not priced every item yet, so the quote cannot be "
 "confirmed."
@@ -2101,146 +2102,146 @@ msgstr ""
 "Der Lieferant hat noch nicht alle Positionen bepreist, daher kann das "
 "Angebot nicht bestätigt werden."
 
-#: app/routers/orders.py:1226
+#: app/routers/orders.py:1234
 msgid "That product is not available for this order."
 msgstr "Dieses Produkt ist für diesen Auftrag nicht verfügbar."
 
-#: app/routers/orders.py:1242
+#: app/routers/orders.py:1250
 msgid "Enter an item description."
 msgstr "Geben Sie eine Positionsbeschreibung ein."
 
-#: app/routers/orders.py:1246
+#: app/routers/orders.py:1254
 msgid "The item description is too long (max. 2000 characters)."
 msgstr "Die Positionsbeschreibung ist zu lang (max. 2000 Zeichen)."
 
-#: app/routers/orders.py:1269
+#: app/routers/orders.py:1277
 msgid "Item added."
 msgstr "Position hinzugefügt."
 
-#: app/routers/orders.py:1389
+#: app/routers/orders.py:1397
 msgid "This order can no longer be edited."
 msgstr "Dieser Auftrag kann nicht mehr bearbeitet werden."
 
-#: app/routers/orders.py:1491
+#: app/routers/orders.py:1499
 msgid "Item deleted."
 msgstr "Position gelöscht."
 
-#: app/routers/orders.py:1555
+#: app/routers/orders.py:1563
 msgid "Unknown status"
 msgstr "Unbekannter Status"
 
-#: app/routers/orders.py:1576
+#: app/routers/orders.py:1584
 msgid "Select at least one order."
 msgstr "Wählen Sie mindestens einen Auftrag aus."
 
-#: app/routers/orders.py:1583
+#: app/routers/orders.py:1591
 #, python-brace-format
 msgid "Select at most {count} orders at once."
 msgstr "Wählen Sie höchstens {count} Aufträge auf einmal."
 
-#: app/routers/orders.py:1598 app/routers/orders.py:1675
-#: app/routers/orders.py:1777 app/routers/orders.py:1853
+#: app/routers/orders.py:1606 app/routers/orders.py:1683
+#: app/routers/orders.py:1785 app/routers/orders.py:1861
 msgid "Customer not notified by e-mail."
 msgstr "Kunde nicht per E-Mail benachrichtigt."
 
-#: app/routers/orders.py:1677
+#: app/routers/orders.py:1685
 #, python-brace-format
 msgid "{count} orders transitioned."
 msgstr "{count} Aufträge übergeben."
 
-#: app/routers/orders.py:1679
+#: app/routers/orders.py:1687
 #, python-brace-format
 msgid "{ok} transitioned, {failed} failed."
 msgstr "{ok} übergeben, {failed} fehlgeschlagen."
 
-#: app/routers/orders.py:1692
+#: app/routers/orders.py:1700
 #, python-brace-format
 msgid "Not changed: {numbers}"
 msgstr "Nicht geändert: {numbers}"
 
-#: app/routers/orders.py:1713
+#: app/routers/orders.py:1721
 msgid "Add at least one item before sending or confirming the quote."
 msgstr ""
 "Fügen Sie mindestens eine Position hinzu, bevor Sie das Angebot senden "
 "oder bestätigen."
 
-#: app/routers/orders.py:1714
+#: app/routers/orders.py:1722
 msgid "Every item needs a price before the quote can be sent or confirmed."
 msgstr ""
 "Jede Position braucht einen Preis, bevor das Angebot gesendet oder "
 "bestätigt werden kann."
 
-#: app/routers/orders.py:1751 app/routers/orders.py:1782
+#: app/routers/orders.py:1759 app/routers/orders.py:1790
 msgid "The quote has changed. Please review it and confirm again."
 msgstr ""
 "Das Angebot hat sich geändert. Bitte prüfen Sie es und bestätigen Sie "
 "erneut."
 
-#: app/routers/orders.py:1759 app/routers/orders.py:1998
+#: app/routers/orders.py:1767 app/routers/orders.py:2006
 msgid "Enter a valid date."
 msgstr "Geben Sie ein gültiges Datum ein."
 
-#: app/routers/orders.py:1775
+#: app/routers/orders.py:1783
 msgid "Sent although some items had no price."
 msgstr "Gesendet, obwohl einige Positionen keinen Preis hatten."
 
-#: app/routers/orders.py:1788
+#: app/routers/orders.py:1796
 msgid "Add at least one item before submitting the order."
 msgstr "Fügen Sie mindestens eine Position hinzu, bevor Sie den Auftrag senden."
 
-#: app/routers/orders.py:1851
+#: app/routers/orders.py:1859
 #, python-brace-format
 msgid "Status changed to {status}."
 msgstr "Status geändert zu {status}."
 
-#: app/routers/orders.py:2029 app/templates/orders/edit.html:36
+#: app/routers/orders.py:2037 app/templates/orders/edit.html:36
 #: app/templates/orders/edit.html:46
 msgid "The client can only be changed before the order is quoted."
 msgstr "Der Kunde kann nur geändert werden, bevor ein Angebot erstellt wurde."
 
-#: app/routers/orders.py:2038
+#: app/routers/orders.py:2046
 msgid "Fill in the name and choose an existing client."
 msgstr "Geben Sie den Namen ein und wählen Sie einen bestehenden Kunden."
 
-#: app/routers/orders.py:2041
+#: app/routers/orders.py:2049
 msgid "Order updated."
 msgstr "Auftrag aktualisiert."
 
-#: app/routers/orders.py:2041
+#: app/routers/orders.py:2049
 msgid "No changes."
 msgstr "Keine Änderungen."
 
-#: app/routers/orders.py:2076
+#: app/routers/orders.py:2084
 msgid "Adding items is disabled for your account."
 msgstr "Das Hinzufügen von Positionen ist für Ihr Konto deaktiviert."
 
-#: app/routers/orders.py:2093 app/templates/orders/detail.html:143
+#: app/routers/orders.py:2101 app/templates/orders/detail.html:143
 msgid "The client is archived. Unarchive it to create new orders."
 msgstr ""
 "Der Kunde ist archiviert. Stellen Sie ihn wieder her, um neue Aufträge "
 "anzulegen."
 
-#: app/routers/orders.py:2098
+#: app/routers/orders.py:2106
 #, python-brace-format
 msgid "New draft created from order {number}. Check the items and prices."
 msgstr ""
 "Neuer Entwurf aus Auftrag {number} erstellt. Prüfen Sie Positionen und "
 "Preise."
 
-#: app/routers/orders.py:2168
+#: app/routers/orders.py:2176
 msgid "Comment added."
 msgstr "Kommentar hinzugefügt."
 
-#: app/routers/orders.py:2212
+#: app/routers/orders.py:2220
 msgid "That person can no longer be assigned work."
 msgstr "Dieser Person können keine Aufträge mehr zugewiesen werden."
 
-#: app/routers/orders.py:2245
+#: app/routers/orders.py:2253
 #, python-brace-format
 msgid "Assigned to {name}."
 msgstr "Zugewiesen an {name}."
 
-#: app/routers/orders.py:2247
+#: app/routers/orders.py:2255
 msgid "Assignment updated."
 msgstr "Zuweisung aktualisiert."
 
@@ -4673,8 +4674,8 @@ msgstr "Hochladen"
 
 #: app/templates/orders/detail.html:655
 #, python-brace-format
-msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES"
-msgstr "Bis {mb} MB · PDF, Bilder, DWG, DXF, STEP, STL, IGES"
+msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
+msgstr "Bis {mb} MB · PDF, Bilder, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 
 #: app/templates/orders/detail.html:664
 msgid "Comments"

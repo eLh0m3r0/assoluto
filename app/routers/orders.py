@@ -226,6 +226,14 @@ async def orders_index(
                 await db.execute(select(_User.id, _User.full_name).where(_User.id.in_(missing)))
             ).all()
             assignee_by_id.update({row[0]: row[1] for row in rows})
+        # ``list_customers`` is active-only; an archived customer's orders
+        # still need its name in the list (Codex BIZ-1, second half).
+        missing_customers = {o.customer_id for o in orders} - set(customer_by_id)
+        if missing_customers:
+            archived = (
+                await db.execute(select(Customer).where(Customer.id.in_(missing_customers)))
+            ).scalars()
+            customer_by_id.update({c.id: c for c in archived})
 
     # Status options for the bulk-transition dropdown (staff only in the
     # template; listed without the empty option). English labels stay in

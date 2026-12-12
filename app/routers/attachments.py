@@ -185,8 +185,8 @@ async def upload_attachment(
             str(exc),
             _t(
                 request,
-                "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP) "
-                "and drawings (DWG, DXF, STEP, STL, IGES).",
+                "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP), "
+                "drawings (DWG, DXF, STEP, STL, IGES) and XLSX / DOCX.",
             ),
         )
     except AttachmentError as exc:

@@ -492,6 +492,10 @@ def test_upload_allow_list() -> None:
     assert is_allowed_upload("application/vnd.ms-pki.stl", "dil.stl")
     assert is_allowed_upload("", "sestava.STEP")
     assert is_allowed_upload("model/iges", "dil.igs")
+    # Macro-free Office files (bills of materials).
+    assert is_allowed_upload(
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "kusovnik.xlsx"
+    )
     # Blocked even as octet-stream.
     for name in ("setup.exe", "run.BAT", "page.html", "logo.svg", "makro.xlsm"):
         assert not is_allowed_upload("application/octet-stream", name), name
@@ -551,3 +555,13 @@ async def test_list_shows_the_requested_date_when_nothing_is_promised(
     html = (await tenant_client.get("/app/orders")).text
     assert "data-requested-due" in html
     assert wanted.strftime("%d.%m.%Y") in html
+
+
+async def test_list_names_the_archived_customer(tenant_client, owner_engine, demo_tenant) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    await _new_order(tenant_client, seed["acme"].id, title="Archivní")
+    await _archive(owner_engine, seed["acme"].id)
+    html = (await tenant_client.get("/app/orders")).text
+    assert "Archivní" in html
+    assert "ACME" in html
