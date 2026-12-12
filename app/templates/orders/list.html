@@ -42,13 +42,18 @@
         </div>
     {% endif %}
 
-    {% set active_filters = [filters.q, filters.status, filters.customer, filters.assigned, filters.queue]|select|list|length %}
-    <details class="group mb-3 sm:mb-4" data-order-filters{% if active_filters %} open{% endif %}>
-        <summary class="card cursor-pointer px-4 py-3 text-sm font-medium group-open:mb-2 sm:group-open:hidden">
+    {# The work queue has its own banner above, so it neither counts nor
+       unfolds the phone filter panel. The <details> is only the phone
+       toggle; the form is its sibling and CSS shows it from 640 px up, so
+       desktop renders exactly as before even before (or without) JS. #}
+    {% set active_filters = [filters.q, filters.status, filters.customer, filters.assigned]|select|list|length %}
+    <details class="peer mb-2 sm:hidden" data-order-filters{% if active_filters %} open{% endif %}>
+        <summary class="card cursor-pointer px-4 py-3 text-sm font-medium">
             {{ _('Filters') }} ({{ active_filters }})
         </summary>
-        <form method="get" action="/app/orders" data-no-busy
-              class="grid grid-cols-1 gap-3 card p-4 sm:grid-cols-4 lg:grid-cols-5">
+    </details>
+        <form method="get" action="/app/orders" data-no-busy data-order-filter-form
+              class="mb-3 hidden grid-cols-1 gap-3 card p-4 peer-open:grid sm:mb-4 sm:grid sm:grid-cols-4 lg:grid-cols-5">
             <label for="orders-filter-q" class="sr-only">{{ _('Search') }}</label>
             <input type="text" id="orders-filter-q" name="q" value="{{ filters.q }}"
                    placeholder="{{ _('Number or title…') }}"
@@ -96,7 +101,6 @@
                 {{ _('Filter') }}
             </button>
         </form>
-    </details>
 
     {% if orders %}
         {# Staff-only bulk action form wraps the table so every row checkbox

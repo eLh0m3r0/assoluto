@@ -654,3 +654,62 @@ async def test_exports_page_keeps_the_queue(tenant_client, owner_engine, demo_te
     assert '<input type="hidden" name="queue" value="awaiting_quote">' in html
     bogus = (await tenant_client.get("/app/admin/exports?queue=evil")).text
     assert 'name="queue"' not in bogus
+
+
+# ------------------------------------------------- panel round 3 (Fable G-1/2/6/9)
+
+
+async def test_order_filter_form_is_not_hidden_behind_js_on_desktop(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """The phone toggle is a sibling <details>; the form itself is shown by CSS
+    from 640 px up, so desktop does not depend on app.js to see the filters."""
+    import re
+
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+
+    html = (await tenant_client.get("/app/orders")).text
+    details = re.search(r"<details[^>]*data-order-filters[^>]*>", html).group(0)
+    assert " open" not in details
+    form = re.search(r"<form[^>]*data-order-filter-form[^>]*>", html).group(0)
+    assert "sm:grid" in form and "peer-open:grid" in form
+    # The form is outside the <details>, not nested in it.
+    assert html.index("</details>", html.index("data-order-filters")) < html.index(
+        "data-order-filter-form"
+    )
+
+    filtered = (await tenant_client.get("/app/orders?status=draft")).text
+    assert " open" in re.search(r"<details[^>]*data-order-filters[^>]*>", filtered).group(0)
+
+    # A dashboard work queue has its own banner: it neither counts nor unfolds.
+    queued = (await tenant_client.get("/app/orders?queue=awaiting_quote")).text
+    assert " open" not in re.search(r"<details[^>]*data-order-filters[^>]*>", queued).group(0)
+    assert 'name="queue" value="awaiting_quote"' in queued
+
+
+async def test_card_sort_link_keeps_filters_and_flips_direction(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    await _new_order(tenant_client, seed["acme"].id)
+    html = (await tenant_client.get("/app/orders?status=draft&sort=due")).text
+    hrefs = html.replace("&amp;", "&")
+    assert "?status=draft&sort=-due" in hrefs
+    assert 'aria-sort="ascending"' in html
+
+
+async def test_admin_nav_is_not_active_on_sla_or_own_profile(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    for path in ("/app/admin/sla", "/app/admin/profile"):
+        html = (await tenant_client.get(path)).text
+        summary = html[html.index("data-nav-dropdown") :]
+        summary = summary[: summary.index("</summary>")]
+        assert "bg-brand-100" not in summary, path
+    users = (await tenant_client.get("/app/admin/users")).text
+    summary = users[users.index("data-nav-dropdown") :]
+    assert "bg-brand-100" in summary[: summary.index("</summary>")]

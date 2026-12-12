@@ -179,6 +179,8 @@
                                             <div class="text-slate-500 dark:text-slate-400">+ {{ keys|length - 4 }}</div>
                                         {% endif %}
                                     </dl>
+                                {% elif not ev.diff %}
+                                    <span class="hidden text-slate-500 lg:inline dark:text-slate-400">—</span>
                                 {% endif %}
                                 {% if show_technical and ev.diff %}
                                     <details class="mt-1">

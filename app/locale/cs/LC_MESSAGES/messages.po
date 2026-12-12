@@ -4671,7 +4671,7 @@ msgstr "Zobrazit všechny zakázky"
 
 #: app/templates/orders/list.html:48
 msgid "Filters"
-msgstr "Filtr"
+msgstr "Filtry"
 
 #: app/templates/orders/list.html:54
 msgid "Number or title…"
