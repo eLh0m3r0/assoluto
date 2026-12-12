@@ -70,8 +70,11 @@
         {% if side == 'staff' %}
             {{ _('An order with nobody assigned still reaches everyone, so nothing falls through the cracks.') }}
         {% else %}
-            {{ _('Involved means you created the order, commented on it, or uploaded a file to it.') }}
+            {{ _('Involved means you created the order, commented on it, uploaded a file to it or changed its status.') }}
         {% endif %}
+        {# The scope is a preference, not a hard rule (CLAUDE.md §19):
+           it yields when it would leave nobody to tell. Say so. #}
+        {{ _('If nobody matches this choice, the message still goes to everyone who has that event switched on.') }}
     </p>
 </fieldset>
 {% endmacro %}

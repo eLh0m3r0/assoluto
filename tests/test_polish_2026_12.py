@@ -359,3 +359,25 @@ async def test_price_note_is_shown_where_the_customer_confirms(
     page = (await tenant_client.get(f"/app/orders/{order_id}")).text
     assert "data-price-note" in page
     assert page.count("Ceny jsou bez DPH.") == 2  # total card + confirm sentence
+
+
+# ------------------------------------------------------------------ W2-9
+
+
+async def test_order_again_for_an_archived_client_explains_itself(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from urllib.parse import unquote
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _archive(owner_engine, seed["acme"].id)
+
+    page = (await tenant_client.get(f"/app/orders/{order_id}")).text
+    assert f'action="/app/orders/{order_id}/duplicate"' not in page
+    assert 'aria-disabled="true"' in page
+
+    resp = await tenant_client.post(f"/app/orders/{order_id}/duplicate", follow_redirects=False)
+    assert resp.status_code == 303
+    assert "error=" in unquote(resp.headers["location"])

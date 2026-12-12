@@ -24,8 +24,10 @@
 {% if early_access_offer and early_access_offer.active %}
 <div class="mx-auto mt-6 max-w-2xl rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-center text-sm text-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-slate-100" data-early-access="banner">
     <strong class="font-semibold text-emerald-800 dark:text-emerald-300">{{ _("Early access: free until") }} {{ early_access_offer.until_label }}.</strong>
-    {{ _("Then 1 490 CZK / month, your data stays.") }}
-    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ _("The first 10 workshops keep the founding price of 490 CZK for good.") }}</a>
+    {# Name the plan (W2-11): "1 490" and "490" without one read as the
+       price of whatever plan the visitor was looking at. #}
+    {{ _("Then Starter costs 1 490 CZK / month, your data stays.") }}
+    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ _("The first 10 workshops keep the founding price for good: Starter 490 CZK, Pro 1 490 CZK / month.") }}</a>
 </div>
 {% endif %}
 {% endmacro %}

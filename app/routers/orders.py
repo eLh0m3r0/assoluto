@@ -1666,10 +1666,19 @@ async def orders_bulk_transition(
         return RedirectResponse(url=f"/app/orders?notice={notice}", status_code=303)
     summary = _t(request, "{ok} transitioned, {failed} failed.").format(ok=ok, failed=failed)
     summary += quiet
-    # Treat partial failure as a notice (not error) so successful rows
-    # still get positive confirmation; the "failed" count tells the staff
-    # member to inspect those orders individually.
-    return RedirectResponse(url=f"/app/orders?notice={summary}", status_code=303)
+    # W2-8: a partial failure is an *error* flash (it stays on screen —
+    # notices fade after 4 s) and names the orders that did not move, so
+    # nobody has to re-check twenty rows by hand. Numbers only, from the
+    # authorised batch; capped so the URL stays short.
+    failed_numbers = sorted(
+        orders_by_id[oid].number for oid in result.errors if oid in orders_by_id
+    )
+    if failed_numbers:
+        shown = ", ".join(failed_numbers[:10])
+        if len(failed_numbers) > 10:
+            shown += ", …"
+        summary += " " + _t(request, "Not changed: {numbers}").format(numbers=shown)
+    return RedirectResponse(url=f"/app/orders?error={quote(summary)}", status_code=303)
 
 
 # --------------------------------------------------------------- transition
@@ -2056,14 +2065,21 @@ async def orders_duplicate(
             )
         include_catalog = perms.can_use_catalog
 
-    new_order = await duplicate_order(
-        db,
-        tenant_id=principal.tenant_id,
-        source=source,
-        actor=_actor(principal),
-        include_catalog=include_catalog,
-        audit_actor=actor_from_principal(principal),
-    )
+    try:
+        new_order = await duplicate_order(
+            db,
+            tenant_id=principal.tenant_id,
+            source=source,
+            actor=_actor(principal),
+            include_catalog=include_catalog,
+            audit_actor=actor_from_principal(principal),
+        )
+    except OrderError:
+        # Archived client (possibly archived after the page was loaded).
+        return _order_redirect(
+            source.id,
+            error=_t(request, "The client is archived. Unarchive it to create new orders."),
+        )
     return _order_redirect(
         new_order.id,
         notice=_t(

@@ -170,8 +170,14 @@ async def test_bulk_transition_partial_failure(
         follow_redirects=False,
     )
     assert resp.status_code == 303
-    # Flash summary mentions both a success and a failure count.
-    assert "notice=" in resp.headers["location"]
+    # Flash summary mentions both counts and stays on screen (error
+    # flash, polish W2-8) naming the order that did not move.
+    from urllib.parse import unquote
+
+    location = unquote(resp.headers["location"])
+    assert "error=" in location
+    first = (await _orders_by_ids(owner_engine, [ids[0]]))[0]
+    assert first.number in location
 
     orders = await _orders_by_ids(owner_engine, ids)
     by_id = {o.id: o for o in orders}

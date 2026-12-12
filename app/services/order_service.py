@@ -1378,8 +1378,13 @@ async def last_prices_for_customer(
     customer_id: UUID,
     product_ids: list[UUID],
     exclude_order_id: UUID | None = None,
-) -> dict[UUID, tuple[Decimal, datetime]]:
+) -> dict[UUID, tuple[Decimal, datetime, str, OrderStatus]]:
     """Most recent priced line per product on this customer's orders.
+
+    Returns ``product_id → (unit_price, created_at, order_number,
+    order_status)``. The number and status are shown next to the price
+    (W2-10): a price from a still-unsent draft is a working estimate,
+    not something the customer was ever offered.
 
     Quoting is the supplier's most repetitive task; showing (and
     pre-filling) "last quoted to this customer: 12,40 Kč" saves a trip
@@ -1389,7 +1394,13 @@ async def last_prices_for_customer(
     if not product_ids:
         return {}
     stmt = (
-        select(OrderItem.product_id, OrderItem.unit_price, OrderItem.created_at)
+        select(
+            OrderItem.product_id,
+            OrderItem.unit_price,
+            OrderItem.created_at,
+            Order.number,
+            Order.status,
+        )
         .join(Order, Order.id == OrderItem.order_id)
         .where(
             Order.customer_id == customer_id,
@@ -1404,7 +1415,7 @@ async def last_prices_for_customer(
         stmt = stmt.where(OrderItem.order_id != exclude_order_id)
     rows = (await db.execute(stmt)).all()
     return {
-        row.product_id: (row.unit_price, row.created_at)
+        row.product_id: (row.unit_price, row.created_at, row.number, row.status)
         for row in rows
         if row.unit_price is not None and Decimal(row.unit_price).is_finite()
     }

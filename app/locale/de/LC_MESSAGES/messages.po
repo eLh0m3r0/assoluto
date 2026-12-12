@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-10-06 17:00+0200\n"
+"POT-Creation-Date: 2026-12-12 14:18+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -24,56 +24,56 @@ msgstr "Alle Status"
 
 #: app/i18n_messages.py:35 app/templates/_audit_labels.html:78
 #: app/templates/orders/_status_badge.html:14
-#: app/templates/orders/detail.html:762
+#: app/templates/orders/detail.html:738
 msgid "Draft"
 msgstr "Entwurf"
 
 #: app/i18n_messages.py:36 app/services/pdf_service.py:383
 #: app/templates/_audit_labels.html:79
 #: app/templates/orders/_status_badge.html:15
-#: app/templates/orders/detail.html:763
+#: app/templates/orders/detail.html:739
 msgid "Submitted"
 msgstr "Gesendet"
 
 #: app/i18n_messages.py:37 app/templates/_audit_labels.html:80
 #: app/templates/orders/_status_badge.html:16
-#: app/templates/orders/detail.html:764
+#: app/templates/orders/detail.html:740
 msgid "Quoted"
 msgstr "Angeboten"
 
 #: app/i18n_messages.py:38 app/templates/_audit_labels.html:81
 #: app/templates/orders/_status_badge.html:17
-#: app/templates/orders/detail.html:765
+#: app/templates/orders/detail.html:741
 msgid "Confirmed"
 msgstr "Bestätigt"
 
 #: app/i18n_messages.py:39 app/templates/_audit_labels.html:82
 #: app/templates/orders/_status_badge.html:18
-#: app/templates/orders/detail.html:766
+#: app/templates/orders/detail.html:742
 msgid "In production"
 msgstr "In Produktion"
 
 #: app/i18n_messages.py:40 app/templates/_audit_labels.html:83
 #: app/templates/orders/_status_badge.html:19
-#: app/templates/orders/detail.html:767
+#: app/templates/orders/detail.html:743
 msgid "Ready"
 msgstr "Fertig"
 
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:84
 #: app/templates/orders/_status_badge.html:20
-#: app/templates/orders/detail.html:768
+#: app/templates/orders/detail.html:744
 msgid "Delivered"
 msgstr "Geliefert"
 
 #: app/i18n_messages.py:42 app/templates/_audit_labels.html:85
 #: app/templates/orders/_status_badge.html:21
-#: app/templates/orders/detail.html:769
+#: app/templates/orders/detail.html:745
 msgid "Closed"
 msgstr "Abgeschlossen"
 
 #: app/i18n_messages.py:43 app/templates/_audit_labels.html:86
 #: app/templates/orders/_status_badge.html:22
-#: app/templates/orders/detail.html:770
+#: app/templates/orders/detail.html:746
 msgid "Cancelled"
 msgstr "Storniert"
 
@@ -137,14 +137,14 @@ msgstr "Alle Entitäten"
 msgid "Order"
 msgstr "Auftrag"
 
-#: app/i18n_messages.py:67 app/routers/orders.py:461
+#: app/i18n_messages.py:67 app/routers/orders.py:469
 #: app/services/pdf_service.py:404 app/templates/admin/sla.html:129
 #: app/templates/demo/enter.html:46
 msgid "Customer"
 msgstr "Kunde"
 
 #: app/i18n_messages.py:68 app/templates/_audit_labels.html:91
-#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:534
+#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:510
 msgid "Product"
 msgstr "Produkt"
 
@@ -157,20 +157,20 @@ msgid "Customer contact"
 msgstr "Kundenkontakt"
 
 #: app/email/templates/plan_limit_reached.html:13
-#: app/email/templates/plan_limit_reached.txt:5 app/main.py:571
+#: app/email/templates/plan_limit_reached.txt:5 app/main.py:588
 msgid "staff users"
 msgstr "Team-Benutzer"
 
 #: app/email/templates/plan_limit_reached.html:12
-#: app/email/templates/plan_limit_reached.txt:4 app/main.py:572
+#: app/email/templates/plan_limit_reached.txt:4 app/main.py:589
 msgid "client contacts"
 msgstr "Kundenkontakte"
 
-#: app/main.py:573
+#: app/main.py:590
 msgid "orders this month"
 msgstr "Aufträge diesen Monat"
 
-#: app/main.py:574
+#: app/main.py:591
 msgid "MB of storage"
 msgstr "MB Speicher"
 
@@ -601,7 +601,7 @@ msgstr ""
 "zugewiesen."
 
 #: app/email/templates/order_assigned.html:12
-#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:460
+#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:468
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
 #: app/templates/orders/list.html:119
 #: app/templates/platform/admin/dashboard.html:66
@@ -632,7 +632,7 @@ msgstr "Dieser Auftrag wurde Ihnen zugewiesen."
 #: app/email/templates/order_comment.txt:8
 #: app/email/templates/order_created.txt:7
 #: app/email/templates/order_submitted.txt:5
-#: app/templates/orders/detail.html:595
+#: app/templates/orders/detail.html:571
 msgid "Open"
 msgstr "Öffnen"
 
@@ -805,8 +805,8 @@ msgstr "Status geändert zu <strong>%(status_label)s</strong>."
 #: app/email/templates/order_status_changed.html:20
 #: app/email/templates/order_status_changed.txt:6
 #: app/email/templates/quote_reminder.html:9
-#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:465
-#: app/templates/orders/detail.html:234
+#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:473
+#: app/templates/orders/_total_card.html:29
 msgid "Quoted total"
 msgstr "Angebotspreis"
 
@@ -1721,11 +1721,11 @@ msgstr ""
 msgid "Your account has been deleted."
 msgstr "Ihr Konto wurde gelöscht."
 
-#: app/platform/routers/platform_auth.py:86 app/routers/public.py:243
+#: app/platform/routers/platform_auth.py:86 app/routers/public.py:245
 msgid "Your account is disabled."
 msgstr "Konto ist deaktiviert."
 
-#: app/platform/routers/platform_auth.py:88 app/routers/public.py:262
+#: app/platform/routers/platform_auth.py:88 app/routers/public.py:264
 msgid "Invalid email or password."
 msgstr "Ungültige E-Mail-Adresse oder Passwort."
 
@@ -1736,12 +1736,12 @@ msgstr ""
 "Passworts gesendet."
 
 #: app/platform/routers/platform_auth.py:239
-#: app/platform/routers/platform_auth.py:292 app/routers/public.py:837
+#: app/platform/routers/platform_auth.py:292 app/routers/public.py:839
 msgid "The link is invalid or has expired."
 msgstr "Der Link ist ungültig oder abgelaufen."
 
-#: app/platform/routers/platform_auth.py:270 app/routers/public.py:500
-#: app/routers/public.py:647 app/routers/public.py:872
+#: app/platform/routers/platform_auth.py:270 app/routers/public.py:502
+#: app/routers/public.py:649 app/routers/public.py:874
 msgid "Passwords do not match."
 msgstr "Passwörter stimmen nicht überein."
 
@@ -1846,11 +1846,11 @@ msgstr "Die Datei konnte nicht gespeichert werden. Bitte versuchen Sie es erneut
 msgid "Attachment uploaded."
 msgstr "Anhang hochgeladen."
 
-#: app/routers/attachments.py:321
+#: app/routers/attachments.py:320
 msgid "You can only delete files you uploaded yourself."
 msgstr "Sie können nur Dateien löschen, die Sie selbst hochgeladen haben."
 
-#: app/routers/attachments.py:348
+#: app/routers/attachments.py:347
 msgid "Attachment deleted."
 msgstr "Anhang gelöscht."
 
@@ -1917,21 +1917,21 @@ msgstr "Kunde archiviert. Seine Kontakte können sich nicht mehr anmelden."
 msgid "Client restored. Its contacts can sign in again."
 msgstr "Kunde wiederhergestellt. Seine Kontakte können sich wieder anmelden."
 
-#: app/routers/dashboard.py:92 app/routers/orders.py:135
+#: app/routers/dashboard.py:92 app/routers/orders.py:138
 msgid "Submitted, waiting for a quote"
 msgstr "Gesendet, wartet auf ein Angebot"
 
-#: app/routers/dashboard.py:93 app/routers/orders.py:136
+#: app/routers/dashboard.py:93 app/routers/orders.py:139
 msgid "Confirmed without a promised date"
 msgstr "Bestätigt ohne zugesagten Liefertermin"
 
-#: app/routers/dashboard.py:94 app/routers/orders.py:137
-#: app/templates/orders/detail.html:277 app/templates/orders/list.html:177
+#: app/routers/dashboard.py:94 app/routers/orders.py:140
+#: app/templates/orders/detail.html:245 app/templates/orders/list.html:177
 #: app/templates/orders/list.html:207
 msgid "Overdue"
 msgstr "Überfällig"
 
-#: app/routers/dashboard.py:95 app/routers/orders.py:138
+#: app/routers/dashboard.py:95 app/routers/orders.py:141
 msgid "Quotes waiting for the client"
 msgstr "Angebote, die auf den Kunden warten"
 
@@ -1962,17 +1962,17 @@ msgstr "Angebote, die auf Ihre Bestätigung warten"
 msgid "Review the price and confirm the order."
 msgstr "Prüfen Sie den Preis und bestätigen Sie den Auftrag."
 
-#: app/routers/exports.py:185
+#: app/routers/exports.py:208
 msgid "Unknown VAT rate."
 msgstr "Unbekannter Umsatzsteuersatz."
 
-#: app/routers/exports.py:196
+#: app/routers/exports.py:219
 msgid "Too many orders for one file. Narrow the period and export in parts."
 msgstr ""
 "Zu viele Aufträge für eine Datei. Grenzen Sie den Zeitraum ein und "
 "exportieren Sie in Teilen."
 
-#: app/routers/exports.py:199 app/routers/exports.py:223
+#: app/routers/exports.py:222 app/routers/exports.py:246
 msgid "No orders match the selected filters."
 msgstr "Keine Aufträge entsprechen den gewählten Filtern."
 
@@ -1992,64 +1992,68 @@ msgstr "Benachrichtigungseinstellungen gespeichert."
 msgid "New passwords do not match."
 msgstr "Die neuen Passwörter stimmen nicht überein."
 
-#: app/routers/orders.py:459
+#: app/routers/orders.py:467
 msgid "Order number"
 msgstr "Auftragsnummer"
 
-#: app/routers/orders.py:462
+#: app/routers/orders.py:470
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: app/routers/orders.py:463
+#: app/routers/orders.py:471
 msgid "Submitted at"
 msgstr "Gesendet am"
 
-#: app/routers/orders.py:464
+#: app/routers/orders.py:472
 msgid "Promised delivery at"
 msgstr "Zugesagter Liefertermin"
 
-#: app/routers/orders.py:466
+#: app/routers/orders.py:474
 msgid "Currency"
 msgstr "Währung"
 
-#: app/routers/orders.py:467 app/services/pdf_service.py:429
-#: app/templates/orders/detail.html:470
+#: app/routers/orders.py:475 app/services/pdf_service.py:429
+#: app/templates/orders/detail.html:445
 msgid "Items"
 msgstr "Positionen"
 
-#: app/routers/orders.py:579 app/routers/orders.py:1917
+#: app/routers/orders.py:588 app/routers/orders.py:1995
 msgid "Choose a client."
 msgstr "Wählen Sie einen Kunden."
 
-#: app/routers/orders.py:645
+#: app/routers/orders.py:613
+msgid "The order name is too long (max. 255 characters)."
+msgstr "Der Auftragsname ist zu lang (max. 255 Zeichen)."
+
+#: app/routers/orders.py:670
 msgid "Order created."
 msgstr "Auftrag angelegt."
 
-#: app/routers/orders.py:974
+#: app/routers/orders.py:1002
 msgid "This order has no items yet. Continue anyway?"
 msgstr "Dieser Auftrag hat noch keine Positionen. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:975
+#: app/routers/orders.py:1003
 msgid "Some items have no price yet. Continue anyway?"
 msgstr "Einige Positionen haben noch keinen Preis. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:980
+#: app/routers/orders.py:1008
 msgid "Cancel this order?"
 msgstr "Diesen Auftrag wirklich stornieren?"
 
-#: app/routers/orders.py:989
+#: app/routers/orders.py:1017
 #, python-brace-format
 msgid "This jumps straight to {target} and skips {skipped}. Continue?"
 msgstr ""
 "Damit springen Sie direkt zu {target} und überspringen: {skipped}. "
 "Fortfahren?"
 
-#: app/routers/orders.py:997
+#: app/routers/orders.py:1025
 #, python-brace-format
 msgid "This moves the order back to {target}. Continue?"
 msgstr "Damit wird der Auftrag zurück auf {target} gesetzt. Fortfahren?"
 
-#: app/routers/orders.py:1056
+#: app/routers/orders.py:1084
 msgid ""
 "The supplier has not priced every item yet, so the quote cannot be "
 "confirmed."
@@ -2057,131 +2061,146 @@ msgstr ""
 "Der Lieferant hat noch nicht alle Positionen bepreist, daher kann das "
 "Angebot nicht bestätigt werden."
 
-#: app/routers/orders.py:1195
+#: app/routers/orders.py:1223
 msgid "That product is not available for this order."
 msgstr "Dieses Produkt ist für diesen Auftrag nicht verfügbar."
 
-#: app/routers/orders.py:1211
+#: app/routers/orders.py:1239
 msgid "Enter an item description."
 msgstr "Geben Sie eine Positionsbeschreibung ein."
 
-#: app/routers/orders.py:1233
+#: app/routers/orders.py:1243
+msgid "The item description is too long (max. 2000 characters)."
+msgstr "Die Positionsbeschreibung ist zu lang (max. 2000 Zeichen)."
+
+#: app/routers/orders.py:1266
 msgid "Item added."
 msgstr "Position hinzugefügt."
 
-#: app/routers/orders.py:1345
+#: app/routers/orders.py:1378
 msgid "This order can no longer be edited."
 msgstr "Dieser Auftrag kann nicht mehr bearbeitet werden."
 
-#: app/routers/orders.py:1421
+#: app/routers/orders.py:1479
 msgid "Item deleted."
 msgstr "Position gelöscht."
 
-#: app/routers/orders.py:1485
+#: app/routers/orders.py:1543
 msgid "Unknown status"
 msgstr "Unbekannter Status"
 
-#: app/routers/orders.py:1506
+#: app/routers/orders.py:1564
 msgid "Select at least one order."
 msgstr "Wählen Sie mindestens einen Auftrag aus."
 
-#: app/routers/orders.py:1513
+#: app/routers/orders.py:1571
 #, python-brace-format
 msgid "Select at most {count} orders at once."
 msgstr "Wählen Sie höchstens {count} Aufträge auf einmal."
 
-#: app/routers/orders.py:1528 app/routers/orders.py:1605
-#: app/routers/orders.py:1698 app/routers/orders.py:1774
+#: app/routers/orders.py:1586 app/routers/orders.py:1663
+#: app/routers/orders.py:1765 app/routers/orders.py:1841
 msgid "Customer not notified by e-mail."
 msgstr "Kunde nicht per E-Mail benachrichtigt."
 
-#: app/routers/orders.py:1607
+#: app/routers/orders.py:1665
 #, python-brace-format
 msgid "{count} orders transitioned."
 msgstr "{count} Aufträge übergeben."
 
-#: app/routers/orders.py:1609
+#: app/routers/orders.py:1667
 #, python-brace-format
 msgid "{ok} transitioned, {failed} failed."
 msgstr "{ok} übergeben, {failed} fehlgeschlagen."
 
-#: app/routers/orders.py:1634
+#: app/routers/orders.py:1680
+#, python-brace-format
+msgid "Not changed: {numbers}"
+msgstr "Nicht geändert: {numbers}"
+
+#: app/routers/orders.py:1701
 msgid "Add at least one item before sending or confirming the quote."
 msgstr ""
 "Fügen Sie mindestens eine Position hinzu, bevor Sie das Angebot senden "
 "oder bestätigen."
 
-#: app/routers/orders.py:1635
+#: app/routers/orders.py:1702
 msgid "Every item needs a price before the quote can be sent or confirmed."
 msgstr ""
 "Jede Position braucht einen Preis, bevor das Angebot gesendet oder "
 "bestätigt werden kann."
 
-#: app/routers/orders.py:1672 app/routers/orders.py:1703
+#: app/routers/orders.py:1739 app/routers/orders.py:1770
 msgid "The quote has changed. Please review it and confirm again."
 msgstr ""
 "Das Angebot hat sich geändert. Bitte prüfen Sie es und bestätigen Sie "
 "erneut."
 
-#: app/routers/orders.py:1680 app/routers/orders.py:1908
+#: app/routers/orders.py:1747 app/routers/orders.py:1986
 msgid "Enter a valid date."
 msgstr "Geben Sie ein gültiges Datum ein."
 
-#: app/routers/orders.py:1696
+#: app/routers/orders.py:1763
 msgid "Sent although some items had no price."
 msgstr "Gesendet, obwohl einige Positionen keinen Preis hatten."
 
-#: app/routers/orders.py:1709
+#: app/routers/orders.py:1776
 msgid "Add at least one item before submitting the order."
 msgstr "Fügen Sie mindestens eine Position hinzu, bevor Sie den Auftrag senden."
 
-#: app/routers/orders.py:1772
+#: app/routers/orders.py:1839
 #, python-brace-format
 msgid "Status changed to {status}."
 msgstr "Status geändert zu {status}."
 
-#: app/routers/orders.py:1939 app/templates/orders/edit.html:36
+#: app/routers/orders.py:2017 app/templates/orders/edit.html:36
 #: app/templates/orders/edit.html:46
 msgid "The client can only be changed before the order is quoted."
 msgstr "Der Kunde kann nur geändert werden, bevor ein Angebot erstellt wurde."
 
-#: app/routers/orders.py:1948
+#: app/routers/orders.py:2026
 msgid "Fill in the name and choose an existing client."
 msgstr "Geben Sie den Namen ein und wählen Sie einen bestehenden Kunden."
 
-#: app/routers/orders.py:1951
+#: app/routers/orders.py:2029
 msgid "Order updated."
 msgstr "Auftrag aktualisiert."
 
-#: app/routers/orders.py:1951
+#: app/routers/orders.py:2029
 msgid "No changes."
 msgstr "Keine Änderungen."
 
-#: app/routers/orders.py:1986
+#: app/routers/orders.py:2064
 msgid "Adding items is disabled for your account."
 msgstr "Das Hinzufügen von Positionen ist für Ihr Konto deaktiviert."
 
-#: app/routers/orders.py:2001
+#: app/routers/orders.py:2081 app/templates/orders/detail.html:143
+msgid "The client is archived. Unarchive it to create new orders."
+msgstr ""
+"Der Kunde ist archiviert. Stellen Sie ihn wieder her, um neue Aufträge "
+"anzulegen."
+
+#: app/routers/orders.py:2086
 #, python-brace-format
 msgid "New draft created from order {number}. Check the items and prices."
 msgstr ""
 "Neuer Entwurf aus Auftrag {number} erstellt. Prüfen Sie Positionen und "
 "Preise."
 
-#: app/routers/orders.py:2071
+#: app/routers/orders.py:2156
 msgid "Comment added."
 msgstr "Kommentar hinzugefügt."
 
-#: app/routers/orders.py:2115
+#: app/routers/orders.py:2200
 msgid "That person can no longer be assigned work."
 msgstr "Dieser Person können keine Aufträge mehr zugewiesen werden."
 
-#: app/routers/orders.py:2148
+#: app/routers/orders.py:2233
 #, python-brace-format
 msgid "Assigned to {name}."
 msgstr "Zugewiesen an {name}."
 
-#: app/routers/orders.py:2150
+#: app/routers/orders.py:2235
 msgid "Assignment updated."
 msgstr "Zuweisung aktualisiert."
 
@@ -2197,12 +2216,18 @@ msgstr "Produkt angelegt."
 msgid "Product deleted."
 msgstr "Produkt gelöscht."
 
-#: app/routers/public.py:424 app/routers/public.py:520
-#: app/routers/public.py:603
+#: app/routers/public.py:199
+msgid "Your session expired. Sign in and submit the form again."
+msgstr ""
+"Ihre Sitzung ist abgelaufen. Melden Sie sich an und senden Sie das "
+"Formular erneut."
+
+#: app/routers/public.py:426 app/routers/public.py:522
+#: app/routers/public.py:605
 msgid "The invitation is invalid or has expired."
 msgstr "Die Einladung ist ungültig oder abgelaufen."
 
-#: app/routers/public.py:438 app/routers/public.py:534
+#: app/routers/public.py:440 app/routers/public.py:536
 msgid "The invitation belongs to a different tenant."
 msgstr "Die Einladung gehört zu einem anderen Mandanten."
 
@@ -2283,8 +2308,8 @@ msgid "Created"
 msgstr "Erstellt"
 
 #: app/services/pdf_service.py:385 app/templates/_audit_labels.html:114
-#: app/templates/orders/detail.html:270 app/templates/orders/detail.html:370
-#: app/templates/orders/detail.html:437 app/templates/orders/edit.html:62
+#: app/templates/orders/detail.html:238 app/templates/orders/detail.html:341
+#: app/templates/orders/detail.html:412 app/templates/orders/edit.html:62
 msgid "Promised delivery"
 msgstr "Zugesagter Termin"
 
@@ -2314,14 +2339,14 @@ msgstr "Name"
 #: app/services/pdf_service.py:443 app/templates/_audit_labels.html:117
 #: app/templates/assets/detail.html:51 app/templates/assets/detail.html:102
 #: app/templates/orders/_item_row.html:52
-#: app/templates/orders/_item_row.html:57 app/templates/orders/detail.html:484
-#: app/templates/orders/detail.html:554 app/templates/orders/detail.html:555
+#: app/templates/orders/_item_row.html:57 app/templates/orders/detail.html:459
+#: app/templates/orders/detail.html:530 app/templates/orders/detail.html:531
 msgid "Quantity"
 msgstr "Menge"
 
 #: app/services/pdf_service.py:446 app/templates/orders/_item_row.html:64
-#: app/templates/orders/_item_row.html:69 app/templates/orders/detail.html:485
-#: app/templates/orders/detail.html:563 app/templates/orders/detail.html:564
+#: app/templates/orders/_item_row.html:69 app/templates/orders/detail.html:460
+#: app/templates/orders/detail.html:539 app/templates/orders/detail.html:540
 msgid "Price per unit"
 msgstr "Preis/Einh."
 
@@ -2329,23 +2354,27 @@ msgstr "Preis/Einh."
 msgid "Line total"
 msgstr "Gesamt"
 
-#: app/services/pdf_service.py:505
+#: app/services/pdf_service.py:519
 msgid "Subtotal"
 msgstr "Zwischensumme"
 
-#: app/services/pdf_service.py:522 app/templates/orders/detail.html:221
+#: app/services/pdf_service.py:530 app/templates/orders/_total_card.html:56
+msgid "Some items have no price yet."
+msgstr "Einige Positionen haben noch keinen Preis."
+
+#: app/services/pdf_service.py:545 app/templates/orders/_total_card.html:16
 msgid "Confirmed total"
 msgstr "Bestätigter Gesamtbetrag"
 
-#: app/services/pdf_service.py:558
+#: app/services/pdf_service.py:581
 msgid "Generated"
 msgstr "Erstellt"
 
-#: app/services/pdf_service.py:563
+#: app/services/pdf_service.py:586
 msgid "This document is for informational purposes only."
 msgstr "Dieses Dokument dient nur zu Informationszwecken."
 
-#: app/services/pdf_service.py:572 app/templates/admin/audit.html:198
+#: app/services/pdf_service.py:595 app/templates/admin/audit.html:198
 #: app/templates/orders/list.html:264
 msgid "Page"
 msgstr "Seite"
@@ -2486,7 +2515,7 @@ msgstr "hat Kunden aktualisiert"
 msgid "deleted client"
 msgstr "hat Kunden gelöscht"
 
-#: app/templates/_audit_labels.html:69
+#: app/templates/_audit_labels.html:69 app/templates/orders/edit.html:31
 msgid "archived client"
 msgstr "hat Kunden archiviert"
 
@@ -2509,7 +2538,7 @@ msgstr "hat Benutzer eingeladen"
 #: app/templates/_audit_labels.html:90 app/templates/_palette_results.html:55
 #: app/templates/admin/exports.html:54 app/templates/assets/detail.html:16
 #: app/templates/assets/form.html:17 app/templates/assets/list.html:26
-#: app/templates/orders/detail.html:160 app/templates/orders/detail.html:689
+#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:665
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
 #: app/templates/orders/list.html:117 app/templates/products/form.html:55
 #: app/templates/products/list.html:22 app/templates/www/_hero_mock.html:73
@@ -2543,7 +2572,7 @@ msgstr "Anhang"
 msgid "Subscription"
 msgstr "Abonnement"
 
-#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:688
+#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:664
 msgid "Supplier team"
 msgstr "Lieferantenteam"
 
@@ -2552,7 +2581,7 @@ msgid "Client contact"
 msgstr "Kundenkontakt"
 
 #: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:126
-#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:690
+#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:666
 msgid "System"
 msgstr "System"
 
@@ -2565,12 +2594,12 @@ msgstr "Bezeichnung"
 msgid "Notes"
 msgstr "Notizen"
 
-#: app/templates/_audit_labels.html:115 app/templates/orders/detail.html:262
+#: app/templates/_audit_labels.html:115 app/templates/orders/detail.html:230
 msgid "Requested delivery"
 msgstr "Wunschtermin"
 
 #: app/templates/_audit_labels.html:116 app/templates/assets/detail.html:34
-#: app/templates/assets/form.html:51 app/templates/orders/detail.html:483
+#: app/templates/assets/form.html:51 app/templates/orders/detail.html:458
 #: app/templates/products/detail.html:49 app/templates/products/form.html:43
 msgid "Description"
 msgstr "Beschreibung"
@@ -2621,7 +2650,7 @@ msgstr "Preishinweis in Auftrags-PDFs"
 msgid "Comment"
 msgstr "Kommentar"
 
-#: app/templates/_audit_labels.html:129 app/templates/orders/detail.html:115
+#: app/templates/_audit_labels.html:129 app/templates/orders/detail.html:116
 msgid "File"
 msgstr "Datei"
 
@@ -2771,14 +2800,22 @@ msgstr "Ein Auftrag ohne Zuweisung geht weiterhin an alle, damit nichts untergeh
 
 #: app/templates/_notification_prefs.html:73
 msgid ""
-"Involved means you created the order, commented on it, or uploaded a file"
-" to it."
+"Involved means you created the order, commented on it, uploaded a file to"
+" it or changed its status."
 msgstr ""
-"Beteiligt heißt: Sie haben den Auftrag angelegt, kommentiert oder eine "
-"Datei dazu hochgeladen."
+"Beteiligt heißt: Sie haben den Auftrag angelegt, kommentiert, eine Datei "
+"hochgeladen oder seinen Status geändert."
+
+#: app/templates/_notification_prefs.html:77
+msgid ""
+"If nobody matches this choice, the message still goes to everyone who has"
+" that event switched on."
+msgstr ""
+"Trifft diese Auswahl auf niemanden zu, geht die Nachricht an alle, die "
+"das Ereignis eingeschaltet haben."
 
 #: app/templates/_palette.html:14 app/templates/admin/audit.html:49
-#: app/templates/orders/detail.html:519
+#: app/templates/orders/detail.html:495
 msgid "Search"
 msgstr "Suchen"
 
@@ -2797,7 +2834,7 @@ msgstr "Nichts gefunden für"
 #: app/templates/_palette_results.html:22
 #: app/templates/_palette_results.html:23 app/templates/app_base.html:106
 #: app/templates/customers/detail.html:59
-#: app/templates/dashboard/index.html:272 app/templates/orders/detail.html:121
+#: app/templates/dashboard/index.html:272 app/templates/orders/detail.html:122
 #: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
 #: app/templates/orders/list.html:3 app/templates/orders/list.html:7
 #: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
@@ -2896,7 +2933,7 @@ msgstr ""
 #: app/templates/customers/form.html:9 app/templates/customers/form.html:13
 #: app/templates/dashboard/index.html:3 app/templates/dashboard/index.html:7
 #: app/templates/me/profile.html:8 app/templates/me/team.html:7
-#: app/templates/orders/detail.html:121 app/templates/orders/edit.html:6
+#: app/templates/orders/detail.html:122 app/templates/orders/edit.html:6
 #: app/templates/orders/form.html:6
 #: app/templates/platform/admin/_header.html:21
 #: app/templates/platform/admin/dashboard.html:3
@@ -3087,7 +3124,7 @@ msgstr "Aktion"
 msgid "Change"
 msgstr "Änderung"
 
-#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:698
+#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:674
 msgid "internal"
 msgstr "intern"
 
@@ -3099,15 +3136,15 @@ msgstr "Technische Details"
 msgid "records"
 msgstr "Einträge"
 
-#: app/templates/admin/audit.html:204 app/templates/orders/list.html:271
+#: app/templates/admin/audit.html:205 app/templates/orders/list.html:271
 msgid "Previous"
 msgstr "Zurück"
 
-#: app/templates/admin/audit.html:208 app/templates/orders/list.html:277
+#: app/templates/admin/audit.html:209 app/templates/orders/list.html:277
 msgid "Next"
 msgstr "Weiter"
 
-#: app/templates/admin/audit.html:215
+#: app/templates/admin/audit.html:216
 msgid "No audit events match the current filters."
 msgstr "Keine Ereignisse entsprechen den aktiven Filtern."
 
@@ -3379,7 +3416,7 @@ msgstr "Letzte 90 Tage"
 msgid "Last 365 days"
 msgstr "Letzte 365 Tage"
 
-#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:444
+#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:419
 msgid "Apply"
 msgstr "Anwenden"
 
@@ -3566,7 +3603,7 @@ msgid "active"
 msgstr "aktiv"
 
 #: app/templates/admin/users.html:55 app/templates/customers/detail.html:28
-#: app/templates/customers/form.html:9 app/templates/orders/detail.html:272
+#: app/templates/customers/form.html:9 app/templates/orders/detail.html:240
 #: app/templates/platform/admin/tenant_edit.html:10
 #: app/templates/platform/admin/tenants.html:98
 #: app/templates/products/detail.html:27 app/templates/products/form.html:9
@@ -3685,7 +3722,7 @@ msgid "Code"
 msgstr "Code"
 
 #: app/templates/assets/form.html:60 app/templates/customers/detail.html:197
-#: app/templates/customers/form.html:113 app/templates/orders/detail.html:203
+#: app/templates/customers/form.html:113 app/templates/orders/detail.html:212
 #: app/templates/orders/edit.html:83 app/templates/products/form.html:73
 msgid "Save"
 msgstr "Speichern"
@@ -3762,7 +3799,7 @@ msgstr "Passwort festlegen und anmelden"
 
 #: app/templates/auth/login.html:14
 msgid "Sign in to workspace"
-msgstr "Anmeldung im Workspace"
+msgstr "Anmeldung im Portal"
 
 #: app/templates/auth/login.html:33 app/templates/platform/login.html:24
 #: app/templates/platform/signup.html:114
@@ -4320,11 +4357,11 @@ msgstr ""
 "und sieht dieselben Aufträge wie Sie. Um jemanden zu entfernen, wenden "
 "Sie sich an Ihren Lieferanten."
 
-#: app/templates/orders/_item_row.html:39 app/templates/orders/detail.html:431
+#: app/templates/orders/_item_row.html:39 app/templates/orders/detail.html:402
 msgid "Note (optional)"
 msgstr "Notiz (optional)"
 
-#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:486
+#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:461
 #: app/templates/orders/list.html:123 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr "Gesamt"
@@ -4341,74 +4378,71 @@ msgstr "Gespeichert"
 msgid "Delete this item?"
 msgstr "Diese Position löschen?"
 
-#: app/templates/orders/_item_row.html:111 app/templates/orders/detail.html:643
+#: app/templates/orders/_item_row.html:111 app/templates/orders/detail.html:619
 #: app/templates/products/detail.html:34
 msgid "Delete"
 msgstr "Löschen"
 
-#: app/templates/orders/detail.html:52
+#: app/templates/orders/_total_card.html:21
+msgid "Confirmed on"
+msgstr "Bestätigt am"
+
+#: app/templates/orders/_total_card.html:25
+#: app/templates/orders/_total_card.html:34
+msgid "Current total"
+msgstr "Aktueller Gesamtbetrag"
+
+#: app/templates/orders/_total_card.html:48
+msgid "Running sum of priced items — not quoted yet."
+msgstr "Laufende Summe der bepreisten Positionen — noch nicht angeboten."
+
+#: app/templates/orders/detail.html:53
 msgid "Move order to"
 msgstr "Auftrag verschieben nach"
 
-#: app/templates/orders/detail.html:135 app/templates/orders/edit.html:3
+#: app/templates/orders/detail.html:136 app/templates/orders/edit.html:3
 #: app/templates/orders/edit.html:6 app/templates/orders/edit.html:9
 msgid "Edit order"
 msgstr "Auftrag bearbeiten"
 
-#: app/templates/orders/detail.html:142
-msgid "Create a new draft order with the same items?"
-msgstr "Einen neuen Auftragsentwurf mit denselben Positionen erstellen?"
-
-#: app/templates/orders/detail.html:146
+#: app/templates/orders/detail.html:145 app/templates/orders/detail.html:155
 msgid "Order again"
 msgstr "Erneut bestellen"
 
-#: app/templates/orders/detail.html:155
+#: app/templates/orders/detail.html:151
+msgid "Create a new draft order with the same items?"
+msgstr "Einen neuen Auftragsentwurf mit denselben Positionen erstellen?"
+
+#: app/templates/orders/detail.html:164
 msgid "PDF"
 msgstr "PDF"
 
-#: app/templates/orders/detail.html:178 app/templates/orders/list.html:121
+#: app/templates/orders/detail.html:187 app/templates/orders/list.html:121
 msgid "Responsible"
 msgstr "Zuständig"
 
-#: app/templates/orders/detail.html:183 app/templates/orders/list.html:70
+#: app/templates/orders/detail.html:192 app/templates/orders/list.html:70
 #: app/templates/orders/list.html:196
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
-#: app/templates/orders/detail.html:190
+#: app/templates/orders/detail.html:199
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: app/templates/orders/detail.html:190
+#: app/templates/orders/detail.html:199
 msgid "inactive"
 msgstr "inaktiv"
 
-#: app/templates/orders/detail.html:207
+#: app/templates/orders/detail.html:216
 msgid "Gets the notifications for this order."
 msgstr "Erhält die Benachrichtigungen zu diesem Auftrag."
 
-#: app/templates/orders/detail.html:226
-msgid "Confirmed on"
-msgstr "Bestätigt am"
-
-#: app/templates/orders/detail.html:230 app/templates/orders/detail.html:239
-msgid "Current total"
-msgstr "Aktueller Gesamtbetrag"
-
-#: app/templates/orders/detail.html:253
-msgid "Running sum of priced items — not quoted yet."
-msgstr "Laufende Summe der bepreisten Positionen — noch nicht angeboten."
-
-#: app/templates/orders/detail.html:258
-msgid "Some items have no price yet."
-msgstr "Einige Positionen haben noch keinen Preis."
-
-#: app/templates/orders/detail.html:293
+#: app/templates/orders/detail.html:261
 msgid "This is where you confirm the quote"
 msgstr "Hier bestätigen Sie das Angebot"
 
-#: app/templates/orders/detail.html:294
+#: app/templates/orders/detail.html:262
 msgid ""
 "Check the items and the price, then press the button below. This is a "
 "demo: nothing is ordered and no e-mail is sent."
@@ -4417,119 +4451,127 @@ msgstr ""
 "Schaltfläche. Dies ist eine Demo: Es wird nichts bestellt und keine "
 "E-Mail versendet."
 
-#: app/templates/orders/detail.html:300 app/templates/orders/detail.html:327
+#: app/templates/orders/detail.html:268 app/templates/orders/detail.html:295
 msgid "Order status"
 msgstr "Auftragsstatus"
 
-#: app/templates/orders/detail.html:305
+#: app/templates/orders/detail.html:273
 msgid "Click any step to move the order there."
 msgstr ""
 "Klicken Sie auf einen beliebigen Schritt, um den Auftrag dorthin zu "
 "verschieben."
 
-#: app/templates/orders/detail.html:316
+#: app/templates/orders/detail.html:284
 msgid "This order is cancelled. Pick a step below to reopen it."
 msgstr ""
 "Dieser Auftrag ist storniert. Wählen Sie unten einen Schritt, um ihn "
 "wieder zu öffnen."
 
-#: app/templates/orders/detail.html:318
+#: app/templates/orders/detail.html:286
 msgid "This order was cancelled."
 msgstr "Dieser Auftrag wurde storniert."
 
-#: app/templates/orders/detail.html:361
+#: app/templates/orders/detail.html:329
 msgid "You are confirming"
 msgstr "Sie bestätigen"
 
-#: app/templates/orders/detail.html:392
+#: app/templates/orders/detail.html:363
 msgid "Reopen as draft"
 msgstr "Als Entwurf wieder öffnen"
 
-#: app/templates/orders/detail.html:416
+#: app/templates/orders/detail.html:387
 msgid "Change status with a note"
 msgstr "Status mit Notiz ändern"
 
-#: app/templates/orders/detail.html:419
+#: app/templates/orders/detail.html:390
 msgid "Change the order status?"
 msgstr "Auftragsstatus ändern?"
 
-#: app/templates/orders/detail.html:422
+#: app/templates/orders/detail.html:393
 msgid "New status"
 msgstr "Neuer Status"
 
-#: app/templates/orders/detail.html:433
+#: app/templates/orders/detail.html:404
 msgid "Reason, shown to the client in the email"
 msgstr "Begründung, wird dem Kunden in der E-Mail angezeigt"
 
-#: app/templates/orders/detail.html:454 app/templates/orders/list.html:244
+#: app/templates/orders/detail.html:409
+msgid "The client sees the note in the order history, even without the e-mail."
+msgstr "Der Kunde sieht die Notiz im Auftragsverlauf, auch ohne E-Mail."
+
+#: app/templates/orders/detail.html:429 app/templates/orders/list.html:244
 msgid "Notify the customer by e-mail"
 msgstr "Kunden per E-Mail benachrichtigen"
 
-#: app/templates/orders/detail.html:459
+#: app/templates/orders/detail.html:434
 msgid "Send the quote even though some items have no price"
 msgstr "Angebot senden, obwohl einige Positionen keinen Preis haben"
 
-#: app/templates/orders/detail.html:504
+#: app/templates/orders/detail.html:468
+msgid "Not saved. Reload the page and try again."
+msgstr "Nicht gespeichert. Laden Sie die Seite neu und versuchen Sie es erneut."
+
+#: app/templates/orders/detail.html:480
 msgid "No items."
 msgstr "Keine Positionen."
 
-#: app/templates/orders/detail.html:514
+#: app/templates/orders/detail.html:490
 msgid "Search the catalog"
 msgstr "Katalog durchsuchen"
 
-#: app/templates/orders/detail.html:516
+#: app/templates/orders/detail.html:492
 msgid "SKU or name…"
 msgstr "SKU oder Name…"
 
-#: app/templates/orders/detail.html:522
+#: app/templates/orders/detail.html:498
 msgid "Showing"
 msgstr "Angezeigt:"
 
-#: app/templates/orders/detail.html:536
+#: app/templates/orders/detail.html:512
 msgid "custom item (free-text)"
 msgstr "individuelle Position (Freitext)"
 
-#: app/templates/orders/detail.html:546
+#: app/templates/orders/detail.html:522
 msgid "last price"
 msgstr "letzter Preis"
 
-#: app/templates/orders/detail.html:557 app/templates/orders/detail.html:558
+#: app/templates/orders/detail.html:533 app/templates/orders/detail.html:534
 msgid "unit"
 msgstr "Einh."
 
-#: app/templates/orders/detail.html:570 app/templates/orders/detail.html:571
+#: app/templates/orders/detail.html:546 app/templates/orders/detail.html:547
 msgid "Item description"
 msgstr "Positionsbeschreibung"
 
-#: app/templates/orders/detail.html:576
+#: app/templates/orders/detail.html:552
 msgid "Add item"
 msgstr "Position hinzufügen"
 
-#: app/templates/orders/detail.html:586
+#: app/templates/orders/detail.html:562
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: app/templates/orders/detail.html:606
+#: app/templates/orders/detail.html:582
 msgid "IMG"
 msgstr "FOTO"
 
-#: app/templates/orders/detail.html:607
+#: app/templates/orders/detail.html:583
 msgid "DWG"
 msgstr "ZEICH"
 
-#: app/templates/orders/detail.html:608
+#: app/templates/orders/detail.html:584
 msgid "DOC"
 msgstr "DOK"
 
-#: app/templates/orders/detail.html:609
+#: app/templates/orders/detail.html:585
 msgid "OST"
 msgstr "SONST"
 
-#: app/templates/orders/detail.html:625
+#: app/templates/orders/detail.html:601
 msgid "item"
 msgstr "Position"
 
-#: app/templates/orders/detail.html:640
+#: app/templates/orders/detail.html:616
 #, python-format
 msgid ""
 "This order is already confirmed. Delete the file %(name)s anyway? The "
@@ -4538,44 +4580,44 @@ msgstr ""
 "Dieser Auftrag ist bereits bestätigt. Die Datei %(name)s trotzdem "
 "löschen? Die Löschung wird im Audit-Log protokolliert."
 
-#: app/templates/orders/detail.html:640
+#: app/templates/orders/detail.html:616
 #, python-format
 msgid "Delete the file %(name)s?"
 msgstr "Datei %(name)s löschen?"
 
-#: app/templates/orders/detail.html:651
+#: app/templates/orders/detail.html:627
 msgid "No attachments."
 msgstr "Keine Anhänge."
 
-#: app/templates/orders/detail.html:663
+#: app/templates/orders/detail.html:639
 msgid "to the whole order"
 msgstr "zum gesamten Auftrag"
 
-#: app/templates/orders/detail.html:672
+#: app/templates/orders/detail.html:648
 msgid "Upload"
 msgstr "Hochladen"
 
-#: app/templates/orders/detail.html:681
+#: app/templates/orders/detail.html:657
 msgid "Comments"
 msgstr "Kommentare"
 
-#: app/templates/orders/detail.html:703
+#: app/templates/orders/detail.html:679
 msgid "No comments."
 msgstr "Keine Kommentare."
 
-#: app/templates/orders/detail.html:709 app/templates/orders/detail.html:710
+#: app/templates/orders/detail.html:685 app/templates/orders/detail.html:686
 msgid "Write a comment…"
 msgstr "Kommentar schreiben…"
 
-#: app/templates/orders/detail.html:716
+#: app/templates/orders/detail.html:692
 msgid "Internal (staff only)"
 msgstr "Intern (nur für das Team)"
 
-#: app/templates/orders/detail.html:723
+#: app/templates/orders/detail.html:699
 msgid "Add a comment"
 msgstr "Kommentar hinzufügen"
 
-#: app/templates/orders/detail.html:732
+#: app/templates/orders/detail.html:708
 msgid "Status history"
 msgstr "Statusverlauf"
 
@@ -5363,7 +5405,7 @@ msgstr ""
 "in der Zwischenzeit weiter."
 
 #: app/templates/platform/billing/dashboard.html:37
-#: app/templates/www/_plans.html:172
+#: app/templates/www/_plans.html:174
 msgid "Write to"
 msgstr "Schreiben Sie an"
 
@@ -5556,7 +5598,7 @@ msgid "Price on request"
 msgstr "Preis auf Anfrage"
 
 #: app/templates/platform/billing/dashboard.html:232
-#: app/templates/www/_plans.html:120
+#: app/templates/www/_plans.html:122
 msgid "Free"
 msgstr "Kostenlos"
 
@@ -5577,7 +5619,7 @@ msgid "Storage:"
 msgstr "Speicher:"
 
 #: app/templates/platform/billing/dashboard.html:252
-#: app/templates/www/_plans.html:110
+#: app/templates/www/_plans.html:112
 msgid "Contact us"
 msgstr "Kontaktieren Sie uns"
 
@@ -5753,7 +5795,7 @@ msgstr "Ihr Unternehmen"
 
 #: app/templates/www/_hero_mock.html:42
 msgid "Stock on hand"
-msgstr "Lagerbestand"
+msgstr "Kundenmaterial"
 
 #: app/templates/www/_hero_mock.html:79
 msgid "bracket"
@@ -5788,8 +5830,8 @@ msgid "CONFIRMED"
 msgstr "BESTÄTIGT"
 
 #: app/templates/www/_hero_mock.html:92
-msgid "Email: Kovárna Vlček commented on ORD-0142"
-msgstr "E-Mail: Kovárna Vlček hat ORD-0142 kommentiert"
+msgid "Email: Kovárna Vlček commented on 2026-000142"
+msgstr "E-Mail: Kovárna Vlček hat 2026-000142 kommentiert"
 
 #: app/templates/www/_hero_mock.html:93
 msgid ""
@@ -5961,135 +6003,139 @@ msgstr "Keine Karte. Jederzeit kündbar."
 msgid "30 days free. No card. Cancel any time."
 msgstr "30 Tage kostenlos. Ohne Kreditkarte. Jederzeit kündbar."
 
-#: app/templates/www/_plans.html:27
-msgid "Then 1 490 CZK / month, your data stays."
-msgstr "Danach 1 490 CZK / Monat, Ihre Daten bleiben erhalten."
+#: app/templates/www/_plans.html:29
+msgid "Then Starter costs 1 490 CZK / month, your data stays."
+msgstr "Danach kostet Starter 1 490 CZK / Monat, Ihre Daten bleiben."
 
-#: app/templates/www/_plans.html:28
-msgid "The first 10 workshops keep the founding price of 490 CZK for good."
-msgstr "Die ersten 10 Werkstätten behalten den Gründerpreis von 490 CZK dauerhaft."
+#: app/templates/www/_plans.html:30
+msgid ""
+"The first 10 workshops keep the founding price for good: Starter 490 CZK,"
+" Pro 1 490 CZK / month."
+msgstr ""
+"Die ersten 10 Werkstätten behalten den Gründerpreis dauerhaft: Starter "
+"490 CZK, Pro 1 490 CZK / Monat."
 
-#: app/templates/www/_plans.html:43 app/templates/www/_plans.html:51
+#: app/templates/www/_plans.html:45 app/templates/www/_plans.html:53
 msgid "CZK / month"
 msgstr "CZK / Monat"
 
-#: app/templates/www/_plans.html:45 app/templates/www/_plans.html:49
+#: app/templates/www/_plans.html:47 app/templates/www/_plans.html:51
 msgid "per month"
 msgstr "pro Monat"
 
-#: app/templates/www/_plans.html:54
+#: app/templates/www/_plans.html:56
 msgid "Annually:"
 msgstr "Jährlich:"
 
-#: app/templates/www/_plans.html:54
+#: app/templates/www/_plans.html:56
 msgid "2 months free, invoiced"
 msgstr "2 Monate gratis, auf Rechnung"
 
-#: app/templates/www/_plans.html:61
+#: app/templates/www/_plans.html:63
 msgid "Small workshop, up to 3 people in the office"
 msgstr "Kleine Werkstatt, bis zu 3 Personen im Büro"
 
-#: app/templates/www/_plans.html:64
+#: app/templates/www/_plans.html:66
 msgid "3 staff users"
 msgstr "3 Team-Benutzer"
 
-#: app/templates/www/_plans.html:65 app/templates/www/_plans.html:83
+#: app/templates/www/_plans.html:67 app/templates/www/_plans.html:85
 msgid "Unlimited client contacts"
 msgstr "Unbegrenzt viele Kundenkontakte"
 
-#: app/templates/www/_plans.html:66 app/templates/www/_plans.html:84
+#: app/templates/www/_plans.html:68 app/templates/www/_plans.html:86
 msgid "Unlimited orders"
 msgstr "Aufträge ohne Limit"
 
-#: app/templates/www/_plans.html:67
+#: app/templates/www/_plans.html:69
 msgid "10 GB for drawings and attachments"
 msgstr "10 GB für Zeichnungen und Anhänge"
 
-#: app/templates/www/_plans.html:68 app/templates/www/_plans.html:86
+#: app/templates/www/_plans.html:70 app/templates/www/_plans.html:88
 msgid "Email support, reply within 1 working day"
 msgstr "E-Mail-Support, Antwort binnen 1 Arbeitstag"
 
-#: app/templates/www/_plans.html:79
+#: app/templates/www/_plans.html:81
 msgid "Growing manufacturer, up to 10 people in the office"
 msgstr "Wachsender Fertigungsbetrieb, bis zu 10 Personen im Büro"
 
-#: app/templates/www/_plans.html:82
+#: app/templates/www/_plans.html:84
 msgid "10 staff users"
 msgstr "10 Team-Benutzer"
 
-#: app/templates/www/_plans.html:85
+#: app/templates/www/_plans.html:87
 msgid "50 GB for drawings and attachments"
 msgstr "50 GB für Zeichnungen und Anhänge"
 
-#: app/templates/www/_plans.html:97
+#: app/templates/www/_plans.html:99
 msgid "More than 10 people in the office, special requirements"
 msgstr "Mehr als 10 Personen im Büro, besondere Anforderungen"
 
-#: app/templates/www/_plans.html:99
+#: app/templates/www/_plans.html:101
 msgid "Talk to us"
 msgstr "Sprechen Sie uns an"
 
-#: app/templates/www/_plans.html:101
+#: app/templates/www/_plans.html:103
 msgid "We reply within 1 working day"
 msgstr "Wir antworten binnen 1 Arbeitstag"
 
-#: app/templates/www/_plans.html:103
+#: app/templates/www/_plans.html:105
 msgid "Limits on users and storage by agreement"
 msgstr "Limits für Benutzer und Speicher nach Vereinbarung"
 
-#: app/templates/www/_plans.html:104
+#: app/templates/www/_plans.html:106
 msgid "Invoice and bank transfer"
 msgstr "Rechnung und Überweisung"
 
-#: app/templates/www/_plans.html:105
+#: app/templates/www/_plans.html:107
 msgid "Written SLA by agreement"
 msgstr "Schriftliches SLA nach Vereinbarung"
 
-#: app/templates/www/_plans.html:106
+#: app/templates/www/_plans.html:108
 msgid "Custom domain on request"
 msgstr "Eigene Domain auf Anfrage"
 
-#: app/templates/www/_plans.html:107
+#: app/templates/www/_plans.html:109
 msgid "Installation on your own server possible"
 msgstr "Installation auf Ihrem eigenen Server möglich"
 
-#: app/templates/www/_plans.html:118
+#: app/templates/www/_plans.html:120
 msgid "Self-hosted, AGPL-3.0"
 msgstr "Self-Hosted, AGPL-3.0"
 
-#: app/templates/www/_plans.html:122
+#: app/templates/www/_plans.html:124
 msgid "Run it yourself, forever"
 msgstr "Bei Ihnen, für immer"
 
-#: app/templates/www/_plans.html:124
+#: app/templates/www/_plans.html:126
 msgid "No user limits"
 msgstr "Keine Benutzerlimits"
 
-#: app/templates/www/_plans.html:125
+#: app/templates/www/_plans.html:127
 msgid "Your own Postgres + S3"
 msgstr "Eigener Postgres + S3"
 
-#: app/templates/www/_plans.html:126
+#: app/templates/www/_plans.html:128
 msgid "Auditable open source"
 msgstr "Auditierbarer Open Source"
 
-#: app/templates/www/_plans.html:127
+#: app/templates/www/_plans.html:129
 msgid "GitHub issues + community"
 msgstr "GitHub-Issues + Community"
 
-#: app/templates/www/_plans.html:130
+#: app/templates/www/_plans.html:132
 msgid "Installation guide"
 msgstr "Installationsanleitung"
 
-#: app/templates/www/_plans.html:140
+#: app/templates/www/_plans.html:142
 msgid "Founding customers programme"
 msgstr "Programm für Gründungskunden"
 
-#: app/templates/www/_plans.html:141
+#: app/templates/www/_plans.html:143
 msgid "We are looking for the first 10 workshops"
 msgstr "Wir suchen die ersten 10 Werkstätten"
 
-#: app/templates/www/_plans.html:143
+#: app/templates/www/_plans.html:145
 msgid ""
 "Assoluto is new and we would rather say so than invent references. The "
 "first 10 workshops that start paying get:"
@@ -6097,7 +6143,7 @@ msgstr ""
 "Assoluto ist neu, und wir sagen das lieber offen, als Referenzen zu "
 "erfinden. Die ersten 10 Werkstätten, die zahlen, erhalten:"
 
-#: app/templates/www/_plans.html:146
+#: app/templates/www/_plans.html:148
 msgid ""
 "the original price for good: 490 CZK / month for Starter, 1 490 CZK / "
 "month for Pro,"
@@ -6105,11 +6151,11 @@ msgstr ""
 "den ursprünglichen Preis auf Dauer: 490 CZK / Monat für Starter, 1 490 "
 "CZK / Monat für Pro,"
 
-#: app/templates/www/_plans.html:147
+#: app/templates/www/_plans.html:149
 msgid "onboarding free of charge — we set the portal up together with you."
 msgstr "kostenloses Onboarding — wir richten das Portal gemeinsam mit Ihnen ein."
 
-#: app/templates/www/_plans.html:150
+#: app/templates/www/_plans.html:152
 msgid ""
 "In return we ask for a named reference: your company name and a sentence "
 "or two about how the portal works for you, published here."
@@ -6118,33 +6164,33 @@ msgstr ""
 "und ein, zwei Sätze dazu, wie das Portal für Sie funktioniert, "
 "veröffentlicht auf dieser Seite."
 
-#: app/templates/www/_plans.html:153
+#: app/templates/www/_plans.html:155
 msgid "I'm interested — write to us"
 msgstr "Ich bin interessiert — schreiben Sie uns"
 
-#: app/templates/www/_plans.html:166
+#: app/templates/www/_plans.html:168
 msgid "Who is behind Assoluto"
 msgstr "Wer hinter Assoluto steht"
 
-#: app/templates/www/_plans.html:168
+#: app/templates/www/_plans.html:170
 msgid "Assoluto is operated by"
 msgstr "Assoluto wird betrieben von"
 
-#: app/templates/www/_plans.html:169 app/templates/www/dpa.html:75
+#: app/templates/www/_plans.html:171 app/templates/www/dpa.html:75
 #: app/templates/www/privacy.html:24 app/templates/www/terms.html:24
 msgid "Company ID (IČO)"
 msgstr "Firmennummer (IČO)"
 
-#: app/templates/www/_plans.html:173
+#: app/templates/www/_plans.html:175
 msgid "we reply within 1 working day."
 msgstr "wir antworten binnen 1 Arbeitstag."
 
-#: app/templates/www/_plans.html:174 app/templates/www/imprint.html:3
+#: app/templates/www/_plans.html:176 app/templates/www/imprint.html:3
 #: app/templates/www/imprint.html:7 app/templates/www/www_base.html:108
 msgid "Imprint"
 msgstr "Impressum"
 
-#: app/templates/www/_plans.html:176 app/templates/www/imprint.html:53
+#: app/templates/www/_plans.html:178 app/templates/www/imprint.html:53
 #: app/templates/www/security.html:3 app/templates/www/security.html:29
 #: app/templates/www/www_base.html:110
 msgid "Security"
@@ -10546,4 +10592,9 @@ msgstr "Auftragsverarbeitung"
 
 #~ msgid "Assets"
 #~ msgstr "Assets"
+
+#~ msgid "The first 10 workshops keep the founding price of 490 CZK for good."
+#~ msgstr ""
+#~ "Die ersten 10 Werkstätten behalten den"
+#~ " Gründerpreis von 490 CZK dauerhaft."
 

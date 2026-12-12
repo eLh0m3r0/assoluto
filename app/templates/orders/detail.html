@@ -1,4 +1,5 @@
 {% extends "app_base.html" %}
+{% from "_audit_labels.html" import status_labels %}
 
 {% block title %}Assoluto — {{ order.number }} — {{ order.title }}{% endblock %}
 
@@ -135,7 +136,15 @@
                         {{ _('Edit order') }}
                     </a>
                 {% endif %}
-                {% if can_reorder %}
+                {% if can_reorder and customer and not customer.is_active %}
+                    {# Archived client: no new orders can start (LOGIC-15),
+                       so say why instead of offering a dead end (W2-9). #}
+                    <span aria-disabled="true"
+                          title="{{ _('The client is archived. Unarchive it to create new orders.') }}"
+                          class="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-500">
+                        {{ _('Order again') }}
+                    </span>
+                {% elif can_reorder %}
                     {# "Order again" (IDEA-3): copies the lines into a new
                        draft for the same client; prices are re-quoted. #}
                     <form method="post" action="/app/orders/{{ order.id }}/duplicate"
@@ -393,7 +402,11 @@
                         {{ _('Note (optional)') }}
                         <input type="text" name="note" maxlength="1000"
                                placeholder="{{ _('Reason, shown to the client in the email') }}"
+                               aria-describedby="status-note-help"
                                class="mt-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                        {# The note lands in the status history the client
+                           sees — with or without the e-mail (W2-11). #}
+                        <span id="status-note-help" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{{ _('The client sees the note in the order history, even without the e-mail.') }}</span>
                     </label>
                     <label class="flex flex-col text-xs text-slate-500 dark:text-slate-400">
                         {{ _('Promised delivery') }}
@@ -506,7 +519,7 @@
                                     data-name="{{ p.sku }} — {{ p.name }}"
                                     data-unit="{{ p.unit }}"
                                     data-price="{{ '%.2f'|format(_price) if _price is not none else '' }}">
-                                {{ p.sku }} — {{ p.name }}{% if _last %} · {{ _('last price') }} {{ _last[0] | money_major(order.currency) }} ({{ _last[1]|localdate }}){% endif %}
+                                {{ p.sku }} — {{ p.name }}{% if _last %} · {{ _('last price') }} {{ _last[0] | money_major(order.currency) }} ({{ _last[2] }}, {{ status_labels.get(_last[3].value, _last[3].value) }}, {{ _last[1]|localdate }}){% endif %}
                             </option>
                         {% endfor %}
                     </select>
