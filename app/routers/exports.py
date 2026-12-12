@@ -44,7 +44,12 @@ from app.services.accounting_export import (
     parse_statuses,
 )
 from app.services.customer_service import list_customers
-from app.services.order_service import UNASSIGNED, ActorRef
+from app.services.order_service import (
+    DEFAULT_STALE_QUOTE_DAYS,
+    UNASSIGNED,
+    WORK_QUEUES,
+    ActorRef,
+)
 from app.timezones import request_tz
 
 router = APIRouter(
@@ -55,7 +60,17 @@ EXPORTS_PAGE = "/app/admin/exports"
 
 # Query params the options page round-trips (and the error redirect
 # preserves so the form comes back pre-filled).
-_FORWARDED_PARAMS = ("status", "customer", "from", "to", "q", "assigned", "vat_rate", "ico")
+_FORWARDED_PARAMS = (
+    "status",
+    "customer",
+    "from",
+    "to",
+    "q",
+    "assigned",
+    "queue",
+    "vat_rate",
+    "ico",
+)
 
 
 def _require_tenant_admin(principal: Principal) -> None:
@@ -109,6 +124,12 @@ def _tenant_ico(tenant) -> str:
     return str(blob.get("billing_ico") or "").strip()
 
 
+def _stale_quote_days(request: Request) -> int:
+    """Same setting the order list uses for the "stale quotes" queue."""
+    settings = getattr(request.app.state, "settings", None)
+    return int(getattr(settings, "quote_reminder_days", 0) or DEFAULT_STALE_QUOTE_DAYS)
+
+
 def _filters_from_request(request: Request, principal: Principal) -> ExportFilters:
     params = request.query_params
     return ExportFilters(
@@ -118,6 +139,8 @@ def _filters_from_request(request: Request, principal: Principal) -> ExportFilte
         date_to=_parse_date(params.get("to")),
         q=(params.get("q") or "").strip() or None,
         assigned_to=_parse_assigned(params.get("assigned"), principal),
+        queue=params.get("queue") if params.get("queue") in WORK_QUEUES else None,
+        stale_quote_days=_stale_quote_days(request),
     )
 
 

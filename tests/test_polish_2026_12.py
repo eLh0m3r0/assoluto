@@ -1,0 +1,252 @@
+"""Polish round 2026-12-12 — regression tests for the fixes in
+``docs/audit-runs/2026-12-12-polish/PLAN.md``.
+
+Each test names the plan item it pins (W1-x / W2-x).
+"""
+
+from __future__ import annotations
+
+import pytest
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+from app.models.customer import Customer
+from tests.test_audit_2026_10_03_workflow import _new_order, _order
+from tests.test_orders_item_autosave import _login, _seed
+
+pytestmark = pytest.mark.postgres
+
+
+async def _archive(owner_engine, customer_id) -> None:
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as session, session.begin():
+        customer = await session.get(Customer, customer_id)
+        customer.is_active = False
+
+
+# ------------------------------------------------------------------ W1-1
+
+
+async def test_edit_form_keeps_an_archived_customer_selected(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """Editing only the date of an archived customer's order must not
+    silently move the order to the first active customer."""
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _archive(owner_engine, seed["acme"].id)
+
+    page = await tenant_client.get(f"/app/orders/{order_id}/edit")
+    assert page.status_code == 200
+    html = page.text
+    option_start = html.index(f'value="{seed["acme"].id}"')
+    option_end = html.index("</option>", option_start)
+    assert "selected" in html[option_start:option_end]
+
+    # Re-posting the form as rendered keeps the owner.
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/edit",
+        data={"title": "Workflow", "customer_id": str(seed["acme"].id), "notes": "x"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    assert (await _order(owner_engine, order_id)).customer_id == seed["acme"].id
+
+
+async def test_order_cannot_be_moved_to_an_archived_customer(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _archive(owner_engine, seed["other"].id)
+
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/edit",
+        data={"title": "Workflow", "customer_id": str(seed["other"].id)},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 400
+    assert (await _order(owner_engine, order_id)).customer_id == seed["acme"].id
+
+
+# ------------------------------------------------------------- W1-2/W1-3
+
+
+async def test_autosave_refreshes_the_total_card_out_of_band(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """After a price edit the header total and ``expected_total`` follow
+    the edit, so confirming right away does not trip LOGIC-2."""
+    import re
+
+    from tests.test_orders_item_autosave import _create_draft_with_item
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id, item_id = await _create_draft_with_item(
+        tenant_client, owner_engine, customer_id=seed["acme"].id
+    )
+    for step in ("submitted", "quoted"):
+        r = await tenant_client.post(
+            f"/app/orders/{order_id}/transitions/{step}", follow_redirects=False
+        )
+        assert r.status_code == 303
+
+    detail = await tenant_client.get(f"/app/orders/{order_id}")
+    assert 'data-save-failed="' in detail.text
+    assert 'id="order-total-card"' in detail.text
+
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/items/{item_id}/patch",
+        data={"quantity": "3", "unit_price": "150", "note": ""},
+    )
+    assert resp.status_code == 200
+    assert 'id="order-total-card" hx-swap-oob="true"' in resp.text
+    match = re.search(r'data-expected-total="([^"]*)"', resp.text)
+    assert match and match.group(1) == "450.00"
+
+    # Confirming with the refreshed value succeeds.
+    confirm = await tenant_client.post(
+        f"/app/orders/{order_id}/transitions/confirmed",
+        data={"expected_total": match.group(1)},
+        follow_redirects=False,
+    )
+    assert confirm.status_code == 303
+    assert "error=" not in confirm.headers["location"]
+    assert (await _order(owner_engine, order_id)).status.value == "confirmed"
+
+
+async def test_rejected_autosave_does_not_carry_the_total_card(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from tests.test_orders_item_autosave import _create_draft_with_item
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id, item_id = await _create_draft_with_item(
+        tenant_client, owner_engine, customer_id=seed["acme"].id
+    )
+    for step in ("submitted", "quoted", "confirmed"):
+        await tenant_client.post(
+            f"/app/orders/{order_id}/transitions/{step}", follow_redirects=False
+        )
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/items/{item_id}/patch",
+        data={"quantity": "9", "unit_price": "1", "note": ""},
+    )
+    assert resp.status_code == 409
+    assert "order-total-card" not in resp.text
+
+
+# ------------------------------------------------------------------ W1-4
+
+
+async def test_overlong_title_is_a_form_error_not_a_crash(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    resp = await tenant_client.post(
+        "/app/orders",
+        data={"title": "x" * 256, "customer_id": str(seed["acme"].id)},
+        follow_redirects=False,
+    )
+    assert resp.status_code in (200, 400)
+    assert "x" * 256 in resp.text  # the typed value survives the re-render
+    ok = await tenant_client.post(
+        "/app/orders",
+        data={"title": "y" * 255, "customer_id": str(seed["acme"].id)},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+
+
+async def test_overlong_item_description_redirects_with_an_error(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from urllib.parse import unquote
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/items",
+        data={"description": "d" * 2001, "quantity": "1"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    assert "error=" in unquote(resp.headers["location"])
+    ok = await tenant_client.post(
+        f"/app/orders/{order_id}/items",
+        data={"description": "d" * 2000, "quantity": "1"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+    assert "error=" not in ok.headers["location"]
+
+
+# ------------------------------------------------------------- W1-6/W2-7
+
+
+async def test_csv_export_respects_the_work_queue(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    waiting = await _new_order(tenant_client, seed["acme"].id, title="Waiting")
+    await _new_order(tenant_client, seed["other"].id, title="Draft only")
+    await tenant_client.post(f"/app/orders/{waiting}/transitions/submitted", follow_redirects=False)
+
+    full = await tenant_client.get("/app/orders.csv")
+    queued = await tenant_client.get("/app/orders.csv?queue=awaiting_quote")
+    assert full.status_code == queued.status_code == 200
+    assert len(full.text.strip().splitlines()) == 3  # header + 2
+    lines = queued.text.strip().splitlines()
+    assert len(lines) == 2  # header + the submitted one
+    assert "ACME" in lines[1]
+
+
+# ------------------------------------------------------------------ W1-7
+
+
+async def test_expired_session_post_returns_to_the_form_page(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from urllib.parse import parse_qs, urlsplit
+    from uuid import uuid4
+
+    order_id = uuid4()
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/comments",
+        data={"body": "Hello"},
+        headers={
+            "accept": "text/html",
+            "referer": f"http://4mex.localhost/app/orders/{order_id}",
+            "host": "4mex.localhost",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    loc = urlsplit(resp.headers["location"])
+    assert loc.path == "/auth/login"
+    qs = parse_qs(loc.query)
+    assert qs["notice"] == ["session_expired"]
+    assert qs["next"] == [f"/app/orders/{order_id}"]
+
+    page = await tenant_client.get(resp.headers["location"])
+    assert page.status_code == 200
+
+
+async def test_expired_session_post_ignores_a_foreign_referer(tenant_client) -> None:
+    from urllib.parse import parse_qs, urlsplit
+    from uuid import uuid4
+
+    resp = await tenant_client.post(
+        f"/app/orders/{uuid4()}/comments",
+        data={"body": "Hello"},
+        headers={"accept": "text/html", "referer": "https://evil.example.com/app/orders"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    assert "next" not in parse_qs(urlsplit(resp.headers["location"]).query)

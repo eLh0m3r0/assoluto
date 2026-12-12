@@ -195,6 +195,8 @@ async def login_form(
     banner = None
     if notice == "password_reset":
         banner = _t(request, "Password changed. Sign in with your new password.")
+    elif notice == "session_expired":
+        banner = _t(request, "Your session expired. Sign in and submit the form again.")
     response = HTMLResponse(
         _templates(request).render(
             request,

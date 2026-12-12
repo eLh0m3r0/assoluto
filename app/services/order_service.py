@@ -505,6 +505,8 @@ async def create_order(
     title = title.strip()
     if not title:
         raise OrderError("title is required")
+    if len(title) > ORDER_TITLE_MAX:
+        raise OrderError("title is too long")
 
     if actor.type == "contact":
         if actor.customer_id != customer_id:
@@ -635,6 +637,8 @@ async def add_item(
     description = description.strip()
     if not description:
         raise OrderError("item description is required")
+    if len(description) > ITEM_DESCRIPTION_MAX:
+        raise OrderError("item description is too long")
     if quantity is None:
         raise OrderError("quantity must be positive")
     # Same rules as ``update_item``: finite, quantity > 0, price >= 0 and
@@ -1410,6 +1414,12 @@ async def last_prices_for_customer(
 # Order header edit (LOGIC-12)
 # ---------------------------------------------------------------------------
 
+#: Column limits (``orders.title`` VARCHAR(255), ``order_items.description``
+#: VARCHAR(2000)). Checked before the flush so an over-long paste is a
+#: form error, not a DataError (W1-4).
+ORDER_TITLE_MAX = 255
+ITEM_DESCRIPTION_MAX = 2000
+
 #: The customer may be changed only before the supplier has committed to
 #: anything on the order — a quote names the customer.
 CUSTOMER_EDIT_STATES: frozenset[OrderStatus] = frozenset({OrderStatus.DRAFT, OrderStatus.SUBMITTED})
@@ -1446,8 +1456,14 @@ async def update_order_header(
     if customer_id != order.customer_id:
         if order.status not in CUSTOMER_EDIT_STATES:
             raise ForbiddenTransition("the client can only be changed before the order is quoted")
+        # Only an *active* customer is a valid new owner — the same rule
+        # ``create_order`` applies. An archived customer's contacts can't
+        # sign in, so moving an order to it would hide the order from
+        # everyone on the client side.
         exists_row = (
-            await db.execute(select(Customer.id).where(Customer.id == customer_id))
+            await db.execute(
+                select(Customer.id).where(Customer.id == customer_id, Customer.is_active.is_(True))
+            )
         ).scalar_one_or_none()
         if exists_row is None:
             raise OrderError("unknown customer")

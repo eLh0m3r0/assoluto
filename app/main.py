@@ -506,9 +506,26 @@ def _register_error_handlers(app: FastAPI) -> None:
 
             from app.routers.public import _safe_next_path
 
-            original = _safe_next_path(request.url.path)
+            params: list[str] = []
+            if request.method in ("GET", "HEAD"):
+                original = _safe_next_path(request.url.path)
+            else:
+                # A form POSTed with an expired session (W1-7): ``next``
+                # must be the page the form was on — the POST target
+                # answers GET with 405. Only a same-host Referer counts.
+                from urllib.parse import urlsplit
+
+                original = "/"
+                referer = urlsplit(request.headers.get("referer", ""))
+                if referer.netloc == request.url.netloc:
+                    path = referer.path + (f"?{referer.query}" if referer.query else "")
+                    original = _safe_next_path(path)
+                if not on_platform_path:
+                    params.append("notice=session_expired")
             if original != "/" and original != login_url:
-                login_url = f"{login_url}?next={quote(original, safe='/')}"
+                params.append(f"next={quote(original, safe='/')}")
+            if params:
+                login_url = f"{login_url}?{'&'.join(params)}"
             return RedirectResponse(url=login_url, status_code=status.HTTP_303_SEE_OTHER)
 
         # 403 on a platform path that sets Location (i.e. ``require_verified_identity``)

@@ -1,0 +1,55 @@
+{#
+  The "total" header card on ``orders/detail.html``. A partial so the
+  item autosave (``POST …/items/{id}/patch``) can send it back as an
+  out-of-band swap: after a price edit the card shows the new sum and
+  ``data-expected-total`` refreshes every ``expected_total`` input on the
+  page (``app.js``), so a staff confirmation right after an edit no
+  longer trips the LOGIC-2 "quote changed" guard on the user's own edit.
+
+  Expected context: order, items, is_agreed, status_pipeline,
+  total_card_oob (bool, optional).
+#}
+<div id="order-total-card"{% if total_card_oob %} hx-swap-oob="true"{% endif %}
+     data-expected-total="{{ status_pipeline.expected_total }}"
+     class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    {% if is_agreed and order.confirmed_at %}
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Confirmed total') }}</div>
+        <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" data-confirmed-total>
+            {{ order.confirmed_total | money_major(order.currency) }}
+        </div>
+        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {{ _('Confirmed on') }} {{ order.confirmed_at|localtime }}
+        </div>
+        {% if order.quoted_total is not none and order.confirmed_total is not none and order.quoted_total != order.confirmed_total %}
+            <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">
+                {{ _('Current total') }}: {{ order.quoted_total | money_major(order.currency) }}
+            </div>
+        {% endif %}
+    {% elif order.status.value == 'quoted' %}
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Quoted total') }}</div>
+        <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">
+            {{ order.quoted_total | money_major(order.currency) }}
+        </div>
+    {% else %}
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Current total') }}</div>
+        {% if order.quoted_total is not none %}
+            <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">
+                {{ order.quoted_total | money_major(order.currency) }}
+            </div>
+        {% else %}
+            {# Not quoted yet: quoted_total stays NULL on purpose (F-13 —
+               "0 Kč" read as free), but priced lines already add up to
+               something worth showing. Labelled as a running sum. #}
+            {% set priced = items | selectattr('line_total') | list %}
+            <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" data-running-total>
+                {% if priced %}{{ priced | sum(attribute='line_total') | money_major(order.currency) }}{% else %}—{% endif %}
+            </div>
+            {% if priced %}
+                <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('Running sum of priced items — not quoted yet.') }}</div>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+    {% if status_pipeline.has_quote_problems and items %}
+        <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ _('Some items have no price yet.') }}</div>
+    {% endif %}
+</div>

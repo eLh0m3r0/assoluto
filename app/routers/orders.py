@@ -36,7 +36,9 @@ from app.services.notification_service import (
 )
 from app.services.order_service import (
     DEFAULT_STALE_QUOTE_DAYS,
+    ITEM_DESCRIPTION_MAX,
     NO_TOTAL_CHECK,
+    ORDER_TITLE_MAX,
     UNASSIGNED,
     WORK_QUEUES,
     ActorRef,
@@ -389,6 +391,7 @@ async def orders_export_csv(
     from_: str | None = None,
     to: str | None = None,
     q: str | None = None,
+    queue: str | None = None,
     principal: Principal = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
@@ -433,23 +436,27 @@ async def orders_export_csv(
         date_from=date_from,
         date_to=date_to,
         q=q,
+        # W1-6: the "Needs action" queue the list was opened from — the
+        # export must contain the same orders the user is looking at.
+        queue=queue if (principal.is_staff and queue in WORK_QUEUES) else None,
+        stale_quote_days=_stale_quote_days(request),
         tz=tz,
     )
 
-    # Resolve customer names lazily with a per-request cache — the list
-    # may contain tens of thousands of orders but typically a small
-    # number of distinct customers.
+    # Customer names, fetched per batch for the ids not seen yet (one
+    # query per batch instead of one per distinct customer). Archived
+    # customers keep their name.
     customer_names: dict[UUID, str] = {}
 
-    async def _customer_name(cid: UUID) -> str:
-        if cid in customer_names:
-            return customer_names[cid]
-        row = (
-            await db.execute(select(Customer.name).where(Customer.id == cid))
-        ).scalar_one_or_none()
-        name = row or ""
-        customer_names[cid] = name
-        return name
+    async def _load_customer_names(ids: set[UUID]) -> None:
+        missing = [cid for cid in ids if cid not in customer_names]
+        if not missing:
+            return
+        rows = await db.execute(select(Customer.id, Customer.name).where(Customer.id.in_(missing)))
+        for cid, name in rows.all():
+            customer_names[cid] = name
+        for cid in missing:
+            customer_names.setdefault(cid, "")
 
     zone = tz_label(tz)
     dialect = csv_dialect(getattr(request.state, "locale", None))
@@ -493,13 +500,14 @@ async def orders_export_csv(
                 .group_by(OrderItem.order_id)
             )
             item_counts: dict[UUID, int] = {row[0]: row[1] for row in count_rows.all()}
+            await _load_customer_names({o.customer_id for o in page})
 
             for order in page:
                 writer.writerow(
                     [
                         order.number,
                         status_names.get(order.status, order.status.value),
-                        await _customer_name(order.customer_id),
+                        customer_names.get(order.customer_id, ""),
                         _fmt_datetime(order.created_at, tz, dialect),
                         _fmt_datetime(order.submitted_at, tz, dialect),
                         _fmt_date(order.promised_delivery_at, dialect),
@@ -587,6 +595,22 @@ async def orders_create(
         parsed_date = date.fromisoformat(requested_delivery_at) if requested_delivery_at else None
     except ValueError:
         parsed_date = None
+
+    # W1-4: the column is VARCHAR(255). Without this the INSERT failed at
+    # flush time and the user lost the whole form to an error page.
+    if len(title.strip()) > ORDER_TITLE_MAX:
+        return await _rerender_form(
+            request,
+            db,
+            principal,
+            form={
+                "title": title,
+                "customer_id": customer_id,
+                "requested_delivery_at": requested_delivery_at,
+                "notes": notes,
+            },
+            error=_t(request, "The order name is too long (max. 255 characters)."),
+        )
 
     try:
         order = await create_order(
@@ -1209,6 +1233,11 @@ async def orders_add_item(
 
     if not description.strip():
         return _order_redirect(order.id, error=_t(request, "Enter an item description."))
+    if len(description.strip()) > ITEM_DESCRIPTION_MAX:
+        return _order_redirect(
+            order.id,
+            error=_t(request, "The item description is too long (max. 2000 characters)."),
+        )
 
     try:
         await add_item(
@@ -1381,6 +1410,30 @@ async def orders_patch_item(
             "perms": perms,
         },
     )
+    if row_error is None:
+        # Out-of-band refresh of the total card (W1-3): the header sum and
+        # the ``expected_total`` the confirm forms post must follow the
+        # edit the user just made, or confirming right after it fails the
+        # LOGIC-2 check against their own change.
+        from app.services.order_service import pipeline_rank
+
+        await db.refresh(order)
+        problems = await quote_problems(db, order)
+        current_rank = pipeline_rank(order.status)
+        confirmed_rank = pipeline_rank(OrderStatus.CONFIRMED)
+        html += _templates(request).render(
+            request,
+            "orders/_total_card.html",
+            {
+                "order": order,
+                "items": siblings,
+                "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
+                "status_pipeline": _status_pipeline(
+                    request, order, principal, quote_problems=problems
+                ),
+                "total_card_oob": True,
+            },
+        )
     return HTMLResponse(html, status_code=status_code)
 
 
@@ -1824,6 +1877,17 @@ async def _render_edit_form(
 ) -> HTMLResponse:
     from app.services.order_service import CUSTOMER_EDIT_STATES
 
+    # ``list_customers`` returns active customers only. When the order
+    # belongs to an archived one, its option would be missing, the
+    # browser would pre-select the first active customer and saving a
+    # mere date change would silently move the order to another firm.
+    # Always offer the current owner (marked archived) as the selected one.
+    customers = list(await list_customers(db))
+    if not any(c.id == order.customer_id for c in customers):
+        current = await db.get(Customer, order.customer_id)
+        if current is not None:
+            customers.insert(0, current)
+
     html = _templates(request).render(
         request,
         "orders/edit.html",
@@ -1831,7 +1895,7 @@ async def _render_edit_form(
             "principal": principal,
             "tenant": _tenant(request),
             "order": order,
-            "customers": await list_customers(db),
+            "customers": customers,
             "can_change_customer": order.status in CUSTOMER_EDIT_STATES,
             "form": form,
             "error": error,

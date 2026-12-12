@@ -32,6 +32,62 @@
     }
   });
 
+  // -------- item autosave: never fail silently (W1-2 / W1-3) --------
+  // htmx 2 does not swap 4xx/5xx responses by default, so a rejected
+  // autosave (409 "order can no longer be edited") used to leave the
+  // typed value in place looking saved. The server renders the row with
+  // its error for 409/422 — let that swap happen. Anything else (5xx,
+  // expired session, network down) marks the row with a generic message
+  // taken from ``data-save-failed`` on the items ``<tbody>``.
+  function isItemRow(el) {
+    return !!(el && el.classList && el.classList.contains("item-row"));
+  }
+
+  document.addEventListener("htmx:beforeSwap", function (evt) {
+    var d = evt.detail || {};
+    if (!isItemRow(d.elt) || !d.xhr) return;
+    if (d.xhr.status === 409 || d.xhr.status === 422) {
+      d.shouldSwap = true;
+      d.isError = false;
+    }
+  });
+
+  function markRowFailed(evt) {
+    var row = evt.detail && evt.detail.elt;
+    if (!isItemRow(row)) return;
+    if (evt.detail.xhr && (evt.detail.xhr.status === 409 || evt.detail.xhr.status === 422)) return;
+    var body = row.closest("[data-save-failed]");
+    var text = body ? body.getAttribute("data-save-failed") : "Not saved.";
+    var cell = row.querySelector("td:nth-child(2)") || row.querySelector("td");
+    if (!cell) return;
+    var box = cell.querySelector("[data-row-error]");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "mt-1 text-xs font-medium text-red-600 dark:text-red-400";
+      box.setAttribute("role", "alert");
+      box.setAttribute("data-row-error", "1");
+      cell.appendChild(box);
+    }
+    box.textContent = text;
+    row.classList.add("bg-red-50", "dark:bg-red-950/30");
+  }
+  document.addEventListener("htmx:responseError", markRowFailed);
+  document.addEventListener("htmx:sendError", markRowFailed);
+
+  // The autosave response carries the total card out-of-band; copy its
+  // ``data-expected-total`` into every confirm form on the page.
+  document.addEventListener("htmx:oobAfterSwap", function (evt) {
+    var old = evt.detail && evt.detail.target;
+    if (!old || old.id !== "order-total-card") return;
+    // ``target`` is the element that was replaced — read the live one.
+    var card = document.getElementById("order-total-card");
+    if (!card) return;
+    var value = card.getAttribute("data-expected-total");
+    if (value === null) return;
+    var inputs = document.querySelectorAll('input[name="expected_total"]');
+    for (var i = 0; i < inputs.length; i += 1) inputs[i].value = value;
+  });
+
   // -------- mobile nav toggle --------
   // The header renders two copies of the nav: one inline (md+) and one
   // stacked in a drawer (below md). The hamburger button toggles the
