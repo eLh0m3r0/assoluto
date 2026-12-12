@@ -219,6 +219,10 @@
     // Skip forms that explicitly opt out — e.g. filters, search.
     if (form.hasAttribute("data-no-busy")) return;
     var buttons = form.querySelectorAll("button[type='submit'], input[type='submit']");
+    // A file upload can take minutes on mobile data; re-enabling after 5 s
+    // invited a second tap that restarted it. Uploads stay busy until the
+    // page navigates (``pageshow`` below restores them after "Back").
+    var longRunning = (form.getAttribute("enctype") || "").toLowerCase() === "multipart/form-data";
     buttons.forEach(function (btn) {
       if (btn.disabled) return;
       btn.disabled = true;
@@ -227,6 +231,7 @@
         btn.setAttribute("data-orig-text", btn.innerHTML);
         btn.innerHTML = SPINNER_SVG + btn.innerHTML;
       }
+      if (longRunning) return;
       // Fallback re-enable: if nothing navigated after 5s (validation
       // failure from backend, network error), let the user try again.
       setTimeout(function () {
@@ -239,6 +244,21 @@
           btn.removeAttribute("data-orig-text");
         }
       }, 5000);
+    });
+  });
+
+  // Back/forward cache: a page restored from bfcache keeps its busy
+  // buttons disabled — un-busy them.
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    document.querySelectorAll("[data-busy]").forEach(function (btn) {
+      btn.disabled = false;
+      btn.removeAttribute("data-busy");
+      var orig = btn.getAttribute("data-orig-text");
+      if (orig !== null) {
+        btn.innerHTML = orig;
+        btn.removeAttribute("data-orig-text");
+      }
     });
   });
 

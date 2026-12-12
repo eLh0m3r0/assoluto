@@ -79,9 +79,9 @@
                 </option>
             {% endfor %}
         </select>
-        <input type="date" name="from" value="{{ filters['from'] }}"
+        <input type="date" name="from" value="{{ filters['from'] }}" aria-label="{{ _('From') }}" title="{{ _('From') }}"
                class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-        <input type="date" name="to" value="{{ filters.to }}"
+        <input type="date" name="to" value="{{ filters.to }}" aria-label="{{ _('To') }}" title="{{ _('To') }}"
                class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
         <button type="submit"
                 class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">

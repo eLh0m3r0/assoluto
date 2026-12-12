@@ -23,6 +23,10 @@ class AttachmentTooLarge(AttachmentError):
     pass
 
 
+class AttachmentTypeNotAllowed(AttachmentError):
+    pass
+
+
 ALLOWED_CONTENT_TYPES: set[str] = {
     "application/pdf",
     "image/png",
@@ -34,7 +38,43 @@ ALLOWED_CONTENT_TYPES: set[str] = {
     "application/dxf",
     "image/vnd.dxf",
     "application/octet-stream",  # fallback for DWG/DXF uploads
+    # 3D CAD (STEP / STL / IGES) — promised on the website; browsers and
+    # operating systems report them under many names (W2-3).
+    "model/step",
+    "model/stl",
+    "model/iges",
+    "application/step",
+    "application/sla",
+    "application/vnd.ms-pki.stl",
+    "application/iges",
 }
+
+#: CAD files are accepted by extension whatever MIME type the browser
+#: reports for them (Windows calls ``.stl`` ``application/vnd.ms-pki.stl``,
+#: some browsers send nothing at all).
+CAD_EXTENSIONS: tuple[str, ...] = (".dwg", ".dxf", ".step", ".stp", ".stl", ".iges", ".igs")
+
+#: Never accepted, even as ``application/octet-stream``: executables,
+#: scripts, browser-renderable markup and macro-enabled Office files. The
+#: forced ``Content-Disposition: attachment`` on download makes them inert
+#: in the portal itself, but the portal must not become a trusted channel
+#: for handing them to the supplier (W2-3 / Fable SEC-1).
+BLOCKED_EXTENSIONS: tuple[str, ...] = (
+    ".exe", ".msi", ".com", ".scr", ".pif", ".bat", ".cmd", ".ps1", ".psm1",
+    ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".jar", ".lnk",
+    ".reg", ".dll", ".sh", ".app", ".html", ".htm", ".xhtml", ".svg",
+    ".docm", ".xlsm", ".pptm", ".dotm", ".xltm", ".iso", ".img",
+)  # fmt: skip
+
+
+def is_allowed_upload(content_type: str, filename: str) -> bool:
+    """The upload allow-list: a known MIME type or a CAD extension, and
+    never a blocked extension."""
+    name = (filename or "").lower().strip()
+    if name.endswith(BLOCKED_EXTENSIONS):
+        return False
+    normalized_ct = (content_type or "application/octet-stream").lower().strip()
+    return normalized_ct in ALLOWED_CONTENT_TYPES or name.endswith(CAD_EXTENSIONS)
 
 
 def _detect_kind(content_type: str, filename: str) -> AttachmentKind:
@@ -102,10 +142,10 @@ async def create_attachment_row(
     # storage. Browsers can lie about the type, so this is defense-in-depth
     # alongside the forced ``Content-Disposition: attachment`` on download.
     normalized_ct = (content_type or "application/octet-stream").lower().strip()
-    if normalized_ct not in ALLOWED_CONTENT_TYPES:
-        raise AttachmentError(
+    if not is_allowed_upload(normalized_ct, filename):
+        raise AttachmentTypeNotAllowed(
             f"content type {normalized_ct!r} is not allowed; "
-            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF drawings"
+            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF and STEP/STL/IGES drawings"
         )
 
     # Plan storage quota — 2 GB on Starter, 20 GB on Pro, unlimited on

@@ -632,9 +632,11 @@
                   enctype="multipart/form-data"
                   class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-[1fr_1fr_auto]">
                 {{ csrf_input() }}
-                <input type="file" name="file" required
+                <label for="attachment-file" class="sr-only">{{ _('File') }}</label>
+                <input type="file" id="attachment-file" name="file" required
                        class="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <select name="order_item_id"
+                <label for="attachment-target" class="sr-only">{{ _('Attach to') }}</label>
+                <select id="attachment-target" name="order_item_id"
                         class="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                     <option value="">— {{ _('to the whole order') }} —</option>
                     {% for item in items %}
@@ -647,6 +649,11 @@
                         class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
                     {{ _('Upload') }}
                 </button>
+                {# Say the limits before a 30 MB upload over mobile data,
+                   not after it (W2-3 / Codex ANA-7). #}
+                <p class="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400">
+                    {{ _('Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES').format(mb=max_upload_mb) }}
+                </p>
             </form>
         {% endif %}
     </section>

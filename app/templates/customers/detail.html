@@ -247,9 +247,9 @@
         <form method="post" action="/app/customers/{{ customer.id }}/contacts"
               class="mt-2 grid gap-3 sm:grid-cols-4">
             {{ csrf_input() }}
-            <input type="email" name="email" required placeholder="{{ _('name@company.com') }}"
+            <input type="email" name="email" required autocomplete="off" aria-label="{{ _('Email') }}" placeholder="{{ _('name@company.com') }}"
                    class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-            <input type="text" name="full_name" required placeholder="{{ _('Name Surname') }}"
+            <input type="text" name="full_name" required aria-label="{{ _('Full name') }}" placeholder="{{ _('Name Surname') }}"
                    class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
             <select name="role" aria-label="{{ _('Role') }}"
                     class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">

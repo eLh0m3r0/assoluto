@@ -42,10 +42,12 @@
 
     <form method="get" action="/app/orders" data-no-busy
           class="mb-4 grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:grid-cols-4 lg:grid-cols-5">
-        <input type="text" name="q" value="{{ filters.q }}"
+        <label for="orders-filter-q" class="sr-only">{{ _('Search') }}</label>
+        <input type="text" id="orders-filter-q" name="q" value="{{ filters.q }}"
                placeholder="{{ _('Number or title…') }}"
                class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-        <select name="status"
+        <label for="orders-filter-status" class="sr-only">{{ _('Status') }}</label>
+        <select id="orders-filter-status" name="status"
                 class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
             {% for value, label in status_choices %}
                 <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
@@ -54,7 +56,8 @@
             {% endfor %}
         </select>
         {% if principal.is_staff %}
-            <select name="customer"
+            <label for="orders-filter-customer" class="sr-only">{{ _('Client') }}</label>
+            <select id="orders-filter-customer" name="customer"
                     class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <option value="">{{ _('All clients') }}</option>
                 {% for c in customers %}
@@ -63,7 +66,8 @@
                     </option>
                 {% endfor %}
             </select>
-            <select name="assigned"
+            <label for="orders-filter-assigned" class="sr-only">{{ _('Responsible') }}</label>
+            <select id="orders-filter-assigned" name="assigned"
                     class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <option value="">{{ _('Anyone responsible') }}</option>
                 <option value="me" {% if filters.assigned == 'me' %}selected{% endif %}>{{ _('Assigned to me') }}</option>
@@ -174,7 +178,7 @@
                                     {% endif %}
                                     <span class="font-medium text-slate-700 dark:text-slate-300" data-card-total>{{ order.quoted_total | money_major(order.currency) }}</span>
                                     <span class="{% if _overdue %}font-semibold text-red-700 dark:text-red-300{% endif %}" data-card-due>
-                                        {{ _('Due') }}: {{ order.promised_delivery_at.strftime("%d.%m.%Y") if order.promised_delivery_at else "—" }}{% if _overdue %} · {{ _('Overdue') }}{% endif %}
+                                        {{ _('Due') }}: {% if order.promised_delivery_at %}{{ order.promised_delivery_at.strftime("%d.%m.%Y") }}{% elif order.requested_delivery_at %}<span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} ({{ _('Requested')|lower }})</span>{% else %}—{% endif %}{% if _overdue %} · {{ _('Overdue') }}{% endif %}
                                     </span>
                                 </div>
                             </td>
@@ -205,6 +209,11 @@
                                 {% if order.promised_delivery_at %}
                                     {{ order.promised_delivery_at.strftime("%d.%m.%Y") }}
                                     {% if _overdue %}<span class="ml-1 text-xs">· {{ _('Overdue') }}</span>{% endif %}
+                                {% elif order.requested_delivery_at %}
+                                    {# No promise yet: show what the client asked for,
+                                       muted, so the planner sees which enquiry is
+                                       urgent without opening each (W2-12). #}
+                                    <span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} <span class="text-xs">({{ _('Requested')|lower }})</span></span>
                                 {% else %}
                                     <span class="text-slate-400 dark:text-slate-500">—</span>
                                 {% endif %}

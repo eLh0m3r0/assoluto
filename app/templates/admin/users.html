@@ -100,11 +100,11 @@
         <h2 class="mb-4 font-semibold text-slate-900 dark:text-slate-100">{{ _('Invite user') }}</h2>
         <form method="post" action="/app/admin/users/invite" class="grid gap-3 sm:grid-cols-4">
             {{ csrf_input() }}
-            <input type="email" name="email" required placeholder="{{ _('name@company.com') }}"
+            <input type="email" name="email" required autocomplete="off" aria-label="{{ _('Email') }}" placeholder="{{ _('name@company.com') }}"
                    class="rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-            <input type="text" name="full_name" required placeholder="{{ _('Name Surname') }}"
+            <input type="text" name="full_name" required aria-label="{{ _('Full name') }}" placeholder="{{ _('Name Surname') }}"
                    class="rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-            <select name="role" class="rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <select name="role" aria-label="{{ _('Role') }}" class="rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <option value="tenant_staff">{{ _('Operator') }}</option>
                 <option value="tenant_admin">{{ _('Administrator') }}</option>
             </select>

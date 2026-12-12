@@ -31,6 +31,7 @@ from app.security.csrf import verify_csrf
 from app.services.attachment_service import (
     AttachmentError,
     AttachmentTooLarge,
+    AttachmentTypeNotAllowed,
     create_attachment_row,
     delete_attachment,
     get_attachment,
@@ -114,13 +115,26 @@ async def upload_attachment(
     # to S3 straight from the spool. The pure-ASGI ``BodySizeLimitMiddleware``
     # rejects anything far above the limit before multipart parsing even
     # starts (audit BE-17 / SEC-3).
+    # A browser form submit gets a flash on the order page instead of raw
+    # JSON (W1-5 / W2-3); API and HTMX callers keep the status codes.
+    wants_page = "text/html" in request.headers.get("accept", "")
+    max_mb = max(1, settings.max_upload_size_bytes // (1024 * 1024))
+
+    def _refuse(status_code: int, detail: str, message: str) -> Response:
+        if wants_page:
+            return RedirectResponse(
+                url=f"/app/orders/{order.id}?error={quote(message)}", status_code=303
+            )
+        raise HTTPException(status_code=status_code, detail=detail)
+
     size_bytes = _upload_size(file)
     if size_bytes <= 0:
-        raise HTTPException(status_code=400, detail="Empty file")
+        return _refuse(400, "Empty file", _t(request, "The file is empty."))
     if size_bytes > settings.max_upload_size_bytes:
-        raise HTTPException(
-            status_code=413,
-            detail=f"file exceeds max size of {settings.max_upload_size_bytes} bytes",
+        return _refuse(
+            413,
+            f"file exceeds max size of {settings.max_upload_size_bytes} bytes",
+            _t(request, "The file is larger than {mb} MB.").format(mb=max_mb),
         )
 
     # Public demo (E3): images / PDF only, 2 MB, 20 new files a day.
@@ -162,9 +176,21 @@ async def upload_attachment(
             audit_actor=actor_from_principal(principal),
         )
     except AttachmentTooLarge as exc:
-        raise HTTPException(status_code=413, detail=str(exc)) from None
+        return _refuse(
+            413, str(exc), _t(request, "The file is larger than {mb} MB.").format(mb=max_mb)
+        )
+    except AttachmentTypeNotAllowed as exc:
+        return _refuse(
+            400,
+            str(exc),
+            _t(
+                request,
+                "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP) "
+                "and drawings (DWG, DXF, STEP, STL, IGES).",
+            ),
+        )
     except AttachmentError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+        return _refuse(400, str(exc), _t(request, "The file could not be uploaded."))
 
     # Off the event loop: a blocking PUT here used to freeze every tenant
     # for the length of the upload. If S3 fails, raising rolls the row

@@ -475,3 +475,79 @@ async def test_autosave_does_not_absorb_someone_elses_repricing(
     )
     assert "error=" in confirm.headers["location"]
     assert (await _order(owner_engine, order_id)).status.value == "quoted"
+
+
+# ------------------------------------------------------------------ W2-3
+
+
+def test_upload_allow_list() -> None:
+    from app.services.attachment_service import is_allowed_upload
+
+    # Unchanged: what passed before still passes.
+    assert is_allowed_upload("application/pdf", "nabidka.pdf")
+    assert is_allowed_upload("image/png", "foto.png")
+    assert is_allowed_upload("application/octet-stream", "vykres.dwg")
+    assert is_allowed_upload("application/octet-stream", "kusovnik.zip")
+    # New: CAD by extension whatever the MIME.
+    assert is_allowed_upload("application/vnd.ms-pki.stl", "dil.stl")
+    assert is_allowed_upload("", "sestava.STEP")
+    assert is_allowed_upload("model/iges", "dil.igs")
+    # Blocked even as octet-stream.
+    for name in ("setup.exe", "run.BAT", "page.html", "logo.svg", "makro.xlsm"):
+        assert not is_allowed_upload("application/octet-stream", name), name
+    # Still blocked by MIME.
+    assert not is_allowed_upload("text/html", "x.txt")
+
+
+# ------------------------------------------------------------------ W1-5
+
+
+async def test_html_form_errors_are_pages_not_json(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from urllib.parse import unquote
+    from uuid import uuid4
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    html = {"accept": "text/html,application/xhtml+xml"}
+
+    # 422 (missing form field) on an order sub-path → back to the order.
+    resp = await tenant_client.post(
+        f"/app/orders/{order_id}/comments", data={}, headers=html, follow_redirects=False
+    )
+    assert resp.status_code == 303
+    assert unquote(resp.headers["location"]).startswith(f"/app/orders/{order_id}?error=")
+
+    # Same request without an HTML Accept keeps the JSON contract.
+    api = await tenant_client.post(f"/app/orders/{order_id}/comments", data={})
+    assert api.status_code == 422
+    assert api.headers["content-type"].startswith("application/json")
+
+    # A GET elsewhere renders the error page with the original status.
+    page = await tenant_client.get("/set-lang", headers=html)
+    if page.status_code == 422:
+        assert page.headers["content-type"].startswith("text/html")
+    _ = uuid4
+
+
+# ----------------------------------------------------------------- W2-12
+
+
+async def test_list_shows_the_requested_date_when_nothing_is_promised(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from datetime import date, timedelta
+
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    wanted = date.today() + timedelta(days=9)
+    await _set(owner_engine, order_id, requested_delivery_at=wanted)
+
+    html = (await tenant_client.get("/app/orders")).text
+    assert "data-requested-due" in html
+    assert wanted.strftime("%d.%m.%Y") in html

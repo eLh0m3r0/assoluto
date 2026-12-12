@@ -901,6 +901,9 @@ async def orders_detail(
             # The tenant's VAT / price-basis sentence (W2-1) — shown next
             # to the amount the customer confirms, not only in the PDF.
             "price_note": tenant_price_note(request.state.tenant),
+            "max_upload_mb": max(
+                1, request.app.state.settings.max_upload_size_bytes // (1024 * 1024)
+            ),
             "error": error,
             "notice": notice,
         },
