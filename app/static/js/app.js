@@ -680,4 +680,22 @@
     fitActivity();
     wideDashboard.addEventListener("change", fitActivity);
   }
+
+  // Keep the page's scroll position and any fragment target intact.
+  var stepper = document.querySelector("[data-stepper]");
+  var currentStep = stepper && stepper.querySelector('[aria-current="step"]');
+  if (currentStep) {
+    function fadeEdges() {
+      stepper.toggleAttribute("data-left", stepper.scrollLeft > 1);
+      stepper.toggleAttribute("data-right",
+        stepper.scrollLeft + stepper.clientWidth < stepper.scrollWidth - 1);
+    }
+    function centerStep() {
+      stepper.scrollLeft = currentStep.offsetLeft + (currentStep.offsetWidth - stepper.clientWidth) / 2;
+      fadeEdges();
+    }
+    centerStep();
+    new ResizeObserver(centerStep).observe(stepper);
+    stepper.addEventListener("scroll", fadeEdges, { passive: true });
+  }
 })();
