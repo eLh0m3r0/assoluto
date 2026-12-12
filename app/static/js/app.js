@@ -135,9 +135,8 @@
   }, true);
 
   // -------- mobile nav toggle --------
-  // The header renders two copies of the nav: one inline (md+) and one
-  // stacked in a drawer (below md). The hamburger button toggles the
-  // drawer's visibility by flipping the ``hidden`` class.
+  // The drawer replaces the inline nav below lg for staff, below md for
+  // other visitors, or whenever the available width runs out.
   document.addEventListener("click", function (event) {
     var target = event.target.closest("#nav-toggle");
     if (!target) return;
@@ -369,47 +368,13 @@
     icons.forEach(function (el) {
       el.classList.toggle("hidden", el.getAttribute("data-theme-icon") !== mode);
     });
-    // Update the sr-only label and the accessible name.
+    // Update the theme label and the accessible name.
     var labelKey = "data-label-" + mode;
     var label = btn.getAttribute(labelKey) || btn.getAttribute("aria-label") || "";
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
     var srLabel = btn.querySelector("[data-theme-label]");
     if (srLabel) srLabel.textContent = label;
-  }
-
-  function initThemeToggle() {
-    var btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    var current = readTheme();
-    // Belt-and-braces: ensure the `dark` class matches localStorage even
-    // if the head FOUC script was blocked (strict CSP, offline cache).
-    applyTheme(current);
-    renderThemeButton(btn, current);
-
-    btn.addEventListener("click", function () {
-      var order = ["system", "light", "dark"];
-      var next = order[(order.indexOf(readTheme()) + 1) % order.length];
-      writeTheme(next);
-      applyTheme(next);
-      renderThemeButton(btn, next);
-    });
-
-    // If the user is in "system" mode, track live OS preference changes.
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-      var onChange = function () {
-        if (readTheme() === "system") applyTheme("system");
-      };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
-      else if (mq.addListener) mq.addListener(onChange); // Safari < 14
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initThemeToggle);
-  } else {
-    initThemeToggle();
   }
 
   // -------- orders list bulk selection --------
@@ -596,6 +561,11 @@
     });
   })();
 
+  function onMediaChange(query, listener) {
+    if (query.addEventListener) query.addEventListener("change", listener);
+    else if (query.addListener) query.addListener(listener);
+  }
+
   // Both theme buttons share the same preference, including after rotation.
   var toggles = document.querySelectorAll("[data-theme-toggle]");
   function updateTheme(mode) {
@@ -614,8 +584,7 @@
   function followSystem() {
     if (readTheme() === "system") applyTheme("system");
   }
-  if (preference.addEventListener) preference.addEventListener("change", followSystem);
-  else preference.addListener(followSystem);
+  onMediaChange(preference, followSystem);
 
   var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform;
   if (/^mac/i.test(platform)) {
@@ -676,9 +645,16 @@
   // Reserve exactly the visible bar height, including wrapping and safe area.
   var bulkBar = document.querySelector("[data-bulk-bar]");
   if (bulkBar) {
-    new ResizeObserver(function () {
+    function reserveBarSpace() {
       document.documentElement.style.setProperty("--bulk-height", bulkBar.offsetHeight + "px");
-    }).observe(bulkBar);
+    }
+    if (window.ResizeObserver) new ResizeObserver(reserveBarSpace).observe(bulkBar);
+    else {
+      reserveBarSpace();
+      window.addEventListener("resize", reserveBarSpace);
+      document.addEventListener("change", reserveBarSpace);
+      bulkBar.addEventListener("click", function () { requestAnimationFrame(reserveBarSpace); });
+    }
   }
 
   // Keep one GET form. Without JS the summary remains usable at every width.
@@ -693,8 +669,7 @@
       if (!wideOrders.matches) phoneOpen = filters.open;
     });
     fitFilters();
-    if (wideOrders.addEventListener) wideOrders.addEventListener("change", fitFilters);
-    else if (wideOrders.addListener) wideOrders.addListener(fitFilters);
+    onMediaChange(wideOrders, fitFilters);
   }
 
   // Keep a single list of older events, including when a tablet rotates.
@@ -706,7 +681,7 @@
       olderActivity.querySelector("summary").hidden = wideDashboard.matches;
     }
     fitActivity();
-    wideDashboard.addEventListener("change", fitActivity);
+    onMediaChange(wideDashboard, fitActivity);
   }
 
   // Keep the page's scroll position and any fragment target intact.
@@ -723,7 +698,8 @@
       fadeEdges();
     }
     centerStep();
-    new ResizeObserver(centerStep).observe(stepper);
+    if (window.ResizeObserver) new ResizeObserver(centerStep).observe(stepper);
+    else window.addEventListener("resize", centerStep);
     stepper.addEventListener("scroll", fadeEdges, { passive: true });
   }
 

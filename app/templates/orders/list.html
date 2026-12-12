@@ -121,6 +121,9 @@
                class="link-action inline-flex items-center gap-1 whitespace-nowrap hover:text-slate-700 dark:hover:text-slate-200">
                 {% if card %}{{ _('Sort by') }}:{% endif %}
                 {{ _('Due') }}
+                {% if card and direction %}
+                    <span class="sr-only">({{ _('ascending') if direction == 'ascending' else _('descending') }})</span>
+                {% endif %}
                 <span aria-hidden="true" class="text-base leading-none">{{ '↑' if filters.sort == 'due' else '↓' if filters.sort == '-due' else '↕' }}</span>
             </a>
         {% endmacro %}

@@ -45,7 +45,7 @@ html.dark { color-scheme: dark; }
 }
 
 @media print {
-    header, footer, #mobile-nav, [data-bulk-bar], .no-print {
+    body > header, body > footer, #mobile-nav, [data-bulk-bar], .no-print {
         display: none !important;
     }
 }
