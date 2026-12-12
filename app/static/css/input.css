@@ -66,6 +66,7 @@ html.dark { color-scheme: dark; }
     @apply flex min-h-11 items-center;
 }
 @media (pointer: coarse) {
+    [data-open-palette] kbd, #palette-root kbd { display: none; }
     #site-nav :is(a, button, summary) {
         @apply flex min-h-11 items-center;
     }
