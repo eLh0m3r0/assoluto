@@ -196,6 +196,9 @@
                                         {{ _('Due') }}: {% if order.promised_delivery_at %}{{ order.promised_delivery_at.strftime("%d.%m.%Y") }}{% elif order.requested_delivery_at %}<span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} ({{ _('Requested')|lower }})</span>{% else %}—{% endif %}{% if _overdue %} · {{ _('Overdue') }}{% endif %}
                                     </span>
                                 </div>
+                                <div class="mt-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 xl:hidden" data-card-created>
+                                    {{ _('Created') }}: {{ order.created_at|localdate }}
+                                </div>
                             </td>
                             {% if principal.is_staff %}
                                 <td class="hidden px-2 py-3 xl:px-3 text-slate-600 dark:text-slate-400 {{ column }}">
