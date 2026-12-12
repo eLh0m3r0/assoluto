@@ -893,6 +893,7 @@ async def orders_detail(
             "attachments": attachments,
             "customer": customer,
             "can_edit_items": _can_edit_items(order, principal),
+            "can_upload_attachments": _can_upload_attachments(order, principal),
             "status_pipeline": status_pipeline,
             "staff_choices": staff_choices,
             "assignee_name": assignee_name,
@@ -933,6 +934,17 @@ def _can_edit_items(order, principal: Principal) -> bool:
     if principal.is_staff:
         return order.status in STAFF_ITEM_EDIT_STATES
     return order.status == OrderStatus.DRAFT
+
+
+def _can_upload_attachments(order, principal: Principal) -> bool:
+    """Where the upload form is offered. Staff may attach a file at any
+    stage except a cancelled order — a photo from the shop floor while
+    the order is in production (operator decision 2026-12-12). Contacts
+    keep the item-edit rule (DRAFT only). The customer's
+    ``can_upload_files`` permission is checked separately."""
+    if principal.is_staff:
+        return order.status != OrderStatus.CANCELLED
+    return _can_edit_items(order, principal)
 
 
 # Status *nouns* — what the order currently is — now live next to the

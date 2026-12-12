@@ -641,7 +641,7 @@
             <p class="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">{{ _('No attachments.') }}</p>
         {% endif %}
 
-        {% if can_edit_items and perms.can_upload_files %}
+        {% if can_upload_attachments and perms.can_upload_files %}
             <form method="post" action="/app/orders/{{ order.id }}/attachments"
                   enctype="multipart/form-data"
                   class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-[1fr_1fr_auto]">
@@ -668,7 +668,7 @@
                 {# Say the limits before a 30 MB upload over mobile data,
                    not after it (W2-3 / Codex ANA-7). #}
                 <p class="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400">
-                    {{ _('Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX').format(mb=max_upload_mb) }}
+                    {{ _('Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX, ZIP').format(mb=max_upload_mb) }}
                 </p>
             </form>
         {% endif %}

@@ -491,6 +491,12 @@ def test_upload_allow_list() -> None:
     assert is_allowed_upload("image/png", "foto.png")
     assert is_allowed_upload("application/octet-stream", "vykres.dwg")
     assert is_allowed_upload("application/octet-stream", "kusovnik.zip")
+    # ZIP explicitly allowed (operator decision 2026-12-12), whatever the
+    # browser calls it; a disguised executable is still refused.
+    assert is_allowed_upload("application/zip", "vykresy.zip")
+    assert is_allowed_upload("application/x-zip-compressed", "vykresy.zip")
+    assert is_allowed_upload("", "VYKRESY.ZIP")
+    assert not is_allowed_upload("application/zip", "vykresy.zip.exe")
     # New: CAD by extension whatever the MIME.
     assert is_allowed_upload("application/vnd.ms-pki.stl", "dil.stl")
     assert is_allowed_upload("", "sestava.STEP")
@@ -713,3 +719,45 @@ async def test_admin_nav_is_not_active_on_sla_or_own_profile(
     users = (await tenant_client.get("/app/admin/users")).text
     summary = users[users.index("data-nav-dropdown") :]
     assert "bg-brand-100" in summary[: summary.index("</summary>")]
+
+
+# ------------------------------------------- uploads past draft (2026-12-12)
+
+_UPLOAD_FORM = 'action="/app/orders/{id}/attachments"'
+
+
+async def test_staff_can_attach_a_file_to_an_order_in_production(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from app.models.enums import OrderStatus
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    form = _UPLOAD_FORM.format(id=order_id)
+
+    await _set(owner_engine, order_id, status=OrderStatus.IN_PRODUCTION)
+    html = (await tenant_client.get(f"/app/orders/{order_id}")).text
+    assert form in html
+    assert "DOCX, ZIP" in html
+
+    # Cancelled orders take no new files.
+    await _set(owner_engine, order_id, status=OrderStatus.CANCELLED)
+    assert form not in (await tenant_client.get(f"/app/orders/{order_id}")).text
+
+
+async def test_contact_upload_form_still_only_on_drafts(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from app.models.enums import OrderStatus
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    form = _UPLOAD_FORM.format(id=order_id)
+    assert form in (await tenant_client.get(f"/app/orders/{order_id}")).text
+
+    await _set(owner_engine, order_id, status=OrderStatus.IN_PRODUCTION)
+    assert form not in (await tenant_client.get(f"/app/orders/{order_id}")).text

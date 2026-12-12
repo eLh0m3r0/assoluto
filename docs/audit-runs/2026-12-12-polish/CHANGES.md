@@ -60,7 +60,7 @@
 |---|---|
 | **Nově povolené:** STEP/STP/STL/IGES (web je sliboval), XLSX/DOCX | Žádné. Co procházelo, prochází dál. |
 | **Nově blokované i jako `octet-stream`:** spustitelné soubory, skripty, HTML/SVG, Office s makry (`.exe`, `.bat`, `.js`, `.html`, `.svg`, `.xlsm` …) | Nízké. Zákazník by poslal takový soubor jen omylem. |
-| **ZIP:** chování beze změny (projde jako dosud) | **Rozhodnutí na vás:** chcete ZIP výslovně povolit, nebo zakázat? |
+| **ZIP výslovně povolen** (rozhodnutí provozovatele 12. 12. 2026), ať prohlížeč pošle jakýkoli MIME typ; `něco.zip.exe` zůstává blokované | Žádné. Dřív ZIP procházel jen náhodou (podle prohlížeče). |
 | Formulář ukazuje limit velikosti a povolené typy; příliš velký soubor se odmítne ještě před odesláním; tlačítko „Nahrát“ zůstává aktivní po celou dobu přenosu | |
 | Náhledy výkresů: `private, no-cache` + ETag | Po odhlášení nejsou v cache použitelné bez kontroly přístupu, ale znovu se nestahují zbytečně. |
 | Flash zprávy zmizí z adresy po zobrazení (reload je nezopakuje) a mají délkový strop | |
@@ -151,10 +151,16 @@ Celkem 3 persony bez veta, designér „přijmout“ po opravách, Fable „slou
 
 ## Návrhy ke schválení (záměrně neimplementováno — mění chování)
 
-1. **Nahrávání příloh i u zakázek „Ve výrobě“ a dál.** Server to umí, UI tlačítko
-   skrývá. Persona vedoucího výroby by chtěla nahrát fotku z dílny.
-2. **ZIP v přílohách:** povolit, nebo zakázat (viz výše).
-3. **Odloženo z review:**
+Rozhodnuto provozovatelem 12. 12. 2026 a implementováno:
+
+- **Nahrávání příloh i u zakázek „Ve výrobě“ a dál:** personál vidí formulář
+  v každém stavu kromě „Zrušeno“ (fotka z dílny). Zákazník beze změny: jen
+  u konceptu a jen s oprávněním „smí nahrávat soubory“.
+- **ZIP v přílohách:** povolen (viz výše).
+
+Zbývá:
+
+1. **Odloženo z review:**
    - odstranění `unsafe-inline` z CSP,
    - čekání přechodu stavu na rozpracovaný autosave,
    - vícenásobný upload,

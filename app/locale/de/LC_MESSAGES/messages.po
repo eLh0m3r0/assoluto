@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-12-12 18:07+0100\n"
+"POT-Creation-Date: 2026-12-12 22:37+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -622,7 +622,7 @@ msgstr ""
 #: app/email/templates/order_assigned.html:12
 #: app/email/templates/order_assigned.txt:5 app/routers/orders.py:476
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
-#: app/templates/orders/list.html:56 app/templates/orders/list.html:152
+#: app/templates/orders/list.html:61 app/templates/orders/list.html:156
 #: app/templates/platform/admin/dashboard.html:66
 #: app/templates/platform/admin/tenant_edit.html:59
 #: app/templates/platform/billing/dashboard.html:318
@@ -1406,8 +1406,8 @@ msgid "Promised"
 msgstr "Zugesagt"
 
 #: app/email/templates/weekly_summary.html:16
-#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:207
-#: app/templates/orders/list.html:251
+#: app/email/templates/weekly_summary.txt:4 app/templates/orders/list.html:211
+#: app/templates/orders/list.html:255
 msgid "Requested"
 msgstr "Gewünscht"
 
@@ -1872,11 +1872,11 @@ msgstr "Die Datei ist größer als {mb} MB."
 #: app/routers/attachments.py:187
 msgid ""
 "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, "
-"WebP), drawings (DWG, DXF, STEP, STL, IGES) and XLSX / DOCX."
+"WebP), drawings (DWG, DXF, STEP, STL, IGES), XLSX / DOCX and ZIP."
 msgstr ""
 "Dieser Dateityp kann nicht hochgeladen werden. Erlaubt sind PDF, Bilder "
-"(PNG, JPEG, WebP), Zeichnungen (DWG, DXF, STEP, STL, IGES) und XLSX / "
-"DOCX."
+"(PNG, JPEG, WebP), Zeichnungen (DWG, DXF, STEP, STL, IGES), XLSX / DOCX "
+"und ZIP."
 
 #: app/routers/attachments.py:193
 msgid "The file could not be uploaded."
@@ -1970,8 +1970,8 @@ msgid "Confirmed without a promised date"
 msgstr "Bestätigt ohne zugesagten Liefertermin"
 
 #: app/routers/dashboard.py:94 app/routers/orders.py:140
-#: app/templates/orders/detail.html:245 app/templates/orders/list.html:207
-#: app/templates/orders/list.html:246
+#: app/templates/orders/detail.html:245 app/templates/orders/list.html:211
+#: app/templates/orders/list.html:250
 msgid "Overdue"
 msgstr "Überfällig"
 
@@ -2061,7 +2061,7 @@ msgstr "Währung"
 msgid "Items"
 msgstr "Positionen"
 
-#: app/routers/orders.py:596 app/routers/orders.py:2019
+#: app/routers/orders.py:596 app/routers/orders.py:2031
 msgid "Choose a client."
 msgstr "Wählen Sie einen Kunden."
 
@@ -2073,31 +2073,31 @@ msgstr "Der Auftragsname ist zu lang (max. 255 Zeichen)."
 msgid "Order created."
 msgstr "Auftrag angelegt."
 
-#: app/routers/orders.py:1013
+#: app/routers/orders.py:1025
 msgid "This order has no items yet. Continue anyway?"
 msgstr "Dieser Auftrag hat noch keine Positionen. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:1014
+#: app/routers/orders.py:1026
 msgid "Some items have no price yet. Continue anyway?"
 msgstr "Einige Positionen haben noch keinen Preis. Trotzdem fortfahren?"
 
-#: app/routers/orders.py:1019
+#: app/routers/orders.py:1031
 msgid "Cancel this order?"
 msgstr "Diesen Auftrag wirklich stornieren?"
 
-#: app/routers/orders.py:1028
+#: app/routers/orders.py:1040
 #, python-brace-format
 msgid "This jumps straight to {target} and skips {skipped}. Continue?"
 msgstr ""
 "Damit springen Sie direkt zu {target} und überspringen: {skipped}. "
 "Fortfahren?"
 
-#: app/routers/orders.py:1036
+#: app/routers/orders.py:1048
 #, python-brace-format
 msgid "This moves the order back to {target}. Continue?"
 msgstr "Damit wird der Auftrag zurück auf {target} gesetzt. Fortfahren?"
 
-#: app/routers/orders.py:1095
+#: app/routers/orders.py:1107
 msgid ""
 "The supplier has not priced every item yet, so the quote cannot be "
 "confirmed."
@@ -2105,146 +2105,146 @@ msgstr ""
 "Der Lieferant hat noch nicht alle Positionen bepreist, daher kann das "
 "Angebot nicht bestätigt werden."
 
-#: app/routers/orders.py:1234
+#: app/routers/orders.py:1246
 msgid "That product is not available for this order."
 msgstr "Dieses Produkt ist für diesen Auftrag nicht verfügbar."
 
-#: app/routers/orders.py:1250
+#: app/routers/orders.py:1262
 msgid "Enter an item description."
 msgstr "Geben Sie eine Positionsbeschreibung ein."
 
-#: app/routers/orders.py:1254
+#: app/routers/orders.py:1266
 msgid "The item description is too long (max. 2000 characters)."
 msgstr "Die Positionsbeschreibung ist zu lang (max. 2000 Zeichen)."
 
-#: app/routers/orders.py:1277
+#: app/routers/orders.py:1289
 msgid "Item added."
 msgstr "Position hinzugefügt."
 
-#: app/routers/orders.py:1397
+#: app/routers/orders.py:1409
 msgid "This order can no longer be edited."
 msgstr "Dieser Auftrag kann nicht mehr bearbeitet werden."
 
-#: app/routers/orders.py:1503
+#: app/routers/orders.py:1515
 msgid "Item deleted."
 msgstr "Position gelöscht."
 
-#: app/routers/orders.py:1567
+#: app/routers/orders.py:1579
 msgid "Unknown status"
 msgstr "Unbekannter Status"
 
-#: app/routers/orders.py:1588
+#: app/routers/orders.py:1600
 msgid "Select at least one order."
 msgstr "Wählen Sie mindestens einen Auftrag aus."
 
-#: app/routers/orders.py:1595
+#: app/routers/orders.py:1607
 #, python-brace-format
 msgid "Select at most {count} orders at once."
 msgstr "Wählen Sie höchstens {count} Aufträge auf einmal."
 
-#: app/routers/orders.py:1610 app/routers/orders.py:1687
-#: app/routers/orders.py:1789 app/routers/orders.py:1865
+#: app/routers/orders.py:1622 app/routers/orders.py:1699
+#: app/routers/orders.py:1801 app/routers/orders.py:1877
 msgid "Customer not notified by e-mail."
 msgstr "Kunde nicht per E-Mail benachrichtigt."
 
-#: app/routers/orders.py:1689
+#: app/routers/orders.py:1701
 #, python-brace-format
 msgid "{count} orders transitioned."
 msgstr "{count} Aufträge übergeben."
 
-#: app/routers/orders.py:1691
+#: app/routers/orders.py:1703
 #, python-brace-format
 msgid "{ok} transitioned, {failed} failed."
 msgstr "{ok} übergeben, {failed} fehlgeschlagen."
 
-#: app/routers/orders.py:1704
+#: app/routers/orders.py:1716
 #, python-brace-format
 msgid "Not changed: {numbers}"
 msgstr "Nicht geändert: {numbers}"
 
-#: app/routers/orders.py:1725
+#: app/routers/orders.py:1737
 msgid "Add at least one item before sending or confirming the quote."
 msgstr ""
 "Fügen Sie mindestens eine Position hinzu, bevor Sie das Angebot senden "
 "oder bestätigen."
 
-#: app/routers/orders.py:1726
+#: app/routers/orders.py:1738
 msgid "Every item needs a price before the quote can be sent or confirmed."
 msgstr ""
 "Jede Position braucht einen Preis, bevor das Angebot gesendet oder "
 "bestätigt werden kann."
 
-#: app/routers/orders.py:1763 app/routers/orders.py:1794
+#: app/routers/orders.py:1775 app/routers/orders.py:1806
 msgid "The quote has changed. Please review it and confirm again."
 msgstr ""
 "Das Angebot hat sich geändert. Bitte prüfen Sie es und bestätigen Sie "
 "erneut."
 
-#: app/routers/orders.py:1771 app/routers/orders.py:2010
+#: app/routers/orders.py:1783 app/routers/orders.py:2022
 msgid "Enter a valid date."
 msgstr "Geben Sie ein gültiges Datum ein."
 
-#: app/routers/orders.py:1787
+#: app/routers/orders.py:1799
 msgid "Sent although some items had no price."
 msgstr "Gesendet, obwohl einige Positionen keinen Preis hatten."
 
-#: app/routers/orders.py:1800
+#: app/routers/orders.py:1812
 msgid "Add at least one item before submitting the order."
 msgstr "Fügen Sie mindestens eine Position hinzu, bevor Sie den Auftrag senden."
 
-#: app/routers/orders.py:1863
+#: app/routers/orders.py:1875
 #, python-brace-format
 msgid "Status changed to {status}."
 msgstr "Status geändert zu {status}."
 
-#: app/routers/orders.py:2041 app/templates/orders/edit.html:36
+#: app/routers/orders.py:2053 app/templates/orders/edit.html:36
 #: app/templates/orders/edit.html:46
 msgid "The client can only be changed before the order is quoted."
 msgstr "Der Kunde kann nur geändert werden, bevor ein Angebot erstellt wurde."
 
-#: app/routers/orders.py:2050
+#: app/routers/orders.py:2062
 msgid "Fill in the name and choose an existing client."
 msgstr "Geben Sie den Namen ein und wählen Sie einen bestehenden Kunden."
 
-#: app/routers/orders.py:2053
+#: app/routers/orders.py:2065
 msgid "Order updated."
 msgstr "Auftrag aktualisiert."
 
-#: app/routers/orders.py:2053
+#: app/routers/orders.py:2065
 msgid "No changes."
 msgstr "Keine Änderungen."
 
-#: app/routers/orders.py:2088
+#: app/routers/orders.py:2100
 msgid "Adding items is disabled for your account."
 msgstr "Das Hinzufügen von Positionen ist für Ihr Konto deaktiviert."
 
-#: app/routers/orders.py:2105 app/templates/orders/detail.html:143
+#: app/routers/orders.py:2117 app/templates/orders/detail.html:143
 msgid "The client is archived. Unarchive it to create new orders."
 msgstr ""
 "Der Kunde ist archiviert. Stellen Sie ihn wieder her, um neue Aufträge "
 "anzulegen."
 
-#: app/routers/orders.py:2110
+#: app/routers/orders.py:2122
 #, python-brace-format
 msgid "New draft created from order {number}. Check the items and prices."
 msgstr ""
 "Neuer Entwurf aus Auftrag {number} erstellt. Prüfen Sie Positionen und "
 "Preise."
 
-#: app/routers/orders.py:2180
+#: app/routers/orders.py:2192
 msgid "Comment added."
 msgstr "Kommentar hinzugefügt."
 
-#: app/routers/orders.py:2224
+#: app/routers/orders.py:2236
 msgid "That person can no longer be assigned work."
 msgstr "Dieser Person können keine Aufträge mehr zugewiesen werden."
 
-#: app/routers/orders.py:2257
+#: app/routers/orders.py:2269
 #, python-brace-format
 msgid "Assigned to {name}."
 msgstr "Zugewiesen an {name}."
 
-#: app/routers/orders.py:2259
+#: app/routers/orders.py:2271
 msgid "Assignment updated."
 msgstr "Zuweisung aktualisiert."
 
@@ -2345,8 +2345,8 @@ msgstr "Der Name darf maximal {n} Zeichen lang sein."
 msgid "Message may be at most {n} characters."
 msgstr "Die Nachricht darf maximal {n} Zeichen lang sein."
 
-#: app/services/pdf_service.py:379 app/templates/orders/list.html:163
-#: app/templates/orders/list.html:216
+#: app/services/pdf_service.py:379 app/templates/orders/list.html:167
+#: app/templates/orders/list.html:220
 #: app/templates/platform/admin/dashboard.html:65
 #: app/templates/platform/admin/funnel.html:64
 msgid "Created"
@@ -2373,7 +2373,7 @@ msgstr "Artikelnr."
 #: app/services/pdf_service.py:442 app/templates/_audit_labels.html:120
 #: app/templates/assets/form.html:41 app/templates/assets/list.html:24
 #: app/templates/orders/edit.html:17 app/templates/orders/form.html:17
-#: app/templates/orders/list.html:144
+#: app/templates/orders/list.html:148
 #: app/templates/platform/admin/dashboard.html:64
 #: app/templates/platform/admin/tenants.html:21
 #: app/templates/products/form.html:38 app/templates/products/list.html:21
@@ -2421,8 +2421,8 @@ msgstr "Erstellt"
 msgid "This document is for informational purposes only."
 msgstr "Dieses Dokument dient nur zu Informationszwecken."
 
-#: app/services/pdf_service.py:595 app/templates/admin/audit.html:202
-#: app/templates/orders/list.html:308
+#: app/services/pdf_service.py:595 app/templates/admin/audit.html:204
+#: app/templates/orders/list.html:312
 msgid "Page"
 msgstr "Seite"
 
@@ -2587,7 +2587,7 @@ msgstr "hat Benutzer eingeladen"
 #: app/templates/assets/form.html:17 app/templates/assets/list.html:26
 #: app/templates/orders/detail.html:169 app/templates/orders/detail.html:688
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
-#: app/templates/orders/list.html:66 app/templates/orders/list.html:150
+#: app/templates/orders/list.html:71 app/templates/orders/list.html:154
 #: app/templates/products/form.html:55 app/templates/products/list.html:22
 #: app/templates/www/_hero_mock.html:73
 msgid "Client"
@@ -2985,7 +2985,7 @@ msgstr ""
 
 #: app/templates/_palette.html:14 app/templates/admin/audit.html:49
 #: app/templates/base.html:42 app/templates/orders/detail.html:504
-#: app/templates/orders/list.html:52
+#: app/templates/orders/list.html:57
 msgid "Search"
 msgstr "Suchen"
 
@@ -3151,7 +3151,7 @@ msgstr "Gefiltert nach"
 msgid "Entity"
 msgstr "Entität"
 
-#: app/templates/admin/audit.html:64 app/templates/orders/list.html:340
+#: app/templates/admin/audit.html:64 app/templates/orders/list.html:344
 msgid "Clear filters"
 msgstr "Filter löschen"
 
@@ -3167,7 +3167,7 @@ msgstr "Von"
 msgid "To"
 msgstr "Bis"
 
-#: app/templates/admin/audit.html:88 app/templates/orders/list.html:96
+#: app/templates/admin/audit.html:88 app/templates/orders/list.html:101
 msgid "Filter"
 msgstr "Filtern"
 
@@ -3191,23 +3191,23 @@ msgstr "Änderung"
 msgid "internal"
 msgstr "intern"
 
-#: app/templates/admin/audit.html:186
+#: app/templates/admin/audit.html:188
 msgid "Technical details"
 msgstr "Technische Details"
 
-#: app/templates/admin/audit.html:202 app/templates/orders/list.html:309
+#: app/templates/admin/audit.html:204 app/templates/orders/list.html:313
 msgid "records"
 msgstr "Einträge"
 
-#: app/templates/admin/audit.html:209 app/templates/orders/list.html:315
+#: app/templates/admin/audit.html:211 app/templates/orders/list.html:319
 msgid "Previous"
 msgstr "Zurück"
 
-#: app/templates/admin/audit.html:213 app/templates/orders/list.html:321
+#: app/templates/admin/audit.html:215 app/templates/orders/list.html:325
 msgid "Next"
 msgstr "Weiter"
 
-#: app/templates/admin/audit.html:220
+#: app/templates/admin/audit.html:222
 msgid "No audit events match the current filters."
 msgstr "Keine Ereignisse entsprechen den aktiven Filtern."
 
@@ -3248,7 +3248,7 @@ msgstr "Erstellt ab"
 msgid "Created to"
 msgstr "Erstellt bis"
 
-#: app/templates/admin/exports.html:58 app/templates/orders/list.html:69
+#: app/templates/admin/exports.html:58 app/templates/orders/list.html:74
 msgid "All clients"
 msgstr "Alle Kunden"
 
@@ -4453,7 +4453,7 @@ msgstr ""
 "die Seite neu, um den aktuellen Betrag zu sehen."
 
 #: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:470
-#: app/templates/orders/list.html:156 app/templates/www/_hero_mock.html:75
+#: app/templates/orders/list.html:160 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr "Gesamt"
 
@@ -4508,13 +4508,13 @@ msgstr "Einen neuen Auftragsentwurf mit denselben Positionen erstellen?"
 msgid "PDF"
 msgstr "PDF"
 
-#: app/templates/orders/detail.html:187 app/templates/orders/list.html:76
-#: app/templates/orders/list.html:154 app/templates/orders/list.html:211
+#: app/templates/orders/detail.html:187 app/templates/orders/list.html:81
+#: app/templates/orders/list.html:158 app/templates/orders/list.html:215
 msgid "Responsible"
 msgstr "Zuständig"
 
-#: app/templates/orders/detail.html:192 app/templates/orders/list.html:81
-#: app/templates/orders/list.html:211 app/templates/orders/list.html:235
+#: app/templates/orders/detail.html:192 app/templates/orders/list.html:86
+#: app/templates/orders/list.html:215 app/templates/orders/list.html:239
 msgid "Unassigned"
 msgstr "Nicht zugewiesen"
 
@@ -4567,7 +4567,7 @@ msgstr "Dieser Auftrag wurde storniert."
 msgid "Step"
 msgstr "Schritt"
 
-#: app/templates/orders/detail.html:298 app/templates/orders/list.html:308
+#: app/templates/orders/detail.html:298 app/templates/orders/list.html:312
 msgid "of"
 msgstr "von"
 
@@ -4599,7 +4599,7 @@ msgstr "Begründung, wird dem Kunden in der E-Mail angezeigt"
 msgid "The client sees the note in the order history, even without the e-mail."
 msgstr "Der Kunde sieht die Notiz im Auftragsverlauf, auch ohne E-Mail."
 
-#: app/templates/orders/detail.html:438 app/templates/orders/list.html:288
+#: app/templates/orders/detail.html:438 app/templates/orders/list.html:292
 msgid "Notify the customer by e-mail"
 msgstr "Kunden per E-Mail benachrichtigen"
 
@@ -4704,8 +4704,8 @@ msgstr "Hochladen"
 
 #: app/templates/orders/detail.html:671
 #, python-brace-format
-msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
-msgstr "Bis {mb} MB · PDF, Bilder, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
+msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX, ZIP"
+msgstr "Bis {mb} MB · PDF, Bilder, DWG, DXF, STEP, STL, IGES, XLSX, DOCX, ZIP"
 
 #: app/templates/orders/detail.html:680
 msgid "Comments"
@@ -4765,23 +4765,23 @@ msgstr "Arbeitsliste"
 msgid "Show all orders"
 msgstr "Alle Aufträge anzeigen"
 
-#: app/templates/orders/list.html:48
+#: app/templates/orders/list.html:52
 msgid "Filters"
 msgstr "Filter"
 
-#: app/templates/orders/list.html:54
+#: app/templates/orders/list.html:59
 msgid "Number or title…"
 msgstr "Nummer oder Titel…"
 
-#: app/templates/orders/list.html:79
+#: app/templates/orders/list.html:84
 msgid "Anyone responsible"
 msgstr "Beliebig zuständig"
 
-#: app/templates/orders/list.html:80
+#: app/templates/orders/list.html:85
 msgid "Assigned to me"
 msgstr "Mir zugewiesen"
 
-#: app/templates/orders/list.html:111
+#: app/templates/orders/list.html:115
 #, python-brace-format
 msgid ""
 "Change the status of {count} selected orders? Their clients may be "
@@ -4790,61 +4790,61 @@ msgstr ""
 "Status von {count} ausgewählten Aufträgen ändern? Die jeweiligen Kunden "
 "werden ggf. per E-Mail benachrichtigt."
 
-#: app/templates/orders/list.html:122
+#: app/templates/orders/list.html:126
 msgid "Sort by"
 msgstr "Sortieren nach"
 
-#: app/templates/orders/list.html:123 app/templates/orders/list.html:207
+#: app/templates/orders/list.html:127 app/templates/orders/list.html:211
 msgid "Due"
 msgstr "Termin"
 
-#: app/templates/orders/list.html:125
+#: app/templates/orders/list.html:129
 msgid "ascending"
 msgstr "aufsteigend"
 
-#: app/templates/orders/list.html:125
+#: app/templates/orders/list.html:129
 msgid "descending"
 msgstr "absteigend"
 
-#: app/templates/orders/list.html:138
+#: app/templates/orders/list.html:142
 msgid "Select all on page"
 msgstr "Alle auf der Seite auswählen"
 
-#: app/templates/orders/list.html:143
+#: app/templates/orders/list.html:147
 #: app/templates/platform/billing/dashboard.html:316
 #: app/templates/www/_hero_mock.html:71
 msgid "Number"
 msgstr "Nummer"
 
-#: app/templates/orders/list.html:177
+#: app/templates/orders/list.html:181
 msgid "Select order"
 msgstr "Auftrag auswählen"
 
-#: app/templates/orders/list.html:274
+#: app/templates/orders/list.html:278
 msgid "selected"
 msgstr "ausgewählt"
 
-#: app/templates/orders/list.html:276 app/templates/orders/list.html:279
+#: app/templates/orders/list.html:280 app/templates/orders/list.html:283
 msgid "Set status to…"
 msgstr "Status setzen auf…"
 
-#: app/templates/orders/list.html:292
+#: app/templates/orders/list.html:296
 msgid "Apply to selected"
 msgstr "Auf ausgewählte anwenden"
 
-#: app/templates/orders/list.html:296
+#: app/templates/orders/list.html:300
 msgid "Clear selection"
 msgstr "Auswahl löschen"
 
-#: app/templates/orders/list.html:337
+#: app/templates/orders/list.html:341
 msgid "No orders match the filter."
 msgstr "Keine Aufträge entsprechen dem Filter."
 
-#: app/templates/orders/list.html:343
+#: app/templates/orders/list.html:347
 msgid "No orders yet."
 msgstr "Bisher keine Aufträge."
 
-#: app/templates/orders/list.html:346
+#: app/templates/orders/list.html:350
 msgid "Create the first order"
 msgstr "Ersten Auftrag erstellen"
 
