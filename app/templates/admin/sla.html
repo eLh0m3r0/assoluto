@@ -40,7 +40,7 @@
                 {{ _('On-time rate') }}
             </div>
             <div class="mt-1 text-3xl font-bold
-                {% if summary.total == 0 %}text-slate-400 dark:text-slate-500
+                {% if summary.total == 0 %}text-slate-500 dark:text-slate-400
                 {% elif summary.rate >= 0.9 %}text-emerald-600 dark:text-emerald-400
                 {% elif summary.rate >= 0.5 %}text-amber-600 dark:text-amber-400
                 {% else %}text-red-600 dark:text-red-400
@@ -121,15 +121,15 @@
         </div>
 
         {% if grid.rows %}
-            <div class="overflow-x-auto">
-                <table class="min-w-full border-separate border-spacing-0.5 text-xs">
+            <div class="overflow-x-auto" data-sla-grid>
+                <table class="w-px table-fixed sm:w-auto sm:min-w-full sm:table-auto border-separate border-spacing-0.5 text-xs">
                     <thead>
                         <tr>
-                            <th class="sticky left-0 z-10 bg-white px-2 py-1 text-left font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <th class="sticky left-0 z-10 w-36 min-w-36 sm:w-auto max-sm:[overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                 {{ _('Customer') }}
                             </th>
                             {% for week in grid.weeks %}
-                                <th class="px-1 py-1 text-center font-normal text-slate-500 dark:text-slate-400"
+                                <th class="w-9 sm:w-auto sm:px-1 py-1 text-center font-normal tabular-nums text-slate-500 dark:text-slate-400"
                                     title="{{ _('Week of') }} {{ week|localdate }}">
                                     {{ week.strftime('%d.%m') }}
                                 </th>
@@ -139,17 +139,17 @@
                     <tbody>
                         {% for row in grid.rows %}
                             <tr>
-                                <th class="sticky left-0 z-10 bg-white px-2 py-1 text-left font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                <th class="sticky left-0 z-10 w-36 min-w-36 sm:w-auto max-sm:[overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                                     {{ row.customer_name }}
                                 </th>
                                 {% for week in grid.weeks %}
                                     {% set cell = row.cells.get(week) %}
                                     {% if cell is none %}
-                                        <td class="h-6 w-8 rounded bg-slate-100 dark:bg-slate-700"
+                                        <td class="h-6 rounded bg-slate-100 dark:bg-slate-700"
                                             title="{{ _('No orders') }}"></td>
                                     {% else %}
                                         {% if cell.ratio is none %}
-                                            {% set bg = 'bg-slate-200 dark:bg-slate-700' %}
+                                            {% set bg = 'bg-slate-200 dark:bg-slate-700 dark:text-white' %}
                                         {% elif cell.ratio >= 0.9 %}
                                             {% set bg = 'bg-emerald-500' %}
                                         {% elif cell.ratio >= 0.5 %}
@@ -157,7 +157,7 @@
                                         {% else %}
                                             {% set bg = 'bg-red-500' %}
                                         {% endif %}
-                                        <td class="h-6 w-8 rounded text-center text-[10px] font-semibold text-white {{ bg }}"
+                                        <td class="h-6 rounded text-center text-xs font-semibold tabular-nums text-slate-950 {{ bg }}"
                                             title="{{ _('On time') }}: {{ cell.on_time }} / {{ cell.total }} · {{ _('Late') }}: {{ cell.late }} · {{ _('Pending (overdue)') }}: {{ cell.overdue }}">
                                             {{ cell.total }}
                                         </td>

@@ -1,0 +1,106 @@
+{% set path = request.url.path %}
+{% set active_style = 'bg-brand-100 text-brand-700 dark:bg-slate-700 dark:text-white' %}
+{% set idle_style = 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100' %}
+{% macro link(url, label, secondary=false) -%}
+    {% set active = path == url or (url != '/app' and path.startswith(url ~ '/')) %}
+    <a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}
+       class="{% if secondary %}block px-4 py-2{% else %}rounded-md px-1.5 py-1.5 font-medium transition xl:px-2.5{% endif %}
+              {{ active_style if active else idle_style }}">{{ label }}</a>
+{%- endmacro %}
+
+{% if principal %}
+    {% if mobile %}
+        <div class="px-2 py-1 font-semibold [overflow-wrap:anywhere]">{{ principal.full_name }}</div>
+    {% endif %}
+    {{ link('/app', _("Dashboard")) }}
+    {{ link('/app/orders', _("Orders")) }}
+    {{ link('/app/assets', _("Customer material")) }}
+    {% if principal.is_staff %}
+        {{ link('/app/customers', _("Clients")) }}
+        {{ link('/app/products', _("Catalog")) }}
+        {{ link('/app/admin/sla', _("SLA")) }}
+        {% if principal.role == "tenant_admin" %}
+            {% set admin_active = path.startswith('/app/admin/') and not path.startswith(('/app/admin/sla', '/app/admin/profile')) %}
+            {% if mobile %}
+                <div class="mt-2 border-t px-2 py-2 font-medium text-gray-700 dark:border-slate-800 dark:text-slate-300">⚙ {{ _("Admin") }}</div>
+            {% else %}
+                <details class="relative" data-nav-dropdown>
+                    <summary class="flex cursor-pointer list-none items-center gap-1 rounded-md px-1.5 xl:px-2.5 py-1.5 font-medium transition {{ active_style if admin_active else idle_style }} [&::-webkit-details-marker]:hidden">
+                        ⚙ {{ _("Admin") }}
+                        <svg aria-hidden="true" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.2l3.71-3.97a.75.75 0 0 1 1.08 1.04l-4.25 4.55a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>
+                        </svg>
+                    </summary>
+                    <div class="absolute right-0 z-30 mt-1 w-48 rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+            {% endif %}
+                {{ link('/app/admin/users', _("Team"), true) }}
+                {{ link('/app/admin/audit', _("Audit"), true) }}
+                {{ link('/app/admin/tenant-settings', _("Portal settings"), true) }}
+                {{ link('/app/admin/exports', _("Accounting export"), true) }}
+                {% if feature_platform and not public_demo %}
+                    {{ link('/platform/billing', _("Billing"), true) }}
+                {% endif %}
+            {% if not mobile %}
+                    </div>
+                </details>
+            {% endif %}
+        {% endif %}
+    {% endif %}
+
+    {% if feature_platform and has_platform_session and not public_demo %}
+        {% if not mobile %}<div class="mx-1 h-5 w-px bg-gray-200 dark:bg-slate-700"></div>{% endif %}
+        <a href="/platform/select-tenant" title="{{ _('Switch portal') }}" aria-label="{{ _('Switch portal') }}"
+           class="rounded-md px-2 py-1.5 font-medium text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800">
+            ↔ <span{% if not mobile %} class="sr-only 2xl:not-sr-only"{% endif %}>{{ _("Switch") }}</span>
+        </a>
+    {% endif %}
+
+    {% if not mobile %}
+        <div class="mx-1 h-5 w-px bg-gray-200 dark:bg-slate-700"></div>
+        <details class="relative" data-nav-dropdown data-account>
+            <summary aria-label="{{ principal.full_name }}" class="{% if path.startswith(('/app/admin/profile', '/app/me/profile', '/app/me/team')) %}ring-2 ring-brand-400{% endif %} flex cursor-pointer list-none items-center gap-2 rounded-full bg-gray-100 py-1 pl-1 pr-3 text-sm font-medium text-gray-700 transition hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 [&::-webkit-details-marker]:hidden">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full {% if principal.is_staff %}bg-blue-600{% else %}bg-emerald-600{% endif %} text-[10px] font-bold text-white">
+                    {{ principal.full_name[0]|upper }}
+                </span>
+                <span class="truncate md:max-w-none" data-user-name>{{ principal.full_name }}</span>
+                <svg aria-hidden="true" class="h-3 w-3 text-gray-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.2l3.71-3.97a.75.75 0 0 1 1.08 1.04l-4.25 4.55a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>
+                </svg>
+            </summary>
+            <div class="absolute right-0 z-30 mt-1 w-56 rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-800 dark:bg-slate-900">
+    {% endif %}
+        <div class="{% if mobile %}mt-2 border-t {% endif %}border-b border-slate-100 px-4 py-2 text-xs text-slate-500 [overflow-wrap:anywhere] dark:border-slate-800 dark:text-slate-400">
+            {% if not mobile %}
+                <div class="mb-1 text-sm font-medium text-slate-900 dark:text-slate-100">{{ principal.full_name }}</div>
+            {% endif %}
+            {{ principal.email }}
+        </div>
+        {% if principal.is_staff %}
+            {{ link('/app/admin/profile', _("Profile"), true) }}
+        {% else %}
+            {{ link('/app/me/profile', _("Profile"), true) }}
+            {% if principal.role == "customer_admin" %}
+                {{ link('/app/me/team', _("My team"), true) }}
+            {% endif %}
+        {% endif %}
+        {% if feature_platform and has_platform_session and is_platform_admin and not public_demo %}
+            <a href="{{ platform_admin_url or '/platform/admin/dashboard' }}"
+               class="block border-t border-slate-100 px-4 py-2 text-sm font-medium text-amber-700 hover:bg-amber-50 dark:border-slate-800 dark:text-amber-400 dark:hover:bg-amber-500/10">
+                ⚙ {{ _("Platform admin") }}
+            </a>
+        {% endif %}
+        <form method="post" action="/auth/logout" class="border-t border-slate-100 dark:border-slate-800">
+            {{ csrf_input() }}
+            <button type="submit"
+                    class="flex w-full items-center gap-2 px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                </svg>
+                {{ _('Sign out') }}
+            </button>
+        </form>
+    {% if not mobile %}
+            </div>
+        </details>
+    {% endif %}
+{% endif %}

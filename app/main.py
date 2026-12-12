@@ -492,6 +492,67 @@ def _register_error_handlers(app: FastAPI) -> None:
         accept = request.headers.get("accept", "")
         return "text/html" in accept or accept == ""
 
+    # W1-5 — 400 / 409 / 413 / 422 for a browser that *explicitly* asked
+    # for HTML (a form submit, a link). HTMX, fetch and test clients send
+    # ``*/*`` and keep getting JSON. A failed POST on an order page goes
+    # back to that order with a flash (CLAUDE.md §9); anything else gets a
+    # plain error page with a way back. Never guessed from ``Referer``.
+    import re as _re
+
+    _ORDER_SUBPATH = _re.compile(r"^/app/orders/([0-9a-fA-F-]{36})(/|$)")
+    _FRIENDLY_STATUSES = (400, 409, 413, 422)
+
+    def _explicit_html(request: Request) -> bool:
+        return "text/html" in request.headers.get("accept", "")
+
+    def _friendly_message(request: Request, status_code: int) -> str:
+        from app.i18n import t as _t
+
+        if status_code == 409:
+            return _t(
+                request,
+                "This action is no longer possible — the order has changed meanwhile. "
+                "Reload the page and try again.",
+            )
+        if status_code == 413:
+            return _t(request, "The file is too large.")
+        return _t(request, "The request could not be processed. Check the form and try again.")
+
+    def _friendly_error_response(request: Request, status_code: int) -> Response:
+        message = _friendly_message(request, status_code)
+        match = _ORDER_SUBPATH.match(request.url.path)
+        if request.method not in ("GET", "HEAD") and match and match.group(2) == "/":
+            from urllib.parse import quote
+
+            return RedirectResponse(
+                url=f"/app/orders/{match.group(1)}?error={quote(message)}",
+                status_code=status.HTTP_303_SEE_OTHER,
+            )
+        templates: Templates = request.app.state.templates
+        back_url = "/app" if request.url.path.startswith("/app") else "/"
+        html = templates.render(
+            request,
+            "errors/error.html",
+            {
+                "principal": None,
+                "status_code": status_code,
+                "message": message,
+                "back_url": back_url,
+            },
+        )
+        return HTMLResponse(html, status_code=status_code)
+
+    from fastapi.exception_handlers import request_validation_exception_handler
+    from fastapi.exceptions import RequestValidationError
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ) -> Response:
+        if _explicit_html(request):
+            return _friendly_error_response(request, 422)
+        return await request_validation_exception_handler(request, exc)
+
     @app.exception_handler(StarletteHTTPException)
     async def http_exception_handler(request: Request, exc: StarletteHTTPException) -> Response:
         templates: Templates = request.app.state.templates
@@ -506,9 +567,26 @@ def _register_error_handlers(app: FastAPI) -> None:
 
             from app.routers.public import _safe_next_path
 
-            original = _safe_next_path(request.url.path)
+            params: list[str] = []
+            if request.method in ("GET", "HEAD"):
+                original = _safe_next_path(request.url.path)
+            else:
+                # A form POSTed with an expired session (W1-7): ``next``
+                # must be the page the form was on — the POST target
+                # answers GET with 405. Only a same-host Referer counts.
+                from urllib.parse import urlsplit
+
+                original = "/"
+                referer = urlsplit(request.headers.get("referer", ""))
+                if referer.netloc == request.url.netloc:
+                    path = referer.path + (f"?{referer.query}" if referer.query else "")
+                    original = _safe_next_path(path)
+                if not on_platform_path:
+                    params.append("notice=session_expired")
             if original != "/" and original != login_url:
-                login_url = f"{login_url}?next={quote(original, safe='/')}"
+                params.append(f"next={quote(original, safe='/')}")
+            if params:
+                login_url = f"{login_url}?{'&'.join(params)}"
             return RedirectResponse(url=login_url, status_code=status.HTTP_303_SEE_OTHER)
 
         # 403 on a platform path that sets Location (i.e. ``require_verified_identity``)
@@ -542,6 +620,8 @@ def _register_error_handlers(app: FastAPI) -> None:
             template = f"errors/{exc.status_code}.html"
             html = templates.render(request, template, {"principal": None})
             return HTMLResponse(html, status_code=exc.status_code)
+        if exc.status_code in _FRIENDLY_STATUSES and _explicit_html(request):
+            return _friendly_error_response(request, exc.status_code)
         return JSONResponse(
             {"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers
         )

@@ -95,7 +95,7 @@ from app.models.customer import Customer
 from app.models.enums import OrderStatus
 from app.models.order import Order, OrderItem
 from app.models.product import Product
-from app.services.order_service import ActorRef, build_orders_query
+from app.services.order_service import DEFAULT_STALE_QUOTE_DAYS, ActorRef, build_orders_query
 from app.timezones import local_date
 
 NS_DAT = "http://www.stormware.cz/schema/version_2/data.xsd"
@@ -203,6 +203,11 @@ class ExportFilters:
     date_to: date | None = None
     q: str | None = None
     assigned_to: UUID | str | None = None
+    #: A "Needs action" queue from the dashboard (``WORK_QUEUES``) — the
+    #: export then holds the same orders as the list it was started from
+    #: (intersected with ``statuses``). W1-6.
+    queue: str | None = None
+    stale_quote_days: int | None = None
 
 
 # ---------------------------------------------------------------- helpers
@@ -571,6 +576,12 @@ async def load_orders_for_export(
         date_to=filters.date_to,
         q=filters.q,
         assigned_to=filters.assigned_to,
+        queue=filters.queue,
+        stale_quote_days=(
+            filters.stale_quote_days
+            if filters.stale_quote_days is not None
+            else DEFAULT_STALE_QUOTE_DAYS
+        ),
         tz=tz,
     )
     stmt = (

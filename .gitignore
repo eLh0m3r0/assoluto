@@ -47,9 +47,9 @@ coverage.xml
 *~
 .DS_Store
 
-# Tailwind build artifacts (app.css itself is committed as a stub so that
-# url_for('static', path='css/app.css') works before the build runs; it gets
-# overwritten locally and in Docker builds).
+# Tailwind build artifacts. app.css itself is committed as a full build
+# (local dev, screenshots and E2E use it; Docker rebuilds it). CI fails
+# when it is stale — run ./scripts/build_tailwind.sh after template edits.
 app/static/css/app.css.map
 
 # Alembic

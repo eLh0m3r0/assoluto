@@ -251,14 +251,16 @@ def build_orders_query(
 
     ``queue`` names one of the "needs action" work queues
     (:data:`WORK_QUEUES`, staff only); ``sort`` is ``"due"`` / ``"-due"``
-    for promised-date order (unfinished orders first, then delivered /
+    for due-date order (unfinished orders first, then delivered /
     closed / cancelled; undated orders last in each group) or ``None`` for
-    newest first.
+    newest first. The due date is the promised one, or — until something
+    is promised — the date the client requested, i.e. exactly the date the
+    list shows in its "Due" column (W2-12).
 
     Returns the base ``Select``; callers add ``.limit()`` / ``.offset()``.
     """
     if sort in ("due", "-due"):
-        due = Order.promised_delivery_at
+        due = func.coalesce(Order.promised_delivery_at, Order.requested_delivery_at)
         # Work still to do first, finished / cancelled orders last — a
         # "by due date" list that opened on last summer's delivered orders
         # answered nobody's question (demo review P3-10).
@@ -505,6 +507,8 @@ async def create_order(
     title = title.strip()
     if not title:
         raise OrderError("title is required")
+    if len(title) > ORDER_TITLE_MAX:
+        raise OrderError("title is too long")
 
     if actor.type == "contact":
         if actor.customer_id != customer_id:
@@ -635,6 +639,8 @@ async def add_item(
     description = description.strip()
     if not description:
         raise OrderError("item description is required")
+    if len(description) > ITEM_DESCRIPTION_MAX:
+        raise OrderError("item description is too long")
     if quantity is None:
         raise OrderError("quantity must be positive")
     # Same rules as ``update_item``: finite, quantity > 0, price >= 0 and
@@ -1374,8 +1380,13 @@ async def last_prices_for_customer(
     customer_id: UUID,
     product_ids: list[UUID],
     exclude_order_id: UUID | None = None,
-) -> dict[UUID, tuple[Decimal, datetime]]:
+) -> dict[UUID, tuple[Decimal, datetime, str, OrderStatus]]:
     """Most recent priced line per product on this customer's orders.
+
+    Returns ``product_id → (unit_price, created_at, order_number,
+    order_status)``. The number and status are shown next to the price
+    (W2-10): a price from a still-unsent draft is a working estimate,
+    not something the customer was ever offered.
 
     Quoting is the supplier's most repetitive task; showing (and
     pre-filling) "last quoted to this customer: 12,40 Kč" saves a trip
@@ -1385,7 +1396,13 @@ async def last_prices_for_customer(
     if not product_ids:
         return {}
     stmt = (
-        select(OrderItem.product_id, OrderItem.unit_price, OrderItem.created_at)
+        select(
+            OrderItem.product_id,
+            OrderItem.unit_price,
+            OrderItem.created_at,
+            Order.number,
+            Order.status,
+        )
         .join(Order, Order.id == OrderItem.order_id)
         .where(
             Order.customer_id == customer_id,
@@ -1400,7 +1417,7 @@ async def last_prices_for_customer(
         stmt = stmt.where(OrderItem.order_id != exclude_order_id)
     rows = (await db.execute(stmt)).all()
     return {
-        row.product_id: (row.unit_price, row.created_at)
+        row.product_id: (row.unit_price, row.created_at, row.number, row.status)
         for row in rows
         if row.unit_price is not None and Decimal(row.unit_price).is_finite()
     }
@@ -1409,6 +1426,12 @@ async def last_prices_for_customer(
 # ---------------------------------------------------------------------------
 # Order header edit (LOGIC-12)
 # ---------------------------------------------------------------------------
+
+#: Column limits (``orders.title`` VARCHAR(255), ``order_items.description``
+#: VARCHAR(2000)). Checked before the flush so an over-long paste is a
+#: form error, not a DataError (W1-4).
+ORDER_TITLE_MAX = 255
+ITEM_DESCRIPTION_MAX = 2000
 
 #: The customer may be changed only before the supplier has committed to
 #: anything on the order — a quote names the customer.
@@ -1442,12 +1465,20 @@ async def update_order_header(
     title = (title or "").strip()
     if not title:
         raise OrderError("title is required")
+    if len(title) > ORDER_TITLE_MAX:
+        raise OrderError("title is too long")
 
     if customer_id != order.customer_id:
         if order.status not in CUSTOMER_EDIT_STATES:
             raise ForbiddenTransition("the client can only be changed before the order is quoted")
+        # Only an *active* customer is a valid new owner — the same rule
+        # ``create_order`` applies. An archived customer's contacts can't
+        # sign in, so moving an order to it would hide the order from
+        # everyone on the client side.
         exists_row = (
-            await db.execute(select(Customer.id).where(Customer.id == customer_id))
+            await db.execute(
+                select(Customer.id).where(Customer.id == customer_id, Customer.is_active.is_(True))
+            )
         ).scalar_one_or_none()
         if exists_row is None:
             raise OrderError("unknown customer")

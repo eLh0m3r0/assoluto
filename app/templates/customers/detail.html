@@ -54,6 +54,8 @@
         {% endif %}
     </div>
 
+    {% include "_flash.html" %}
+
     <section class="mb-6 rounded-lg border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ _('Orders') }}</h2>
@@ -135,24 +137,24 @@
         </ul>
     </section>
 
-    <section class="mb-8 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section class="card mb-8 p-4 sm:p-6">
         <h2 class="mb-4 text-lg font-semibold text-slate-900 dark:text-slate-100">{{ _('Contacts') }}</h2>
 
         {% if contacts %}
             <ul class="mb-6 divide-y divide-slate-100 dark:divide-slate-800">
                 {% for contact in contacts %}
-                    <li class="flex flex-wrap items-center justify-between gap-3 py-3 {% if not contact.is_active %}opacity-50{% endif %}">
-                        <details class="group flex-1 min-w-0">
-                            <summary class="flex cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+                    <li class="flex flex-col gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 {% if not contact.is_active %}opacity-50{% endif %}">
+                        <details class="group min-w-0 sm:flex-1">
+                            <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
                                 <div class="min-w-0 flex-1">
-                                    <div class="font-medium text-slate-900 dark:text-slate-100">
+                                    <div class="flex flex-wrap items-center gap-x-1 gap-y-0.5 font-medium text-slate-900 [overflow-wrap:anywhere] dark:text-slate-100">
                                         {{ contact.full_name }}
                                         {% if contact.role.value == 'customer_admin' %}
-                                            <span class="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">{{ _('Client admin') }}</span>
+                                            <span class="whitespace-nowrap rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">{{ _('Client admin') }}</span>
                                         {% endif %}
                                     </div>
                                     <div class="text-xs text-slate-500 dark:text-slate-400">
-                                        {{ contact.email }} ·
+                                        <span class="[overflow-wrap:anywhere]">{{ contact.email }}</span> ·
                                         {% if contact.last_login_at %}
                                             {{ _('Last sign-in') }} <time datetime="{{ contact.last_login_at|localtime('iso') }}" title="{{ contact.last_login_at|localtime('%d.%m.%Y %H:%M %Z') }}">{{ contact.last_login_at|timeago }}</time>
                                         {% else %}
@@ -160,7 +162,8 @@
                                         {% endif %}
                                     </div>
                                 </div>
-                                <svg aria-hidden="true" class="h-3 w-3 text-slate-400 transition group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                                <span class="text-xs font-medium text-brand-600 sm:hidden dark:text-brand-400">{{ _('Edit') }}</span>
+                                <svg aria-hidden="true" class="h-3 w-3 shrink-0 text-slate-500 transition group-open:rotate-180 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor">
                                     <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.2l3.71-3.97a.75.75 0 0 1 1.08 1.04l-4.25 4.55a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>
                                 </svg>
                             </summary>
@@ -193,13 +196,13 @@
                                         </select>
                                     </label>
                                     <button type="submit"
-                                            class="rounded-md bg-brand-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-700">
+                                            class="btn btn-primary px-3 py-1.5 text-xs">
                                         {{ _('Save') }}
                                     </button>
                                 </div>
                             </form>
                         </details>
-                        <div class="flex items-center gap-3 text-xs">
+                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                             {% if not contact.is_active %}
                                 <span class="rounded-full bg-slate-200 px-2 py-0.5 text-slate-700 dark:bg-slate-700 dark:text-slate-200">{{ _('disabled') }}</span>
                             {% elif contact.accepted_at %}
@@ -212,7 +215,7 @@
                                 <form method="post" action="/app/customers/{{ customer.id }}/contacts/{{ contact.id }}/resend-invite" class="inline"
                                       data-confirm="{{ _('Resend the invitation email?') }}">
                                     {{ csrf_input() }}
-                                    <button type="submit" class="text-amber-700 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-200">
+                                    <button type="submit" class="link-action text-amber-700 hover:text-amber-900 dark:text-amber-400 dark:hover:text-amber-200">
                                         {{ _('Resend invite') }}
                                     </button>
                                 </form>
@@ -221,14 +224,14 @@
                                 <form method="post" action="/app/customers/{{ customer.id }}/contacts/{{ contact.id }}/disable" class="inline"
                                       data-confirm="{{ _('Deactivate this contact?') }}">
                                     {{ csrf_input() }}
-                                    <button type="submit" class="text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
+                                    <button type="submit" class="link-action text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
                                         {{ _('Deactivate') }}
                                     </button>
                                 </form>
                             {% else %}
                                 <form method="post" action="/app/customers/{{ customer.id }}/contacts/{{ contact.id }}/reactivate" class="inline">
                                     {{ csrf_input() }}
-                                    <button type="submit" class="text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-200">
+                                    <button type="submit" class="link-action text-emerald-700 hover:text-emerald-900 dark:text-emerald-400 dark:hover:text-emerald-200">
                                         {{ _('Reactivate') }}
                                     </button>
                                 </form>
@@ -241,15 +244,13 @@
             <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">{{ _('This client has no contacts yet.') }}</p>
         {% endif %}
 
-        {% include "_flash.html" %}
-
         {% if customer.is_active %}
         <form method="post" action="/app/customers/{{ customer.id }}/contacts"
               class="mt-2 grid gap-3 sm:grid-cols-4">
             {{ csrf_input() }}
-            <input type="email" name="email" required placeholder="{{ _('name@company.com') }}"
+            <input type="email" name="email" required autocomplete="off" aria-label="{{ _('Email') }}" placeholder="{{ _('name@company.com') }}"
                    class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-            <input type="text" name="full_name" required placeholder="{{ _('Name Surname') }}"
+            <input type="text" name="full_name" required aria-label="{{ _('Full name') }}" placeholder="{{ _('Name Surname') }}"
                    class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
             <select name="role" aria-label="{{ _('Role') }}"
                     class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">

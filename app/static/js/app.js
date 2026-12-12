@@ -23,6 +23,16 @@
   }
 
   document.addEventListener("htmx:configRequest", function (evt) {
+    // Item autosave: tell the server which total this page shows, so it
+    // refreshes the total card only when nobody else changed the order
+    // in the meantime (W1-3 / LOGIC-2).
+    var src = evt.detail && evt.detail.elt;
+    if (src && src.classList && src.classList.contains("item-row") && evt.detail.parameters) {
+      var card = document.getElementById("order-total-card");
+      if (card && card.hasAttribute("data-expected-total")) {
+        evt.detail.parameters["page_expected_total"] = card.getAttribute("data-expected-total");
+      }
+    }
     // Safe methods don't need a token; skip to avoid leaking it needlessly.
     var method = (evt.detail && evt.detail.verb ? String(evt.detail.verb) : "").toUpperCase();
     if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
@@ -32,10 +42,101 @@
     }
   });
 
+  // -------- item autosave: never fail silently (W1-2 / W1-3) --------
+  // htmx 2 does not swap 4xx/5xx responses by default, so a rejected
+  // autosave (409 "order can no longer be edited") used to leave the
+  // typed value in place looking saved. The server renders the row with
+  // its error for 409/422 — let that swap happen. Anything else (5xx,
+  // expired session, network down) marks the row with a generic message
+  // taken from ``data-save-failed`` on the items ``<tbody>``.
+  function isItemRow(el) {
+    return !!(el && el.classList && el.classList.contains("item-row"));
+  }
+
+  document.addEventListener("htmx:beforeSwap", function (evt) {
+    var d = evt.detail || {};
+    if (!isItemRow(d.elt) || !d.xhr) return;
+    // Only the server-rendered row (HTML) may replace the row — a JSON
+    // 422 from request validation must not be swapped into the table.
+    var ctype = d.xhr.getResponseHeader("Content-Type") || "";
+    if ((d.xhr.status === 409 || d.xhr.status === 422) && ctype.indexOf("text/html") === 0) {
+      d.shouldSwap = true;
+      d.isError = false;
+    }
+  });
+
+  function markRowFailed(evt) {
+    var row = evt.detail && evt.detail.elt;
+    if (!isItemRow(row)) return;
+    var x = evt.detail.xhr;
+    if (x && (x.status === 409 || x.status === 422) &&
+        (x.getResponseHeader("Content-Type") || "").indexOf("text/html") === 0) return;
+    var body = row.closest("[data-save-failed]");
+    var text = body ? body.getAttribute("data-save-failed") : "Not saved.";
+    var cell = row.querySelector("td:nth-child(2)") || row.querySelector("td");
+    if (!cell) return;
+    var box = cell.querySelector("[data-row-error]");
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "mt-1 text-xs font-medium text-red-600 dark:text-red-400";
+      box.setAttribute("role", "alert");
+      box.setAttribute("data-row-error", "1");
+      cell.appendChild(box);
+    }
+    box.textContent = text;
+    row.classList.add("bg-red-50", "dark:bg-red-950/30");
+  }
+  document.addEventListener("htmx:responseError", markRowFailed);
+  document.addEventListener("htmx:sendError", markRowFailed);
+
+  // The autosave response carries the total card out-of-band; copy its
+  // ``data-expected-total`` into every confirm form on the page.
+  document.addEventListener("htmx:oobAfterSwap", function (evt) {
+    var old = evt.detail && evt.detail.target;
+    if (!old || old.id !== "order-total-card") return;
+    // ``target`` is the element that was replaced — read the live one.
+    var card = document.getElementById("order-total-card");
+    if (!card) return;
+    var value = card.getAttribute("data-expected-total");
+    if (value === null) return;
+    var inputs = document.querySelectorAll('input[name="expected_total"]');
+    for (var i = 0; i < inputs.length; i += 1) inputs[i].value = value;
+  });
+
+  // -------- upload size check before sending (Fable A-5) --------
+  // The server refuses oversized files, but only after the whole body
+  // crossed the network — on mobile data that is minutes for nothing,
+  // and far over the limit the proxy answers with bare JSON.
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    var inputs = form.querySelectorAll("input[type=file][data-max-bytes]");
+    for (var i = 0; i < inputs.length; i += 1) {
+      var input = inputs[i];
+      var max = parseInt(input.getAttribute("data-max-bytes"), 10);
+      var files = input.files || [];
+      for (var j = 0; j < files.length; j += 1) {
+        if (max && files[j].size > max) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          var box = form.querySelector("[data-upload-error]");
+          if (!box) {
+            box = document.createElement("p");
+            box.setAttribute("role", "alert");
+            box.setAttribute("data-upload-error", "1");
+            box.className = "text-sm font-medium text-red-600 dark:text-red-400";
+            input.insertAdjacentElement("afterend", box);
+          }
+          box.textContent = input.getAttribute("data-too-large") || "";
+          return;
+        }
+      }
+    }
+  }, true);
+
   // -------- mobile nav toggle --------
-  // The header renders two copies of the nav: one inline (md+) and one
-  // stacked in a drawer (below md). The hamburger button toggles the
-  // drawer's visibility by flipping the ``hidden`` class.
+  // The drawer replaces the inline nav below lg for staff, below md for
+  // other visitors, or whenever the available width runs out.
   document.addEventListener("click", function (event) {
     var target = event.target.closest("#nav-toggle");
     if (!target) return;
@@ -153,6 +254,10 @@
     // Skip forms that explicitly opt out — e.g. filters, search.
     if (form.hasAttribute("data-no-busy")) return;
     var buttons = form.querySelectorAll("button[type='submit'], input[type='submit']");
+    // A file upload can take minutes on mobile data; re-enabling after 5 s
+    // invited a second tap that restarted it. Uploads stay busy until the
+    // page navigates (``pageshow`` below restores them after "Back").
+    var longRunning = (form.getAttribute("enctype") || "").toLowerCase() === "multipart/form-data";
     buttons.forEach(function (btn) {
       if (btn.disabled) return;
       btn.disabled = true;
@@ -161,6 +266,7 @@
         btn.setAttribute("data-orig-text", btn.innerHTML);
         btn.innerHTML = SPINNER_SVG + btn.innerHTML;
       }
+      if (longRunning) return;
       // Fallback re-enable: if nothing navigated after 5s (validation
       // failure from backend, network error), let the user try again.
       setTimeout(function () {
@@ -173,6 +279,21 @@
           btn.removeAttribute("data-orig-text");
         }
       }, 5000);
+    });
+  });
+
+  // Back/forward cache: a page restored from bfcache keeps its busy
+  // buttons disabled — un-busy them.
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    document.querySelectorAll("[data-busy]").forEach(function (btn) {
+      btn.disabled = false;
+      btn.removeAttribute("data-busy");
+      var orig = btn.getAttribute("data-orig-text");
+      if (orig !== null) {
+        btn.innerHTML = orig;
+        btn.removeAttribute("data-orig-text");
+      }
     });
   });
 
@@ -195,6 +316,24 @@
       }, 4000);
     });
   });
+
+  // -------- flash params out of the address bar (W2-5) --------
+  // POST-redirect-GET flashes travel as ``?notice=`` / ``?error=``
+  // (CLAUDE.md §9). Once rendered, drop them from the URL so a reload or
+  // a copied link does not replay "Order submitted" — and a crafted link
+  // cannot keep a fake message on screen after a refresh.
+  (function () {
+    if (!window.history || !window.history.replaceState || !window.URL) return;
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has("notice") && !url.searchParams.has("error")) return;
+      url.searchParams.delete("notice");
+      url.searchParams.delete("error");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch (e) {
+      /* old browser — leave the URL alone */
+    }
+  })();
 
   // -------- theme toggle (system / light / dark) --------
   // The FOUC-prevention snippet in base.html <head> already applied the
@@ -229,47 +368,13 @@
     icons.forEach(function (el) {
       el.classList.toggle("hidden", el.getAttribute("data-theme-icon") !== mode);
     });
-    // Update the sr-only label and the accessible name.
+    // Update the theme label and the accessible name.
     var labelKey = "data-label-" + mode;
     var label = btn.getAttribute(labelKey) || btn.getAttribute("aria-label") || "";
     btn.setAttribute("aria-label", label);
     btn.setAttribute("title", label);
     var srLabel = btn.querySelector("[data-theme-label]");
     if (srLabel) srLabel.textContent = label;
-  }
-
-  function initThemeToggle() {
-    var btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    var current = readTheme();
-    // Belt-and-braces: ensure the `dark` class matches localStorage even
-    // if the head FOUC script was blocked (strict CSP, offline cache).
-    applyTheme(current);
-    renderThemeButton(btn, current);
-
-    btn.addEventListener("click", function () {
-      var order = ["system", "light", "dark"];
-      var next = order[(order.indexOf(readTheme()) + 1) % order.length];
-      writeTheme(next);
-      applyTheme(next);
-      renderThemeButton(btn, next);
-    });
-
-    // If the user is in "system" mode, track live OS preference changes.
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-      var onChange = function () {
-        if (readTheme() === "system") applyTheme("system");
-      };
-      if (mq.addEventListener) mq.addEventListener("change", onChange);
-      else if (mq.addListener) mq.addListener(onChange); // Safari < 14
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initThemeToggle);
-  } else {
-    initThemeToggle();
   }
 
   // -------- orders list bulk selection --------
@@ -455,4 +560,135 @@
       }
     });
   })();
+
+  function onMediaChange(query, listener) {
+    if (query.addEventListener) query.addEventListener("change", listener);
+    else if (query.addListener) query.addListener(listener);
+  }
+
+  // Both theme buttons share the same preference, including after rotation.
+  var toggles = document.querySelectorAll("[data-theme-toggle]");
+  function updateTheme(mode) {
+    applyTheme(mode);
+    toggles.forEach(function (button) { renderThemeButton(button, mode); });
+  }
+  updateTheme(readTheme());
+  toggles.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var next = { system: "light", light: "dark", dark: "system" }[readTheme()];
+      writeTheme(next);
+      updateTheme(next);
+    });
+  });
+  var preference = window.matchMedia("(prefers-color-scheme: dark)");
+  function followSystem() {
+    if (readTheme() === "system") applyTheme("system");
+  }
+  onMediaChange(preference, followSystem);
+
+  var platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform;
+  if (/^mac/i.test(platform)) {
+    document.querySelectorAll("[data-open-palette] kbd").forEach(function (hint) {
+      hint.textContent = "⌘K";
+    });
+  }
+
+  (function navigation() {
+    var nav = document.getElementById("site-nav");
+    var drawer = document.getElementById("mobile-nav");
+    var button = document.getElementById("nav-toggle");
+    if (!nav || !drawer || !button) return;
+    var header = nav.closest("header");
+    function closeDrawer() {
+      drawer.classList.add("hidden");
+      button.setAttribute("aria-expanded", "false");
+    }
+    function remainingSpace() {
+      var row = nav.parentElement;
+      return row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight) -
+        nav.getBoundingClientRect().right;
+    }
+    function fitNavigation() {
+      header.removeAttribute("data-drawer");
+      header.removeAttribute("data-compact");
+      if (!nav.offsetWidth) return;
+      var name = nav.querySelector("[data-user-name]");
+      if (name && remainingSpace() < -0.5) {
+        header.setAttribute("data-compact", "");
+        name.style.removeProperty("--name-space");
+        name.style.setProperty("--name-space", (name.getBoundingClientRect().width + remainingSpace()) + "px");
+      }
+      if (remainingSpace() < -0.5) header.setAttribute("data-drawer", "");
+      else closeDrawer();
+    }
+    fitNavigation();
+    window.addEventListener("resize", fitNavigation);
+    document.addEventListener("click", function (event) {
+      nav.querySelectorAll("[data-nav-dropdown][open]").forEach(function (menu) {
+        if (!menu.contains(event.target)) menu.open = false;
+      });
+      if (!drawer.contains(event.target) && !button.contains(event.target)) closeDrawer();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || document.querySelector("#palette-root:not(.hidden)")) return;
+      var menu = nav.querySelector("[data-nav-dropdown][open]");
+      if (menu && nav.offsetWidth) {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      } else if (drawer.offsetWidth) {
+        closeDrawer();
+        button.focus();
+      }
+    });
+  })();
+
+  // Reserve exactly the visible bar height, including wrapping and safe area.
+  var bulkBar = document.querySelector("[data-bulk-bar]");
+  if (bulkBar) {
+    function reserveBarSpace() {
+      document.documentElement.style.setProperty("--bulk-height", bulkBar.offsetHeight + "px");
+    }
+    if (window.ResizeObserver) new ResizeObserver(reserveBarSpace).observe(bulkBar);
+    else {
+      reserveBarSpace();
+      window.addEventListener("resize", reserveBarSpace);
+      document.addEventListener("change", reserveBarSpace);
+      bulkBar.addEventListener("click", function () { requestAnimationFrame(reserveBarSpace); });
+    }
+  }
+
+  // Keep a single list of older events, including when a tablet rotates.
+  var olderActivity = document.querySelector("[data-older-activity]");
+  if (olderActivity) {
+    var wideDashboard = window.matchMedia("(min-width: 640px)");
+    function fitActivity() {
+      olderActivity.open = wideDashboard.matches;
+      olderActivity.querySelector("summary").hidden = wideDashboard.matches;
+    }
+    fitActivity();
+    onMediaChange(wideDashboard, fitActivity);
+  }
+
+  // Keep the page's scroll position and any fragment target intact.
+  var stepper = document.querySelector("[data-stepper]");
+  var currentStep = stepper && stepper.querySelector('[aria-current="step"]');
+  if (currentStep) {
+    function fadeEdges() {
+      stepper.toggleAttribute("data-left", stepper.scrollLeft > 1);
+      stepper.toggleAttribute("data-right",
+        stepper.scrollLeft + stepper.clientWidth < stepper.scrollWidth - 1);
+    }
+    function centerStep() {
+      stepper.scrollLeft = currentStep.offsetLeft + (currentStep.offsetWidth - stepper.clientWidth) / 2;
+      fadeEdges();
+    }
+    centerStep();
+    if (window.ResizeObserver) new ResizeObserver(centerStep).observe(stepper);
+    else window.addEventListener("resize", centerStep);
+    stepper.addEventListener("scroll", fadeEdges, { passive: true });
+  }
+
+  // Weeks run oldest to newest. Let the reader scroll back from the latest.
+  var slaGrid = document.querySelector("[data-sla-grid]");
+  if (slaGrid) slaGrid.scrollLeft = slaGrid.scrollWidth;
 })();

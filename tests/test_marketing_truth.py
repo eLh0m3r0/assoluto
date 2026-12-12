@@ -106,7 +106,7 @@ async def test_homepage_has_no_fabricated_social_proof_and_shows_founding_progra
     _assert_clean(html)
     # D1 — founding customers instead of anonymous quotes.
     assert "Founding customers programme" in html
-    assert "490 CZK / month for Starter, 1 490 CZK / month for Pro" in html
+    assert "490\u00a0CZK / month for Starter, 1\u00a0490\u00a0CZK / month for Pro" in html
     # Positioning (MKT-7).
     assert "The customer portal for make-to-order manufacturers." in html
     assert "Next to your accounting software, not instead of it." in html

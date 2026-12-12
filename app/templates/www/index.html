@@ -1,5 +1,7 @@
 {% extends "www/www_base.html" %}
 
+{% block main_class %}w-full flex-1{% endblock %}
+
 {% block title %}Assoluto · {{ _("The customer portal for make-to-order manufacturers") }}{% endblock %}
 
 {% import "www/_plans.html" as plans with context %}
@@ -10,7 +12,7 @@
 {% block content %}
 
 {# ---------------------------------------------------------------- Hero #}
-<section class="relative -mx-4 -mt-6 overflow-hidden border-b border-slate-200 bg-white px-4 pt-14 pb-20 sm:-mx-6 sm:px-6 sm:pt-20 dark:border-slate-800 dark:bg-slate-950">
+<section class="relative overflow-hidden border-b border-slate-200 bg-white px-4 pt-14 pb-20 sm:px-6 sm:pt-20 dark:border-slate-800 dark:bg-slate-950">
     {# Ambient gradient glow + dot grid — pure CSS/SVG, CSP-safe. #}
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] bg-gradient-to-b from-brand-50 via-white to-white dark:from-brand-500/5 dark:via-slate-950 dark:to-slate-950"></div>
     <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-br from-brand-400/20 via-indigo-400/10 to-purple-400/20 blur-3xl dark:from-brand-500/15 dark:via-indigo-500/10 dark:to-purple-500/15"></div>
@@ -76,7 +78,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Pain section #}
-<section class="py-20">
+<section class="px-4 py-20 sm:px-6">
     <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("The situation today") }}</p>
@@ -124,7 +126,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Customer material (MKT-7) #}
-<section class="pb-20">
+<section class="px-4 pb-20 sm:px-6">
     <div class="mx-auto grid max-w-5xl items-center gap-8 rounded-3xl border border-amber-200 bg-amber-50/60 p-6 sm:p-10 md:grid-cols-[1.1fr_1fr] dark:border-amber-500/20 dark:bg-amber-500/5">
         <div>
             <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">{{ _("Customer-owned material") }}</p>
@@ -162,7 +164,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Features grid #}
-<section class="-mx-4 border-y border-slate-200 bg-slate-50 px-4 py-20 sm:-mx-6 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
+<section class="border-y border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
     <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("Everything that matters") }}</p>
@@ -238,7 +240,7 @@
 </section>
 
 {# ---------------------------------------------------------------- How it works #}
-<section class="py-20">
+<section class="px-4 py-20 sm:px-6">
     <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("How it works") }}</p>
@@ -280,7 +282,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Comparison table #}
-<section class="-mx-4 border-y border-slate-200 bg-slate-50 px-4 py-20 sm:-mx-6 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
+<section class="border-y border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
     <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("Why Assoluto") }}</p>
@@ -292,8 +294,8 @@
             </p>
         </div>
 
-        <div class="mt-12 overflow-x-auto">
-            <table class="mx-auto w-full max-w-3xl border-collapse overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm dark:border-slate-800 dark:bg-slate-900">
+        <div class="mt-12">
+            <table class="erp-comparison mx-auto w-full max-w-3xl border-collapse overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm dark:border-slate-800 dark:bg-slate-900">
                 <thead>
                     <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-400">
                         <th class="px-4 py-3 font-semibold"></th>
@@ -305,14 +307,23 @@
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                     {% macro compare(label, excel_v, assoluto_v, erp_v) %}
                     <tr>
-                        <td class="px-4 py-3 font-medium text-slate-900 dark:text-slate-100">{{ label }}</td>
-                        <td class="px-4 py-3 text-slate-600 dark:text-slate-300">{{ excel_v }}</td>
-                        <td class="bg-brand-50/40 px-4 py-3 font-medium text-slate-900 dark:bg-brand-500/5 dark:text-slate-100">{{ assoluto_v }}</td>
-                        <td class="px-4 py-3 text-slate-600 dark:text-slate-300">{{ erp_v }}</td>
+                        <th scope="row" class="px-4 py-3 text-left font-medium text-slate-900 dark:text-slate-100">{{ label }}</th>
+                        <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
+                            <span aria-hidden="true" class="text-xs font-medium md:hidden">{{ _("Excel / email") }}</span>
+                            <span>{{ excel_v }}</span>
+                        </td>
+                        <td class="bg-brand-50/40 px-4 py-3 font-medium text-slate-900 dark:bg-brand-500/5 dark:text-slate-100">
+                            <span aria-hidden="true" class="text-xs font-medium md:hidden">Assoluto</span>
+                            <span>{{ assoluto_v }}</span>
+                        </td>
+                        <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
+                            <span aria-hidden="true" class="text-xs font-medium md:hidden">{{ _("Big ERP") }}</span>
+                            <span>{{ erp_v }}</span>
+                        </td>
                     </tr>
                     {% endmacro %}
                     {{ compare(_("Setup"), _("0 CZK, 10 years of habits"), _("30 minutes, zero training"), _("3–9 months, 200–800K CZK")) }}
-                    {{ compare(_("Monthly cost"), _("The cost of your patience"), _("1 490 – 2 990 CZK"), _("5 – 25K CZK / user")) }}
+                    {{ compare(_("Monthly cost"), _("The cost of your patience"), _("1 490 – 2 990 CZK")|replace(' ', '\u00a0'), _("5 – 25K CZK / user")) }}
                     {{ compare(_("Client sees order status"), "❌", "✅", "⚠️ " + _("often only via a separate B2B module")) }}
                     {{ compare(_("Czech support"), "—", "✅", "✅ " + _("billable by the hour")) }}
                     {{ compare(_("Audit trail"), "❌", "✅", "✅") }}
@@ -325,7 +336,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Pricing preview #}
-<section class="py-20">
+<section class="px-4 py-20 sm:px-6">
     <div class="mx-auto max-w-5xl">
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("Pricing") }}</p>
@@ -358,7 +369,7 @@
 {# The anonymous "What our first customers say" quotes were removed: no
    paying customer stood behind them (audit 2026-10-03 BIZ-04 / MKT-10 /
    UX-20). Real, named references go here once customers agree. #}
-<section class="-mx-4 border-y border-slate-200 bg-slate-50 px-4 py-20 sm:-mx-6 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
+<section class="border-y border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 dark:border-slate-800 dark:bg-slate-900/40">
     <div class="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[1.4fr_1fr]">
         {{ plans.founding_customers() }}
         {{ plans.about_operator() }}
@@ -366,7 +377,7 @@
 </section>
 
 {# ---------------------------------------------------------------- FAQ #}
-<section class="py-20">
+<section class="px-4 py-20 sm:px-6">
     <div class="mx-auto max-w-3xl">
         <div class="text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("Frequently asked questions") }}</p>
@@ -394,7 +405,7 @@
 </section>
 
 {# ---------------------------------------------------------------- Final CTA #}
-<section class="-mx-4 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 px-4 py-20 sm:-mx-6 sm:px-6 dark:from-slate-950 dark:via-brand-900/70 dark:to-slate-950">
+<section class="bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 px-4 py-20 sm:px-6 dark:from-slate-950 dark:via-brand-900/70 dark:to-slate-950">
     <div class="mx-auto max-w-3xl text-center">
         <h2 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
             {{ _("Ready to stop picking up the phone?") }}

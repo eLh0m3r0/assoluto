@@ -1,0 +1,32 @@
+name: CSS build fresh
+
+# The committed app/static/css/app.css is what local dev, screenshots and
+# browser E2E load; production rebuilds it in Docker and never uses the
+# committed copy. It once drifted for months (polish 2026-12, ARCH-1).
+# Kept out of ci.yml on purpose: deploy-production's ci-gate waits on the
+# CI workflow, and a stale dev asset must not block a production deploy.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tailwind:
+    name: app.css matches the templates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Rebuild Tailwind and compare
+        run: |
+          ./scripts/build_tailwind.sh
+          git diff --exit-code --stat app/static/css/app.css || {
+            echo "::error::app/static/css/app.css is stale - run ./scripts/build_tailwind.sh and commit it"
+            exit 1
+          }

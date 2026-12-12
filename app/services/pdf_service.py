@@ -449,6 +449,8 @@ def render_order_pdf(
     data: list[list] = [header]
 
     subtotal = Decimal("0")
+    priced_lines = 0
+    unpriced_lines = 0
     for item in items:
         line_total = item.line_total
         if line_total is None and item.unit_price is not None:
@@ -457,6 +459,9 @@ def render_order_pdf(
             )
         if line_total is not None and Decimal(line_total).is_finite():
             subtotal += Decimal(line_total)
+            priced_lines += 1
+        else:
+            unpriced_lines += 1
 
         # SKU from the linked catalog product (P2-3); free-text lines have
         # no product and print an empty cell. A description that repeats
@@ -499,13 +504,31 @@ def render_order_pdf(
     # Use the stored quoted_total when present (staff-priced), otherwise
     # fall back to the subtotal computed from the line items. No tax field
     # exists on the model, so we only report one line.
-    total_value = Decimal(order.quoted_total) if order.quoted_total is not None else subtotal
+    # With no priced line at all there is no subtotal: print a dash, not
+    # "0,00 Kč", which a customer reads as "free" (W2-2, as the web detail
+    # does since F-13).
+    total_value: Decimal | None
+    if order.quoted_total is not None:
+        total_value = Decimal(order.quoted_total)
+    elif priced_lines:
+        total_value = subtotal
+    else:
+        total_value = None
     totals_rows = [
         [
             Paragraph(f"<b>{_t(locale, 'Subtotal')}</b>", th),
-            Paragraph(format_money(total_value, order.currency, locale=locale), th),
+            Paragraph(
+                format_money(total_value, order.currency, locale=locale)
+                if total_value is not None
+                else "—",
+                th,
+            ),
         ],
     ]
+    if unpriced_lines and items:
+        totals_rows.append(
+            [Paragraph(_esc(_t(locale, "Some items have no price yet.")), normal), ""]
+        )
     # The agreed amount, once there is one (LOGIC-2/17). It is the
     # snapshot taken at confirmation, so a later correction to the lines
     # shows up as a visible difference rather than silently rewriting

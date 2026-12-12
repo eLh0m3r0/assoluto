@@ -264,8 +264,11 @@ async def test_orders_list_rows_carry_status_total_and_due_for_phones(
     assert "bg-violet-100" in card  # the "Confirmed" status badge
     assert re.search(r"data-card-total>12 345,50 Kč<", body)
     assert re.search(r"data-card-due>\s*\S+: 20\.11\.2026", body)
-    # The wide columns are desktop-only.
-    assert 'class="hidden px-4 py-3 text-left md:table-cell"' in body
+    # Staff keep the card (including the assignee and due sort) through 1023px.
+    assert "data-card-assignee" in card
+    assert re.search(r'<th class="hidden [^"]*lg:table-cell">', body)
+    assert re.search(r'<span class="[^"]*lg:hidden">\s*<a href="[^"]*sort=due"', body)
+    assert "xl:table-cell" in body
 
 
 # ------------------------------------------------------------------ material

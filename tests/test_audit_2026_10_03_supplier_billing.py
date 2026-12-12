@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import delete, select, text
@@ -144,7 +145,9 @@ async def test_trial_countdown_for_admin_only(
 
     await _login(tenant_client, "admin@4mex.cz", "adminpass")
     page = await tenant_client.get("/app")
-    assert ends.strftime("%d.%m.%Y") in page.text
+    # The banner shows the date in the tenant's zone; in UTC it is a day
+    # earlier for an hour every evening, which made this test flaky.
+    assert ends.astimezone(ZoneInfo("Europe/Prague")).strftime("%d.%m.%Y") in page.text
     assert "bg-amber-50" in page.text  # ≤ 7 days left → amber
 
     await _login(tenant_client, "operator@4mex.cz", "operatorpass")

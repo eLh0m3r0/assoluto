@@ -36,7 +36,9 @@ from app.services.notification_service import (
 )
 from app.services.order_service import (
     DEFAULT_STALE_QUOTE_DAYS,
+    ITEM_DESCRIPTION_MAX,
     NO_TOTAL_CHECK,
+    ORDER_TITLE_MAX,
     UNASSIGNED,
     WORK_QUEUES,
     ActorRef,
@@ -69,6 +71,7 @@ from app.services.order_service import (
     update_item,
     update_order_header,
 )
+from app.services.price_note import tenant_price_note
 from app.services.product_service import catalog_for_customer
 from app.timezones import local_today, request_tz, to_local, tz_label
 
@@ -223,6 +226,14 @@ async def orders_index(
                 await db.execute(select(_User.id, _User.full_name).where(_User.id.in_(missing)))
             ).all()
             assignee_by_id.update({row[0]: row[1] for row in rows})
+        # ``list_customers`` is active-only; an archived customer's orders
+        # still need its name in the list (Codex BIZ-1, second half).
+        missing_customers = {o.customer_id for o in orders} - set(customer_by_id)
+        if missing_customers:
+            archived = (
+                await db.execute(select(Customer).where(Customer.id.in_(missing_customers)))
+            ).scalars()
+            customer_by_id.update({c.id: c for c in archived})
 
     # Status options for the bulk-transition dropdown (staff only in the
     # template; listed without the empty option). English labels stay in
@@ -389,6 +400,7 @@ async def orders_export_csv(
     from_: str | None = None,
     to: str | None = None,
     q: str | None = None,
+    queue: str | None = None,
     principal: Principal = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ) -> StreamingResponse:
@@ -433,23 +445,27 @@ async def orders_export_csv(
         date_from=date_from,
         date_to=date_to,
         q=q,
+        # W1-6: the "Needs action" queue the list was opened from — the
+        # export must contain the same orders the user is looking at.
+        queue=queue if (principal.is_staff and queue in WORK_QUEUES) else None,
+        stale_quote_days=_stale_quote_days(request),
         tz=tz,
     )
 
-    # Resolve customer names lazily with a per-request cache — the list
-    # may contain tens of thousands of orders but typically a small
-    # number of distinct customers.
+    # Customer names, fetched per batch for the ids not seen yet (one
+    # query per batch instead of one per distinct customer). Archived
+    # customers keep their name.
     customer_names: dict[UUID, str] = {}
 
-    async def _customer_name(cid: UUID) -> str:
-        if cid in customer_names:
-            return customer_names[cid]
-        row = (
-            await db.execute(select(Customer.name).where(Customer.id == cid))
-        ).scalar_one_or_none()
-        name = row or ""
-        customer_names[cid] = name
-        return name
+    async def _load_customer_names(ids: set[UUID]) -> None:
+        missing = [cid for cid in ids if cid not in customer_names]
+        if not missing:
+            return
+        rows = await db.execute(select(Customer.id, Customer.name).where(Customer.id.in_(missing)))
+        for cid, name in rows.all():
+            customer_names[cid] = name
+        for cid in missing:
+            customer_names.setdefault(cid, "")
 
     zone = tz_label(tz)
     dialect = csv_dialect(getattr(request.state, "locale", None))
@@ -493,13 +509,14 @@ async def orders_export_csv(
                 .group_by(OrderItem.order_id)
             )
             item_counts: dict[UUID, int] = {row[0]: row[1] for row in count_rows.all()}
+            await _load_customer_names({o.customer_id for o in page})
 
             for order in page:
                 writer.writerow(
                     [
                         order.number,
                         status_names.get(order.status, order.status.value),
-                        await _customer_name(order.customer_id),
+                        customer_names.get(order.customer_id, ""),
                         _fmt_datetime(order.created_at, tz, dialect),
                         _fmt_datetime(order.submitted_at, tz, dialect),
                         _fmt_date(order.promised_delivery_at, dialect),
@@ -587,6 +604,22 @@ async def orders_create(
         parsed_date = date.fromisoformat(requested_delivery_at) if requested_delivery_at else None
     except ValueError:
         parsed_date = None
+
+    # W1-4: the column is VARCHAR(255). Without this the INSERT failed at
+    # flush time and the user lost the whole form to an error page.
+    if len(title.strip()) > ORDER_TITLE_MAX:
+        return await _rerender_form(
+            request,
+            db,
+            principal,
+            form={
+                "title": title,
+                "customer_id": customer_id,
+                "requested_delivery_at": requested_delivery_at,
+                "notes": notes,
+            },
+            error=_t(request, "The order name is too long (max. 255 characters)."),
+        )
 
     try:
         order = await create_order(
@@ -860,6 +893,7 @@ async def orders_detail(
             "attachments": attachments,
             "customer": customer,
             "can_edit_items": _can_edit_items(order, principal),
+            "can_upload_attachments": _can_upload_attachments(order, principal),
             "status_pipeline": status_pipeline,
             "staff_choices": staff_choices,
             "assignee_name": assignee_name,
@@ -873,6 +907,12 @@ async def orders_detail(
             # Past the agreement — a deleted drawing there is evidence lost.
             "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
             "can_reorder": principal.is_staff or perms.can_add_items,
+            # The tenant's VAT / price-basis sentence (W2-1) — shown next
+            # to the amount the customer confirms, not only in the PDF.
+            "price_note": tenant_price_note(request.state.tenant),
+            "max_upload_mb": max(
+                1, request.app.state.settings.max_upload_size_bytes // (1024 * 1024)
+            ),
             "error": error,
             "notice": notice,
         },
@@ -894,6 +934,17 @@ def _can_edit_items(order, principal: Principal) -> bool:
     if principal.is_staff:
         return order.status in STAFF_ITEM_EDIT_STATES
     return order.status == OrderStatus.DRAFT
+
+
+def _can_upload_attachments(order, principal: Principal) -> bool:
+    """Where the upload form is offered. Staff may attach a file at any
+    stage except a cancelled order — a photo from the shop floor while
+    the order is in production (operator decision 2026-12-12). Contacts
+    keep the item-edit rule (DRAFT only). The customer's
+    ``can_upload_files`` permission is checked separately."""
+    if principal.is_staff:
+        return order.status != OrderStatus.CANCELLED
+    return _can_edit_items(order, principal)
 
 
 # Status *nouns* — what the order currently is — now live next to the
@@ -1209,6 +1260,11 @@ async def orders_add_item(
 
     if not description.strip():
         return _order_redirect(order.id, error=_t(request, "Enter an item description."))
+    if len(description.strip()) > ITEM_DESCRIPTION_MAX:
+        return _order_redirect(
+            order.id,
+            error=_t(request, "The item description is too long (max. 2000 characters)."),
+        )
 
     try:
         await add_item(
@@ -1245,6 +1301,7 @@ async def orders_patch_item(
     quantity: str = Form(""),
     unit_price: str = Form(""),
     note: str = Form(""),
+    page_expected_total: str | None = Form(None),
     principal: Principal = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -1321,6 +1378,13 @@ async def orders_patch_item(
     if "note" in (await request.form()):
         note_value = note
 
+    # The total the page was rendered with (sent by ``app.js``). The total
+    # card is refreshed out of band only when nothing else moved the total
+    # since — otherwise a colleague's repricing would slip into the
+    # ``expected_total`` the confirm forms post, defeating LOGIC-2 (W1-3).
+    total_before = f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
+    page_in_sync = page_expected_total is not None and page_expected_total.strip() == total_before
+
     status_code = 200
     if row_error is None:
         # Wrap the mutation in a SAVEPOINT so a domain error (e.g. the
@@ -1378,9 +1442,39 @@ async def orders_patch_item(
             "is_staff": principal.is_staff,
             "row_error": row_error,
             "saved": row_error is None,
+            # Only a page that told us its total can be "out of date";
+            # API callers without the field get no hint (Fable A-6).
+            "stale_total": row_error is None
+            and page_expected_total is not None
+            and not page_in_sync,
             "perms": perms,
         },
     )
+    if row_error is None and page_in_sync:
+        # Out-of-band refresh of the total card (W1-3): the header sum and
+        # the ``expected_total`` the confirm forms post must follow the
+        # edit the user just made, or confirming right after it fails the
+        # LOGIC-2 check against their own change.
+        from app.services.order_service import pipeline_rank
+
+        await db.refresh(order)
+        problems = await quote_problems(db, order)
+        current_rank = pipeline_rank(order.status)
+        confirmed_rank = pipeline_rank(OrderStatus.CONFIRMED)
+        html += _templates(request).render(
+            request,
+            "orders/_total_card.html",
+            {
+                "order": order,
+                "items": siblings,
+                "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
+                "status_pipeline": _status_pipeline(
+                    request, order, principal, quote_problems=problems
+                ),
+                "price_note": tenant_price_note(request.state.tenant),
+                "total_card_oob": True,
+            },
+        )
     return HTMLResponse(html, status_code=status_code)
 
 
@@ -1608,10 +1702,19 @@ async def orders_bulk_transition(
         return RedirectResponse(url=f"/app/orders?notice={notice}", status_code=303)
     summary = _t(request, "{ok} transitioned, {failed} failed.").format(ok=ok, failed=failed)
     summary += quiet
-    # Treat partial failure as a notice (not error) so successful rows
-    # still get positive confirmation; the "failed" count tells the staff
-    # member to inspect those orders individually.
-    return RedirectResponse(url=f"/app/orders?notice={summary}", status_code=303)
+    # W2-8: a partial failure is an *error* flash (it stays on screen —
+    # notices fade after 4 s) and names the orders that did not move, so
+    # nobody has to re-check twenty rows by hand. Numbers only, from the
+    # authorised batch; capped so the URL stays short.
+    failed_numbers = sorted(
+        orders_by_id[oid].number for oid in result.errors if oid in orders_by_id
+    )
+    if failed_numbers:
+        shown = ", ".join(failed_numbers[:10])
+        if len(failed_numbers) > 10:
+            shown += ", …"
+        summary += " " + _t(request, "Not changed: {numbers}").format(numbers=shown)
+    return RedirectResponse(url=f"/app/orders?error={quote(summary)}", status_code=303)
 
 
 # --------------------------------------------------------------- transition
@@ -1824,6 +1927,17 @@ async def _render_edit_form(
 ) -> HTMLResponse:
     from app.services.order_service import CUSTOMER_EDIT_STATES
 
+    # ``list_customers`` returns active customers only. When the order
+    # belongs to an archived one, its option would be missing, the
+    # browser would pre-select the first active customer and saving a
+    # mere date change would silently move the order to another firm.
+    # Always offer the current owner (marked archived) as the selected one.
+    customers = list(await list_customers(db))
+    if not any(c.id == order.customer_id for c in customers):
+        current = await db.get(Customer, order.customer_id)
+        if current is not None:
+            customers.insert(0, current)
+
     html = _templates(request).render(
         request,
         "orders/edit.html",
@@ -1831,7 +1945,7 @@ async def _render_edit_form(
             "principal": principal,
             "tenant": _tenant(request),
             "order": order,
-            "customers": await list_customers(db),
+            "customers": customers,
             "can_change_customer": order.status in CUSTOMER_EDIT_STATES,
             "form": form,
             "error": error,
@@ -1987,14 +2101,21 @@ async def orders_duplicate(
             )
         include_catalog = perms.can_use_catalog
 
-    new_order = await duplicate_order(
-        db,
-        tenant_id=principal.tenant_id,
-        source=source,
-        actor=_actor(principal),
-        include_catalog=include_catalog,
-        audit_actor=actor_from_principal(principal),
-    )
+    try:
+        new_order = await duplicate_order(
+            db,
+            tenant_id=principal.tenant_id,
+            source=source,
+            actor=_actor(principal),
+            include_catalog=include_catalog,
+            audit_actor=actor_from_principal(principal),
+        )
+    except OrderError:
+        # Archived client (possibly archived after the page was loaded).
+        return _order_redirect(
+            source.id,
+            error=_t(request, "The client is archived. Unarchive it to create new orders."),
+        )
     return _order_redirect(
         new_order.id,
         notice=_t(

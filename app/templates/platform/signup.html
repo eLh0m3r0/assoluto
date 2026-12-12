@@ -3,6 +3,13 @@
 {% block title %}{{ _("Create portal") }} · Assoluto{% endblock %}
 
 {% block content %}
+{# W2-13: after a failed submit, focus the first field that has an error
+   (in form order) instead of always the company name. #}
+{% set _err = errors or {} %}
+{% set _focus = namespace(field='company_name') %}
+{% for f in ['company_name', 'slug', 'owner_email', 'password', 'terms_accepted'] %}
+    {% if _focus.field == 'company_name' and not _err.get('company_name') and (_err.get(f) or (f == 'owner_email' and _err.get('email'))) %}{% set _focus.field = f %}{% endif %}
+{% endfor %}
 <section class="mx-auto mt-8 max-w-xl">
     <div class="rounded-lg border border-slate-200 bg-white p-8 shadow-sm dark:bg-slate-900 dark:border-slate-800">
         <h1 class="mb-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ _("Create your portal") }}</h1>
@@ -49,13 +56,13 @@
                     {{ _("Company name") }} <span class="text-red-500" aria-hidden="true">*</span>
                     <span class="sr-only">({{ _("required") }})</span>
                 </label>
-                <input type="text" id="company_name" name="company_name" required autofocus
+                <input type="text" id="company_name" name="company_name" required{% if _focus.field == 'company_name' %} autofocus{% endif %}{% if errors.company_name %} aria-invalid="true" aria-describedby="company_name-error"{% endif %}
                        autocomplete="organization"
                        value="{{ form.company_name or '' }}"
                        placeholder="ACME s.r.o."
                        class="mt-1 block w-full rounded-lg border {% if errors.company_name %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.company_name) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
                 {% if errors.company_name %}
-                    <p class="mt-1 text-xs text-red-600">{{ errors.company_name }}</p>
+                    <p id="company_name-error" class="mt-1 text-xs text-red-600">{{ errors.company_name }}</p>
                 {% endif %}
             </div>
 
@@ -64,12 +71,12 @@
                     {{ _("Portal subdomain") }}
                 </label>
                 <div class="mt-1 flex rounded-md shadow-sm">
-                    <input type="text" id="slug" name="slug"
+                    <input type="text" id="slug" name="slug"{% if _focus.field == 'slug' %} autofocus{% endif %}{% if errors.slug %} aria-invalid="true"{% endif %}
                            autocomplete="off"
                            value="{{ form.slug or '' }}"
                            pattern="[a-z0-9\-]*"
                            placeholder="acme"
-                           aria-describedby="slug-help"
+                           aria-describedby="slug-help{% if errors.slug %} slug-error{% endif %}"
                            class="block w-full rounded-l-lg border {% if errors.slug %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.slug) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
                     <span class="inline-flex items-center rounded-r-lg border border-l-0 border-slate-300 bg-slate-50 px-3 text-sm text-slate-500 dark:bg-slate-800/60 dark:border-slate-700 dark:text-slate-400">
                         .assoluto.eu
@@ -79,7 +86,7 @@
                     {{ _("Optional — if empty we derive it from the company name.") }}
                 </p>
                 {% if errors.slug %}
-                    <p class="mt-1 text-xs text-red-600">{{ errors.slug }}</p>
+                    <p id="slug-error" class="mt-1 text-xs text-red-600">{{ errors.slug }}</p>
                 {% endif %}
             </div>
 
@@ -98,13 +105,13 @@
                     <label for="owner_email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
                         {{ _("Work email") }} <span class="text-red-500" aria-hidden="true">*</span>
                     </label>
-                    <input type="email" id="owner_email" name="owner_email" required
+                    <input type="email" id="owner_email" name="owner_email" required{% if _focus.field == 'owner_email' %} autofocus{% endif %}{% if errors.owner_email or errors.email %} aria-invalid="true" aria-describedby="owner_email-error"{% endif %}
                            autocomplete="username"
                            value="{{ form.owner_email or '' }}"
                            placeholder="jan@acme.cz"
                            class="mt-1 block w-full rounded-lg border {% if errors.owner_email or errors.email %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.owner_email or errors.email) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
                     {% if errors.owner_email or errors.email %}
-                        <p class="mt-1 text-xs text-red-600">{{ errors.owner_email or errors.email }}</p>
+                        <p id="owner_email-error" class="mt-1 text-xs text-red-600">{{ errors.owner_email or errors.email }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -113,21 +120,21 @@
                 <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
                     {{ _("Password") }} <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
-                <input type="password" id="password" name="password" required minlength="8"
+                <input type="password" id="password" name="password" required minlength="8"{% if _focus.field == 'password' %} autofocus{% endif %}{% if errors.password %} aria-invalid="true"{% endif %}
                        autocomplete="new-password"
-                       aria-describedby="password-help"
+                       aria-describedby="password-help{% if errors.password %} password-error{% endif %}"
                        class="mt-1 block w-full rounded-lg border {% if errors.password %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.password) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
                 <p id="password-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {{ _("At least 8 characters; avoid common passwords.") }}
                 </p>
                 {% if errors.password %}
-                    <p class="mt-1 text-xs text-red-600">{{ errors.password }}</p>
+                    <p id="password-error" class="mt-1 text-xs text-red-600">{{ errors.password }}</p>
                 {% endif %}
             </div>
 
             <div>
                 <label class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" name="terms_accepted" value="1" required
+                    <input type="checkbox" name="terms_accepted" value="1" required{% if _focus.field == 'terms_accepted' %} autofocus{% endif %}
                            class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700">
                     <span>
                         {% trans trimmed %}I agree to the <a href="/terms" target="_blank" class="text-brand-600 hover:text-brand-700">Terms of Service</a> and the <a href="/privacy" target="_blank" class="text-brand-600 hover:text-brand-700">Privacy Policy</a>.{% endtrans %}

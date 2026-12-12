@@ -179,6 +179,14 @@ async def test_contact_uploads_image_and_thumbnail_is_generated(
     assert thumb.status_code == 200
     assert thumb.headers["content-type"] == "image/jpeg"
     assert thumb.content[:3] == b"\xff\xd8\xff"
+    # Revalidated on every view, but an unchanged preview is a 304 (W2-4).
+    assert thumb.headers["cache-control"] == "private, no-cache"
+    again = await tenant_client.get(
+        f"/app/attachments/{att.id}/thumbnail",
+        headers={"if-none-match": thumb.headers["etag"]},
+    )
+    assert again.status_code == 304
+    assert again.content == b""
 
     # Download route redirects to a presigned URL.
     download = await tenant_client.get(
@@ -363,3 +371,46 @@ async def test_contact_cannot_delete_after_submit(
         f"/app/attachments/{att.id}/delete", follow_redirects=False
     )
     assert delete_resp.status_code == 409
+
+
+# ---------- polish 2026-12 (W1-5 / W2-3) ----------------------------------
+
+
+async def test_browser_upload_refusals_flash_on_the_order_page(
+    tenant_client: AsyncClient, owner_engine, demo_tenant, mock_s3
+) -> None:
+    """A rejected browser upload returns to the order with a readable
+    message; non-browser clients keep the 400/413 JSON contract."""
+    from urllib.parse import unquote
+
+    await _seed_everyone(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    create_resp = await tenant_client.post(
+        "/app/orders", data={"title": "Typy"}, follow_redirects=False
+    )
+    order_id = UUID(create_resp.headers["location"].rsplit("/", 1)[-1].split("?", 1)[0])
+    url = f"/app/orders/{order_id}/attachments"
+
+    page = await tenant_client.post(
+        url,
+        files={"file": ("setup.exe", b"MZ....", "application/octet-stream")},
+        headers={"accept": "text/html,application/xhtml+xml"},
+        follow_redirects=False,
+    )
+    assert page.status_code == 303
+    location = unquote(page.headers["location"])
+    assert location.startswith(f"/app/orders/{order_id}?error=")
+
+    api = await tenant_client.post(
+        url, files={"file": ("setup.exe", b"MZ....", "application/octet-stream")}
+    )
+    assert api.status_code == 400
+
+    # STL reported under the Windows MIME type is now accepted.
+    stl = await tenant_client.post(
+        url,
+        files={"file": ("dil.stl", b"solid x\nendsolid x\n", "application/vnd.ms-pki.stl")},
+        follow_redirects=False,
+    )
+    assert stl.status_code == 303
+    assert "error=" not in stl.headers["location"]

@@ -2,5 +2,143 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Project-level component styles can go here.
- * Keep it small; prefer Tailwind utilities in templates. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white hover:bg-brand-700;
+    }
+    .btn-secondary {
+        @apply border border-slate-200 bg-white text-slate-700 shadow-sm hover:bg-slate-50
+               dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700;
+    }
+    .input {
+        @apply min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm
+               text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100;
+    }
+    .card {
+        @apply rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+    }
+    .badge {
+        @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+    }
+}
+
+/* Keep compact mouse layouts, including on narrow desktop windows. */
+@media (pointer: coarse) {
+    input:not([type=checkbox],[type=radio],[type=hidden],[type=file],[hidden]),
+    select:not([hidden]), textarea:not([hidden]) {
+        font-size: 16px;
+        min-height: 44px;
+    }
+    .btn, .link-action {
+        min-height: 44px;
+        min-width: 44px;
+    }
+    .link-action {
+        @apply inline-flex items-center justify-center;
+    }
+}
+
+@media print {
+    body > header, body > footer, #mobile-nav, [data-bulk-bar], .no-print {
+        display: none !important;
+    }
+}
+
+#mobile-nav {
+    max-height: calc(100vh - 3.5rem - 1px);
+    max-height: calc(100dvh - 3.5rem - 1px);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+#mobile-nav :is(a, button) {
+    @apply flex min-h-11 min-w-11 items-center;
+}
+#mobile-nav nav > :is(a, div:not(:first-child)), #mobile-nav form > button {
+    padding-inline: 0.5rem;
+}
+#mobile-nav a[href^="/set-lang"] {
+    justify-content: center;
+}
+#site-nav [data-nav-dropdown] > div { white-space: normal; }
+#site-nav [data-nav-dropdown] :is(a, button) {
+    @apply flex min-h-11 items-center;
+}
+@media (any-pointer: coarse) {
+    [data-close-palette] { display: inline-flex; }
+}
+@media (pointer: coarse) {
+    [data-open-palette] kbd, #palette-root kbd { display: none; }
+    #site-nav :is(a, button, summary) {
+        @apply flex min-h-11 items-center;
+    }
+}
+
+/* Long names, translations or an extra tenant switcher can exhaust the row. */
+/* Let the account name absorb the shortfall before switching to the drawer. */
+header[data-compact] [data-user-name] {
+    max-width: max(3.25rem, var(--name-space, 100vw));
+}
+header[data-compact] #site-nav { gap: 0; }
+header[data-compact] #site-nav > a,
+header[data-compact] #site-nav > details:not([data-account]) > summary { padding-inline: 0.25rem; }
+header[data-drawer] #site-nav { display: none; }
+header[data-drawer] [data-drawer-controls] { display: flex; }
+header[data-drawer] #mobile-nav:not(.hidden) { display: block; }
+
+/* Stack the actual cells. Keep a single set of actions and accessible headings. */
+@layer components {
+    /* The 44px selection target shares the number line, leaving full width below. */
+    .order-cards, .order-cards thead, .order-cards tbody { display: block; }
+    .order-cards thead tr { @apply flex items-center; }
+    .order-cards tbody tr { @apply relative block; }
+    .order-cards tbody td:first-child { @apply absolute left-0 top-0; }
+
+    .record-list, .record-list tbody { display: block; }
+    .record-list thead { @apply sr-only; }
+    .record-list tbody tr {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3;
+    }
+    .record-list tbody td {
+        @apply min-w-0 max-w-full p-0 text-left;
+        overflow-wrap: anywhere;
+    }
+}
+
+html { scroll-padding-bottom: var(--bulk-height, 0px); }
+@media screen {
+    main:has(#orders-bulk-form)::after {
+        content: "";
+        display: block;
+        height: var(--bulk-height, 0px);
+    }
+}
+
+/* Fade the dots at scrollable edges. The second layer keeps labels opaque. */
+[data-stepper][data-left] { --fade-left: 1.25rem; }
+[data-stepper][data-right] { --fade-right: 1.25rem; }
+@media screen {
+    [data-stepper] {
+        mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
+            black calc(100% - var(--fade-right, 0px)), transparent),
+            linear-gradient(to bottom, transparent 2.5rem, black 2.5rem);
+    }
+}
+
+/* Long translated headings can exceed even the full phone width. */
+@media (max-width: 639.98px) {
+    main :is(h1, h2) { overflow-wrap: anywhere; }
+}
+@media (max-width: 767.98px) {
+    .erp-comparison, .erp-comparison tbody, .erp-comparison tr,
+    .erp-comparison th { display: block; }
+    .erp-comparison thead { @apply sr-only; }
+    .erp-comparison td {
+        @apply grid grid-cols-[6rem_1fr] items-baseline gap-2 py-2;
+        overflow-wrap: anywhere;
+    }
+}

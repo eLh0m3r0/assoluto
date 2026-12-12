@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{#
+  Generic HTML page for 400 / 409 / 413 / 422 when a browser asked for
+  HTML (polish W1-5). Before, these rendered as raw JSON
+  (``{"detail": "..."}``) — English, with no way back. Expected context:
+  ``status_code`` (int), ``message`` (translated sentence), ``back_url``.
+#}
+{% block title %}Assoluto — {{ status_code }}{% endblock %}
+{% block content %}
+<div class="flex min-h-[50vh] items-center justify-center">
+    <div class="max-w-md text-center">
+        <p class="text-8xl font-black text-gray-200 dark:text-slate-800">{{ status_code }}</p>
+        <h1 class="mt-4 text-xl font-bold text-gray-900 dark:text-slate-100">{{ _('The action could not be completed') }}</h1>
+        <p class="mt-2 text-sm text-gray-500 dark:text-slate-400">{{ message }}</p>
+        <a href="{{ back_url }}" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            {{ _('Back') }}
+        </a>
+    </div>
+</div>
+{% endblock %}

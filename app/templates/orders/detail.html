@@ -1,4 +1,5 @@
 {% extends "app_base.html" %}
+{% from "_audit_labels.html" import status_labels %}
 
 {% block title %}Assoluto — {{ order.number }} — {{ order.title }}{% endblock %}
 
@@ -128,27 +129,35 @@
             {% with status=order.status.value %}
                 {% include "orders/_status_badge.html" %}
             {% endwith %}
-            <div class="ml-auto flex flex-wrap items-center gap-2">
+            <div class="ml-auto flex items-stretch gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                 {% if principal.is_staff %}
                     <a href="/app/orders/{{ order.id }}/edit"
-                       class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                       class="btn btn-secondary gap-1.5 px-3 py-1.5 text-center text-xs max-sm:px-1">
                         {{ _('Edit order') }}
                     </a>
                 {% endif %}
-                {% if can_reorder %}
+                {% if can_reorder and customer and not customer.is_active %}
+                    {# Archived client: no new orders can start (LOGIC-15),
+                       so say why instead of offering a dead end (W2-9). #}
+                    <span aria-disabled="true"
+                          title="{{ _('The client is archived. Unarchive it to create new orders.') }}"
+                          class="btn cursor-not-allowed gap-1.5 text-center max-sm:px-1 border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-500">
+                        {{ _('Order again') }}
+                    </span>
+                {% elif can_reorder %}
                     {# "Order again" (IDEA-3): copies the lines into a new
                        draft for the same client; prices are re-quoted. #}
                     <form method="post" action="/app/orders/{{ order.id }}/duplicate"
                           data-confirm="{{ _('Create a new draft order with the same items?') }}">
                         {{ csrf_input() }}
                         <button type="submit"
-                                class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                                class="btn btn-secondary h-full w-full gap-1.5 px-3 py-1.5 text-center text-xs max-sm:px-1">
                             {{ _('Order again') }}
                         </button>
                     </form>
                 {% endif %}
                 <a href="/app/orders/{{ order.id }}.pdf" target="_blank" rel="noopener"
-                   class="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700">
+                   class="btn btn-secondary gap-1.5 px-3 py-1.5 text-center text-xs max-sm:px-1">
                     <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
                     </svg>
@@ -216,48 +225,7 @@
        a running sum; once confirmed it is the agreed snapshot
        (``confirmed_total``), which no later edit can move (LOGIC-2). #}
     <section class="mb-6 grid gap-4 md:grid-cols-3">
-        <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            {% if is_agreed and order.confirmed_at %}
-                <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Confirmed total') }}</div>
-                <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" data-confirmed-total>
-                    {{ order.confirmed_total | money_major(order.currency) }}
-                </div>
-                <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {{ _('Confirmed on') }} {{ order.confirmed_at|localtime }}
-                </div>
-                {% if order.quoted_total is not none and order.confirmed_total is not none and order.quoted_total != order.confirmed_total %}
-                    <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                        {{ _('Current total') }}: {{ order.quoted_total | money_major(order.currency) }}
-                    </div>
-                {% endif %}
-            {% elif order.status.value == 'quoted' %}
-                <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Quoted total') }}</div>
-                <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">
-                    {{ order.quoted_total | money_major(order.currency) }}
-                </div>
-            {% else %}
-                <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Current total') }}</div>
-                {% if order.quoted_total is not none %}
-                    <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100">
-                        {{ order.quoted_total | money_major(order.currency) }}
-                    </div>
-                {% else %}
-                    {# Not quoted yet: quoted_total stays NULL on purpose (F-13 —
-                       "0 Kč" read as free), but priced lines already add up to
-                       something worth showing. Labelled as a running sum. #}
-                    {% set priced = items | selectattr('line_total') | list %}
-                    <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" data-running-total>
-                        {% if priced %}{{ priced | sum(attribute='line_total') | money_major(order.currency) }}{% else %}—{% endif %}
-                    </div>
-                    {% if priced %}
-                        <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('Running sum of priced items — not quoted yet.') }}</div>
-                    {% endif %}
-                {% endif %}
-            {% endif %}
-            {% if status_pipeline.has_quote_problems and items %}
-                <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ _('Some items have no price yet.') }}</div>
-            {% endif %}
-        </div>
+        {% include "orders/_total_card.html" %}
         <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
             <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Requested delivery') }}</div>
             <div class="mt-1 text-sm text-slate-900 dark:text-slate-100">
@@ -269,7 +237,7 @@
             <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Promised delivery') }}</div>
                 {% if principal.is_staff %}
-                    <a href="/app/orders/{{ order.id }}/edit" class="text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-500">{{ _('Edit') }}</a>
+                    <a href="/app/orders/{{ order.id }}/edit" class="text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">{{ _('Edit') }}</a>
                 {% endif %}
             </div>
             <div class="mt-1 text-sm {% if is_overdue %}font-semibold text-red-700 dark:text-red-300{% else %}text-slate-900 dark:text-slate-100{% endif %}">
@@ -323,10 +291,19 @@
         {# Horizontal on desktop, horizontally scrollable on narrow screens
            rather than wrapping — a pipeline that wraps stops reading as a
            line, which is the whole point of the control. #}
-        <div class="-mx-1 overflow-x-auto pb-1">
-            <ol class="flex min-w-[34rem] items-start" aria-label="{{ _('Order status') }}">
+        {% if not pipeline.is_cancelled %}
+            {% for node in pipeline.nodes %}
+                {% if node.state == "current" %}
+                    <p class="mb-2 text-sm font-medium sm:hidden">
+                        {{ _('Step') }} {{ loop.index }} {{ _('of') }} {{ loop.length }} · {{ node.label }}
+                    </p>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+        <div class="relative -mx-1 overflow-x-auto pb-1 max-sm:snap-x" {% if not pipeline.is_cancelled %}data-stepper{% endif %}>
+            <ol class="flex items-start whitespace-nowrap" aria-label="{{ _('Order status') }}">
                 {% for node in pipeline.nodes %}
-                    <li class="relative flex flex-1 flex-col items-center"
+                    <li class="relative flex min-w-max flex-col items-center max-sm:w-1/3 max-sm:shrink-0 max-sm:snap-center sm:flex-1"
                         {% if node.state == "current" %}aria-current="step"{% endif %}>
                         {% if not loop.first %}
                             {# Connector sits behind the dots (z-10 on the dot).
@@ -360,6 +337,9 @@
                             <p class="text-sm text-slate-700 dark:text-slate-300">
                                 {{ _('You are confirming') }}
                                 <strong>{{ order.quoted_total | money_major(order.currency) }}</strong>
+                                {% if price_note %}
+                                    <span class="block whitespace-pre-line text-xs text-slate-500 dark:text-slate-400">{{ price_note }}</span>
+                                {% endif %}
                             </p>
                         {% endif %}
                         {% if pipeline.primary.asks_promise %}
@@ -431,7 +411,11 @@
                         {{ _('Note (optional)') }}
                         <input type="text" name="note" maxlength="1000"
                                placeholder="{{ _('Reason, shown to the client in the email') }}"
+                               aria-describedby="status-note-help"
                                class="mt-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                        {# The note lands in the status history the client
+                           sees — with or without the e-mail (W2-11). #}
+                        <span id="status-note-help" class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">{{ _('The client sees the note in the order history, even without the e-mail.') }}</span>
                     </label>
                     <label class="flex flex-col text-xs text-slate-500 dark:text-slate-400">
                         {{ _('Promised delivery') }}
@@ -489,7 +473,8 @@
                         {% endif %}
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 max-sm:block dark:divide-slate-800">
+                <tbody class="divide-y divide-slate-100 max-sm:block dark:divide-slate-800"
+                       data-save-failed="{{ _('Not saved. Reload the page and try again.') }}">
                     {% for item in items %}
                         {% with row_index=loop.index, row_error=None, saved=False,
                                 is_staff=principal.is_staff,
@@ -530,6 +515,7 @@
 
                 {# Product picker — shown only when catalog is enabled #}
                 {% if perms.can_use_catalog and product_choices %}
+                    <label for="add-item-product" class="-mb-2 text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Product') }}</label>
                     <select name="product_id" id="add-item-product" data-product-picker
                             aria-label="{{ _('Product') }}"
                             class="w-full min-w-0 sm:col-span-3 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
@@ -543,7 +529,7 @@
                                     data-name="{{ p.sku }} — {{ p.name }}"
                                     data-unit="{{ p.unit }}"
                                     data-price="{{ '%.2f'|format(_price) if _price is not none else '' }}">
-                                {{ p.sku }} — {{ p.name }}{% if _last %} · {{ _('last price') }} {{ _last[0] | money_major(order.currency) }} ({{ _last[1]|localdate }}){% endif %}
+                                {{ p.sku }} — {{ p.name }}{% if _last %} · {{ _('last price') }} {{ _last[0] | money_major(order.currency) }} ({{ _last[2] }}, {{ status_labels.get(_last[3].value, _last[3].value) }}, {{ _last[1]|localdate }}){% endif %}
                             </option>
                         {% endfor %}
                     </select>
@@ -551,25 +537,29 @@
                     <span class="hidden sm:col-span-3 sm:block"></span>
                 {% endif %}
 
-                <input type="number" step="0.001" min="0.001" name="quantity" required placeholder="{{ _('Quantity') }}"
+                <label for="add-item-quantity" class="-mb-2 text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Quantity') }}</label>
+                <input type="number" inputmode="decimal" step="0.001" min="0.001" name="quantity" id="add-item-quantity" required placeholder="{{ _('Quantity') }}"
                        aria-label="{{ _('Quantity') }}"
-                       class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-                <input type="text" name="unit" id="add-item-unit" value="ks" placeholder="{{ _('unit') }}"
+                       class="input placeholder:text-slate-400 dark:placeholder:text-slate-500">
+                <label for="add-item-unit" class="-mb-2 text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Unit') }}</label>
+                <input type="text" name="unit" id="add-item-unit" value="ks" maxlength="16" placeholder="{{ _('unit') }}"
                        aria-label="{{ _('unit') }}"
-                       class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                       class="input placeholder:text-slate-400 dark:placeholder:text-slate-500">
 
                 {# Price field — only for staff OR contacts with can_set_prices #}
                 {% if principal.is_staff or perms.can_set_prices %}
-                    <input type="number" step="0.01" min="0" name="unit_price" id="add-item-price" placeholder="{{ _('Price per unit') }}"
+                    <label for="add-item-price" class="-mb-2 text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Price per unit') }}</label>
+                    <input type="number" inputmode="decimal" step="0.01" min="0" name="unit_price" id="add-item-price" placeholder="{{ _('Price per unit') }}"
                            aria-label="{{ _('Price per unit') }}"
-                           class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                           class="input placeholder:text-slate-400 dark:placeholder:text-slate-500">
                 {% else %}
                     <span class="hidden sm:block"></span>
                 {% endif %}
 
-                <input type="text" name="description" id="add-item-description" placeholder="{{ _('Item description') }}"
+                <label for="add-item-description" class="-mb-2 text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Item description') }}</label>
+                <input type="text" name="description" id="add-item-description" maxlength="2000" placeholder="{{ _('Item description') }}"
                        aria-label="{{ _('Item description') }}"
-                       class="sm:col-span-5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                       class="sm:col-span-5 input placeholder:text-slate-400 dark:placeholder:text-slate-500">
                 <div class="sm:col-span-6 text-right">
                     <button type="submit"
                             class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
@@ -614,7 +604,7 @@
                             {% endif %}
                             <div class="min-w-0">
                                 <a href="/app/attachments/{{ att.id }}/download"
-                                   class="break-all font-medium text-brand-600 hover:text-brand-700 dark:text-brand-500 dark:hover:text-brand-500/80">
+                                   class="break-all font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
                                     {{ att.filename }}
                                 </a>
                                 <div class="text-xs text-slate-500 dark:text-slate-400">
@@ -651,14 +641,18 @@
             <p class="px-5 py-4 text-sm text-slate-500 dark:text-slate-400">{{ _('No attachments.') }}</p>
         {% endif %}
 
-        {% if can_edit_items and perms.can_upload_files %}
+        {% if can_upload_attachments and perms.can_upload_files %}
             <form method="post" action="/app/orders/{{ order.id }}/attachments"
                   enctype="multipart/form-data"
                   class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-[1fr_1fr_auto]">
                 {{ csrf_input() }}
-                <input type="file" name="file" required
+                <label for="attachment-file" class="sr-only">{{ _('File') }}</label>
+                <input type="file" id="attachment-file" name="file" required
+                       data-max-bytes="{{ max_upload_mb * 1024 * 1024 }}"
+                       data-too-large="{{ _('The file is larger than {mb} MB.').format(mb=max_upload_mb) }}"
                        class="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
-                <select name="order_item_id"
+                <label for="attachment-target" class="sr-only">{{ _('Attach to') }}</label>
+                <select id="attachment-target" name="order_item_id"
                         class="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                     <option value="">— {{ _('to the whole order') }} —</option>
                     {% for item in items %}
@@ -671,6 +665,11 @@
                         class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
                     {{ _('Upload') }}
                 </button>
+                {# Say the limits before a 30 MB upload over mobile data,
+                   not after it (W2-3 / Codex ANA-7). #}
+                <p class="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400">
+                    {{ _('Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX, ZIP').format(mb=max_upload_mb) }}
+                </p>
             </form>
         {% endif %}
     </section>
@@ -769,7 +768,7 @@
                                 'closed': _('Closed'),
                                 'cancelled': _('Cancelled'),
                             } %}
-                            <span class="text-xs text-slate-400 dark:text-slate-500">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">
                                 ← {{ _from_labels.get(entry.from_status.value, entry.from_status.value) }}
                             </span>
                         {% endif %}

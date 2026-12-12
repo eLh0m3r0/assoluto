@@ -4,17 +4,17 @@
 
 {% block content %}
     {% include "_flash.html" %}
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ _('Product catalog') }}</h1>
         <a href="/app/products/new"
-           class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+           class="btn btn-primary">
             {{ _('New product') }}
         </a>
     </div>
 
     {% if products %}
-        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+        <div class="overflow-x-auto card">
+            <table class="max-sm:record-list sm:max-lg:[&_:is(td,th)]:px-2 min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left">SKU</th>
@@ -29,22 +29,24 @@
                     {% for p in products %}
                         <tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
                             data-href="/app/products/{{ p.id }}">
-                            <td class="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">{{ p.sku }}</td>
-                            <td class="px-4 py-3 text-slate-900 dark:text-slate-100">{{ p.name }}</td>
+                            <td class="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
+                                <a href="/app/products/{{ p.id }}" class="link-action rounded font-medium hover:underline focus-visible:ring-2 focus-visible:ring-brand-500">{{ p.sku }}</a>
+                            </td>
+                            <td class="px-4 py-3 [overflow-wrap:anywhere] max-sm:w-full max-sm:font-medium text-slate-900 dark:text-slate-100">{{ p.name }}</td>
                             <td class="px-4 py-3 text-slate-600 dark:text-slate-400">
                                 {% if p.customer_id %}
                                     {{ customer_by_id[p.customer_id].name if customer_by_id.get(p.customer_id) else "—" }}
                                 {% else %}
-                                    <span class="text-slate-400 dark:text-slate-500">({{ _('shared') }})</span>
+                                    <span class="text-slate-500 dark:text-slate-400">({{ _('shared') }})</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-right text-slate-700 dark:text-slate-300">
-                                {{ p.default_price | money_major(p.currency) }}
+                            <td class="px-4 py-3 whitespace-nowrap max-sm:font-semibold text-right text-slate-700 dark:text-slate-300">
+                                {{ p.default_price | money_major(p.currency) }}<span class="sm:hidden"> / {{ p.unit }}</span>
                             </td>
-                            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">{{ p.unit }}</td>
+                            <td class="hidden whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-400 sm:table-cell">{{ p.unit }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="/app/products/{{ p.id }}/edit"
-                                   class="text-xs text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
+                                   class="link-action text-xs text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">
                                     {{ _('Edit') }}
                                 </a>
                             </td>
@@ -68,7 +70,7 @@
                 {{ _('The catalog holds items your clients can pick when placing an order (SKU, name, unit, price). You can also narrow a product to a specific client.') }}
             </p>
             <a href="/app/products/new"
-               class="mt-4 inline-block rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+               class="mt-4 inline-block btn btn-primary">
                 {{ _('Add the first product') }}
             </a>
         </div>
