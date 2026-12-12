@@ -125,7 +125,7 @@
             </a>
         {% endmacro %}
         <div class="overflow-x-auto card">
-            <table class="min-w-full [overflow-wrap:anywhere] divide-y divide-slate-200 text-sm dark:divide-slate-800">
+            <table class="{% if principal.is_staff %}max-lg:order-cards {% endif %}min-w-full [overflow-wrap:anywhere] divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="whitespace-nowrap bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         {% if principal.is_staff %}
@@ -183,11 +183,8 @@
                                 <a href="/app/orders/{{ order.id }}"
                                    class="rounded hover:text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:text-brand-300">{{ order.number }}</a>
                             </td>
-                            <td class="px-2 py-3 xl:px-3 text-slate-900 dark:text-slate-100">
-                                {# Phone layout (P2-7): the row becomes a card —
-                                   number + status on top, title, then client,
-                                   total, responsible person and due date. #}
-                                <div class="mb-1 flex flex-wrap items-center justify-between gap-2 {{ card_only }}" data-order-card>
+                            <td class="px-2 py-3 xl:px-3 text-slate-900 dark:text-slate-100 {{ 'max-lg:block max-lg:px-4' if principal.is_staff else 'max-md:px-4' }}">
+                                <div class="mb-1 flex flex-wrap items-center justify-between gap-2 {% if principal.is_staff %}pl-7 {% endif %}{{ card_only }}" data-order-card>
                                     <a href="/app/orders/{{ order.id }}"
                                        class="whitespace-nowrap font-mono text-xs text-slate-600 hover:text-brand-700 hover:underline dark:text-slate-400 dark:hover:text-brand-300">{{ order.number }}</a>
                                     {% with status=order.status.value %}
@@ -195,20 +192,26 @@
                                     {% endwith %}
                                 </div>
                                 <span class="font-medium {{ 'lg:font-normal' if principal.is_staff else 'md:font-normal' }}">{{ order.title }}</span>
-                                <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 {{ card_only }}">
-                                    {% if principal.is_staff and customer_by_id.get(order.customer_id) %}
-                                        <span>{{ customer_by_id[order.customer_id].name }}</span>
-                                    {% endif %}
+                                <div class="mt-1 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 text-xs text-slate-600 dark:text-slate-300 {{ card_only }}">
                                     {% if principal.is_staff %}
-                                        <span data-card-assignee>{{ _('Responsible') }}: {{ assignee_by_id.get(order.assigned_to_user_id, "—") if order.assigned_to_user_id else _('Unassigned') }}</span>
+                                        <span>{{ customer_by_id[order.customer_id].name if customer_by_id.get(order.customer_id) else "—" }}</span>
                                     {% endif %}
-                                    <span class="whitespace-nowrap font-medium text-slate-700 dark:text-slate-300" data-card-total>{{ order.quoted_total | money_major(order.currency) }}</span>
-                                    <span class="whitespace-nowrap {% if _overdue %}font-semibold text-red-700 dark:text-red-300{% endif %}" data-card-due>
-                                        {{ _('Due') }}: {% if order.promised_delivery_at %}{{ order.promised_delivery_at.strftime("%d.%m.%Y") }}{% elif order.requested_delivery_at %}<span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} ({{ _('Requested')|lower }})</span>{% else %}—{% endif %}{% if _overdue %} · {{ _('Overdue') }}{% endif %}
-                                    </span>
+                                    <span class="col-start-2 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100" data-card-total>{{ order.quoted_total | money_major(order.currency) }}</span>
                                 </div>
-                                <div class="mt-1 whitespace-nowrap text-xs text-slate-500 dark:text-slate-400 xl:hidden" data-card-created>
-                                    {{ _('Created') }}: {{ order.created_at|localdate }}
+                                <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 xl:hidden">
+                                    <div class="contents {{ card_only }}">
+                                        <span class="whitespace-nowrap {% if _overdue %}font-semibold text-red-700 dark:text-red-300{% endif %}" data-card-due>
+                                            {{ _('Due') }}: {% if order.promised_delivery_at %}{{ order.promised_delivery_at.strftime("%d.%m.%Y") }}{% elif order.requested_delivery_at %}<span class="text-slate-500 dark:text-slate-400" data-requested-due>{{ order.requested_delivery_at.strftime("%d.%m.%Y") }} ({{ _('Requested')|lower }})</span>{% else %}—{% endif %}{% if _overdue %} · {{ _('Overdue') }}{% endif %}
+                                        </span>
+                                        {% if principal.is_staff %}
+                                            <span class="{% if order.assigned_to_user_id %}text-slate-700 dark:text-slate-200{% endif %}" data-card-assignee>
+                                                <span aria-hidden="true">·</span> {{ _('Responsible') }}: {{ assignee_by_id.get(order.assigned_to_user_id, "—") if order.assigned_to_user_id else _('Unassigned') }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                    <span class="whitespace-nowrap" data-card-created>
+                                        <span aria-hidden="true" class="{{ card_only }}">·</span> {{ _('Created') }}: {{ order.created_at|localdate }}
+                                    </span>
                                 </div>
                             </td>
                             {% if principal.is_staff %}

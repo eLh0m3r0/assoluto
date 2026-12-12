@@ -86,6 +86,12 @@ header[data-drawer] #mobile-nav:not(.hidden) { display: block; }
 
 /* Stack the actual cells. Keep a single set of actions and accessible headings. */
 @layer components {
+    /* The 44px selection target shares the number line, leaving full width below. */
+    .order-cards, .order-cards thead, .order-cards tbody { display: block; }
+    .order-cards thead tr { @apply flex items-center; }
+    .order-cards tbody tr { @apply relative block; }
+    .order-cards tbody td:first-child { @apply absolute left-0 top-0; }
+
     .record-list, .record-list tbody { display: block; }
     .record-list thead { @apply sr-only; }
     .record-list tbody tr {
