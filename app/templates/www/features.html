@@ -46,7 +46,7 @@
                             <span class="font-medium text-slate-900 dark:text-slate-100">{{ label }}</span>
                         </div>
                         {% endmacro %}
-                        {{ state_row(_("DRAFT"), "slate") }}
+                        {{ state_row(_("Draft")|upper, "slate") }}
                         {{ state_row(_("SUBMITTED"), "blue") }}
                         {{ state_row(_("QUOTED"), "amber", active=true) }}
                         {{ state_row(_("CONFIRMED"), "violet") }}

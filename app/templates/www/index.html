@@ -323,7 +323,7 @@
                     </tr>
                     {% endmacro %}
                     {{ compare(_("Setup"), _("0 CZK, 10 years of habits"), _("30 minutes, zero training"), _("3–9 months, 200–800K CZK")) }}
-                    {{ compare(_("Monthly cost"), _("The cost of your patience"), _("1 490 – 2 990 CZK"), _("5 – 25K CZK / user")) }}
+                    {{ compare(_("Monthly cost"), _("The cost of your patience"), _("1 490 – 2 990 CZK")|replace(' ', '\u00a0'), _("5 – 25K CZK / user")) }}
                     {{ compare(_("Client sees order status"), "❌", "✅", "⚠️ " + _("often only via a separate B2B module")) }}
                     {{ compare(_("Czech support"), "—", "✅", "✅ " + _("billable by the hour")) }}
                     {{ compare(_("Audit trail"), "❌", "✅", "✅") }}

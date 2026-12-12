@@ -20,14 +20,19 @@
 {# "30 days free. No card. Cancel any time." or its early-access twin. #}
 {% macro free_line() %}{% if early_access_offer and early_access_offer.active %}{{ _("Early access: free until") }} {{ early_access_offer.until_label }}. {{ _("No card. Cancel any time.") }}{% else %}{{ _("30 days free. No card. Cancel any time.") }}{% endif %}{% endmacro %}
 
+{# Keep the amount and its currency together in translated prose. #}
+{% macro plan_prices(text) -%}
+    {{ text|replace('1 490', '1\u00a0490')|replace('490 ', '490\u00a0') }}
+{%- endmacro %}
+
 {% macro early_access_banner() %}
 {% if early_access_offer and early_access_offer.active %}
 <div class="mx-auto mt-6 max-w-2xl rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-center text-sm text-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-slate-100" data-early-access="banner">
     <strong class="font-semibold text-emerald-800 dark:text-emerald-300">{{ _("Early access: free until") }} {{ early_access_offer.until_label }}.</strong>
     {# Name the plan (W2-11): "1 490" and "490" without one read as the
        price of whatever plan the visitor was looking at. #}
-    {{ _("Then Starter costs 1 490 CZK / month, your data stays.") }}
-    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ _("The first 10 workshops keep the founding price for good: Starter 490 CZK, Pro 1 490 CZK / month.") }}</a>
+    {{ plan_prices(_("Then Starter costs 1 490 CZK / month, your data stays.")) }}
+    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ plan_prices(_("The first 10 workshops keep the founding price for good: Starter 490 CZK, Pro 1 490 CZK / month.")) }}</a>
 </div>
 {% endif %}
 {% endmacro %}
@@ -50,7 +55,7 @@
             <span class="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ eur }}&nbsp;€</span>
             <span class="text-sm font-medium text-slate-500 dark:text-slate-400">{{ _("per month") }}</span>
         </p>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ czk }} {{ _("CZK / month") }}</p>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ czk }}&nbsp;{{ _("CZK / month") }}</p>
     {% endif %}
     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
         {{ _("Annually:") }} {{ czk_year }}&nbsp;Kč / {{ eur_year }}&nbsp;€ — {{ _("2 months free, invoiced") }}
@@ -145,7 +150,7 @@
         {{ _("Assoluto is new and we would rather say so than invent references. The first 10 workshops that start paying get:") }}
     </p>
     <ul class="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-        <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ _("the original price for good: 490 CZK / month for Starter, 1 490 CZK / month for Pro,") }}</span></li>
+        <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ plan_prices(_("the original price for good: 490 CZK / month for Starter, 1 490 CZK / month for Pro,")) }}</span></li>
         <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ _("onboarding free of charge — we set the portal up together with you.") }}</span></li>
     </ul>
     <p class="mt-4 text-sm text-slate-700 dark:text-slate-300">
