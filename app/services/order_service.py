@@ -251,14 +251,16 @@ def build_orders_query(
 
     ``queue`` names one of the "needs action" work queues
     (:data:`WORK_QUEUES`, staff only); ``sort`` is ``"due"`` / ``"-due"``
-    for promised-date order (unfinished orders first, then delivered /
+    for due-date order (unfinished orders first, then delivered /
     closed / cancelled; undated orders last in each group) or ``None`` for
-    newest first.
+    newest first. The due date is the promised one, or — until something
+    is promised — the date the client requested, i.e. exactly the date the
+    list shows in its "Due" column (W2-12).
 
     Returns the base ``Select``; callers add ``.limit()`` / ``.offset()``.
     """
     if sort in ("due", "-due"):
-        due = Order.promised_delivery_at
+        due = func.coalesce(Order.promised_delivery_at, Order.requested_delivery_at)
         # Work still to do first, finished / cancelled orders last — a
         # "by due date" list that opened on last summer's delivered orders
         # answered nobody's question (demo review P3-10).

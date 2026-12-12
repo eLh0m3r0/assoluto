@@ -603,6 +603,29 @@ async def test_list_shows_the_requested_date_when_nothing_is_promised(
     assert wanted.strftime("%d.%m.%Y") in html
 
 
+async def test_due_sort_places_requested_dates_among_promised_ones(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """The Due column shows the requested date until one is promised, so the
+    due sort must order by the same date — otherwise a requested 28.12. lands
+    below a promised 06.01. and the sort looks broken (panel round 2)."""
+    from datetime import date, timedelta
+
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    early = await _new_order(tenant_client, seed["acme"].id, title="Pozadovano-brzy")
+    late = await _new_order(tenant_client, seed["acme"].id, title="Slibeno-pozdeji")
+    await _set(owner_engine, early, requested_delivery_at=date.today() + timedelta(days=3))
+    await _set(owner_engine, late, promised_delivery_at=date.today() + timedelta(days=20))
+
+    html = (await tenant_client.get("/app/orders?sort=due")).text
+    assert html.index("Pozadovano-brzy") < html.index("Slibeno-pozdeji")
+    html_desc = (await tenant_client.get("/app/orders?sort=-due")).text
+    assert html_desc.index("Slibeno-pozdeji") < html_desc.index("Pozadovano-brzy")
+
+
 async def test_list_names_the_archived_customer(tenant_client, owner_engine, demo_tenant) -> None:
     seed = await _seed(owner_engine, demo_tenant.id)
     await _login(tenant_client, "staff@4mex.cz", "staffpass")
