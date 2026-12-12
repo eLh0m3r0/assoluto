@@ -62,6 +62,9 @@ html.dark { color-scheme: dark; }
     justify-content: center;
 }
 #site-nav [data-nav-dropdown] > div { white-space: normal; }
+#site-nav [data-nav-dropdown] :is(a, button) {
+    @apply flex min-h-11 items-center;
+}
 @media (pointer: coarse) {
     #site-nav :is(a, button, summary) {
         @apply flex min-h-11 items-center;
