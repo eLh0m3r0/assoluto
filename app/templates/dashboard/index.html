@@ -76,16 +76,16 @@
         </section>
     {% endif %}
 
-    <div class="grid gap-2 sm:gap-4 {% if principal.is_staff %}grid-cols-3{% else %}grid-cols-2{% endif %}">
+    <div class="grid grid-cols-2 gap-2 sm:gap-4 {% if principal.is_staff %}sm:grid-cols-3{% endif %}">
         {% if principal.is_staff %}
             <a href="/app/customers"
-               class="group card p-2 transition sm:p-5 [overflow-wrap:anywhere] hover:border-blue-300 hover:shadow-md dark:hover:border-blue-500/60">
-                <div class="flex items-center justify-between">
+               class="group card p-3 transition lg:p-5 [overflow-wrap:anywhere] hover:border-blue-300 hover:shadow-md dark:hover:border-blue-500/60">
+                <div class="flex items-center justify-between sm:max-md:flex-col-reverse sm:max-md:items-start sm:max-md:gap-1">
                     <div>
-                        <p class="text-xs font-medium text-gray-600 sm:text-sm dark:text-slate-400">{{ _('Clients') }}</p>
-                        <p class="mt-1 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.customers }}</p>
+                        <p class="text-xs font-medium text-gray-600 lg:text-sm dark:text-slate-400">{{ _('Clients') }}</p>
+                        <p class="mt-1 text-2xl tabular-nums sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.customers }}</p>
                     </div>
-                    <div class="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:group-hover:bg-blue-900/50">
+                    <div class="hidden h-8 w-8 shrink-0 sm:flex lg:h-10 lg:w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-100 dark:bg-blue-900/30 dark:text-blue-300 dark:group-hover:bg-blue-900/50">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
@@ -95,18 +95,19 @@
         {% endif %}
 
         <a href="/app/orders"
-           class="group card p-2 transition sm:p-5 [overflow-wrap:anywhere] hover:border-amber-300 hover:shadow-md dark:hover:border-amber-500/60">
-            <div class="flex items-center justify-between">
+           class="group card p-3 transition lg:p-5 [overflow-wrap:anywhere] hover:border-amber-300 hover:shadow-md dark:hover:border-amber-500/60">
+            <div class="flex items-center justify-between sm:max-md:flex-col-reverse sm:max-md:items-start sm:max-md:gap-1">
                 <div>
-                    <p class="text-xs font-medium text-gray-600 sm:text-sm dark:text-slate-400">{{ _('Open orders') }}</p>
-                    <p class="mt-1 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.open_orders }}</p>
+                    <p class="text-xs font-medium text-gray-600 lg:text-sm dark:text-slate-400">{{ _('Open orders') }}</p>
+                    <p class="mt-1 text-2xl tabular-nums sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.open_orders }}</p>
                     {% if stats.drafts %}
                         <p class="mt-0.5 text-xs text-gray-500 dark:text-slate-400" data-drafts-count="{{ stats.drafts }}">
-                            {{ ngettext('+ %(num)d draft not yet submitted', '+ %(num)d drafts not yet submitted', stats.drafts) }}
+                            <span class="sm:hidden">{{ _('Drafts') }} +{{ stats.drafts }}</span>
+                            <span class="hidden sm:inline">{{ ngettext('+ %(num)d draft not yet submitted', '+ %(num)d drafts not yet submitted', stats.drafts) }}</span>
                         </p>
                     {% endif %}
                 </div>
-                <div class="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition group-hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 dark:group-hover:bg-amber-900/50">
+                <div class="hidden h-8 w-8 shrink-0 sm:flex lg:h-10 lg:w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600 transition group-hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-300 dark:group-hover:bg-amber-900/50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                     </svg>
@@ -115,15 +116,15 @@
         </a>
 
         <a href="/app/assets"
-           class="group card p-2 transition sm:p-5 [overflow-wrap:anywhere] hover:border-emerald-300 hover:shadow-md dark:hover:border-emerald-500/60">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-xs font-medium text-gray-600 sm:text-sm dark:text-slate-400">
+           class="{% if principal.is_staff %}max-sm:col-span-2 {% endif %}group card p-3 transition lg:p-5 [overflow-wrap:anywhere] hover:border-emerald-300 hover:shadow-md dark:hover:border-emerald-500/60">
+            <div class="flex items-center justify-between sm:max-md:flex-col-reverse sm:max-md:items-start sm:max-md:gap-1">
+                <div{% if principal.is_staff %} class="max-sm:flex max-sm:w-full max-sm:items-center max-sm:justify-between"{% endif %}>
+                    <p class="text-xs font-medium text-gray-600 lg:text-sm dark:text-slate-400">
                         {% if principal.is_staff %}{{ _('Active client assets') }}{% else %}{{ _('My assets') }}{% endif %}
                     </p>
-                    <p class="mt-1 text-2xl sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.assets }}</p>
+                    <p class="{% if principal.is_staff %}sm:mt-1{% else %}mt-1{% endif %} text-2xl tabular-nums sm:text-3xl font-bold text-gray-900 dark:text-slate-100">{{ stats.assets }}</p>
                 </div>
-                <div class="hidden h-10 w-10 shrink-0 sm:flex items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:group-hover:bg-emerald-900/50">
+                <div class="hidden h-8 w-8 shrink-0 sm:flex lg:h-10 lg:w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 transition group-hover:bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 dark:group-hover:bg-emerald-900/50">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
                     </svg>
