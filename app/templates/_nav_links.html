@@ -1,9 +1,11 @@
 {% set path = request.url.path %}
+{% set active_style = 'bg-brand-100 text-brand-700 dark:bg-slate-700 dark:text-white' %}
+{% set idle_style = 'text-gray-700 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100' %}
 {% macro link(url, label, secondary=false) -%}
     {% set active = path == url or (url != '/app' and path.startswith(url ~ '/')) %}
     <a href="{{ url }}"{% if path == url %} aria-current="page"{% endif %}
        class="{% if secondary %}block px-4 py-2{% else %}rounded-md px-1.5 py-1.5 font-medium transition xl:px-2.5{% endif %}
-              {% if active %}bg-slate-100 text-slate-900 dark:bg-slate-700 dark:text-white{% else %}text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100{% endif %}">{{ label }}</a>
+              {{ active_style if active else idle_style }}">{{ label }}</a>
 {%- endmacro %}
 
 {% if principal %}
@@ -18,11 +20,12 @@
         {{ link('/app/products', _("Catalog")) }}
         {{ link('/app/admin/sla', _("SLA")) }}
         {% if principal.role == "tenant_admin" %}
+            {% set admin_active = path.startswith('/app/admin/') and path not in ('/app/admin/sla', '/app/admin/profile') %}
             {% if mobile %}
-                <div class="mt-2 border-t px-2 pt-3 font-medium dark:border-slate-800">⚙ {{ _("Admin") }}</div>
+                <div class="mt-2 rounded-md border-t px-2 py-2 font-medium dark:border-slate-800 {{ active_style if admin_active else "text-gray-700 dark:text-slate-300" }}">⚙ {{ _("Admin") }}</div>
             {% else %}
                 <details class="relative" data-nav-dropdown>
-                    <summary class="flex cursor-pointer list-none items-center gap-1 rounded-md {% if path.startswith('/app/admin/') and path not in ('/app/admin/sla', '/app/admin/profile') %}bg-slate-100 dark:bg-slate-700{% endif %} px-1.5 xl:px-2.5 py-1.5 font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100 [&::-webkit-details-marker]:hidden">
+                    <summary class="flex cursor-pointer list-none items-center gap-1 rounded-md px-1.5 xl:px-2.5 py-1.5 font-medium transition {{ active_style if admin_active else idle_style }} [&::-webkit-details-marker]:hidden">
                         ⚙ {{ _("Admin") }}
                         <svg aria-hidden="true" class="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.2l3.71-3.97a.75.75 0 0 1 1.08 1.04l-4.25 4.55a.75.75 0 0 1-1.08 0L5.21 8.27a.75.75 0 0 1 .02-1.06z" clip-rule="evenodd"/>

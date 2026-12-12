@@ -67,18 +67,11 @@
 {% endblock %}
 
 {% block nav %}
-    <a href="/features" class="rounded-md px-3 py-1.5 font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
-        {{ _("Features") }}
-    </a>
-    <a href="/pricing" class="rounded-md px-3 py-1.5 font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
-        {{ _("Pricing") }}
-    </a>
-    <a href="/self-hosted" class="rounded-md px-3 py-1.5 font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
-        {{ _("Self-hosted") }}
-    </a>
-    <a href="/contact" class="rounded-md px-3 py-1.5 font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100">
-        {{ _("Contact") }}
-    </a>
+    {% for url, label in [('/features', _('Features')), ('/pricing', _('Pricing')),
+                          ('/self-hosted', _('Self-hosted')), ('/contact', _('Contact'))] %}
+        <a href="{{ url }}"{% if request.url.path == url %} aria-current="page"{% endif %}
+           class="rounded-md px-3 py-1.5 font-medium transition {% if request.url.path == url %}bg-brand-100 text-brand-700 dark:bg-slate-700 dark:text-white{% else %}text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100{% endif %}">{{ label }}</a>
+    {% endfor %}
     {% if public_demo_url %}
         {# P2-14: the demo, findable from every marketing page (and in the
            mobile drawer). "Try free" stays the sign-up. #}
