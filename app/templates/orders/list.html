@@ -128,7 +128,7 @@
                             </th>
                         {% endif %}
                         <th class="hidden px-2 py-3 xl:px-3 text-left {{ column }}">{{ _('Number') }}</th>
-                        <th class="px-2 py-3 xl:px-3 text-left">
+                        <th class="h-11 px-2 text-left xl:px-3">
                             {{ _('Name') }}
                             <span class="ml-4 {{ card_only }}">{{ due_link() }}</span>
                         </th>
@@ -142,7 +142,7 @@
                         <th class="hidden px-2 py-3 xl:px-3 text-right {{ column }}">{{ _('Total') }}</th>
                         {# Sortable by promised date (UX-12): the column a
                            job shop actually plans by. #}
-                        <th class="hidden px-2 py-3 xl:px-3 text-left {{ column }}"
+                        <th class="hidden px-2 text-left xl:px-3 {{ column }}"
                             {% if filters.sort %}aria-sort="{{ 'ascending' if filters.sort == 'due' else 'descending' }}"{% endif %}>
                             {{ due_link() }}
                         </th>
