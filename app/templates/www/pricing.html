@@ -1,12 +1,14 @@
 {% extends "www/www_base.html" %}
 
+{% block main_class %}w-full flex-1{% endblock %}
+
 {% block title %}{{ _("Pricing") }} · Assoluto{% endblock %}
 {% block meta_description %}{% if early_access_offer.active %}{{ _("Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited client contacts and orders, free self-hosted Community edition.") }} {{ _("Early access: free until") }} {{ early_access_offer.until_label }}, {{ _("no card.") }}{% else %}{{ _("Pricing: Starter 1 490 CZK / month, Pro 2 990 CZK / month, unlimited client contacts and orders, free self-hosted Community edition. 30 days free, no card.") }}{% endif %}{% endblock %}
 
 {% import "www/_plans.html" as plans with context %}
 
 {% block content %}
-<section class="relative -mx-4 -mt-6 overflow-hidden px-4 pb-16 pt-14 sm:-mx-6 sm:px-6 sm:pt-20">
+<section class="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
     <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-br from-brand-400/20 via-indigo-400/15 to-purple-400/20 blur-3xl dark:from-brand-500/15 dark:via-indigo-500/10 dark:to-purple-500/15"></div>
 
     <div class="mx-auto max-w-2xl text-center">

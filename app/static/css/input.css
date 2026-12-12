@@ -109,3 +109,17 @@ html { scroll-padding-bottom: var(--bulk-height, 0px); }
             black calc(100% - var(--fade-right, 0px)), transparent);
     }
 }
+
+/* Long translated headings can exceed even the full phone width. */
+@media (max-width: 639.98px) {
+    main :is(h1, h2) { overflow-wrap: anywhere; }
+}
+@media (max-width: 767.98px) {
+    .erp-comparison, .erp-comparison tbody, .erp-comparison tr,
+    .erp-comparison th { display: block; }
+    .erp-comparison thead { @apply sr-only; }
+    .erp-comparison td {
+        @apply grid grid-cols-[6rem_1fr] items-baseline gap-2 py-2;
+        overflow-wrap: anywhere;
+    }
+}

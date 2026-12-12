@@ -1,10 +1,12 @@
 {% extends "www/www_base.html" %}
 
+{% block main_class %}w-full flex-1{% endblock %}
+
 {% block title %}{{ _("Features") }} · Assoluto{% endblock %}
 {% block meta_description %}{{ _("The customer portal for make-to-order manufacturers. Next to your accounting software, not instead of it: orders and quotes, drawings and CAD, customer-owned material, product catalog.") }}{% endblock %}
 
 {% block content %}
-<section class="relative -mx-4 -mt-6 overflow-hidden px-4 pb-16 pt-14 sm:-mx-6 sm:px-6 sm:pt-20">
+<section class="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
     <div aria-hidden="true" class="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[520px] -translate-x-1/2 rounded-full bg-gradient-to-br from-brand-400/20 via-indigo-400/15 to-purple-400/20 blur-3xl dark:from-brand-500/15 dark:via-indigo-500/10 dark:to-purple-500/15"></div>
 
     <div class="mx-auto max-w-2xl text-center">
