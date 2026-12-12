@@ -21,6 +21,6 @@
     'closed': _('Closed'),
     'cancelled': _('Cancelled'),
 } %}
-<span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {{ style_map.get(status, 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200') }}">
+<span class="badge whitespace-nowrap {{ style_map.get(status, 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200') }}">
     {{ label_map.get(status, status) }}
 </span>
