@@ -109,9 +109,9 @@
         {% set _next_sort = 'due' if filters.sort != 'due' else '-due' %}
         {% macro due_link() %}
             <a href="?{{ sort_qs }}{{ '&' if sort_qs else '' }}sort={{ _next_sort }}"
-               class="link-action inline-flex items-center gap-1 hover:text-slate-700 dark:hover:text-slate-200">
+               class="link-action inline-flex items-center gap-1 whitespace-nowrap hover:text-slate-700 dark:hover:text-slate-200">
                 {{ _('Due') }}
-                {% if filters.sort == 'due' %}<span aria-hidden="true">↑</span>{% elif filters.sort == '-due' %}<span aria-hidden="true">↓</span>{% endif %}
+                <span aria-hidden="true">{{ '↑' if filters.sort == 'due' else '↓' if filters.sort == '-due' else '↕' }}</span>
             </a>
         {% endmacro %}
         <div class="overflow-x-auto card">
