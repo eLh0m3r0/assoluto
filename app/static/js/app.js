@@ -674,6 +674,22 @@
     }).observe(bulkBar);
   }
 
+  // Keep one GET form. Without JS the summary remains usable at every width.
+  var filters = document.querySelector("[data-order-filters]");
+  if (filters) {
+    var wideOrders = window.matchMedia("(min-width: 640px)");
+    var phoneOpen = filters.open;
+    function fitFilters() {
+      filters.open = wideOrders.matches || phoneOpen;
+    }
+    filters.addEventListener("toggle", function () {
+      if (!wideOrders.matches) phoneOpen = filters.open;
+    });
+    fitFilters();
+    if (wideOrders.addEventListener) wideOrders.addEventListener("change", fitFilters);
+    else if (wideOrders.addListener) wideOrders.addListener(fitFilters);
+  }
+
   // Keep a single list of older events, including when a tablet rotates.
   var olderActivity = document.querySelector("[data-older-activity]");
   if (olderActivity) {

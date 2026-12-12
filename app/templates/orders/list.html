@@ -3,26 +3,28 @@
 {% block title %}Assoluto — {{ _('Orders') }} · {{ tenant.name }}{% endblock %}
 
 {% block content %}
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold text-slate-900 dark:text-slate-100">{{ _('Orders') }}</h1>
-        <div class="flex flex-wrap items-center gap-2">
-            {# Export the current filter set — pass the same query params through
-               so the CSV matches what the user is actually looking at. #}
-            {% set _csv_qs = '?' ~ (request.url.query or '') if request.url.query else '' %}
-            <a href="/app/orders.csv{{ _csv_qs }}"
-               class="btn btn-secondary gap-1.5 px-3 text-xs">
-                <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
-                </svg>
-                CSV
-            </a>
-            {% if principal.role == "tenant_admin" %}
-                <a href="/app/admin/exports/pohoda.xml{{ _csv_qs }}"
-                   title="{{ _('Download the listed orders as XML for POHODA (only confirmed and later orders unless you filter by status)') }}"
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-3">
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{{ _('Orders') }}</h1>
+        <div class="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+            <div class="flex flex-wrap items-center gap-2 max-sm:order-last max-sm:w-full">
+                {# Export the current filter set — pass the same query params through
+                   so the CSV matches what the user is actually looking at. #}
+                {% set _csv_qs = '?' ~ (request.url.query or '') if request.url.query else '' %}
+                <a href="/app/orders.csv{{ _csv_qs }}"
                    class="btn btn-secondary gap-1.5 px-3 text-xs">
-                    {{ _('Export to POHODA') }}
+                    <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
+                    </svg>
+                    CSV
                 </a>
-            {% endif %}
+                {% if principal.role == "tenant_admin" %}
+                    <a href="/app/admin/exports/pohoda.xml{{ _csv_qs }}"
+                       title="{{ _('Download the listed orders as XML for POHODA (only confirmed and later orders unless you filter by status)') }}"
+                       class="btn btn-secondary gap-1.5 px-3 text-xs">
+                        {{ _('Export to POHODA') }}
+                    </a>
+                {% endif %}
+            </div>
             <a href="/app/orders/new"
                class="btn btn-primary">
                 {{ _('New order') }}
@@ -40,55 +42,61 @@
         </div>
     {% endif %}
 
-    <form method="get" action="/app/orders" data-no-busy
-          class="mb-4 grid grid-cols-1 gap-3 card p-4 sm:grid-cols-4 lg:grid-cols-5">
-        <label for="orders-filter-q" class="sr-only">{{ _('Search') }}</label>
-        <input type="text" id="orders-filter-q" name="q" value="{{ filters.q }}"
-               placeholder="{{ _('Number or title…') }}"
-               class="input placeholder:text-slate-400 dark:placeholder:text-slate-500">
-        <label for="orders-filter-status" class="sr-only">{{ _('Status') }}</label>
-        <select id="orders-filter-status" name="status"
-                class="input">
-            {% for value, label in status_choices %}
-                <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
-                    {{ _(label) }}
-                </option>
-            {% endfor %}
-        </select>
-        {% if principal.is_staff %}
-            <label for="orders-filter-customer" class="sr-only">{{ _('Client') }}</label>
-            <select id="orders-filter-customer" name="customer"
+    {% set active_filters = [filters.q, filters.status, filters.customer, filters.assigned, filters.queue]|select|list|length %}
+    <details class="group mb-3 sm:mb-4" data-order-filters{% if active_filters %} open{% endif %}>
+        <summary class="card cursor-pointer px-4 py-3 text-sm font-medium group-open:mb-2 sm:group-open:hidden">
+            {{ _('Filters') }} ({{ active_filters }})
+        </summary>
+        <form method="get" action="/app/orders" data-no-busy
+              class="grid grid-cols-1 gap-3 card p-4 sm:grid-cols-4 lg:grid-cols-5">
+            <label for="orders-filter-q" class="sr-only">{{ _('Search') }}</label>
+            <input type="text" id="orders-filter-q" name="q" value="{{ filters.q }}"
+                   placeholder="{{ _('Number or title…') }}"
+                   class="input placeholder:text-slate-400 dark:placeholder:text-slate-500">
+            <label for="orders-filter-status" class="sr-only">{{ _('Status') }}</label>
+            <select id="orders-filter-status" name="status"
                     class="input">
-                <option value="">{{ _('All clients') }}</option>
-                {% for c in customers %}
-                    <option value="{{ c.id }}" {% if filters.customer == c.id|string %}selected{% endif %}>
-                        {{ c.name }}
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>
+                        {{ _(label) }}
                     </option>
                 {% endfor %}
             </select>
-            <label for="orders-filter-assigned" class="sr-only">{{ _('Responsible') }}</label>
-            <select id="orders-filter-assigned" name="assigned"
-                    class="input">
-                <option value="">{{ _('Anyone responsible') }}</option>
-                <option value="me" {% if filters.assigned == 'me' %}selected{% endif %}>{{ _('Assigned to me') }}</option>
-                <option value="unassigned" {% if filters.assigned == 'unassigned' %}selected{% endif %}>{{ _('Unassigned') }}</option>
-                {% for u in staff_choices %}
-                    <option value="{{ u.id }}" {% if filters.assigned == u.id|string %}selected{% endif %}>
-                        {{ u.full_name }}
-                    </option>
-                {% endfor %}
-            </select>
-        {% else %}
-            <span></span>
-            <span class="hidden lg:block"></span>
-        {% endif %}
-        {% if filters.queue %}<input type="hidden" name="queue" value="{{ filters.queue }}">{% endif %}
-        {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
-        <button type="submit"
-                class="btn btn-primary">
-            {{ _('Filter') }}
-        </button>
-    </form>
+            {% if principal.is_staff %}
+                <label for="orders-filter-customer" class="sr-only">{{ _('Client') }}</label>
+                <select id="orders-filter-customer" name="customer"
+                        class="input">
+                    <option value="">{{ _('All clients') }}</option>
+                    {% for c in customers %}
+                        <option value="{{ c.id }}" {% if filters.customer == c.id|string %}selected{% endif %}>
+                            {{ c.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <label for="orders-filter-assigned" class="sr-only">{{ _('Responsible') }}</label>
+                <select id="orders-filter-assigned" name="assigned"
+                        class="input">
+                    <option value="">{{ _('Anyone responsible') }}</option>
+                    <option value="me" {% if filters.assigned == 'me' %}selected{% endif %}>{{ _('Assigned to me') }}</option>
+                    <option value="unassigned" {% if filters.assigned == 'unassigned' %}selected{% endif %}>{{ _('Unassigned') }}</option>
+                    {% for u in staff_choices %}
+                        <option value="{{ u.id }}" {% if filters.assigned == u.id|string %}selected{% endif %}>
+                            {{ u.full_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            {% else %}
+                <span></span>
+                <span class="hidden lg:block"></span>
+            {% endif %}
+            {% if filters.queue %}<input type="hidden" name="queue" value="{{ filters.queue }}">{% endif %}
+            {% if filters.sort %}<input type="hidden" name="sort" value="{{ filters.sort }}">{% endif %}
+            <button type="submit"
+                    class="btn btn-primary">
+                {{ _('Filter') }}
+            </button>
+        </form>
+    </details>
 
     {% if orders %}
         {# Staff-only bulk action form wraps the table so every row checkbox
@@ -107,9 +115,11 @@
         {% set column = 'lg:table-cell' if principal.is_staff else 'md:table-cell' %}
         {% set card_only = 'lg:hidden' if principal.is_staff else 'md:hidden' %}
         {% set _next_sort = 'due' if filters.sort != 'due' else '-due' %}
-        {% macro due_link() %}
+        {% set direction = 'ascending' if filters.sort == 'due' else 'descending' if filters.sort else '' %}
+        {% macro due_link(card=false) %}
             <a href="?{{ sort_qs }}{{ '&' if sort_qs else '' }}sort={{ _next_sort }}"
                class="link-action inline-flex items-center gap-1 whitespace-nowrap hover:text-slate-700 dark:hover:text-slate-200">
+                {% if card %}{{ _('Sort by') }}:{% endif %}
                 {{ _('Due') }}
                 <span aria-hidden="true" class="text-base leading-none">{{ '↑' if filters.sort == 'due' else '↓' if filters.sort == '-due' else '↕' }}</span>
             </a>
@@ -128,9 +138,10 @@
                             </th>
                         {% endif %}
                         <th class="hidden px-2 py-3 xl:px-3 text-left {{ column }}">{{ _('Number') }}</th>
-                        <th class="h-11 px-2 text-left xl:px-3">
-                            {{ _('Name') }}
-                            <span class="ml-4 {{ card_only }}">{{ due_link() }}</span>
+                        <th class="hidden h-11 px-2 text-left xl:px-3 {{ column }}">{{ _('Name') }}</th>
+                        <th class="h-11 px-3 text-left normal-case tracking-normal text-brand-700 dark:text-brand-300 {{ card_only }}"
+                            {% if direction %}aria-sort="{{ direction }}"{% endif %}>
+                            <span class="inline-flex {{ card_only }}">{{ due_link(true) }}</span>
                         </th>
                         {% if principal.is_staff %}
                             <th class="hidden px-2 py-3 xl:px-3 text-left {{ column }}">{{ _('Client') }}</th>
@@ -143,7 +154,7 @@
                         {# Sortable by promised date (UX-12): the column a
                            job shop actually plans by. #}
                         <th class="hidden px-2 text-left xl:px-3 {{ column }}"
-                            {% if filters.sort %}aria-sort="{{ 'ascending' if filters.sort == 'due' else 'descending' }}"{% endif %}>
+                            {% if direction %}aria-sort="{{ direction }}"{% endif %}>
                             {{ due_link() }}
                         </th>
                         <th class="hidden px-2 py-3 xl:px-3 text-left xl:table-cell">{{ _('Created') }}</th>
