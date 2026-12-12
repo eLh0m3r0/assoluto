@@ -300,10 +300,10 @@
                 {% endif %}
             {% endfor %}
         {% endif %}
-        <div class="relative -mx-1 overflow-x-auto pb-1" {% if not pipeline.is_cancelled %}data-stepper{% endif %}>
-            <ol class="flex min-w-[34rem] items-start" aria-label="{{ _('Order status') }}">
+        <div class="relative -mx-1 overflow-x-auto pb-1 max-sm:snap-x" {% if not pipeline.is_cancelled %}data-stepper{% endif %}>
+            <ol class="flex items-start whitespace-nowrap" aria-label="{{ _('Order status') }}">
                 {% for node in pipeline.nodes %}
-                    <li class="relative flex flex-1 flex-col items-center"
+                    <li class="relative flex min-w-max flex-col items-center max-sm:w-1/3 max-sm:shrink-0 max-sm:snap-center sm:flex-1"
                         {% if node.state == "current" %}aria-current="step"{% endif %}>
                         {% if not loop.first %}
                             {# Connector sits behind the dots (z-10 on the dot).

@@ -112,13 +112,14 @@ html { scroll-padding-bottom: var(--bulk-height, 0px); }
     }
 }
 
-/* Fade only edges with more steps off screen. */
+/* Fade the dots at scrollable edges. The second layer keeps labels opaque. */
 [data-stepper][data-left] { --fade-left: 1.25rem; }
 [data-stepper][data-right] { --fade-right: 1.25rem; }
 @media screen {
     [data-stepper] {
         mask-image: linear-gradient(to right, transparent, black var(--fade-left, 0px),
-            black calc(100% - var(--fade-right, 0px)), transparent);
+            black calc(100% - var(--fade-right, 0px)), transparent),
+            linear-gradient(to bottom, transparent 2.5rem, black 2.5rem);
     }
 }
 
