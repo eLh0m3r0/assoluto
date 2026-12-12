@@ -1278,6 +1278,7 @@ async def orders_patch_item(
     quantity: str = Form(""),
     unit_price: str = Form(""),
     note: str = Form(""),
+    page_expected_total: str | None = Form(None),
     principal: Principal = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -1354,6 +1355,13 @@ async def orders_patch_item(
     if "note" in (await request.form()):
         note_value = note
 
+    # The total the page was rendered with (sent by ``app.js``). The total
+    # card is refreshed out of band only when nothing else moved the total
+    # since — otherwise a colleague's repricing would slip into the
+    # ``expected_total`` the confirm forms post, defeating LOGIC-2 (W1-3).
+    total_before = f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
+    page_in_sync = page_expected_total is not None and page_expected_total.strip() == total_before
+
     status_code = 200
     if row_error is None:
         # Wrap the mutation in a SAVEPOINT so a domain error (e.g. the
@@ -1411,10 +1419,11 @@ async def orders_patch_item(
             "is_staff": principal.is_staff,
             "row_error": row_error,
             "saved": row_error is None,
+            "stale_total": row_error is None and not page_in_sync,
             "perms": perms,
         },
     )
-    if row_error is None:
+    if row_error is None and page_in_sync:
         # Out-of-band refresh of the total card (W1-3): the header sum and
         # the ``expected_total`` the confirm forms post must follow the
         # edit the user just made, or confirming right after it fails the

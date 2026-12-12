@@ -97,9 +97,11 @@ async def test_autosave_refreshes_the_total_card_out_of_band(
     assert 'data-save-failed="' in detail.text
     assert 'id="order-total-card"' in detail.text
 
+    page_total = re.search(r'data-expected-total="([^"]*)"', detail.text).group(1)
+    assert page_total == "300.00"
     resp = await tenant_client.post(
         f"/app/orders/{order_id}/items/{item_id}/patch",
-        data={"quantity": "3", "unit_price": "150", "note": ""},
+        data={"quantity": "3", "unit_price": "150", "note": "", "page_expected_total": page_total},
     )
     assert resp.status_code == 200
     assert 'id="order-total-card" hx-swap-oob="true"' in resp.text
@@ -381,3 +383,95 @@ async def test_order_again_for_an_archived_client_explains_itself(
     resp = await tenant_client.post(f"/app/orders/{order_id}/duplicate", follow_redirects=False)
     assert resp.status_code == 303
     assert "error=" in unquote(resp.headers["location"])
+
+
+# ------------------------------------------------------------------ W2-13
+
+
+async def test_signup_focuses_the_first_invalid_field(settings, wipe_db) -> None:
+    import re
+
+    from httpx import ASGITransport
+
+    from app.email.sender import CaptureSender
+    from app.main import create_app
+    from app.platform.deps import reset_platform_engine
+    from tests.conftest import CsrfAwareClient
+
+    settings.feature_platform = True
+    reset_platform_engine()
+    app = create_app(settings)
+    app.state.email_sender = CaptureSender()
+    async with CsrfAwareClient(
+        transport=ASGITransport(app=app), base_url="http://testserver"
+    ) as client:
+        blank = (await client.get("/platform/signup")).text
+        assert re.search(r'id="company_name"[^>]*autofocus', blank)
+
+        resp = await client.post(
+            "/platform/signup",
+            data={
+                "company_name": "Firma s.r.o.",
+                "slug": "firma-polish",
+                "owner_email": "owner@firma-polish.cz",
+                "owner_full_name": "Owner",
+                "password": "short",
+                "terms_accepted": "1",
+            },
+            follow_redirects=False,
+        )
+        assert resp.status_code in (200, 400, 422)
+        html = resp.text
+        assert 'id="password-error"' in html
+        assert re.search(r'id="password"[^>]*autofocus', html)
+        assert not re.search(r'id="company_name"[^>]*autofocus', html)
+        assert 'aria-invalid="true"' in html
+    reset_platform_engine()
+
+
+async def test_autosave_does_not_absorb_someone_elses_repricing(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """Page rendered at 300; a colleague reprices to 600 in another tab;
+    this page then saves a note. The total card must NOT refresh — the
+    stale page's confirm still has to fail LOGIC-2 (Fable PLAN_REVIEW #2)."""
+    from tests.test_orders_item_autosave import _create_draft_with_item
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id, item_id = await _create_draft_with_item(
+        tenant_client, owner_engine, customer_id=seed["acme"].id
+    )
+    for step in ("submitted", "quoted"):
+        await tenant_client.post(
+            f"/app/orders/{order_id}/transitions/{step}", follow_redirects=False
+        )
+    stale_page_total = "300.00"
+    # Colleague (same API, no page total → no OOB) reprices.
+    other = await tenant_client.post(
+        f"/app/orders/{order_id}/items/{item_id}/patch",
+        data={"quantity": "3", "unit_price": "200", "note": ""},
+    )
+    assert other.status_code == 200
+    assert "order-total-card" not in other.text
+
+    mine = await tenant_client.post(
+        f"/app/orders/{order_id}/items/{item_id}/patch",
+        data={
+            "quantity": "3",
+            "unit_price": "200",
+            "note": "pozn.",
+            "page_expected_total": stale_page_total,
+        },
+    )
+    assert mine.status_code == 200
+    assert "order-total-card" not in mine.text
+    assert "data-stale-total" in mine.text
+
+    confirm = await tenant_client.post(
+        f"/app/orders/{order_id}/transitions/confirmed",
+        data={"expected_total": stale_page_total},
+        follow_redirects=False,
+    )
+    assert "error=" in confirm.headers["location"]
+    assert (await _order(owner_engine, order_id)).status.value == "quoted"

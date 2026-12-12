@@ -179,6 +179,14 @@ async def test_contact_uploads_image_and_thumbnail_is_generated(
     assert thumb.status_code == 200
     assert thumb.headers["content-type"] == "image/jpeg"
     assert thumb.content[:3] == b"\xff\xd8\xff"
+    # Revalidated on every view, but an unchanged preview is a 304 (W2-4).
+    assert thumb.headers["cache-control"] == "private, no-cache"
+    again = await tenant_client.get(
+        f"/app/attachments/{att.id}/thumbnail",
+        headers={"if-none-match": thumb.headers["etag"]},
+    )
+    assert again.status_code == 304
+    assert again.content == b""
 
     # Download route redirects to a presigned URL.
     download = await tenant_client.get(

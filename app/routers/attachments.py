@@ -277,15 +277,22 @@ async def thumbnail_redirect(
     # redirected image and no thumbnail ever rendered (2026-10 E2E).
     # Thumbnails are small JPEGs (~400 px), so proxying them is cheap and
     # keeps the storage endpoint out of the page.
+    # W2-4: ``private, no-cache`` + ETag — the browser must revalidate on
+    # every view (so access is re-checked above and nothing is shown
+    # after logout from cache without a round-trip), but an unchanged
+    # preview costs a 304 instead of an S3 download through the app.
+    import hashlib
+
+    etag = '"' + hashlib.sha256(attachment.thumbnail_key.encode()).hexdigest()[:32] + '"'
+    cache_headers = {"Cache-Control": "private, no-cache", "ETag": etag}
+    if etag in (request.headers.get("if-none-match") or ""):
+        return Response(status_code=304, headers=cache_headers)
     try:
         data = await s3_storage.download_bytes_async(attachment.thumbnail_key)
     except Exception:
         log.warning("attachment.thumbnail_fetch_failed", attachment_id=str(attachment_id))
         raise HTTPException(status_code=404, detail="No thumbnail") from None
-    # No Cache-Control of our own: the security middleware stamps
-    # ``private, no-store`` on authenticated responses, so a drawing
-    # preview does not outlive the session on a shared computer (W2-4).
-    return Response(content=data, media_type="image/jpeg")
+    return Response(content=data, media_type="image/jpeg", headers=cache_headers)
 
 
 @router.post("/attachments/{attachment_id}/delete")

@@ -23,6 +23,16 @@
   }
 
   document.addEventListener("htmx:configRequest", function (evt) {
+    // Item autosave: tell the server which total this page shows, so it
+    // refreshes the total card only when nobody else changed the order
+    // in the meantime (W1-3 / LOGIC-2).
+    var src = evt.detail && evt.detail.elt;
+    if (src && src.classList && src.classList.contains("item-row") && evt.detail.parameters) {
+      var card = document.getElementById("order-total-card");
+      if (card && card.hasAttribute("data-expected-total")) {
+        evt.detail.parameters["page_expected_total"] = card.getAttribute("data-expected-total");
+      }
+    }
     // Safe methods don't need a token; skip to avoid leaking it needlessly.
     var method = (evt.detail && evt.detail.verb ? String(evt.detail.verb) : "").toUpperCase();
     if (method === "GET" || method === "HEAD" || method === "OPTIONS") return;
@@ -251,6 +261,24 @@
       }, 4000);
     });
   });
+
+  // -------- flash params out of the address bar (W2-5) --------
+  // POST-redirect-GET flashes travel as ``?notice=`` / ``?error=``
+  // (CLAUDE.md §9). Once rendered, drop them from the URL so a reload or
+  // a copied link does not replay "Order submitted" — and a crafted link
+  // cannot keep a fake message on screen after a refresh.
+  (function () {
+    if (!window.history || !window.history.replaceState || !window.URL) return;
+    try {
+      var url = new URL(window.location.href);
+      if (!url.searchParams.has("notice") && !url.searchParams.has("error")) return;
+      url.searchParams.delete("notice");
+      url.searchParams.delete("error");
+      window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+    } catch (e) {
+      /* old browser — leave the URL alone */
+    }
+  })();
 
   // -------- theme toggle (system / light / dark) --------
   // The FOUC-prevention snippet in base.html <head> already applied the
