@@ -14,7 +14,7 @@
 
     {% if products %}
         <div class="overflow-x-auto card">
-            <table class="record-list min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+            <table class="max-sm:record-list sm:max-lg:[&_:is(td,th)]:px-2 min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left">SKU</th>
@@ -32,7 +32,7 @@
                             <td class="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
                                 <a href="/app/products/{{ p.id }}" class="link-action rounded font-medium hover:underline focus-visible:ring-2 focus-visible:ring-brand-500">{{ p.sku }}</a>
                             </td>
-                            <td class="px-4 py-3 max-lg:w-full max-lg:font-medium text-slate-900 dark:text-slate-100">{{ p.name }}</td>
+                            <td class="px-4 py-3 [overflow-wrap:anywhere] max-sm:w-full max-sm:font-medium text-slate-900 dark:text-slate-100">{{ p.name }}</td>
                             <td class="px-4 py-3 text-slate-600 dark:text-slate-400">
                                 {% if p.customer_id %}
                                     {{ customer_by_id[p.customer_id].name if customer_by_id.get(p.customer_id) else "—" }}
@@ -40,10 +40,10 @@
                                     <span class="text-slate-500 dark:text-slate-400">({{ _('shared') }})</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 whitespace-nowrap max-lg:font-semibold text-right text-slate-700 dark:text-slate-300">
-                                {{ p.default_price | money_major(p.currency) }}<span class="lg:hidden"> / {{ p.unit }}</span>
+                            <td class="px-4 py-3 whitespace-nowrap max-sm:font-semibold text-right text-slate-700 dark:text-slate-300">
+                                {{ p.default_price | money_major(p.currency) }}<span class="sm:hidden"> / {{ p.unit }}</span>
                             </td>
-                            <td class="hidden whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-400 lg:table-cell">{{ p.unit }}</td>
+                            <td class="hidden whitespace-nowrap px-4 py-3 text-slate-600 dark:text-slate-400 sm:table-cell">{{ p.unit }}</td>
                             <td class="px-4 py-3 text-right">
                                 <a href="/app/products/{{ p.id }}/edit"
                                    class="link-action text-xs text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">

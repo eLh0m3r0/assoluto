@@ -17,7 +17,7 @@
 
     {% if assets %}
         <div class="overflow-x-auto card">
-            <table class="record-list min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+            <table class="max-sm:record-list sm:max-lg:[&_:is(td,th)]:px-2 min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left">{{ _('Code') }}</th>
@@ -36,16 +36,16 @@
                             <td class="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
                                 <a href="/app/assets/{{ a.id }}" class="link-action rounded font-medium hover:underline focus-visible:ring-2 focus-visible:ring-brand-500">{{ a.code }}</a>
                             </td>
-                            <td class="px-4 py-3 max-lg:w-full max-lg:font-medium text-slate-900 dark:text-slate-100">{{ a.name }}</td>
+                            <td class="px-4 py-3 [overflow-wrap:anywhere] max-sm:w-full max-sm:font-medium text-slate-900 dark:text-slate-100">{{ a.name }}</td>
                             {% if principal.is_staff %}
                                 <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
                                     {{ customer_by_id[a.customer_id].name if customer_by_id.get(a.customer_id) else "—" }}
                                 </td>
                             {% endif %}
-                            <td class="px-4 py-3 whitespace-nowrap max-lg:font-semibold text-right text-slate-900 dark:text-slate-100">
+                            <td class="px-4 py-3 whitespace-nowrap max-sm:font-semibold text-right text-slate-900 dark:text-slate-100">
                                 {{ a.current_quantity | qty }} {{ a.unit }}
                             </td>
-                            <td class="px-4 py-3 text-slate-600 dark:text-slate-300"><span class="lg:hidden">{{ _('Location') }}: </span>{{ a.location or "—" }}</td>
+                            <td class="px-4 py-3 text-slate-600 dark:text-slate-300"><span class="sm:hidden">{{ _('Location') }}: </span>{{ a.location or "—" }}</td>
                         </tr>
                     {% endfor %}
                 </tbody>

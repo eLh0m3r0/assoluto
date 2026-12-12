@@ -15,7 +15,7 @@
 
     <section class="mb-8 overflow-x-auto card">
         {% if users %}
-            <table class="record-list min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+            <table class="max-sm:record-list sm:max-lg:[&_:is(td,th)]:px-2 min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left">{{ _('Full name') }}</th>
@@ -28,8 +28,8 @@
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     {% for u in users %}
                         <tr class="{% if not u.is_active %}opacity-50{% endif %}">
-                            <td class="px-4 py-3 max-lg:w-full max-lg:font-medium text-slate-900 dark:text-slate-100">{{ u.full_name }}</td>
-                            <td class="px-4 py-3 text-slate-600 dark:text-slate-300">{{ u.email }}</td>
+                            <td class="px-4 py-3 [overflow-wrap:anywhere] max-sm:w-full max-sm:font-medium text-slate-900 dark:text-slate-100">{{ u.full_name }}</td>
+                            <td class="px-4 py-3 text-slate-600 dark:text-slate-300 [overflow-wrap:anywhere]">{{ u.email }}</td>
                             <td class="px-4 py-3 text-slate-600 dark:text-slate-300">
                                 {% if u.role.value == "tenant_admin" %}{{ _('Administrator') }}{% else %}{{ _('Operator') }}{% endif %}
                             </td>
@@ -47,8 +47,8 @@
                                     <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">{{ _('active') }}</span>
                                 {% endif %}
                             </td>
-                            <td class="px-4 py-3 text-right max-lg:w-full">
-                                <div class="flex flex-wrap items-center gap-x-3 text-xs lg:justify-end">
+                            <td class="px-4 py-3 text-right max-sm:w-full">
+                                <div class="flex flex-wrap items-center gap-x-3 text-xs sm:justify-end">
                                     {% if u.id != principal.id %}
                                         <a href="/app/admin/users/{{ u.id }}/edit"
                                            class="link-action text-brand-600 hover:text-brand-700 dark:text-brand-400 dark:hover:text-brand-300">

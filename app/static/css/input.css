@@ -85,7 +85,7 @@ header[data-drawer] [data-drawer-controls] { display: flex; }
 header[data-drawer] #mobile-nav:not(.hidden) { display: block; }
 
 /* Stack the actual cells. Keep a single set of actions and accessible headings. */
-@media (max-width: 1023.98px) {
+@layer components {
     .record-list, .record-list tbody { display: block; }
     .record-list thead { @apply sr-only; }
     .record-list tbody tr {
