@@ -73,3 +73,25 @@ header[data-compact] [data-user-name] { display: none; }
 header[data-drawer] #site-nav { display: none; }
 header[data-drawer] [data-drawer-controls] { display: flex; }
 header[data-drawer] #mobile-nav:not(.hidden) { display: block; }
+
+/* Stack the actual cells. Keep a single set of actions and accessible headings. */
+@media (max-width: 1023.98px) {
+    .record-list, .record-list tbody { display: block; }
+    .record-list thead { @apply sr-only; }
+    .record-list tbody tr {
+        @apply flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3;
+    }
+    .record-list tbody td {
+        @apply min-w-0 max-w-full p-0 text-left;
+        overflow-wrap: anywhere;
+    }
+}
+
+html { scroll-padding-bottom: var(--bulk-height, 0px); }
+@media screen {
+    main:has(#orders-bulk-form)::after {
+        content: "";
+        display: block;
+        height: var(--bulk-height, 0px);
+    }
+}

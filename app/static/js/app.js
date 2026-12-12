@@ -624,4 +624,12 @@
       }
     });
   })();
+
+  // Reserve exactly the visible bar height, including wrapping and safe area.
+  var bulkBar = document.querySelector("[data-bulk-bar]");
+  if (bulkBar) {
+    new ResizeObserver(function () {
+      document.documentElement.style.setProperty("--bulk-height", bulkBar.offsetHeight + "px");
+    }).observe(bulkBar);
+  }
 })();

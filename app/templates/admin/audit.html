@@ -67,12 +67,12 @@
     {% endif %}
 
     <form method="get" action="/app/admin/audit" data-no-busy
-          class="mb-4 grid gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-5 dark:border-slate-800 dark:bg-slate-900">
+          class="mb-4 grid gap-3 card p-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
         <input type="text" name="q" value="{{ filters.q }}"
                placeholder="{{ _('Search action, entity, actor…') }}"
-               class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+               class="input dark:placeholder:text-slate-500">
         <select name="entity_type"
-                class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                class="input">
             {% for value, label in entity_choices %}
                 <option value="{{ value }}" {% if filters.entity_type == value %}selected{% endif %}>
                     {{ _(label) }}
@@ -80,18 +80,18 @@
             {% endfor %}
         </select>
         <input type="date" name="from" value="{{ filters['from'] }}" aria-label="{{ _('From') }}" title="{{ _('From') }}"
-               class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+               class="input">
         <input type="date" name="to" value="{{ filters.to }}" aria-label="{{ _('To') }}" title="{{ _('To') }}"
-               class="rounded-md border border-slate-300 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+               class="input">
         <button type="submit"
-                class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">
+                class="btn btn-primary">
             {{ _('Filter') }}
         </button>
     </form>
 
     {% if events %}
-        <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <table class="min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
+        <div class="overflow-x-auto card">
+            <table class="record-list min-w-full divide-y divide-slate-200 text-sm dark:divide-slate-800">
                 <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         <th class="px-4 py-3 text-left">{{ _('When') }}</th>
@@ -126,7 +126,7 @@
                                 <div>{{ ev.actor_label if ev.actor_type != 'system' else _('System') }}</div>
                                 <div class="text-xs text-slate-400 dark:text-slate-500">{{ actor_type_labels.get(ev.actor_type, ev.actor_type) }}</div>
                             </td>
-                            <td class="px-4 py-3 align-top text-slate-800 dark:text-slate-200">
+                            <td class="px-4 py-3 align-top max-lg:w-full max-lg:font-medium text-slate-800 dark:text-slate-200">
                                 {% set verb = activity_verbs.get(ev.action) %}
                                 {% if verb %}
                                     {{ verb[:1]|upper }}{{ verb[1:] }}
@@ -144,7 +144,7 @@
                                 </div>
                                 <div class="text-xs text-slate-400 dark:text-slate-500">{{ entity_type_labels.get(ev.entity_type, ev.entity_type) }}</div>
                             </td>
-                            <td class="px-4 py-3 align-top text-xs text-slate-600 dark:text-slate-400">
+                            <td class="px-4 py-3 align-top max-lg:w-full text-xs text-slate-600 dark:text-slate-400">
                                 {% if keys %}
                                     {# Readable diff: field — before → after. #}
                                     <dl class="space-y-0.5" data-audit-diff>
@@ -182,7 +182,7 @@
                                             {{ _('Technical details') }}
                                         </summary>
                                         <div class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"><code>{{ ev.action }}</code> · <code>{{ ev.entity_type }}</code>{% if ev.entity_id %} · <code>{{ ev.entity_id }}</code>{% endif %}</div>
-                                        <pre class="mt-1 whitespace-pre-wrap break-words rounded bg-slate-50 p-2 text-[11px] leading-snug text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ ev.diff|pretty_json }}</pre>
+                                        <pre class="mt-1 whitespace-pre-wrap break-all rounded bg-slate-50 p-2 text-[11px] leading-snug text-slate-700 dark:bg-slate-800 dark:text-slate-300">{{ ev.diff|pretty_json }}</pre>
                                     </details>
                                 {% endif %}
                             </td>
@@ -193,7 +193,7 @@
         </div>
 
         {% if total_pages > 1 %}
-            <nav class="mt-4 flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
+            <nav class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600 dark:text-slate-400">
                 <span>
                     {{ _('Page') }} {{ page }} / {{ total_pages }} · {{ total }} {{ _('records') }}
                 </span>
@@ -202,11 +202,11 @@
                     {% set qs_base = filters|urlencode %}
                     {% if page > 1 %}
                         <a href="/app/admin/audit?{{ qs_base }}&page={{ page - 1 }}"
-                           class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">{{ _('Previous') }}</a>
+                           class="link-action rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">{{ _('Previous') }}</a>
                     {% endif %}
                     {% if page < total_pages %}
                         <a href="/app/admin/audit?{{ qs_base }}&page={{ page + 1 }}"
-                           class="rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">{{ _('Next') }}</a>
+                           class="link-action rounded-md border border-slate-300 px-3 py-1 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">{{ _('Next') }}</a>
                     {% endif %}
                 </div>
             </nav>
