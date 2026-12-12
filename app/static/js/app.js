@@ -668,4 +668,16 @@
       document.documentElement.style.setProperty("--bulk-height", bulkBar.offsetHeight + "px");
     }).observe(bulkBar);
   }
+
+  // Keep a single list of older events, including when a tablet rotates.
+  var olderActivity = document.querySelector("[data-older-activity]");
+  if (olderActivity) {
+    var wideDashboard = window.matchMedia("(min-width: 640px)");
+    function fitActivity() {
+      olderActivity.open = wideDashboard.matches;
+      olderActivity.querySelector("summary").hidden = wideDashboard.matches;
+    }
+    fitActivity();
+    wideDashboard.addEventListener("change", fitActivity);
+  }
 })();
