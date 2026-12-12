@@ -111,12 +111,12 @@
             <a href="?{{ sort_qs }}{{ '&' if sort_qs else '' }}sort={{ _next_sort }}"
                class="link-action inline-flex items-center gap-1 whitespace-nowrap hover:text-slate-700 dark:hover:text-slate-200">
                 {{ _('Due') }}
-                <span aria-hidden="true">{{ '↑' if filters.sort == 'due' else '↓' if filters.sort == '-due' else '↕' }}</span>
+                <span aria-hidden="true" class="text-base leading-none">{{ '↑' if filters.sort == 'due' else '↓' if filters.sort == '-due' else '↕' }}</span>
             </a>
         {% endmacro %}
         <div class="overflow-x-auto card">
             <table class="min-w-full [overflow-wrap:anywhere] divide-y divide-slate-200 text-sm dark:divide-slate-800">
-                <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+                <thead class="whitespace-nowrap bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         {% if principal.is_staff %}
                             <th class="relative w-11 p-0">
