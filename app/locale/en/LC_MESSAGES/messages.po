@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-12 17:55+0100\n"
+"POT-Creation-Date: 2026-12-12 18:07+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: en\n"
@@ -113,7 +113,7 @@ msgstr ""
 msgid "Cancel order"
 msgstr ""
 
-#: app/i18n_messages.py:60 app/templates/_palette.html:31
+#: app/i18n_messages.py:60
 msgid "Close"
 msgstr ""
 
@@ -2718,6 +2718,10 @@ msgstr ""
 
 #: app/templates/_palette.html:24
 msgid "Search orders, customers, products…"
+msgstr ""
+
+#: app/templates/_palette.html:31
+msgid "Close search"
 msgstr ""
 
 #: app/templates/_palette_results.html:18

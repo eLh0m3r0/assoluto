@@ -275,7 +275,7 @@
                     </span>
                     <label class="sr-only" for="bulk-to-status">{{ _('Set status to…') }}</label>
                     <select id="bulk-to-status" name="to_status" required
-                            class="input max-sm:flex-1">
+                            class="input max-sm:basis-full">
                         <option value="">{{ _('Set status to…') }}</option>
                         {% for value, label in bulk_status_choices %}
                             <option value="{{ value }}">{{ _(label) }}</option>

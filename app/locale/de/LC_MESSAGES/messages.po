@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-12-12 17:55+0100\n"
+"POT-Creation-Date: 2026-12-12 18:07+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -113,7 +113,7 @@ msgstr "Auftrag abschließen"
 msgid "Cancel order"
 msgstr "Auftrag stornieren"
 
-#: app/i18n_messages.py:60 app/templates/_palette.html:31
+#: app/i18n_messages.py:60
 msgid "Close"
 msgstr "Schließen"
 
@@ -2996,6 +2996,10 @@ msgstr "Aufträge, Kunden, Produkte suchen"
 #: app/templates/_palette.html:24
 msgid "Search orders, customers, products…"
 msgstr "Aufträge, Kunden, Produkte suchen…"
+
+#: app/templates/_palette.html:31
+msgid "Close search"
+msgstr "Suche schließen"
 
 #: app/templates/_palette_results.html:18
 msgid "Nothing found for"

@@ -122,14 +122,14 @@
 
         {% if grid.rows %}
             <div class="overflow-x-auto" data-sla-grid>
-                <table class="w-px table-fixed border-separate border-spacing-0.5 text-xs">
+                <table class="w-px table-fixed sm:w-auto sm:min-w-full sm:table-auto border-separate border-spacing-0.5 text-xs">
                     <thead>
                         <tr>
-                            <th class="sticky left-0 z-10 w-36 min-w-36 [overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <th class="sticky left-0 z-10 w-36 min-w-36 sm:w-auto max-sm:[overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                 {{ _('Customer') }}
                             </th>
                             {% for week in grid.weeks %}
-                                <th class="w-9 py-1 text-center font-normal tabular-nums text-slate-500 dark:text-slate-400"
+                                <th class="w-9 sm:w-auto sm:px-1 py-1 text-center font-normal tabular-nums text-slate-500 dark:text-slate-400"
                                     title="{{ _('Week of') }} {{ week|localdate }}">
                                     {{ week.strftime('%d.%m') }}
                                 </th>
@@ -139,7 +139,7 @@
                     <tbody>
                         {% for row in grid.rows %}
                             <tr>
-                                <th class="sticky left-0 z-10 w-36 min-w-36 [overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
+                                <th class="sticky left-0 z-10 w-36 min-w-36 sm:w-auto max-sm:[overflow-wrap:anywhere] bg-white px-2 py-1 text-left font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
                                     {{ row.customer_name }}
                                 </th>
                                 {% for week in grid.weeks %}

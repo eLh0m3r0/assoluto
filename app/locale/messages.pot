@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-12 17:55+0100\n"
+"POT-Creation-Date: 2026-12-12 18:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -112,7 +112,7 @@ msgstr ""
 msgid "Cancel order"
 msgstr ""
 
-#: app/i18n_messages.py:60 app/templates/_palette.html:31
+#: app/i18n_messages.py:60
 msgid "Close"
 msgstr ""
 
@@ -2717,6 +2717,10 @@ msgstr ""
 
 #: app/templates/_palette.html:24
 msgid "Search orders, customers, products…"
+msgstr ""
+
+#: app/templates/_palette.html:31
+msgid "Close search"
 msgstr ""
 
 #: app/templates/_palette_results.html:18
