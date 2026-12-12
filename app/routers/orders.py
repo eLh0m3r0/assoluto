@@ -71,6 +71,7 @@ from app.services.order_service import (
     update_item,
     update_order_header,
 )
+from app.services.price_note import tenant_price_note
 from app.services.product_service import catalog_for_customer
 from app.timezones import local_today, request_tz, to_local, tz_label
 
@@ -897,6 +898,9 @@ async def orders_detail(
             # Past the agreement — a deleted drawing there is evidence lost.
             "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
             "can_reorder": principal.is_staff or perms.can_add_items,
+            # The tenant's VAT / price-basis sentence (W2-1) — shown next
+            # to the amount the customer confirms, not only in the PDF.
+            "price_note": tenant_price_note(request.state.tenant),
             "error": error,
             "notice": notice,
         },
@@ -1431,6 +1435,7 @@ async def orders_patch_item(
                 "status_pipeline": _status_pipeline(
                     request, order, principal, quote_problems=problems
                 ),
+                "price_note": tenant_price_note(request.state.tenant),
                 "total_card_oob": True,
             },
         )

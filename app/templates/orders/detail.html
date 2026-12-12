@@ -319,6 +319,9 @@
                             <p class="text-sm text-slate-700 dark:text-slate-300">
                                 {{ _('You are confirming') }}
                                 <strong>{{ order.quoted_total | money_major(order.currency) }}</strong>
+                                {% if price_note %}
+                                    <span class="block whitespace-pre-line text-xs text-slate-500 dark:text-slate-400">{{ price_note }}</span>
+                                {% endif %}
                             </p>
                         {% endif %}
                         {% if pipeline.primary.asks_promise %}

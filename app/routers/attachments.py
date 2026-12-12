@@ -282,11 +282,10 @@ async def thumbnail_redirect(
     except Exception:
         log.warning("attachment.thumbnail_fetch_failed", attachment_id=str(attachment_id))
         raise HTTPException(status_code=404, detail="No thumbnail") from None
-    return Response(
-        content=data,
-        media_type="image/jpeg",
-        headers={"Cache-Control": "private, max-age=3600"},
-    )
+    # No Cache-Control of our own: the security middleware stamps
+    # ``private, no-store`` on authenticated responses, so a drawing
+    # preview does not outlive the session on a shared computer (W2-4).
+    return Response(content=data, media_type="image/jpeg")
 
 
 @router.post("/attachments/{attachment_id}/delete")

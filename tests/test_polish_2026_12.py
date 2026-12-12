@@ -189,9 +189,7 @@ async def test_overlong_item_description_redirects_with_an_error(
 # ------------------------------------------------------------- W1-6/W2-7
 
 
-async def test_csv_export_respects_the_work_queue(
-    tenant_client, owner_engine, demo_tenant
-) -> None:
+async def test_csv_export_respects_the_work_queue(tenant_client, owner_engine, demo_tenant) -> None:
     seed = await _seed(owner_engine, demo_tenant.id)
     await _login(tenant_client, "staff@4mex.cz", "staffpass")
     waiting = await _new_order(tenant_client, seed["acme"].id, title="Waiting")
@@ -250,3 +248,114 @@ async def test_expired_session_post_ignores_a_foreign_referer(tenant_client) -> 
     )
     assert resp.status_code == 303
     assert "next" not in parse_qs(urlsplit(resp.headers["location"]).query)
+
+
+# ------------------------------------------------------------------ W2-2
+
+
+def _unpriced_pdf_text(*, priced: bool) -> str:
+    import shutil
+    import subprocess
+    from datetime import UTC, datetime
+    from decimal import Decimal
+    from uuid import uuid4
+
+    from app.models.enums import OrderStatus
+    from app.models.order import Order, OrderItem
+    from app.models.tenant import Tenant
+    from app.services.pdf_service import render_order_pdf
+
+    if shutil.which("pdftotext") is None:
+        pytest.skip("poppler-utils not installed")
+    tenant_id = uuid4()
+    tenant = Tenant(id=tenant_id, slug="x", name="T", billing_email="b@b.cz", storage_prefix="t/")
+    order = Order(
+        id=uuid4(),
+        tenant_id=tenant_id,
+        customer_id=None,
+        number="2026-000001",
+        title="t",
+        status=OrderStatus.SUBMITTED,
+        quoted_total=None,
+        currency="CZK",
+    )
+    order.created_at = datetime.now(UTC)
+    order.submitted_at = None
+    order.promised_delivery_at = None
+    items = [
+        OrderItem(
+            id=uuid4(),
+            tenant_id=tenant_id,
+            order_id=order.id,
+            position=0,
+            description="Bez ceny",
+            quantity=Decimal("2"),
+            unit="ks",
+            unit_price=None,
+            line_total=None,
+        )
+    ]
+    if priced:
+        items.append(
+            OrderItem(
+                id=uuid4(),
+                tenant_id=tenant_id,
+                order_id=order.id,
+                position=1,
+                description="S cenou",
+                quantity=Decimal("1"),
+                unit="ks",
+                unit_price=Decimal("100"),
+                line_total=Decimal("100"),
+            )
+        )
+    pdf = render_order_pdf(order, items, None, tenant, locale="cs")
+    return subprocess.run(
+        ["pdftotext", "-layout", "-", "-"], input=pdf, capture_output=True, check=True
+    ).stdout.decode()
+
+
+def test_pdf_without_any_price_prints_no_zero_subtotal() -> None:
+    text = _unpriced_pdf_text(priced=False)
+    assert "0,00" not in text
+    assert "—" in text
+
+
+def test_pdf_with_some_prices_flags_the_missing_ones() -> None:
+    text = _unpriced_pdf_text(priced=True)
+    assert "100,00" in text
+    assert "Některé položky zatím nemají cenu" in text or "no price" in text
+
+
+# ------------------------------------------------------------------ W2-1
+
+
+async def test_price_note_is_shown_where_the_customer_confirms(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    from tests.test_orders_item_autosave import _create_draft_with_item, _logout
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    r = await tenant_client.post(
+        "/app/admin/tenant-settings",
+        data={
+            "default_locale": "cs",
+            "timezone": "Europe/Prague",
+            "price_note": "Ceny jsou bez DPH.",
+        },
+        follow_redirects=False,
+    )
+    assert r.status_code == 303
+    order_id, _item = await _create_draft_with_item(
+        tenant_client, owner_engine, customer_id=seed["acme"].id
+    )
+    for step in ("submitted", "quoted"):
+        await tenant_client.post(
+            f"/app/orders/{order_id}/transitions/{step}", follow_redirects=False
+        )
+    await _logout(tenant_client)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    page = (await tenant_client.get(f"/app/orders/{order_id}")).text
+    assert "data-price-note" in page
+    assert page.count("Ceny jsou bez DPH.") == 2  # total card + confirm sentence

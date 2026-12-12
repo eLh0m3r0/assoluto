@@ -49,6 +49,9 @@
             {% endif %}
         {% endif %}
     {% endif %}
+    {% if price_note and (order.quoted_total is not none or order.confirmed_total is not none) %}
+        <div class="mt-1 whitespace-pre-line text-xs text-slate-500 dark:text-slate-400" data-price-note>{{ price_note }}</div>
+    {% endif %}
     {% if status_pipeline.has_quote_problems and items %}
         <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ _('Some items have no price yet.') }}</div>
     {% endif %}
