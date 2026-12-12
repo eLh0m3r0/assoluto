@@ -135,10 +135,12 @@ async def test_rejected_autosave_does_not_carry_the_total_card(
         )
     resp = await tenant_client.post(
         f"/app/orders/{order_id}/items/{item_id}/patch",
-        data={"quantity": "9", "unit_price": "1", "note": ""},
+        # In sync with the page, so only the rejection keeps the card out.
+        data={"quantity": "9", "unit_price": "1", "note": "", "page_expected_total": "300.00"},
     )
     assert resp.status_code == 409
     assert "order-total-card" not in resp.text
+    assert "data-stale-total" not in resp.text
 
 
 # ------------------------------------------------------------------ W1-4
@@ -320,7 +322,8 @@ def _unpriced_pdf_text(*, priced: bool) -> str:
 def test_pdf_without_any_price_prints_no_zero_subtotal() -> None:
     text = _unpriced_pdf_text(priced=False)
     assert "0,00" not in text
-    assert "—" in text
+    subtotal_line = next(line for line in text.splitlines() if "Mezisoučet" in line)
+    assert subtotal_line.rstrip().endswith("—"), subtotal_line
 
 
 def test_pdf_with_some_prices_flags_the_missing_ones() -> None:
@@ -501,6 +504,19 @@ def test_upload_allow_list() -> None:
         assert not is_allowed_upload("application/octet-stream", name), name
     # Still blocked by MIME.
     assert not is_allowed_upload("text/html", "x.txt")
+    # Judged on the name as stored (Fable A-4): truncation and trailing dots.
+    assert not is_allowed_upload("application/pdf", "A" * 251 + ".exe.pdf")
+    assert not is_allowed_upload("application/octet-stream", "evil.exe.")
+    assert not is_allowed_upload("application/octet-stream", "evil.exe ")
+
+
+def test_cad_by_extension_is_stored_as_opaque() -> None:
+    from app.services.attachment_service import stored_content_type, stored_filename
+
+    assert stored_content_type("text/html") == "application/octet-stream"
+    assert stored_content_type("application/pdf") == "application/pdf"
+    assert stored_filename("C:\\Users\\x\\vykres.dxf") == "vykres.dxf"
+    assert stored_filename("evil.exe. ") == "evil.exe"
 
 
 # ------------------------------------------------------------------ W1-5
@@ -531,9 +547,39 @@ async def test_html_form_errors_are_pages_not_json(
 
     # A GET elsewhere renders the error page with the original status.
     page = await tenant_client.get("/set-lang", headers=html)
-    if page.status_code == 422:
-        assert page.headers["content-type"].startswith("text/html")
+    assert page.status_code == 422
+    assert page.headers["content-type"].startswith("text/html")
     _ = uuid4
+
+    # An HTTPException 409 on an order sub-path (removing a line from a
+    # confirmed order) also returns to the order instead of raw JSON.
+    await tenant_client.post(
+        f"/app/orders/{order_id}/items",
+        data={"description": "X", "quantity": "1", "unit_price": "10"},
+    )
+    for step in ("submitted", "quoted", "confirmed"):
+        await tenant_client.post(
+            f"/app/orders/{order_id}/transitions/{step}", follow_redirects=False
+        )
+    from sqlalchemy import select
+    from sqlalchemy.ext.asyncio import async_sessionmaker as _sm
+
+    from app.models.order import OrderItem
+
+    assert (await _order(owner_engine, order_id)).status.value == "confirmed"
+    async with _sm(owner_engine)() as session:
+        item_id = (
+            (await session.execute(select(OrderItem.id).where(OrderItem.order_id == order_id)))
+            .scalars()
+            .first()
+        )
+    late = await tenant_client.post(
+        f"/app/orders/{order_id}/items/{item_id}/delete", headers=html, follow_redirects=False
+    )
+    assert late.status_code == 303
+    assert unquote(late.headers["location"]).startswith(f"/app/orders/{order_id}?error=")
+    api_late = await tenant_client.post(f"/app/orders/{order_id}/items/{item_id}/delete")
+    assert api_late.status_code == 409
 
 
 # ----------------------------------------------------------------- W2-12
@@ -565,3 +611,23 @@ async def test_list_names_the_archived_customer(tenant_client, owner_engine, dem
     html = (await tenant_client.get("/app/orders")).text
     assert "Archivní" in html
     assert "ACME" in html
+
+
+async def test_archived_marker_is_not_the_audit_verb(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _archive(owner_engine, seed["acme"].id)
+    html = (await tenant_client.get(f"/app/orders/{order_id}/edit")).text
+    assert "archivoval" not in html  # the audit verb "archived client"
+
+
+async def test_exports_page_keeps_the_queue(tenant_client, owner_engine, demo_tenant) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    html = (await tenant_client.get("/app/admin/exports?queue=awaiting_quote")).text
+    assert '<input type="hidden" name="queue" value="awaiting_quote">' in html
+    bogus = (await tenant_client.get("/app/admin/exports?queue=evil")).text
+    assert 'name="queue"' not in bogus

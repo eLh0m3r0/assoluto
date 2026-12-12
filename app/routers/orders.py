@@ -1430,7 +1430,11 @@ async def orders_patch_item(
             "is_staff": principal.is_staff,
             "row_error": row_error,
             "saved": row_error is None,
-            "stale_total": row_error is None and not page_in_sync,
+            # Only a page that told us its total can be "out of date";
+            # API callers without the field get no hint (Fable A-6).
+            "stale_total": row_error is None
+            and page_expected_total is not None
+            and not page_in_sync,
             "perms": perms,
         },
     )

@@ -634,6 +634,8 @@
                 {{ csrf_input() }}
                 <label for="attachment-file" class="sr-only">{{ _('File') }}</label>
                 <input type="file" id="attachment-file" name="file" required
+                       data-max-bytes="{{ max_upload_mb * 1024 * 1024 }}"
+                       data-too-large="{{ _('The file is larger than {mb} MB.').format(mb=max_upload_mb) }}"
                        class="w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <label for="attachment-target" class="sr-only">{{ _('Attach to') }}</label>
                 <select id="attachment-target" name="order_item_id"

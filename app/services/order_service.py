@@ -1463,6 +1463,8 @@ async def update_order_header(
     title = (title or "").strip()
     if not title:
         raise OrderError("title is required")
+    if len(title) > ORDER_TITLE_MAX:
+        raise OrderError("title is too long")
 
     if customer_id != order.customer_id:
         if order.status not in CUSTOMER_EDIT_STATES:
