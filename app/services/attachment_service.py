@@ -47,6 +47,10 @@ ALLOWED_CONTENT_TYPES: set[str] = {
     "application/sla",
     "application/vnd.ms-pki.stl",
     "application/iges",
+    # Bills of materials and specifications (Fable PLAN_REVIEW #11):
+    # macro-free Office formats only; .xlsm / .docm stay blocked below.
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 
 #: CAD files are accepted by extension whatever MIME type the browser
@@ -64,17 +68,37 @@ BLOCKED_EXTENSIONS: tuple[str, ...] = (
     ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".jar", ".lnk",
     ".reg", ".dll", ".sh", ".app", ".html", ".htm", ".xhtml", ".svg",
     ".docm", ".xlsm", ".pptm", ".dotm", ".xltm", ".iso", ".img",
+    ".xlsb", ".xlam", ".xla", ".ppam", ".potm", ".sldm", ".xll", ".mht",
+    ".mhtml", ".url", ".scf", ".cpl", ".msc", ".chm", ".gadget", ".appx",
+    ".msix", ".vb", ".ws", ".psc1", ".ps1xml", ".vhd", ".vhdx", ".dmg", ".pkg",
 )  # fmt: skip
+
+
+def stored_filename(filename: str) -> str:
+    """The name exactly as it will be stored and offered on download:
+    basename, at most 255 characters, without trailing dots / spaces
+    (Windows drops those, turning ``evil.exe.`` into ``evil.exe``).
+    The allow-list must judge this name, not the raw one (Fable A-4)."""
+    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1][:255]
+    return name.rstrip(". ") or "upload.bin"
 
 
 def is_allowed_upload(content_type: str, filename: str) -> bool:
     """The upload allow-list: a known MIME type or a CAD extension, and
     never a blocked extension."""
-    name = (filename or "").lower().strip()
+    name = stored_filename(filename).lower()
     if name.endswith(BLOCKED_EXTENSIONS):
         return False
     normalized_ct = (content_type or "application/octet-stream").lower().strip()
     return normalized_ct in ALLOWED_CONTENT_TYPES or name.endswith(CAD_EXTENSIONS)
+
+
+def stored_content_type(content_type: str) -> str:
+    """Keep the client's MIME only when it is on the allow-list; a file
+    accepted for its CAD extension is stored as an opaque blob (an
+    ``evil.dxf`` declared as ``text/html`` must not keep that type)."""
+    normalized_ct = (content_type or "application/octet-stream").lower().strip()
+    return normalized_ct if normalized_ct in ALLOWED_CONTENT_TYPES else "application/octet-stream"
 
 
 def _detect_kind(content_type: str, filename: str) -> AttachmentKind:
@@ -145,7 +169,7 @@ async def create_attachment_row(
     if not is_allowed_upload(normalized_ct, filename):
         raise AttachmentTypeNotAllowed(
             f"content type {normalized_ct!r} is not allowed; "
-            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF and STEP/STL/IGES drawings"
+            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF/STEP/STL/IGES drawings, XLSX/DOCX"
         )
 
     # Plan storage quota — 2 GB on Starter, 20 GB on Pro, unlimited on
@@ -170,8 +194,8 @@ async def create_attachment_row(
         order_id=order.id,
         order_item_id=order_item_id,
         kind=_detect_kind(content_type, filename),
-        filename=filename.rsplit("/", 1)[-1][:255],
-        content_type=content_type or "application/octet-stream",
+        filename=stored_filename(filename),
+        content_type=stored_content_type(content_type),
         size_bytes=size_bytes,
         storage_key="",  # set below once id is fixed
         uploaded_by_user_id=uploaded_by_user_id,

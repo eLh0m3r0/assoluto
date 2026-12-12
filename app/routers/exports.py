@@ -182,6 +182,7 @@ async def exports_page(
                 "to": params.get("to") or "",
                 "q": params.get("q") or "",
                 "assigned": params.get("assigned") or "",
+                "queue": params.get("queue") if params.get("queue") in WORK_QUEUES else "",
             },
             "vat_rate": vat_rate if vat_rate in VAT_RATES else DEFAULT_VAT_RATE,
             "ico": params.get("ico", _tenant_ico(tenant)),

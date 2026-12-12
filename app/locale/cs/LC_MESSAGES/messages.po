@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-12 14:28+0100\n"
+"POT-Creation-Date: 2026-12-12 15:00+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: cs\n"
@@ -24,56 +24,56 @@ msgstr "Všechny stavy"
 
 #: app/i18n_messages.py:35 app/templates/_audit_labels.html:78
 #: app/templates/orders/_status_badge.html:14
-#: app/templates/orders/detail.html:745
+#: app/templates/orders/detail.html:747
 msgid "Draft"
 msgstr "Koncept"
 
 #: app/i18n_messages.py:36 app/services/pdf_service.py:383
 #: app/templates/_audit_labels.html:79
 #: app/templates/orders/_status_badge.html:15
-#: app/templates/orders/detail.html:746
+#: app/templates/orders/detail.html:748
 msgid "Submitted"
 msgstr "Odesláno"
 
 #: app/i18n_messages.py:37 app/templates/_audit_labels.html:80
 #: app/templates/orders/_status_badge.html:16
-#: app/templates/orders/detail.html:747
+#: app/templates/orders/detail.html:749
 msgid "Quoted"
 msgstr "Naceněno"
 
 #: app/i18n_messages.py:38 app/templates/_audit_labels.html:81
 #: app/templates/orders/_status_badge.html:17
-#: app/templates/orders/detail.html:748
+#: app/templates/orders/detail.html:750
 msgid "Confirmed"
 msgstr "Potvrzeno"
 
 #: app/i18n_messages.py:39 app/templates/_audit_labels.html:82
 #: app/templates/orders/_status_badge.html:18
-#: app/templates/orders/detail.html:749
+#: app/templates/orders/detail.html:751
 msgid "In production"
 msgstr "Ve výrobě"
 
 #: app/i18n_messages.py:40 app/templates/_audit_labels.html:83
 #: app/templates/orders/_status_badge.html:19
-#: app/templates/orders/detail.html:750
+#: app/templates/orders/detail.html:752
 msgid "Ready"
 msgstr "Připraveno"
 
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:84
 #: app/templates/orders/_status_badge.html:20
-#: app/templates/orders/detail.html:751
+#: app/templates/orders/detail.html:753
 msgid "Delivered"
 msgstr "Dodáno"
 
 #: app/i18n_messages.py:42 app/templates/_audit_labels.html:85
 #: app/templates/orders/_status_badge.html:21
-#: app/templates/orders/detail.html:752
+#: app/templates/orders/detail.html:754
 msgid "Closed"
 msgstr "Uzavřeno"
 
 #: app/i18n_messages.py:43 app/templates/_audit_labels.html:86
 #: app/templates/orders/_status_badge.html:22
-#: app/templates/orders/detail.html:753
+#: app/templates/orders/detail.html:755
 msgid "Cancelled"
 msgstr "Zrušeno"
 
@@ -137,7 +137,7 @@ msgstr "Všechny entity"
 msgid "Order"
 msgstr "Zakázka"
 
-#: app/i18n_messages.py:67 app/routers/orders.py:469
+#: app/i18n_messages.py:67 app/routers/orders.py:477
 #: app/services/pdf_service.py:404 app/templates/admin/sla.html:129
 #: app/templates/demo/enter.html:46
 msgid "Customer"
@@ -592,7 +592,7 @@ msgstr ""
 "přiřazena vám."
 
 #: app/email/templates/order_assigned.html:12
-#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:468
+#: app/email/templates/order_assigned.txt:5 app/routers/orders.py:476
 #: app/services/pdf_service.py:377 app/templates/_audit_labels.html:108
 #: app/templates/orders/list.html:49 app/templates/orders/list.html:123
 #: app/templates/platform/admin/dashboard.html:66
@@ -801,7 +801,7 @@ msgstr "Stav se změnil na <strong>%(status_label)s</strong>."
 #: app/email/templates/order_status_changed.html:20
 #: app/email/templates/order_status_changed.txt:6
 #: app/email/templates/quote_reminder.html:9
-#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:473
+#: app/email/templates/quote_reminder.txt:6 app/routers/orders.py:481
 #: app/templates/orders/_total_card.html:29
 msgid "Quoted total"
 msgstr "Cena dle nabídky"
@@ -1799,17 +1799,18 @@ msgid "The file is empty."
 msgstr "Soubor je prázdný."
 
 #: app/routers/attachments.py:137 app/routers/attachments.py:180
+#: app/templates/orders/detail.html:638
 #, python-brace-format
 msgid "The file is larger than {mb} MB."
 msgstr "Soubor je větší než {mb} MB."
 
 #: app/routers/attachments.py:187
 msgid ""
-"This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP)"
-" and drawings (DWG, DXF, STEP, STL, IGES)."
+"This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, "
+"WebP), drawings (DWG, DXF, STEP, STL, IGES) and XLSX / DOCX."
 msgstr ""
 "Tento typ souboru nelze nahrát. Povolené jsou PDF, obrázky (PNG, JPEG, "
-"WebP) a výkresy (DWG, DXF, STEP, STL, IGES)."
+"WebP), výkresy (DWG, DXF, STEP, STL, IGES) a XLSX / DOCX."
 
 #: app/routers/attachments.py:193
 msgid "The file could not be uploaded."
@@ -1938,18 +1939,18 @@ msgstr "Nabídky čekající na vaše potvrzení"
 msgid "Review the price and confirm the order."
 msgstr "Zkontrolujte cenu a potvrďte zakázku."
 
-#: app/routers/exports.py:208
+#: app/routers/exports.py:209
 msgid "Unknown VAT rate."
 msgstr "Neznámá sazba DPH."
 
-#: app/routers/exports.py:219
+#: app/routers/exports.py:220
 msgid "Too many orders for one file. Narrow the period and export in parts."
 msgstr ""
 "Příliš mnoho zakázek na jeden soubor. Zužte období a exportujte po "
 "částech."
 
 # --- filter + empty-state polish ---
-#: app/routers/exports.py:222 app/routers/exports.py:246
+#: app/routers/exports.py:223 app/routers/exports.py:247
 msgid "No orders match the selected filters."
 msgstr "Zvoleným filtrům neodpovídají žádné zakázky."
 
@@ -1969,204 +1970,204 @@ msgstr "Nastavení notifikací uloženo."
 msgid "New passwords do not match."
 msgstr "Nová hesla se neshodují."
 
-#: app/routers/orders.py:467
+#: app/routers/orders.py:475
 msgid "Order number"
 msgstr "Číslo zakázky"
 
-#: app/routers/orders.py:470
+#: app/routers/orders.py:478
 msgid "Created at"
 msgstr "Vytvořeno"
 
-#: app/routers/orders.py:471
+#: app/routers/orders.py:479
 msgid "Submitted at"
 msgstr "Odesláno"
 
-#: app/routers/orders.py:472
+#: app/routers/orders.py:480
 msgid "Promised delivery at"
 msgstr "Slíbené dodání"
 
-#: app/routers/orders.py:474
+#: app/routers/orders.py:482
 msgid "Currency"
 msgstr "Měna"
 
-#: app/routers/orders.py:475 app/services/pdf_service.py:429
+#: app/routers/orders.py:483 app/services/pdf_service.py:429
 #: app/templates/orders/detail.html:445
 msgid "Items"
 msgstr "Položky"
 
-#: app/routers/orders.py:588 app/routers/orders.py:2007
+#: app/routers/orders.py:596 app/routers/orders.py:2019
 msgid "Choose a client."
 msgstr "Vyberte zákazníka."
 
-#: app/routers/orders.py:613
+#: app/routers/orders.py:621
 msgid "The order name is too long (max. 255 characters)."
 msgstr "Název zakázky je příliš dlouhý (max. 255 znaků)."
 
-#: app/routers/orders.py:670
+#: app/routers/orders.py:678
 msgid "Order created."
 msgstr "Zakázka vytvořena."
 
-#: app/routers/orders.py:1005
+#: app/routers/orders.py:1013
 msgid "This order has no items yet. Continue anyway?"
 msgstr "Tato zakázka zatím nemá žádné položky. Přesto pokračovat?"
 
-#: app/routers/orders.py:1006
+#: app/routers/orders.py:1014
 msgid "Some items have no price yet. Continue anyway?"
 msgstr "Některé položky zatím nemají cenu. Přesto pokračovat?"
 
-#: app/routers/orders.py:1011
+#: app/routers/orders.py:1019
 msgid "Cancel this order?"
 msgstr "Opravdu zrušit tuto zakázku?"
 
-#: app/routers/orders.py:1020
+#: app/routers/orders.py:1028
 #, python-brace-format
 msgid "This jumps straight to {target} and skips {skipped}. Continue?"
 msgstr "Tímto přeskočíte rovnou na {target} a vynecháte: {skipped}. Pokračovat?"
 
-#: app/routers/orders.py:1028
+#: app/routers/orders.py:1036
 #, python-brace-format
 msgid "This moves the order back to {target}. Continue?"
 msgstr "Tímto vrátíte zakázku zpět na {target}. Pokračovat?"
 
-#: app/routers/orders.py:1087
+#: app/routers/orders.py:1095
 msgid ""
 "The supplier has not priced every item yet, so the quote cannot be "
 "confirmed."
 msgstr "Dodavatel zatím nenacenil všechny položky, nabídku proto nelze potvrdit."
 
-#: app/routers/orders.py:1226
+#: app/routers/orders.py:1234
 msgid "That product is not available for this order."
 msgstr "Tento produkt není pro tuto zakázku k dispozici."
 
-#: app/routers/orders.py:1242
+#: app/routers/orders.py:1250
 msgid "Enter an item description."
 msgstr "Zadejte popis položky."
 
-#: app/routers/orders.py:1246
+#: app/routers/orders.py:1254
 msgid "The item description is too long (max. 2000 characters)."
 msgstr "Popis položky je příliš dlouhý (max. 2000 znaků)."
 
-#: app/routers/orders.py:1269
+#: app/routers/orders.py:1277
 msgid "Item added."
 msgstr "Položka přidána."
 
-#: app/routers/orders.py:1389
+#: app/routers/orders.py:1397
 msgid "This order can no longer be edited."
 msgstr "Tuto zakázku už nelze upravovat."
 
-#: app/routers/orders.py:1491
+#: app/routers/orders.py:1503
 msgid "Item deleted."
 msgstr "Položka smazána."
 
-#: app/routers/orders.py:1555
+#: app/routers/orders.py:1567
 msgid "Unknown status"
 msgstr "Neznámý stav"
 
-#: app/routers/orders.py:1576
+#: app/routers/orders.py:1588
 msgid "Select at least one order."
 msgstr "Vyberte alespoň jednu zakázku."
 
-#: app/routers/orders.py:1583
+#: app/routers/orders.py:1595
 #, python-brace-format
 msgid "Select at most {count} orders at once."
 msgstr "Vyberte najednou nejvýše {count} zakázek."
 
 # --- round-2 audit: landing + CRUD templates ---
-#: app/routers/orders.py:1598 app/routers/orders.py:1675
-#: app/routers/orders.py:1777 app/routers/orders.py:1853
+#: app/routers/orders.py:1610 app/routers/orders.py:1687
+#: app/routers/orders.py:1789 app/routers/orders.py:1865
 msgid "Customer not notified by e-mail."
 msgstr "Zákazník nebyl upozorněn e-mailem."
 
-#: app/routers/orders.py:1677
+#: app/routers/orders.py:1689
 #, python-brace-format
 msgid "{count} orders transitioned."
 msgstr "{count} zakázek převedeno."
 
-#: app/routers/orders.py:1679
+#: app/routers/orders.py:1691
 #, python-brace-format
 msgid "{ok} transitioned, {failed} failed."
 msgstr "{ok} převedeno, {failed} selhalo."
 
-#: app/routers/orders.py:1692
+#: app/routers/orders.py:1704
 #, python-brace-format
 msgid "Not changed: {numbers}"
 msgstr "Beze změny: {numbers}"
 
-#: app/routers/orders.py:1713
+#: app/routers/orders.py:1725
 msgid "Add at least one item before sending or confirming the quote."
 msgstr "Před odesláním nebo potvrzením nabídky přidejte alespoň jednu položku."
 
-#: app/routers/orders.py:1714
+#: app/routers/orders.py:1726
 msgid "Every item needs a price before the quote can be sent or confirmed."
 msgstr "Před odesláním nebo potvrzením nabídky musí mít každá položka cenu."
 
-#: app/routers/orders.py:1751 app/routers/orders.py:1782
+#: app/routers/orders.py:1763 app/routers/orders.py:1794
 msgid "The quote has changed. Please review it and confirm again."
 msgstr "Nabídka se změnila. Zkontrolujte ji prosím a potvrďte znovu."
 
-#: app/routers/orders.py:1759 app/routers/orders.py:1998
+#: app/routers/orders.py:1771 app/routers/orders.py:2010
 msgid "Enter a valid date."
 msgstr "Zadejte platné datum."
 
-#: app/routers/orders.py:1775
+#: app/routers/orders.py:1787
 msgid "Sent although some items had no price."
 msgstr "Odesláno, přestože některé položky neměly cenu."
 
-#: app/routers/orders.py:1788
+#: app/routers/orders.py:1800
 msgid "Add at least one item before submitting the order."
 msgstr "Před odesláním zakázky přidejte alespoň jednu položku."
 
-#: app/routers/orders.py:1851
+#: app/routers/orders.py:1863
 #, python-brace-format
 msgid "Status changed to {status}."
 msgstr "Stav změněn na {status}."
 
-#: app/routers/orders.py:2029 app/templates/orders/edit.html:36
+#: app/routers/orders.py:2041 app/templates/orders/edit.html:36
 #: app/templates/orders/edit.html:46
 msgid "The client can only be changed before the order is quoted."
 msgstr "Zákazníka lze změnit jen do nacenění zakázky."
 
-#: app/routers/orders.py:2038
+#: app/routers/orders.py:2050
 msgid "Fill in the name and choose an existing client."
 msgstr "Vyplňte název a vyberte existujícího zákazníka."
 
-#: app/routers/orders.py:2041
+#: app/routers/orders.py:2053
 msgid "Order updated."
 msgstr "Zakázka upravena."
 
-#: app/routers/orders.py:2041
+#: app/routers/orders.py:2053
 msgid "No changes."
 msgstr "Žádné změny."
 
-#: app/routers/orders.py:2076
+#: app/routers/orders.py:2088
 msgid "Adding items is disabled for your account."
 msgstr "Přidávání položek je pro váš účet vypnuté."
 
-#: app/routers/orders.py:2093 app/templates/orders/detail.html:143
+#: app/routers/orders.py:2105 app/templates/orders/detail.html:143
 msgid "The client is archived. Unarchive it to create new orders."
 msgstr "Zákazník je archivovaný. Pro novou zakázku ho nejdřív obnovte."
 
-#: app/routers/orders.py:2098
+#: app/routers/orders.py:2110
 #, python-brace-format
 msgid "New draft created from order {number}. Check the items and prices."
 msgstr ""
 "Ze zakázky {number} byl vytvořen nový koncept. Zkontrolujte položky a "
 "ceny."
 
-#: app/routers/orders.py:2168
+#: app/routers/orders.py:2180
 msgid "Comment added."
 msgstr "Komentář přidán."
 
-#: app/routers/orders.py:2212
+#: app/routers/orders.py:2224
 msgid "That person can no longer be assigned work."
 msgstr "Tomuto uživateli už nelze přiřazovat práci."
 
-#: app/routers/orders.py:2245
+#: app/routers/orders.py:2257
 #, python-brace-format
 msgid "Assigned to {name}."
 msgstr "Přiřazeno: {name}."
 
-#: app/routers/orders.py:2247
+#: app/routers/orders.py:2259
 msgid "Assignment updated."
 msgstr "Přiřazení upraveno."
 
@@ -2296,14 +2297,14 @@ msgstr "Název"
 
 #: app/services/pdf_service.py:443 app/templates/_audit_labels.html:117
 #: app/templates/assets/detail.html:51 app/templates/assets/detail.html:102
-#: app/templates/orders/_item_row.html:59
-#: app/templates/orders/_item_row.html:64 app/templates/orders/detail.html:459
+#: app/templates/orders/_item_row.html:60
+#: app/templates/orders/_item_row.html:65 app/templates/orders/detail.html:459
 #: app/templates/orders/detail.html:530 app/templates/orders/detail.html:531
 msgid "Quantity"
 msgstr "Množství"
 
-#: app/services/pdf_service.py:446 app/templates/orders/_item_row.html:71
-#: app/templates/orders/_item_row.html:76 app/templates/orders/detail.html:460
+#: app/services/pdf_service.py:446 app/templates/orders/_item_row.html:72
+#: app/templates/orders/_item_row.html:77 app/templates/orders/detail.html:460
 #: app/templates/orders/detail.html:539 app/templates/orders/detail.html:540
 msgid "Price per unit"
 msgstr "Cena/j."
@@ -2473,7 +2474,7 @@ msgstr "upravil/a zákazníka"
 msgid "deleted client"
 msgstr "smazal/a zákazníka"
 
-#: app/templates/_audit_labels.html:69 app/templates/orders/edit.html:31
+#: app/templates/_audit_labels.html:69
 msgid "archived client"
 msgstr "archivoval/a zákazníka"
 
@@ -2494,9 +2495,9 @@ msgid "invited user"
 msgstr "pozval/a uživatele"
 
 #: app/templates/_audit_labels.html:90 app/templates/_palette_results.html:55
-#: app/templates/admin/exports.html:54 app/templates/assets/detail.html:16
+#: app/templates/admin/exports.html:55 app/templates/assets/detail.html:16
 #: app/templates/assets/form.html:17 app/templates/assets/list.html:26
-#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:672
+#: app/templates/orders/detail.html:169 app/templates/orders/detail.html:674
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
 #: app/templates/orders/list.html:59 app/templates/orders/list.html:121
 #: app/templates/products/form.html:55 app/templates/products/list.html:22
@@ -2531,7 +2532,7 @@ msgstr "Příloha"
 msgid "Subscription"
 msgstr "Předplatné"
 
-#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:671
+#: app/templates/_audit_labels.html:102 app/templates/orders/detail.html:673
 msgid "Supplier team"
 msgstr "Tým dodavatele"
 
@@ -2540,7 +2541,7 @@ msgid "Client contact"
 msgstr "Kontakt zákazníka"
 
 #: app/templates/_audit_labels.html:104 app/templates/admin/audit.html:126
-#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:673
+#: app/templates/dashboard/index.html:182 app/templates/orders/detail.html:675
 msgid "System"
 msgstr "Systém"
 
@@ -3087,7 +3088,7 @@ msgstr "Akce"
 msgid "Change"
 msgstr "Změna"
 
-#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:681
+#: app/templates/admin/audit.html:160 app/templates/orders/detail.html:683
 msgid "internal"
 msgstr "interní"
 
@@ -3124,11 +3125,11 @@ msgstr ""
 "Stáhněte zakázky jako XML soubor přijatých objednávek pro POHODU nebo "
 "Money S3 — účetní je naimportuje a nemusí je přepisovat."
 
-#: app/templates/admin/exports.html:24
+#: app/templates/admin/exports.html:25
 msgid "Order statuses"
 msgstr "Stavy zakázek"
 
-#: app/templates/admin/exports.html:36
+#: app/templates/admin/exports.html:37
 msgid ""
 "By default only confirmed and later orders are exported. Drafts, unpriced"
 " requests, open quotes and cancelled orders are left out unless you tick "
@@ -3138,35 +3139,35 @@ msgstr ""
 "Rozpracované, nenaceněné poptávky, nepotvrzené nabídky a zrušené zakázky "
 "se vynechají, pokud je nezaškrtnete."
 
-#: app/templates/admin/exports.html:42
+#: app/templates/admin/exports.html:43
 msgid "Created from"
 msgstr "Vytvořeno od"
 
-#: app/templates/admin/exports.html:47
+#: app/templates/admin/exports.html:48
 msgid "Created to"
 msgstr "Vytvořeno do"
 
-#: app/templates/admin/exports.html:57 app/templates/orders/list.html:62
+#: app/templates/admin/exports.html:58 app/templates/orders/list.html:62
 msgid "All clients"
 msgstr "Všichni zákazníci"
 
-#: app/templates/admin/exports.html:66
+#: app/templates/admin/exports.html:67
 msgid "VAT rate for items"
 msgstr "Sazba DPH pro položky"
 
-#: app/templates/admin/exports.html:69
+#: app/templates/admin/exports.html:70
 msgid "No VAT (not a VAT payer)"
 msgstr "Bez DPH (neplátce DPH)"
 
-#: app/templates/admin/exports.html:70
+#: app/templates/admin/exports.html:71
 msgid "Standard rate"
 msgstr "Základní sazba"
 
-#: app/templates/admin/exports.html:71
+#: app/templates/admin/exports.html:72
 msgid "Reduced rate"
 msgstr "Snížená sazba"
 
-#: app/templates/admin/exports.html:73
+#: app/templates/admin/exports.html:74
 msgid ""
 "Prices are exported without VAT; the accounting program adds VAT at the "
 "chosen rate."
@@ -3174,11 +3175,11 @@ msgstr ""
 "Ceny se exportují bez DPH; účetní program DPH dopočítá podle zvolené "
 "sazby."
 
-#: app/templates/admin/exports.html:76
+#: app/templates/admin/exports.html:77
 msgid "Your company ID in the accounting program"
 msgstr "IČO vaší firmy v účetním programu"
 
-#: app/templates/admin/exports.html:79
+#: app/templates/admin/exports.html:80
 msgid ""
 "Marks which company (accounting unit) the file belongs to. Leave empty to"
 " import into the one that is open."
@@ -3186,20 +3187,20 @@ msgstr ""
 "Určuje, ke které firmě (účetní jednotce) soubor patří. Ponechte prázdné "
 "pro import do právě otevřené."
 
-#: app/templates/admin/exports.html:84
+#: app/templates/admin/exports.html:85
 msgid "At most"
 msgstr "Nejvýše"
 
 # --- filter + empty-state polish ---
-#: app/templates/admin/exports.html:84
+#: app/templates/admin/exports.html:85
 msgid "orders per file."
 msgstr "zakázek v jednom souboru."
 
-#: app/templates/admin/exports.html:88
+#: app/templates/admin/exports.html:89
 msgid "Download for Money S3"
 msgstr "Stáhnout pro Money S3"
 
-#: app/templates/admin/exports.html:92
+#: app/templates/admin/exports.html:93
 msgid "Download for POHODA"
 msgstr "Stáhnout pro POHODU"
 
@@ -4325,11 +4326,11 @@ msgstr ""
 "Přijde jim e-mail k nastavení hesla a uvidí stejné zakázky jako vy. Pokud"
 " chcete někoho odebrat, kontaktujte svého dodavatele."
 
-#: app/templates/orders/_item_row.html:39 app/templates/orders/detail.html:402
+#: app/templates/orders/_item_row.html:40 app/templates/orders/detail.html:402
 msgid "Note (optional)"
 msgstr "Poznámka (nepovinné)"
 
-#: app/templates/orders/_item_row.html:54
+#: app/templates/orders/_item_row.html:55
 msgid ""
 "Saved. The order was changed elsewhere — reload the page to see the "
 "current total."
@@ -4337,24 +4338,24 @@ msgstr ""
 "Uloženo. Zakázku mezitím změnil někdo jiný — obnovte stránku, ať vidíte "
 "aktuální částku."
 
-#: app/templates/orders/_item_row.html:84 app/templates/orders/detail.html:461
+#: app/templates/orders/_item_row.html:85 app/templates/orders/detail.html:461
 #: app/templates/orders/list.html:127 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr "Celkem"
 
-#: app/templates/orders/_item_row.html:103
+#: app/templates/orders/_item_row.html:104
 msgid "Saving…"
 msgstr "Ukládám…"
 
-#: app/templates/orders/_item_row.html:107
+#: app/templates/orders/_item_row.html:108
 msgid "Saved"
 msgstr "Uloženo"
 
-#: app/templates/orders/_item_row.html:114
+#: app/templates/orders/_item_row.html:115
 msgid "Delete this item?"
 msgstr "Smazat tuto položku?"
 
-#: app/templates/orders/_item_row.html:118 app/templates/orders/detail.html:619
+#: app/templates/orders/_item_row.html:119 app/templates/orders/detail.html:619
 #: app/templates/products/detail.html:34
 msgid "Delete"
 msgstr "Smazat"
@@ -4563,46 +4564,50 @@ msgstr "Smazat soubor %(name)s?"
 msgid "No attachments."
 msgstr "Žádné přílohy."
 
-#: app/templates/orders/detail.html:638
+#: app/templates/orders/detail.html:640
 msgid "Attach to"
 msgstr "Přiřadit k"
 
-#: app/templates/orders/detail.html:641
+#: app/templates/orders/detail.html:643
 msgid "to the whole order"
 msgstr "k celé zakázce"
 
-#: app/templates/orders/detail.html:650
+#: app/templates/orders/detail.html:652
 msgid "Upload"
 msgstr "Nahrát"
 
-#: app/templates/orders/detail.html:655
+#: app/templates/orders/detail.html:657
 #, python-brace-format
-msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES"
-msgstr "Do {mb} MB · PDF, obrázky, DWG, DXF, STEP, STL, IGES"
+msgid "Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
+msgstr "Do {mb} MB · PDF, obrázky, DWG, DXF, STEP, STL, IGES, XLSX, DOCX"
 
-#: app/templates/orders/detail.html:664
+#: app/templates/orders/detail.html:666
 msgid "Comments"
 msgstr "Komentáře"
 
-#: app/templates/orders/detail.html:686
+#: app/templates/orders/detail.html:688
 msgid "No comments."
 msgstr "Žádné komentáře."
 
-#: app/templates/orders/detail.html:692 app/templates/orders/detail.html:693
+#: app/templates/orders/detail.html:694 app/templates/orders/detail.html:695
 msgid "Write a comment…"
 msgstr "Napište komentář…"
 
-#: app/templates/orders/detail.html:699
+#: app/templates/orders/detail.html:701
 msgid "Internal (staff only)"
 msgstr "Interní (jen pro tým)"
 
-#: app/templates/orders/detail.html:706
+#: app/templates/orders/detail.html:708
 msgid "Add a comment"
 msgstr "Přidat komentář"
 
-#: app/templates/orders/detail.html:715
+#: app/templates/orders/detail.html:717
 msgid "Status history"
 msgstr "Historie stavů"
+
+#: app/templates/orders/edit.html:31
+msgid "archived"
+msgstr "archivováno"
 
 #: app/templates/orders/edit.html:54 app/templates/orders/form.html:41
 msgid "Requested delivery date"

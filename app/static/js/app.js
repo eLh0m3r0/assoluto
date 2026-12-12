@@ -56,7 +56,10 @@
   document.addEventListener("htmx:beforeSwap", function (evt) {
     var d = evt.detail || {};
     if (!isItemRow(d.elt) || !d.xhr) return;
-    if (d.xhr.status === 409 || d.xhr.status === 422) {
+    // Only the server-rendered row (HTML) may replace the row — a JSON
+    // 422 from request validation must not be swapped into the table.
+    var ctype = d.xhr.getResponseHeader("Content-Type") || "";
+    if ((d.xhr.status === 409 || d.xhr.status === 422) && ctype.indexOf("text/html") === 0) {
       d.shouldSwap = true;
       d.isError = false;
     }
@@ -65,7 +68,9 @@
   function markRowFailed(evt) {
     var row = evt.detail && evt.detail.elt;
     if (!isItemRow(row)) return;
-    if (evt.detail.xhr && (evt.detail.xhr.status === 409 || evt.detail.xhr.status === 422)) return;
+    var x = evt.detail.xhr;
+    if (x && (x.status === 409 || x.status === 422) &&
+        (x.getResponseHeader("Content-Type") || "").indexOf("text/html") === 0) return;
     var body = row.closest("[data-save-failed]");
     var text = body ? body.getAttribute("data-save-failed") : "Not saved.";
     var cell = row.querySelector("td:nth-child(2)") || row.querySelector("td");
@@ -97,6 +102,37 @@
     var inputs = document.querySelectorAll('input[name="expected_total"]');
     for (var i = 0; i < inputs.length; i += 1) inputs[i].value = value;
   });
+
+  // -------- upload size check before sending (Fable A-5) --------
+  // The server refuses oversized files, but only after the whole body
+  // crossed the network — on mobile data that is minutes for nothing,
+  // and far over the limit the proxy answers with bare JSON.
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    var inputs = form.querySelectorAll("input[type=file][data-max-bytes]");
+    for (var i = 0; i < inputs.length; i += 1) {
+      var input = inputs[i];
+      var max = parseInt(input.getAttribute("data-max-bytes"), 10);
+      var files = input.files || [];
+      for (var j = 0; j < files.length; j += 1) {
+        if (max && files[j].size > max) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          var box = form.querySelector("[data-upload-error]");
+          if (!box) {
+            box = document.createElement("p");
+            box.setAttribute("role", "alert");
+            box.setAttribute("data-upload-error", "1");
+            box.className = "text-sm font-medium text-red-600 dark:text-red-400";
+            input.insertAdjacentElement("afterend", box);
+          }
+          box.textContent = input.getAttribute("data-too-large") || "";
+          return;
+        }
+      }
+    }
+  }, true);
 
   // -------- mobile nav toggle --------
   // The header renders two copies of the nav: one inline (md+) and one

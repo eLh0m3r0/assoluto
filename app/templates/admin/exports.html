@@ -19,6 +19,7 @@
           class="space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
         {% if filters.assigned %}<input type="hidden" name="assigned" value="{{ filters.assigned }}">{% endif %}
+        {% if filters.queue %}<input type="hidden" name="queue" value="{{ filters.queue }}">{% endif %}
 
         <fieldset>
             <legend class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('Order statuses') }}</legend>

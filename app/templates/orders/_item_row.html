@@ -27,6 +27,7 @@
     class="item-row max-sm:flex max-sm:flex-wrap max-sm:py-2"
     hx-patch="/app/orders/{{ order.id }}/items/{{ item.id }}/patch"
     hx-trigger="change delay:500ms"
+    hx-sync="closest tbody:queue all"
     hx-target="this"
     hx-swap="outerHTML"
     hx-include="closest tr"
