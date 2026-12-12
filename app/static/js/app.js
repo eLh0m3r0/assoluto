@@ -698,4 +698,8 @@
     new ResizeObserver(centerStep).observe(stepper);
     stepper.addEventListener("scroll", fadeEdges, { passive: true });
   }
+
+  // Weeks run oldest to newest. Let the reader scroll back from the latest.
+  var slaGrid = document.querySelector("[data-sla-grid]");
+  if (slaGrid) slaGrid.scrollLeft = slaGrid.scrollWidth;
 })();
