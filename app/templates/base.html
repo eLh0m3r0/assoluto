@@ -122,10 +122,10 @@
         <div id="mobile-nav"
              class="hidden overflow-y-auto overscroll-contain border-t border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900 {% if staff_nav %}lg:hidden{% else %}md:hidden{% endif %}">
             <nav class="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3 text-sm sm:px-6">
-                {% block nav_mobile %}{{ self.nav() }}{% endblock %}
-                <div class="mt-2 flex items-center gap-2 border-t border-gray-100 pt-2 dark:border-slate-800">
+                <div class="mb-1 flex items-center gap-2 border-b border-gray-100 pb-1 dark:border-slate-800">
                     {{ preferences() }}
                 </div>
+                {% block nav_mobile %}{{ self.nav() }}{% endblock %}
             </nav>
         </div>
     </header>
