@@ -3804,9 +3804,8 @@ msgid "Open orders"
 msgstr ""
 
 #: app/templates/dashboard/index.html:105
-#, fuzzy
 msgid "Drafts"
-msgstr "Draft"
+msgstr ""
 
 #: app/templates/dashboard/index.html:106
 #, python-format
