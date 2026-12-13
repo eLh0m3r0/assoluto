@@ -5,6 +5,10 @@
 html { color-scheme: light; }
 html.dark { color-scheme: dark; }
 
+/* Headings wrap into even lines, never leaving one word alone on the
+   last line ("…pro zakázkovou / výrobu."). Lines that fit are untouched. */
+h1, h2, h3 { text-wrap: balance; }
+
 @layer components {
     .btn {
         @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium;
