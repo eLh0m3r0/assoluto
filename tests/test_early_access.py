@@ -629,7 +629,7 @@ async def test_in_app_banner_is_quiet_until_the_last_14_days(
     page = await _admin_page(tenant_client)
     assert 'data-banner="early-access"' not in page
     assert "Choose a plan" not in page  # no countdown pressure
-    assert stored_end.strftime("%d.%m.%Y") not in page
+    assert stored_end.astimezone(EARLY_ACCESS_TZ).strftime("%d.%m.%Y") not in page
 
     settings.early_access_until = _today_prague() + timedelta(days=10)
     page = await _admin_page(tenant_client)
@@ -643,7 +643,7 @@ async def test_in_app_banner_is_quiet_until_the_last_14_days(
     page = await _admin_page(tenant_client)
     assert 'data-banner="early-access"' not in page
     assert "Choose a plan" in page
-    assert stored_end.strftime("%d.%m.%Y") in page
+    assert stored_end.astimezone(EARLY_ACCESS_TZ).strftime("%d.%m.%Y") in page
 
 
 # ========================================================= platform admin

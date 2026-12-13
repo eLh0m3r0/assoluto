@@ -17,6 +17,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from urllib.parse import unquote
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import pytest
 from sqlalchemy import select, text
@@ -245,7 +246,9 @@ async def test_sla_excludes_cancelled_and_draft_to_closed_jumps(
     seed = await _seed(owner_engine, demo_tenant.id)
     await _login(tenant_client, "staff@4mex.cz", "staffpass")
     # Due today: the SLA report judges an order from its promised day on.
-    promised = date.today()
+    # "Today" in the tenant's zone — the report compares Prague dates, and
+    # date.today() on a UTC runner is a day behind between 23:00 and 24:00.
+    promised = datetime.now(ZoneInfo("Europe/Prague")).date()
 
     delivered = await _new_order(tenant_client, seed["acme"].id, "Delivered")
     await _add(tenant_client, delivered)
