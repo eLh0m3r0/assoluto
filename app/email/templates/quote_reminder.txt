@@ -11,3 +11,4 @@
 {{ _("Review and confirm the quote") }}: {{ confirm_url or order_url }}
 
 -- {{ tenant_name }}
+{% include "_powered_by_footer.txt" %}

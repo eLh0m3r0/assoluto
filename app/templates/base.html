@@ -23,6 +23,11 @@
     <script src="{{ url_for('static', path='vendor/htmx.min.js') }}?v={{ asset_version }}" defer></script>
     <script src="{{ url_for('static', path='js/app.js') }}?v={{ asset_version }}" defer></script>
     <script src="{{ url_for('static', path='js/palette.js') }}?v={{ asset_version }}" defer></script>
+    {# Puts typed text back after an expired session; ``data-owner`` keeps it
+       from the next person who signs in on the same computer. #}
+    <script src="{{ url_for('static', path='js/form-draft.js') }}?v={{ asset_version }}"
+            data-owner="{{ principal.id if principal and principal.id is defined else '' }}"
+            {% if request.query_params.get('notice') == 'session_expired' %}data-expired="1"{% endif %} defer></script>
     <style>
         /* Minimal inline fallback so pages look decent even before Tailwind loads */
         body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }

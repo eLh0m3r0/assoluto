@@ -189,7 +189,11 @@ async def test_self_disable_forbidden(
         ).scalar_one()
 
     resp = await tenant_client.post(f"/app/admin/users/{owner.id}/disable", follow_redirects=False)
-    assert resp.status_code == 400
+    # Explained on the page, not a bare error (F-BE-007).
+    assert resp.status_code == 303
+    assert resp.headers["location"].startswith("/app/admin/users?error=")
+    async with sm() as session:
+        assert (await session.get(User, owner.id)).is_active is True
 
 
 # ---------------------------------------------------- password change

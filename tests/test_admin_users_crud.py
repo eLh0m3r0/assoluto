@@ -166,13 +166,21 @@ async def test_self_actions_disallowed(tenant_client, owner_engine, demo_tenant)
         me = (await session.execute(select(User).where(User.email == admin_email))).scalar_one()
 
     resp = await tenant_client.post(f"/app/admin/users/{me.id}/disable", follow_redirects=False)
-    assert resp.status_code == 400
+    assert resp.status_code == 303
+    assert resp.headers["location"].startswith("/app/admin/users?error=")
 
     resp = await tenant_client.post(
         f"/app/admin/users/{me.id}/edit",
         data={"full_name": "New Me", "role": "tenant_staff"},
+        follow_redirects=False,
     )
-    assert resp.status_code == 400
+    assert resp.status_code == 303
+    assert resp.headers["location"].startswith("/app/admin/users?error=")
+
+    async with sm() as session:
+        me = (await session.execute(select(User).where(User.email == admin_email))).scalar_one()
+    assert me.is_active is True
+    assert me.role == UserRole.TENANT_ADMIN
 
 
 async def test_disable_last_other_admin_is_blocked(

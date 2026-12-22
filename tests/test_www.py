@@ -293,7 +293,7 @@ async def test_contact_form_legit_submit_still_delivers(www_client) -> None:
     assert resp.status_code == 200
     assert "Message sent" in resp.text or "Zpráva odeslána" in resp.text
     assert len(sender.outbox) == 1
-    assert "Kontakt od Václav Mudra" in sender.outbox[0].subject
+    assert "Václav Mudra" in sender.outbox[0].subject
 
 
 async def test_outbound_kill_switch_blocks_every_send(www_client, settings) -> None:

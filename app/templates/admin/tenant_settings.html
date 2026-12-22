@@ -95,6 +95,18 @@
             {% endif %}
         </div>
 
+        <div>
+            <label for="reply_to_email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {{ _('Email for client replies') }}
+            </label>
+            <input type="email" id="reply_to_email" name="reply_to_email" value="{{ reply_to_email }}" maxlength="254"
+                   placeholder="{{ _('e.g. orders@company.com') }}"
+                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                {{ _('When a client replies to an email from the portal, the answer goes here, and clients will see this address. If you leave it empty, your billing address is used, unless somebody signs in with it.') }}
+            </p>
+        </div>
+
         <div class="flex items-center justify-end pt-2">
             <button type="submit"
                     class="rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700">

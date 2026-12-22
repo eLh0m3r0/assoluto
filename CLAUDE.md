@@ -157,8 +157,8 @@ canonical destinations:
 | tenant `/` (index) | `/app` |
 
 `app/routers/public.py:login_form` does this for the tenant login
-already (via `require_login(optional=True)`). Match the pattern for
-any new auth-shaped route.
+already (via `resolve_signed_in`, see §13). Match the pattern for any
+new auth-shaped route.
 
 ### 9. Flash messages
 
@@ -282,10 +282,22 @@ subdomains. But callers on public pages (``/``, ``/auth/login``,
 redirects to ``/app`` → ``get_current_principal`` rejects the tenant
 mismatch → 401 → bounces to ``/auth/login`` → sees the cookie again.
 
-Use :func:`app.security.session.read_session_for_tenant` for the decode
-+ match in one call. When a mismatch is detected, stamp a Set-Cookie
-deletion via :func:`cookie_mismatches_tenant` + :func:`clear_session`
-so the zombie doesn't re-trigger on the next request.
+**A matching tenant is not enough either.** A cookie can be correctly
+signed, belong to this tenant and still be dead: signed out on another
+device, password changed, account disabled, customer archived (all bump
+or check ``session_version`` / ``is_active``). The public pages used to
+redirect on signature + tenant only, so every *other* device of that
+person looped between ``/app`` and ``/auth/login`` until the cookie
+expired (audit 2026-12-22, F-UX-001). The rule:
+
+* a public page that redirects signed-in visitors asks
+  :func:`app.deps.resolve_signed_in`, which applies exactly the checks of
+  ``get_current_principal`` — never decode the cookie yourself;
+* when it answers ``None``, render the page and call
+  :func:`app.security.session.clear_dead_session` on the response so the
+  zombie cookie doesn't come back.
+
+The platform pages do the same through ``get_current_identity``.
 
 ### 14. Recovery tokens must be single-use
 
@@ -495,6 +507,12 @@ Other things to keep in mind:
   the whole group, and must pass ``notification_prefs`` on *every*
   render path including validation-error re-renders (see
   ``tenant_admin._profile_context``).
+
+* **Every customer mail needs an answerable ``Reply-To``.** Resolve it
+  with ``app/services/reply_address.py``; never use the acting staff
+  member's own address, customers don't see it anywhere else. When there
+  is no address, ``no_reply_hint`` prints a line saying so. Mail to staff
+  replies to whoever acted.
 
 Full rationale: ``docs/NOTIFICATIONS_REDESIGN_2026-08-19.md``.
 

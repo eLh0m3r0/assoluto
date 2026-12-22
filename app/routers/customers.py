@@ -18,9 +18,12 @@ from app.models.customer import CustomerContact
 from app.models.enums import CustomerContactRole
 from app.models.tenant import Tenant
 from app.security.csrf import verify_csrf
+from app.security.email_throttle import tenant_may_invite
+from app.security.rate_limit import limit as rate_limit
 from app.services.audit_service import actor_from_principal
 from app.services.auth_service import (
     InvalidInvitation,
+    InvalidInviteAddress,
     create_invitation_token,
     invite_customer_contact,
 )
@@ -34,6 +37,7 @@ from app.services.customer_service import (
     update_customer,
 )
 from app.services.locale_service import resolve_email_locale
+from app.services.reply_address import configured_reply_to
 from app.tasks.email_tasks import send_invitation
 from app.urls import powered_by_url
 
@@ -119,6 +123,7 @@ def schedule_contact_invitation(
         invite_url=invite_url,
         locale=locale,
         powered_by_url=powered_by_url(settings, tenant),
+        reply_to=configured_reply_to(tenant),
     )
 
 
@@ -354,6 +359,7 @@ async def customers_update(
 
 
 @router.post("/customers/{customer_id}/contacts", response_class=HTMLResponse)
+@rate_limit("60/hour")
 async def customers_invite_contact(
     customer_id: UUID,
     request: Request,
@@ -372,6 +378,16 @@ async def customers_invite_contact(
         return RedirectResponse(
             url=f"/app/customers/{customer_id}?error="
             + quote(_t(request, "This client is archived. Unarchive it to invite contacts.")),
+            status_code=303,
+        )
+
+    if not tenant_may_invite(
+        principal.tenant_id, getattr(request.state, "subscription_status", None)
+    ):
+        from app.routers.tenant_admin import invite_cap_message
+
+        return RedirectResponse(
+            url=f"/app/customers/{customer_id}?error={quote(invite_cap_message(request))}",
             status_code=303,
         )
 
@@ -400,6 +416,8 @@ async def customers_invite_contact(
                 error=(
                     _t(request, "A contact with the same email already exists.")
                     if isinstance(exc, IntegrityError)
+                    else _t(request, "Email address is not valid.")
+                    if isinstance(exc, InvalidInviteAddress)
                     else str(exc)
                 ),
             ),
@@ -552,7 +570,9 @@ async def customers_contact_resend_invite(
 
     from app.security.email_throttle import INVITE_RESEND_THROTTLE
 
-    if not INVITE_RESEND_THROTTLE.allow(contact.email):
+    if not INVITE_RESEND_THROTTLE.allow(contact.email) or not tenant_may_invite(
+        principal.tenant_id, getattr(request.state, "subscription_status", None)
+    ):
         return RedirectResponse(
             url=(
                 f"/app/customers/{customer_id}?error="

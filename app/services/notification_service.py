@@ -71,6 +71,7 @@ from app.services.notification_prefs import (
     prefs_for_contact,
     prefs_for_user,
 )
+from app.services.reply_address import customer_reply_to
 from app.urls import powered_by_url
 
 log = get_logger("app.notifications")
@@ -129,6 +130,8 @@ class OrderNotification:
     extra: dict[str, Any] = field(default_factory=dict)
     #: Owning tenant — lets the send layer drop public-demo mail (E3).
     tenant_id: UUID | None = None
+    #: Where a plain "Reply" goes — see :mod:`app.services.reply_address`.
+    reply_to: str | None = None
 
     @property
     def template(self) -> str:
@@ -482,6 +485,17 @@ async def resolve_contact_audience(
 # -------------------------------------------------------------- builders
 
 
+@dataclass(frozen=True)
+class _ContactReplyTo:
+    """Resolved reply address for a customer mail; ``None`` = there is none."""
+
+    address: str | None
+
+
+async def _contact_reply_to(db: AsyncSession, tenant: Tenant) -> _ContactReplyTo:
+    return _ContactReplyTo(await customer_reply_to(db, tenant))
+
+
 def _fan_out(
     recipients: Sequence[Recipient],
     *,
@@ -490,7 +504,17 @@ def _fan_out(
     order: Order,
     base_url: str,
     extra: dict[str, Any] | None = None,
+    staff_reply_to: str | None = None,
+    contact_reply_to: _ContactReplyTo | None = None,
 ) -> list[OrderNotification]:
+    """One payload per recipient.
+
+    Pass exactly one of the two reply arguments: ``staff_reply_to`` (the
+    person who acted) for mail to staff, ``contact_reply_to`` for mail to
+    customers.
+    """
+    if contact_reply_to is not None and contact_reply_to.address is None:
+        extra = {**(extra or {}), "no_reply_hint": True}
     return [
         OrderNotification(
             event=event,
@@ -501,6 +525,15 @@ def _fan_out(
             order_url=order_url(base_url, order),
             extra=_extra_for(recipient, extra),
             tenant_id=tenant.id,
+            reply_to=(
+                contact_reply_to.address
+                if contact_reply_to is not None
+                # An invitee who has not accepted never proved they own the
+                # address — don't show them a customer's (SEC-8).
+                else staff_reply_to
+                if recipient.accepted
+                else None
+            ),
         )
         for recipient in recipients
     ]
@@ -551,6 +584,7 @@ async def build_order_submitted(
         order=order,
         base_url=base_url,
         extra={"customer_name": customer.name if customer else ""},
+        staff_reply_to=actor_email,
     )
 
 
@@ -585,6 +619,7 @@ async def build_order_created(
         order=order,
         base_url=base_url,
         extra={"author_name": author_name},
+        contact_reply_to=await _contact_reply_to(db, tenant),
     )
 
 
@@ -655,6 +690,8 @@ async def build_order_status_changed(
         order=order,
         base_url=base_url,
         extra=extra,
+        staff_reply_to=actor_email if actor_is_contact else None,
+        contact_reply_to=None if actor_is_contact else await _contact_reply_to(db, tenant),
     )
 
 
@@ -701,6 +738,8 @@ async def build_order_comment(
         order=order,
         base_url=base_url,
         extra={"author_name": author_name, "body_excerpt": _excerpt(body)},
+        staff_reply_to=None if author_is_staff else author_email,
+        contact_reply_to=await _contact_reply_to(db, tenant) if author_is_staff else None,
     )
 
 
@@ -748,6 +787,8 @@ async def build_order_attachment(
         order=order,
         base_url=base_url,
         extra={"author_name": uploader_name, "filename": filename},
+        staff_reply_to=None if uploader_is_staff else uploader_email,
+        contact_reply_to=await _contact_reply_to(db, tenant) if uploader_is_staff else None,
     )
 
 
@@ -786,6 +827,7 @@ async def build_quote_reminder(
             ),
             "confirm_url": order_url(base_url, order) + "#order-status",
         },
+        contact_reply_to=await _contact_reply_to(db, tenant),
     )
 
 
@@ -833,6 +875,7 @@ def build_order_assigned(
             "author_name": actor_name,
             "status_label": STATUS_LABELS.get(order.status, order.status.value),
         },
+        staff_reply_to=actor_email,
     )
 
 
@@ -855,6 +898,8 @@ class OrderDigestNotification:
     tenant_name: str
     orders: list[dict[str, Any]]
     tenant_id: UUID | None = None
+    reply_to: str | None = None
+    no_reply_hint: bool = False
 
     @property
     def template(self) -> str:
@@ -865,6 +910,7 @@ class OrderDigestNotification:
             "tenant_name": self.tenant_name,
             "recipient_name": self.recipient.full_name,
             "powered_by_url": self.recipient.powered_by_url,
+            "no_reply_hint": self.no_reply_hint,
             "orders": self.orders,
             "order_count": len(self.orders),
         }
@@ -917,6 +963,8 @@ def merge_for_digest(
                     for item in batch
                 ],
                 tenant_id=first.tenant_id,
+                reply_to=first.reply_to,
+                no_reply_hint=bool(first.extra.get("no_reply_hint")),
             )
         )
     return out
@@ -941,6 +989,7 @@ class WeeklySummaryNotification:
     orders: list[dict[str, Any]]
     orders_url: str
     tenant_id: UUID | None = None
+    reply_to: str | None = None
 
     @property
     def template(self) -> str:
@@ -954,6 +1003,7 @@ class WeeklySummaryNotification:
             "orders": self.orders,
             "order_count": len(self.orders),
             "orders_url": self.orders_url,
+            "no_reply_hint": self.reply_to is None,
             "powered_by_url": self.recipient.powered_by_url,
         }
 
@@ -1005,6 +1055,7 @@ async def build_weekly_summary(
     chosen = reachable or tier
 
     footer_url = powered_by_url(settings, tenant)
+    reply_to = await customer_reply_to(db, tenant)
     items = [
         {
             "number": order.number,
@@ -1044,6 +1095,7 @@ async def build_weekly_summary(
             orders=items,
             orders_url=f"{base_url.rstrip('/')}/app/orders",
             tenant_id=tenant.id,
+            reply_to=reply_to,
         )
         for recipient in recipients
     ]
