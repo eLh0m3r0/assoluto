@@ -447,9 +447,18 @@ out-of-band fragments and **never the inputs themselves**: replacing the
 row used to eat what the user was typing. Covered in a real browser by
 ``tests/test_item_autosave_browser.py``.
 
+In ``app.js`` an input whose value is not stored carries ``data-unsaved``
+until *that input* saves; status buttons wait for running saves and refuse
+while any input is unsaved. Don't clear a row's error from another field.
+
 **Confirmation is a record.** ``_stamp_confirmation`` stores the total,
 who confirmed and the price note valid at that moment; show the note via
 ``effective_price_note(order, tenant)``, not the tenant's current one.
+The confirm form posts ``price_note_seen`` next to ``expected_total``; a
+note changed meanwhile is refused as ``QuoteChanged``. ``confirmed_price_basis`` (net / gross) is what
+the accounting exports use for that order. Stepping back from production to
+CONFIRMED keeps the original record; only a move from before CONFIRMED
+stamps a new one.
 
 **Attachments.** ``attachment_service.upload_open`` decides who may
 upload when (contacts: DRAFT only; staff: anything but CANCELLED) and

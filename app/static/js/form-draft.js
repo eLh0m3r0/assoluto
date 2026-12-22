@@ -74,6 +74,9 @@
       return;
     }
     if (!owner || form.querySelector("input[type=password]")) return;
+    // Saves on its own when changed and has no visible button: a restored
+    // choice would look stored without being so.
+    if (form.querySelector("[data-submit-on-change]")) return;
     var fields = [];
     var typed = false;
     Array.prototype.forEach.call(form.elements, function (el, i) {

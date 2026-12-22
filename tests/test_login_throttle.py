@@ -9,6 +9,7 @@ from app.models.enums import UserRole
 from app.models.user import User
 from app.security import login_throttle
 from app.security.passwords import hash_password
+from tests.test_platform import platform_client, platform_settings  # noqa: F401
 
 PASSWORD = "correct-horse-battery"
 OWNER = "owner@4mex.cz"
@@ -162,7 +163,9 @@ async def test_a_failed_login_always_costs_one_password_check(
 
 @pytest.mark.postgres
 async def test_platform_login_has_the_same_limit(
-    platform_client, owner_engine, monkeypatch
+    platform_client,  # noqa: F811
+    owner_engine,
+    monkeypatch,
 ) -> None:
     from datetime import UTC, datetime
 

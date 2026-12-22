@@ -102,7 +102,7 @@
                     <option value="net" {% if price_basis == 'net' %}selected{% endif %}>{{ _('Without VAT') }}</option>
                     <option value="gross" {% if price_basis == 'gross' %}selected{% endif %}>{{ _('Including VAT') }}</option>
                 </select>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('The accounting program adds VAT to prices without VAT and takes it out of prices that include it.') }}</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('The accounting program adds VAT to prices without VAT and takes it out of prices that include it.') }} {{ _('Applies to every order in the file, even if it was confirmed under a different setting.') }}</p>
             </div>
             <div>
                 <label for="exp-ico" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('Your company ID in the accounting program') }}</label>

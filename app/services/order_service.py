@@ -24,7 +24,8 @@ from app.models.user import User
 from app.services import audit_service
 from app.services.audit_service import SYSTEM_ACTOR, ActorInfo
 from app.services.money import MONEY_MAX, AmountError, check_money, check_quantity, line_total
-from app.services.price_note import tenant_price_note
+from app.services.price_note import price_note_digest, tenant_price_note
+from app.services.vat_settings import tenant_price_basis
 from app.timezones import local_date, local_day_start, local_today, tenant_tz, tenant_tz_by_id
 
 
@@ -423,8 +424,11 @@ async def lock_order(db: AsyncSession, order: Order) -> None:
     commit stored a wrong ``quoted_total``; and an autosave that read
     QUOTED just before the customer's confirmation committed could still
     change a line of the confirmed order (audit F-BE-005).
+
+    ``key_share``: writers wait for each other, but not for an attachment
+    row whose file is still travelling to storage.
     """
-    await db.execute(select(Order.id).where(Order.id == order.id).with_for_update())
+    await db.execute(select(Order.id).where(Order.id == order.id).with_for_update(key_share=True))
     await db.refresh(order)
 
 
@@ -937,6 +941,7 @@ async def _stamp_confirmation(
         await db.execute(select(Tenant).where(Tenant.id == order.tenant_id))
     ).scalar_one_or_none()
     order.confirmed_price_note = tenant_price_note(tenant)
+    order.confirmed_price_basis = tenant_price_basis(tenant)
 
 
 async def _backfill_milestones(
@@ -1042,6 +1047,7 @@ async def transition_order(
     note: str | None = None,
     audit_actor: ActorInfo | None = None,
     expected_total: object = NO_TOTAL_CHECK,
+    expected_price_note: str | None = None,
     allow_incomplete: bool = False,
     promised_delivery_at: date | None = None,
     incomplete_note: str = "sent with unpriced items",
@@ -1073,6 +1079,9 @@ async def transition_order(
     * ``expected_total`` (the total the confirming page rendered) must
       equal the live total when landing on **CONFIRMED**, or
       :class:`QuoteChanged` is raised and nothing is written (LOGIC-2).
+      ``expected_price_note`` (:func:`price_note_digest` of the note shown
+      next to it) is held to the same rule when given: "excl. VAT" that
+      turned into "incl. VAT" is a different offer.
 
     Landing on CONFIRMED snapshots ``confirmed_total`` / ``confirmed_at``
     / ``confirmed_by_*``; ``promised_delivery_at`` (staff only) is stored
@@ -1133,9 +1142,14 @@ async def transition_order(
         await _recompute_quoted_total(db, order)
         if not _same_total(order.quoted_total, expected_total):  # type: ignore[arg-type]
             raise QuoteChanged("the quote changed since it was displayed")
+    if to_status == OrderStatus.CONFIRMED and expected_price_note is not None:
+        tenant = await db.get(Tenant, order.tenant_id)
+        if expected_price_note != price_note_digest(effective_price_note(order, tenant)):
+            raise QuoteChanged("the price note changed since it was displayed")
 
     now = datetime.now(UTC)
     previous = order.status
+    was_agreed = is_agreed(order)
     skipped = skipped_statuses(previous, to_status)
     order.status = to_status
 
@@ -1154,7 +1168,10 @@ async def transition_order(
         order.quoted_at = now
     if to_status == OrderStatus.CONFIRMED:
         await _recompute_quoted_total(db, order)
-        await _stamp_confirmation(db, order, actor=actor, now=now)
+        # Stepping back from production is a correction, not a new
+        # agreement: the customer's confirmation stays on record.
+        if not was_agreed or order.confirmed_at is None:
+            await _stamp_confirmation(db, order, actor=actor, now=now)
     if to_status == OrderStatus.DELIVERED and order.delivered_at is None:
         # Stamp only once — if staff toggle DELIVERED off and back on, we
         # keep the original delivery date so SLA numbers remain stable.

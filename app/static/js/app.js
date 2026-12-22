@@ -33,8 +33,9 @@
       // server would take for "remove the price".
       if (src.validity && src.validity.badInput) {
         evt.preventDefault();
-        showRowError(src, saveFailedText(src));
-        saveSettled();
+        src.setAttribute("data-unsaved", saveFailedText(src));
+        refreshRow(src.closest(".item-row"));
+        saveSettled(src);
         return;
       }
       evt.detail.parameters["base_" + src.name] = src.getAttribute("data-base") || "";
@@ -95,66 +96,132 @@
     }
   });
 
+  // ``data-unsaved`` on an input: what it shows is not what the server
+  // has. It stays until that same input saves; a later save of another
+  // input in the row must not make it look stored.
+  function refreshRow(row) {
+    if (!row) return;
+    var unsaved = row.querySelectorAll("[data-item-field][data-unsaved]");
+    row.classList.toggle("bg-red-50", unsaved.length > 0);
+    row.classList.toggle("dark:bg-red-950/30", unsaved.length > 0);
+    if (!unsaved.length) return;
+    var texts = [];
+    unsaved.forEach(function (el) {
+      var text = el.getAttribute("data-unsaved");
+      if (texts.indexOf(text) < 0) texts.push(text);
+    });
+    showRowError(unsaved[0], texts.join(" "));
+  }
+
   // Runs before htmx sends the next queued save, which therefore already
   // compares against the value just stored.
   document.addEventListener("htmx:afterRequest", function (evt) {
     var field = evt.detail && evt.detail.elt;
     if (!isItemField(field)) return;
+    saveSettled(field);
     var xhr = evt.detail.xhr;
     var row = field.closest(".item-row");
     if (!row) return;
-    var ok = xhr && xhr.status === 200;
-    var refused = xhr && (xhr.status === 409 || xhr.status === 422);
-    if (!(ok || refused) || !isHtmlAnswer(xhr)) {
-      row.classList.add("bg-red-50", "dark:bg-red-950/30");
-      showRowError(field, saveFailedText(field));
+    var answered = xhr && [200, 409, 422].indexOf(xhr.status) >= 0 && isHtmlAnswer(xhr);
+    if (!answered) {
+      field.setAttribute("data-unsaved", saveFailedText(field));
+      refreshRow(row);
       return;
     }
-    row.classList.remove("bg-red-50", "dark:bg-red-950/30");
     var status = row.querySelector("[data-row-status]");
     var values = {};
     try {
       values = JSON.parse((status && status.getAttribute("data-field-values")) || "{}");
     } catch (e) { /* keep the page's values */ }
-    if (!(field.name in values)) return; // refused: keep what was typed
-    var stored = String(values[field.name]);
-    field.setAttribute("data-base", stored);
-    // Show the stored form ("5.50" for "5.5"), unless the user has
-    // already started on another value.
-    if (field.value === field.getAttribute("data-sent")) field.value = stored;
+    if (field.name in values) {
+      var stored = String(values[field.name]);
+      field.setAttribute("data-base", stored);
+      // Show the stored form ("5.50" for "5.5"), unless the user has
+      // already started on another value.
+      if (field.value === field.getAttribute("data-sent")) field.value = stored;
+    }
+    var refusal = status && status.querySelector("[data-row-error]");
+    if (!refusal) {
+      field.removeAttribute("data-unsaved");
+    } else if (field.value === field.getAttribute("data-base")) {
+      // A colleague's value won and is on screen: nothing is unsaved, but
+      // the next status button stops once so that it gets noticed.
+      field.removeAttribute("data-unsaved");
+      row.setAttribute("data-attention", "1");
+    } else {
+      field.setAttribute("data-unsaved", refusal.textContent.trim());
+    }
+    refreshRow(row);
   });
 
-  // Saves on their way or queued. A status button waits for them (the
-  // quote must not go out with the old price); leaving the page asks.
-  var pendingSaves = 0;
+  // Saves on their way or queued. Forms wait for them (the quote must not
+  // go out with the old price); leaving the page asks.
+  var pendingSaves = [];
   document.addEventListener("change", function (event) {
-    if (isItemField(event.target)) pendingSaves += 1;
+    if (isItemField(event.target)) pendingSaves.push(event.target);
   }, true);
-  function saveSettled() {
-    pendingSaves = Math.max(0, pendingSaves - 1);
+  function saveSettled(field) {
+    var at = pendingSaves.indexOf(field);
+    if (at >= 0) pendingSaves.splice(at, 1);
   }
-  document.addEventListener("htmx:afterRequest", function (evt) {
-    if (isItemField(evt.detail && evt.detail.elt)) saveSettled();
-  });
+
+  // A status button acts on what the page shows, so every item must be
+  // stored first. True = stop, and the reason is scrolled into view.
+  function itemsBlock() {
+    var field = document.querySelector("[data-item-field][data-unsaved]");
+    var row = field ? field.closest(".item-row") : document.querySelector(".item-row[data-attention]");
+    if (!row) return false;
+    document.querySelectorAll(".item-row[data-attention]").forEach(function (el) {
+      el.removeAttribute("data-attention");
+    });
+    if (!row.querySelector("[data-row-error]")) return false; // replaced by a later save
+    row.scrollIntoView({ block: "center" });
+    return true;
+  }
+
   document.addEventListener("submit", function (event) {
     var form = event.target;
-    if (!pendingSaves || !(form instanceof HTMLFormElement) || !form.requestSubmit) return;
+    if (!(form instanceof HTMLFormElement) || !form.requestSubmit) return;
     if ((form.getAttribute("method") || "").toLowerCase() !== "post") return;
+    var isTransition = (form.getAttribute("action") || "").indexOf("/transitions/") >= 0;
+    if (!pendingSaves.length && isTransition) {
+      // Try once more: after a dropped connection this is all it takes.
+      document.querySelectorAll("[data-item-field][data-unsaved]").forEach(function (el) {
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+    if (!pendingSaves.length) {
+      if (isTransition && itemsBlock()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
+    // One held submit per form: a second click must not send it twice.
+    if (form.hasAttribute("aria-busy")) return;
+    form.setAttribute("aria-busy", "true");
+    form.classList.add("opacity-60");
     var submitter = event.submitter;
     var waited = 0;
     var timer = setInterval(function () {
       waited += 100;
-      if (pendingSaves && waited < 15000) return;
+      if (pendingSaves.length && waited < 15000) return;
       clearInterval(timer);
-      // A refused save is on screen now; do not act on the old price.
-      if (pendingSaves || document.querySelector(".item-row [data-row-error]")) return;
+      form.removeAttribute("aria-busy");
+      form.classList.remove("opacity-60");
+      if (pendingSaves.length) {
+        showRowError(pendingSaves[0], saveFailedText(pendingSaves[0]));
+        pendingSaves[0].closest(".item-row").scrollIntoView({ block: "center" });
+        return;
+      }
+      if (isTransition && itemsBlock()) return;
       form.requestSubmit(submitter || undefined);
     }, 100);
   }, true);
   window.addEventListener("beforeunload", function (event) {
-    if (pendingSaves) event.preventDefault();
+    if (pendingSaves.length) event.preventDefault();
   });
 
   // The autosave response carries the total card out-of-band; copy its

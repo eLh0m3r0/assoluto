@@ -247,6 +247,74 @@ async def test_price_note_is_frozen_at_confirmation(
     assert "Ceny jsou včetně DPH." in page and "bez DPH" not in page
 
 
+@postgres
+async def test_confirming_under_a_changed_price_note_is_refused(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    _, order_id, _ = await _staff_order(tenant_client, owner_engine, demo_tenant.id)
+    note = "UPDATE tenants SET settings = jsonb_build_object('price_note', CAST(:n AS text))"
+    await _sql(owner_engine, note, n="Ceny jsou bez DPH.")
+    await _move(tenant_client, order_id, "submitted", "quoted")
+    await _logout(tenant_client)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+
+    async def form() -> dict:
+        page = (await tenant_client.get(f"/app/orders/{order_id}")).text
+        seen = re.search(r'name="price_note_seen" value="(\w+)"', page).group(1)
+        return {"expected_total": "300.00", "price_note_seen": seen}
+
+    stale = await form()
+    await _sql(owner_engine, note, n="Ceny jsou včetně DPH.")
+    url = f"/app/orders/{order_id}/transitions/confirmed"
+    resp = await tenant_client.post(url, data=stale, follow_redirects=False)
+    assert "error=" in resp.headers["location"]
+    assert (await _one(owner_engine, Order, id=order_id)).status == OrderStatus.QUOTED
+    await _move(tenant_client, order_id, "confirmed", **(await form()))
+
+
+@postgres
+async def test_stepping_back_from_production_keeps_the_customers_confirmation(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    seed, order_id, _ = await _staff_order(tenant_client, owner_engine, demo_tenant.id)
+    await _move(tenant_client, order_id, "submitted", "quoted")
+    await _logout(tenant_client)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    await _move(tenant_client, order_id, "confirmed", expected_total="300.00")
+    before = await _one(owner_engine, Order, id=order_id)
+    assert before.confirmed_by_contact_id is not None and before.confirmed_price_basis == "net"
+    await _logout(tenant_client)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    await _move(tenant_client, order_id, "in_production")
+    await _move(tenant_client, order_id, "confirmed", expected_total="300.00")
+    after = await _one(owner_engine, Order, id=order_id)
+    assert after.confirmed_by_contact_id == before.confirmed_by_contact_id
+    assert after.confirmed_at == before.confirmed_at and after.confirmed_by_user_id is None
+    # A new quote is a new agreement.
+    await _move(tenant_client, order_id, "quoted")
+    await _move(tenant_client, order_id, "confirmed", expected_total="300.00")
+    assert (await _one(owner_engine, Order, id=order_id)).confirmed_by_user_id == seed["staff"].id
+
+
+@postgres
+async def test_item_save_does_not_wait_for_a_running_upload(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    _, order_id, item_id = await _staff_order(tenant_client, owner_engine, demo_tenant.id)
+    async with owner_engine.connect() as conn:
+        tx = await conn.begin()
+        # What the foreign key of an uncommitted attachment row holds.
+        await conn.execute(
+            text("SELECT 1 FROM orders WHERE id = :o FOR KEY SHARE"), {"o": order_id}
+        )
+        async with asyncio.timeout(5):
+            resp = await tenant_client.post(
+                f"/app/orders/{order_id}/items/{item_id}/patch", data={"unit_price": "5"}
+            )
+        await tx.rollback()
+    assert resp.status_code == 200
+
+
 def test_pdf_names_who_confirmed_and_the_agreed_note() -> None:
     import shutil
     import subprocess

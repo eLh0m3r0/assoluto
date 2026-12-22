@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:01+0100\n"
+"POT-Creation-Date: 2026-12-22 22:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,56 +23,56 @@ msgstr ""
 
 #: app/i18n_messages.py:35 app/templates/_audit_labels.html:81
 #: app/templates/orders/_status_badge.html:14
-#: app/templates/orders/detail.html:792 app/templates/www/features.html:49
+#: app/templates/orders/detail.html:795 app/templates/www/features.html:49
 msgid "Draft"
 msgstr ""
 
 #: app/i18n_messages.py:36 app/services/pdf_service.py:386
 #: app/templates/_audit_labels.html:82
 #: app/templates/orders/_status_badge.html:15
-#: app/templates/orders/detail.html:793
+#: app/templates/orders/detail.html:796
 msgid "Submitted"
 msgstr ""
 
 #: app/i18n_messages.py:37 app/templates/_audit_labels.html:83
 #: app/templates/orders/_status_badge.html:16
-#: app/templates/orders/detail.html:794
+#: app/templates/orders/detail.html:797
 msgid "Quoted"
 msgstr ""
 
 #: app/i18n_messages.py:38 app/templates/_audit_labels.html:84
 #: app/templates/orders/_status_badge.html:17
-#: app/templates/orders/detail.html:795
+#: app/templates/orders/detail.html:798
 msgid "Confirmed"
 msgstr ""
 
 #: app/i18n_messages.py:39 app/templates/_audit_labels.html:85
 #: app/templates/orders/_status_badge.html:18
-#: app/templates/orders/detail.html:796
+#: app/templates/orders/detail.html:799
 msgid "In production"
 msgstr ""
 
 #: app/i18n_messages.py:40 app/templates/_audit_labels.html:86
 #: app/templates/orders/_status_badge.html:19
-#: app/templates/orders/detail.html:797
+#: app/templates/orders/detail.html:800
 msgid "Ready"
 msgstr ""
 
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
-#: app/templates/orders/detail.html:798
+#: app/templates/orders/detail.html:801
 msgid "Delivered"
 msgstr ""
 
 #: app/i18n_messages.py:42 app/templates/_audit_labels.html:88
 #: app/templates/orders/_status_badge.html:21
-#: app/templates/orders/detail.html:799
+#: app/templates/orders/detail.html:802
 msgid "Closed"
 msgstr ""
 
 #: app/i18n_messages.py:43 app/templates/_audit_labels.html:89
 #: app/templates/orders/_status_badge.html:22
-#: app/templates/orders/detail.html:800
+#: app/templates/orders/detail.html:803
 msgid "Cancelled"
 msgstr ""
 
@@ -143,8 +143,8 @@ msgid "Customer"
 msgstr ""
 
 #: app/i18n_messages.py:68 app/templates/_audit_labels.html:94
-#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:532
-#: app/templates/orders/detail.html:534
+#: app/templates/_palette_results.html:76 app/templates/orders/detail.html:535
+#: app/templates/orders/detail.html:537
 msgid "Product"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr ""
 #: app/email/templates/order_comment.txt:8
 #: app/email/templates/order_created.txt:7
 #: app/email/templates/order_submitted.txt:5
-#: app/templates/orders/detail.html:599
+#: app/templates/orders/detail.html:602
 msgid "Open"
 msgstr ""
 
@@ -1835,7 +1835,7 @@ msgid "The file is empty."
 msgstr ""
 
 #: app/routers/attachments.py:160 app/routers/attachments.py:206
-#: app/templates/orders/detail.html:678
+#: app/templates/orders/detail.html:681
 #, python-brace-format
 msgid "The file is larger than {mb} MB."
 msgstr ""
@@ -1938,7 +1938,7 @@ msgid "Confirmed without a promised date"
 msgstr ""
 
 #: app/routers/dashboard.py:94 app/routers/orders.py:148
-#: app/templates/orders/detail.html:252 app/templates/orders/list.html:214
+#: app/templates/orders/detail.html:254 app/templates/orders/list.html:214
 #: app/templates/orders/list.html:253
 msgid "Overdue"
 msgstr ""
@@ -1974,49 +1974,49 @@ msgstr ""
 msgid "Review the price and confirm the order."
 msgstr ""
 
-#: app/routers/exports.py:189 app/templates/orders/list.html:42
+#: app/routers/exports.py:190 app/templates/orders/list.html:42
 msgid "Work queue"
 msgstr ""
 
-#: app/routers/exports.py:192 app/templates/_palette.html:14
+#: app/routers/exports.py:193 app/templates/_palette.html:14
 #: app/templates/admin/audit.html:49 app/templates/base.html:47
-#: app/templates/orders/detail.html:518 app/templates/orders/list.html:59
+#: app/templates/orders/detail.html:521 app/templates/orders/list.html:59
 msgid "Search"
 msgstr ""
 
-#: app/routers/exports.py:196 app/templates/orders/detail.html:199
+#: app/routers/exports.py:197 app/templates/orders/detail.html:201
 #: app/templates/orders/list.html:88 app/templates/orders/list.html:218
 #: app/templates/orders/list.html:242
 msgid "Unassigned"
 msgstr ""
 
-#: app/routers/exports.py:198 app/templates/orders/list.html:87
+#: app/routers/exports.py:199 app/templates/orders/list.html:87
 msgid "Assigned to me"
 msgstr ""
 
-#: app/routers/exports.py:202 app/templates/orders/detail.html:194
+#: app/routers/exports.py:203 app/templates/orders/detail.html:196
 #: app/templates/orders/list.html:83 app/templates/orders/list.html:161
 #: app/templates/orders/list.html:218
 msgid "Responsible"
 msgstr ""
 
-#: app/routers/exports.py:278
+#: app/routers/exports.py:279
 msgid "Choose the VAT rate first, so that the file has the right VAT."
 msgstr ""
 
-#: app/routers/exports.py:282
+#: app/routers/exports.py:286
 msgid "Unknown VAT rate."
 msgstr ""
 
-#: app/routers/exports.py:294
+#: app/routers/exports.py:298
 msgid "Too many orders for one file. Narrow the period and export in parts."
 msgstr ""
 
-#: app/routers/exports.py:297 app/routers/exports.py:332
+#: app/routers/exports.py:301 app/routers/exports.py:339
 msgid "No orders match the selected filters."
 msgstr ""
 
-#: app/routers/exports.py:300
+#: app/routers/exports.py:304
 msgid "Only confirmed and later orders are exported."
 msgstr ""
 
@@ -2057,16 +2057,16 @@ msgid "Currency"
 msgstr ""
 
 #: app/routers/orders.py:527 app/services/pdf_service.py:432
-#: app/templates/orders/detail.html:463
+#: app/templates/orders/detail.html:466
 msgid "Items"
 msgstr ""
 
 #: app/routers/orders.py:529 app/templates/_audit_labels.html:118
-#: app/templates/orders/detail.html:237
+#: app/templates/orders/detail.html:239
 msgid "Requested delivery"
 msgstr ""
 
-#: app/routers/orders.py:645 app/routers/orders.py:2171
+#: app/routers/orders.py:645 app/routers/orders.py:2176
 msgid "Choose a client."
 msgstr ""
 
@@ -2082,7 +2082,7 @@ msgstr ""
 #: app/templates/_palette_results.html:55 app/templates/admin/exports.html:77
 #: app/templates/assets/detail.html:16 app/templates/assets/form.html:17
 #: app/templates/assets/list.html:26 app/templates/orders/_total_card.html:29
-#: app/templates/orders/detail.html:123 app/templates/orders/detail.html:176
+#: app/templates/orders/detail.html:125 app/templates/orders/detail.html:178
 #: app/templates/orders/edit.html:24 app/templates/orders/form.html:25
 #: app/templates/orders/list.html:73 app/templates/orders/list.html:157
 #: app/templates/products/form.html:55 app/templates/products/list.html:22
@@ -2096,7 +2096,7 @@ msgstr ""
 
 #: app/routers/orders.py:806 app/templates/_audit_labels.html:105
 #: app/templates/orders/_total_card.html:31
-#: app/templates/orders/detail.html:122 app/templates/orders/detail.html:811
+#: app/templates/orders/detail.html:124 app/templates/orders/detail.html:814
 msgid "Supplier team"
 msgstr ""
 
@@ -2203,7 +2203,7 @@ msgid "Select at most {count} orders at once."
 msgstr ""
 
 #: app/routers/orders.py:1750 app/routers/orders.py:1837
-#: app/routers/orders.py:1943 app/routers/orders.py:2019
+#: app/routers/orders.py:1948 app/routers/orders.py:2024
 msgid "Customer not notified by e-mail."
 msgstr ""
 
@@ -2222,71 +2222,71 @@ msgstr ""
 msgid "Every item needs a price before the quote can be sent or confirmed."
 msgstr ""
 
-#: app/routers/orders.py:1917 app/routers/orders.py:1948
+#: app/routers/orders.py:1921 app/routers/orders.py:1953
 msgid "The quote has changed. Please review it and confirm again."
 msgstr ""
 
-#: app/routers/orders.py:1925 app/routers/orders.py:2162
+#: app/routers/orders.py:1929 app/routers/orders.py:2167
 msgid "Enter a valid date."
 msgstr ""
 
-#: app/routers/orders.py:1941
+#: app/routers/orders.py:1946
 msgid "Sent although some items had no price."
 msgstr ""
 
-#: app/routers/orders.py:1954
+#: app/routers/orders.py:1959
 msgid "Add at least one item before submitting the order."
 msgstr ""
 
-#: app/routers/orders.py:2017
+#: app/routers/orders.py:2022
 #, python-brace-format
 msgid "Status changed to {status}."
 msgstr ""
 
-#: app/routers/orders.py:2193 app/templates/orders/edit.html:36
+#: app/routers/orders.py:2198 app/templates/orders/edit.html:36
 #: app/templates/orders/edit.html:46
 msgid "The client can only be changed before the order is quoted."
 msgstr ""
 
-#: app/routers/orders.py:2202
+#: app/routers/orders.py:2207
 msgid "Fill in the name and choose an existing client."
 msgstr ""
 
-#: app/routers/orders.py:2205
+#: app/routers/orders.py:2210
 msgid "Order updated."
 msgstr ""
 
-#: app/routers/orders.py:2205
+#: app/routers/orders.py:2210
 msgid "No changes."
 msgstr ""
 
-#: app/routers/orders.py:2240
+#: app/routers/orders.py:2245
 msgid "Adding items is disabled for your account."
 msgstr ""
 
-#: app/routers/orders.py:2257 app/templates/orders/detail.html:150
+#: app/routers/orders.py:2262 app/templates/orders/detail.html:152
 msgid "The client is archived. Unarchive it to create new orders."
 msgstr ""
 
-#: app/routers/orders.py:2262
+#: app/routers/orders.py:2267
 #, python-brace-format
 msgid "New draft created from order {number}. Check the items and prices."
 msgstr ""
 
-#: app/routers/orders.py:2332
+#: app/routers/orders.py:2337
 msgid "Comment added."
 msgstr ""
 
-#: app/routers/orders.py:2376
+#: app/routers/orders.py:2381
 msgid "That person can no longer be assigned work."
 msgstr ""
 
-#: app/routers/orders.py:2409
+#: app/routers/orders.py:2414
 #, python-brace-format
 msgid "Assigned to {name}."
 msgstr ""
 
-#: app/routers/orders.py:2411
+#: app/routers/orders.py:2416
 msgid "Assignment updated."
 msgstr ""
 
@@ -2401,8 +2401,8 @@ msgid "Created"
 msgstr ""
 
 #: app/services/pdf_service.py:388 app/templates/_audit_labels.html:117
-#: app/templates/orders/detail.html:245 app/templates/orders/detail.html:359
-#: app/templates/orders/detail.html:430 app/templates/orders/edit.html:62
+#: app/templates/orders/detail.html:247 app/templates/orders/detail.html:361
+#: app/templates/orders/detail.html:432 app/templates/orders/edit.html:62
 msgid "Promised delivery"
 msgstr ""
 
@@ -2432,16 +2432,16 @@ msgstr ""
 #: app/services/pdf_service.py:446 app/templates/_audit_labels.html:120
 #: app/templates/assets/detail.html:51 app/templates/assets/detail.html:102
 #: app/templates/orders/_item_row.html:51
-#: app/templates/orders/_item_row.html:57 app/templates/orders/detail.html:482
-#: app/templates/orders/detail.html:554 app/templates/orders/detail.html:555
-#: app/templates/orders/detail.html:556
+#: app/templates/orders/_item_row.html:57 app/templates/orders/detail.html:485
+#: app/templates/orders/detail.html:557 app/templates/orders/detail.html:558
+#: app/templates/orders/detail.html:559
 msgid "Quantity"
 msgstr ""
 
 #: app/services/pdf_service.py:449 app/templates/orders/_item_row.html:64
-#: app/templates/orders/_item_row.html:71 app/templates/orders/detail.html:483
-#: app/templates/orders/detail.html:565 app/templates/orders/detail.html:566
-#: app/templates/orders/detail.html:567
+#: app/templates/orders/_item_row.html:71 app/templates/orders/detail.html:486
+#: app/templates/orders/detail.html:568 app/templates/orders/detail.html:569
+#: app/templates/orders/detail.html:570
 msgid "Price per unit"
 msgstr ""
 
@@ -2677,7 +2677,7 @@ msgid "Client contact"
 msgstr ""
 
 #: app/templates/_audit_labels.html:107 app/templates/admin/audit.html:129
-#: app/templates/dashboard/index.html:187 app/templates/orders/detail.html:124
+#: app/templates/dashboard/index.html:187 app/templates/orders/detail.html:126
 msgid "System"
 msgstr ""
 
@@ -2691,13 +2691,13 @@ msgid "Notes"
 msgstr ""
 
 #: app/templates/_audit_labels.html:119 app/templates/assets/detail.html:34
-#: app/templates/assets/form.html:51 app/templates/orders/detail.html:481
+#: app/templates/assets/form.html:51 app/templates/orders/detail.html:484
 #: app/templates/products/detail.html:49 app/templates/products/form.html:43
 msgid "Description"
 msgstr ""
 
 #: app/templates/_audit_labels.html:121 app/templates/assets/form.html:35
-#: app/templates/orders/detail.html:558 app/templates/products/form.html:32
+#: app/templates/orders/detail.html:561 app/templates/products/form.html:32
 #: app/templates/products/list.html:24
 msgid "Unit"
 msgstr ""
@@ -2748,8 +2748,8 @@ msgstr ""
 msgid "Comment"
 msgstr ""
 
-#: app/templates/_audit_labels.html:135 app/templates/orders/detail.html:116
-#: app/templates/orders/detail.html:675
+#: app/templates/_audit_labels.html:135 app/templates/orders/detail.html:118
+#: app/templates/orders/detail.html:678
 msgid "File"
 msgstr ""
 
@@ -2812,7 +2812,7 @@ msgstr ""
 #: app/templates/customers/detail.html:8 app/templates/customers/form.html:9
 #: app/templates/customers/form.html:13 app/templates/dashboard/index.html:3
 #: app/templates/dashboard/index.html:8 app/templates/me/profile.html:8
-#: app/templates/me/team.html:7 app/templates/orders/detail.html:129
+#: app/templates/me/team.html:7 app/templates/orders/detail.html:131
 #: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
 #: app/templates/platform/admin/_header.html:21
 #: app/templates/platform/admin/dashboard.html:3
@@ -2827,7 +2827,7 @@ msgstr ""
 #: app/templates/_nav_links.html:16 app/templates/_palette_results.html:22
 #: app/templates/_palette_results.html:23
 #: app/templates/customers/detail.html:62
-#: app/templates/dashboard/index.html:285 app/templates/orders/detail.html:129
+#: app/templates/dashboard/index.html:285 app/templates/orders/detail.html:131
 #: app/templates/orders/edit.html:6 app/templates/orders/form.html:6
 #: app/templates/orders/list.html:3 app/templates/orders/list.html:7
 #: app/templates/www/_hero_mock.html:30 app/templates/www/_hero_mock.html:50
@@ -3207,8 +3207,8 @@ msgstr ""
 msgid "Change"
 msgstr ""
 
-#: app/templates/admin/audit.html:166 app/templates/orders/detail.html:640
-#: app/templates/orders/detail.html:728
+#: app/templates/admin/audit.html:166 app/templates/orders/detail.html:643
+#: app/templates/orders/detail.html:731
 msgid "internal"
 msgstr ""
 
@@ -3322,6 +3322,12 @@ msgstr ""
 msgid ""
 "The accounting program adds VAT to prices without VAT and takes it out of"
 " prices that include it."
+msgstr ""
+
+#: app/templates/admin/exports.html:105
+msgid ""
+"Applies to every order in the file, even if it was confirmed under a "
+"different setting."
 msgstr ""
 
 #: app/templates/admin/exports.html:108
@@ -3511,7 +3517,7 @@ msgstr ""
 msgid "Last 365 days"
 msgstr ""
 
-#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:437
+#: app/templates/admin/sla.html:32 app/templates/orders/detail.html:439
 msgid "Apply"
 msgstr ""
 
@@ -3713,7 +3719,7 @@ msgstr ""
 
 #: app/templates/admin/users.html:55 app/templates/customers/detail.html:28
 #: app/templates/customers/detail.html:166 app/templates/customers/form.html:9
-#: app/templates/orders/detail.html:247
+#: app/templates/orders/detail.html:249
 #: app/templates/platform/admin/tenant_edit.html:10
 #: app/templates/platform/admin/tenants.html:98
 #: app/templates/products/detail.html:27 app/templates/products/form.html:9
@@ -3833,7 +3839,7 @@ msgid "Code"
 msgstr ""
 
 #: app/templates/assets/form.html:60 app/templates/customers/detail.html:201
-#: app/templates/customers/form.html:113 app/templates/orders/detail.html:219
+#: app/templates/customers/form.html:113 app/templates/orders/detail.html:221
 #: app/templates/orders/edit.html:83 app/templates/products/form.html:73
 msgid "Save"
 msgstr ""
@@ -4430,11 +4436,11 @@ msgid ""
 msgstr ""
 
 #: app/templates/orders/_item_row.html:42
-#: app/templates/orders/_item_row.html:43 app/templates/orders/detail.html:420
+#: app/templates/orders/_item_row.html:43 app/templates/orders/detail.html:422
 msgid "Note (optional)"
 msgstr ""
 
-#: app/templates/orders/_item_row.html:79 app/templates/orders/detail.html:484
+#: app/templates/orders/_item_row.html:79 app/templates/orders/detail.html:487
 #: app/templates/orders/list.html:163 app/templates/www/_hero_mock.html:75
 msgid "Total"
 msgstr ""
@@ -4447,7 +4453,7 @@ msgstr ""
 msgid "Delete this item?"
 msgstr ""
 
-#: app/templates/orders/_item_row.html:106 app/templates/orders/detail.html:659
+#: app/templates/orders/_item_row.html:106 app/templates/orders/detail.html:662
 #: app/templates/products/detail.html:34
 msgid "Delete"
 msgstr ""
@@ -4475,255 +4481,255 @@ msgstr ""
 msgid "Running sum of priced items — not quoted yet."
 msgstr ""
 
-#: app/templates/orders/detail.html:53
+#: app/templates/orders/detail.html:55
 msgid "Move order to"
 msgstr ""
 
-#: app/templates/orders/detail.html:143 app/templates/orders/edit.html:3
+#: app/templates/orders/detail.html:145 app/templates/orders/edit.html:3
 #: app/templates/orders/edit.html:6 app/templates/orders/edit.html:9
 msgid "Edit order"
 msgstr ""
 
-#: app/templates/orders/detail.html:152 app/templates/orders/detail.html:162
+#: app/templates/orders/detail.html:154 app/templates/orders/detail.html:164
 msgid "Order again"
 msgstr ""
 
-#: app/templates/orders/detail.html:158
+#: app/templates/orders/detail.html:160
 msgid "Create a new draft order with the same items?"
 msgstr ""
 
-#: app/templates/orders/detail.html:171
+#: app/templates/orders/detail.html:173
 msgid "PDF"
 msgstr ""
 
-#: app/templates/orders/detail.html:206
+#: app/templates/orders/detail.html:208
 msgid "Unknown"
 msgstr ""
 
-#: app/templates/orders/detail.html:206
+#: app/templates/orders/detail.html:208
 msgid "inactive"
 msgstr ""
 
-#: app/templates/orders/detail.html:223
+#: app/templates/orders/detail.html:225
 msgid "Gets the notifications for this order."
 msgstr ""
 
-#: app/templates/orders/detail.html:268
+#: app/templates/orders/detail.html:270
 msgid "This is where you confirm the quote"
 msgstr ""
 
-#: app/templates/orders/detail.html:269
+#: app/templates/orders/detail.html:271
 msgid ""
 "Check the items and the price, then press the button below. This is a "
 "demo: nothing is ordered and no e-mail is sent."
 msgstr ""
 
-#: app/templates/orders/detail.html:275 app/templates/orders/detail.html:311
+#: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
 msgid "Order status"
 msgstr ""
 
-#: app/templates/orders/detail.html:280
+#: app/templates/orders/detail.html:282
 msgid "Click any step to move the order there."
 msgstr ""
 
-#: app/templates/orders/detail.html:291
+#: app/templates/orders/detail.html:293
 msgid "This order is cancelled. Pick a step below to reopen it."
 msgstr ""
 
-#: app/templates/orders/detail.html:293
+#: app/templates/orders/detail.html:295
 msgid "This order was cancelled."
 msgstr ""
 
-#: app/templates/orders/detail.html:305
+#: app/templates/orders/detail.html:307
 msgid "Step"
 msgstr ""
 
-#: app/templates/orders/detail.html:305 app/templates/orders/list.html:315
+#: app/templates/orders/detail.html:307 app/templates/orders/list.html:315
 msgid "of"
 msgstr ""
 
-#: app/templates/orders/detail.html:345
+#: app/templates/orders/detail.html:347
 msgid "You are confirming"
 msgstr ""
 
-#: app/templates/orders/detail.html:351
+#: app/templates/orders/detail.html:353
 msgid "You are placing this order with:"
 msgstr ""
 
-#: app/templates/orders/detail.html:381
+#: app/templates/orders/detail.html:383
 msgid "Reopen as draft"
 msgstr ""
 
-#: app/templates/orders/detail.html:405
+#: app/templates/orders/detail.html:407
 msgid "Change status with a note"
 msgstr ""
 
-#: app/templates/orders/detail.html:408
+#: app/templates/orders/detail.html:410
 msgid "Change the order status?"
 msgstr ""
 
-#: app/templates/orders/detail.html:411
+#: app/templates/orders/detail.html:413
 msgid "New status"
 msgstr ""
 
-#: app/templates/orders/detail.html:422
+#: app/templates/orders/detail.html:424
 msgid "Reason, shown to the client in the email"
 msgstr ""
 
-#: app/templates/orders/detail.html:427
+#: app/templates/orders/detail.html:429
 msgid "The client sees the note in the order history, even without the e-mail."
 msgstr ""
 
-#: app/templates/orders/detail.html:447 app/templates/orders/list.html:295
+#: app/templates/orders/detail.html:450 app/templates/orders/list.html:295
 msgid "Notify the customer by e-mail"
 msgstr ""
 
-#: app/templates/orders/detail.html:452
+#: app/templates/orders/detail.html:455
 msgid "Send the quote even though some items have no price"
 msgstr ""
 
-#: app/templates/orders/detail.html:466
+#: app/templates/orders/detail.html:469
 msgid ""
 "The client sees each price as soon as it is saved, even before you send "
 "the quote."
 msgstr ""
 
-#: app/templates/orders/detail.html:491
+#: app/templates/orders/detail.html:494
 msgid "Not saved. Reload the page and try again."
 msgstr ""
 
-#: app/templates/orders/detail.html:503
+#: app/templates/orders/detail.html:506
 msgid "No items."
 msgstr ""
 
-#: app/templates/orders/detail.html:513
+#: app/templates/orders/detail.html:516
 msgid "Search the catalog"
 msgstr ""
 
-#: app/templates/orders/detail.html:515
+#: app/templates/orders/detail.html:518
 msgid "SKU or name…"
 msgstr ""
 
-#: app/templates/orders/detail.html:521
+#: app/templates/orders/detail.html:524
 msgid "Showing"
 msgstr ""
 
-#: app/templates/orders/detail.html:536
+#: app/templates/orders/detail.html:539
 msgid "custom item (free-text)"
 msgstr ""
 
-#: app/templates/orders/detail.html:546
+#: app/templates/orders/detail.html:549
 msgid "last price"
 msgstr ""
 
-#: app/templates/orders/detail.html:559 app/templates/orders/detail.html:560
+#: app/templates/orders/detail.html:562 app/templates/orders/detail.html:563
 msgid "unit"
 msgstr ""
 
-#: app/templates/orders/detail.html:573 app/templates/orders/detail.html:574
-#: app/templates/orders/detail.html:575
+#: app/templates/orders/detail.html:576 app/templates/orders/detail.html:577
+#: app/templates/orders/detail.html:578
 msgid "Item description"
 msgstr ""
 
-#: app/templates/orders/detail.html:580
+#: app/templates/orders/detail.html:583
 msgid "Add item"
 msgstr ""
 
-#: app/templates/orders/detail.html:590
+#: app/templates/orders/detail.html:593
 msgid "Attachments"
 msgstr ""
 
-#: app/templates/orders/detail.html:610
+#: app/templates/orders/detail.html:613
 msgid "IMG"
 msgstr ""
 
-#: app/templates/orders/detail.html:611
+#: app/templates/orders/detail.html:614
 msgid "DWG"
 msgstr ""
 
-#: app/templates/orders/detail.html:612
+#: app/templates/orders/detail.html:615
 msgid "DOC"
 msgstr ""
 
-#: app/templates/orders/detail.html:613
+#: app/templates/orders/detail.html:616
 msgid "OST"
 msgstr ""
 
-#: app/templates/orders/detail.html:629
+#: app/templates/orders/detail.html:632
 msgid "item"
 msgstr ""
 
-#: app/templates/orders/detail.html:643
+#: app/templates/orders/detail.html:646
 msgid "added after confirmation"
 msgstr ""
 
-#: app/templates/orders/detail.html:656
+#: app/templates/orders/detail.html:659
 #, python-format
 msgid ""
 "This order is already confirmed. Delete the file %(name)s anyway? The "
 "deletion is recorded in the audit log."
 msgstr ""
 
-#: app/templates/orders/detail.html:656
+#: app/templates/orders/detail.html:659
 #, python-format
 msgid "Delete the file %(name)s?"
 msgstr ""
 
-#: app/templates/orders/detail.html:667
+#: app/templates/orders/detail.html:670
 msgid "No attachments."
 msgstr ""
 
-#: app/templates/orders/detail.html:680
+#: app/templates/orders/detail.html:683
 msgid "Attach to"
 msgstr ""
 
-#: app/templates/orders/detail.html:683
+#: app/templates/orders/detail.html:686
 msgid "to the whole order"
 msgstr ""
 
-#: app/templates/orders/detail.html:692
+#: app/templates/orders/detail.html:695
 msgid "Upload"
 msgstr ""
 
-#: app/templates/orders/detail.html:698
+#: app/templates/orders/detail.html:701
 #, python-brace-format
 msgid "Up to {mb} MB · in the demo only images (PNG, JPEG, WebP) and PDF"
 msgstr ""
 
-#: app/templates/orders/detail.html:700
+#: app/templates/orders/detail.html:703
 #, python-brace-format
 msgid ""
 "Up to {mb} MB · PDF, images including HEIC and TIFF, CAD files, XLSX, "
 "DOCX, CSV, TXT, ZIP"
 msgstr ""
 
-#: app/templates/orders/detail.html:707 app/templates/orders/detail.html:746
+#: app/templates/orders/detail.html:710 app/templates/orders/detail.html:749
 msgid "Internal (staff only)"
 msgstr ""
 
-#: app/templates/orders/detail.html:708
+#: app/templates/orders/detail.html:711
 msgid ""
 "If you leave this unticked, the client sees the file and gets an e-mail "
 "about it."
 msgstr ""
 
-#: app/templates/orders/detail.html:719
+#: app/templates/orders/detail.html:722
 msgid "Comments"
 msgstr ""
 
-#: app/templates/orders/detail.html:733
+#: app/templates/orders/detail.html:736
 msgid "No comments."
 msgstr ""
 
-#: app/templates/orders/detail.html:739 app/templates/orders/detail.html:740
+#: app/templates/orders/detail.html:742 app/templates/orders/detail.html:743
 msgid "Write a comment…"
 msgstr ""
 
-#: app/templates/orders/detail.html:753
+#: app/templates/orders/detail.html:756
 msgid "Add a comment"
 msgstr ""
 
-#: app/templates/orders/detail.html:762
+#: app/templates/orders/detail.html:765
 msgid "Status history"
 msgstr ""
 

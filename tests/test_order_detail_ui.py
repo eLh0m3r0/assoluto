@@ -267,7 +267,7 @@ async def test_orders_list_rows_carry_status_total_and_due_for_phones(
     # Staff keep the card (including the assignee and due sort) through 1023px.
     assert "data-card-assignee" in card
     assert re.search(r'<th class="hidden [^"]*lg:table-cell">', body)
-    assert re.search(r'<span class="[^"]*lg:hidden">\s*<a href="[^"]*sort=due"', body)
+    assert re.search(r'<span class="[^"]*lg:hidden[^"]*">\s*<a href="[^"]*sort=due"', body)
     assert "xl:table-cell" in body
 
 

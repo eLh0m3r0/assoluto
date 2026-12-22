@@ -13,6 +13,7 @@ Empty / absent = nothing is printed, which is the default.
 
 from __future__ import annotations
 
+import hashlib
 from typing import Any
 
 #: Key inside ``tenants.settings``.
@@ -38,6 +39,12 @@ def normalize_price_note(raw: Any) -> str:
     if len(lines) > MAX_LINES:
         lines = [*lines[: MAX_LINES - 1], " ".join(lines[MAX_LINES - 1 :])]
     return "\n".join(lines)
+
+
+def price_note_digest(note: str) -> str:
+    """Short fingerprint a confirm form posts back: "this is the note the
+    page showed"."""
+    return hashlib.sha256(note.encode()).hexdigest()[:16]
 
 
 def tenant_price_note(tenant: Any) -> str:

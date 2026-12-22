@@ -17,6 +17,7 @@ Tenant isolation comes from the RLS-scoped session in ``get_db``.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, datetime
 from urllib.parse import urlencode
 from uuid import UUID
@@ -277,6 +278,9 @@ async def _export(
         return _back_to_page(
             request, _t(request, "Choose the VAT rate first, so that the file has the right VAT.")
         )
+    # Chosen on the export page = for the whole file. The one-click button
+    # sends nothing; then each order keeps the basis it was agreed under.
+    chosen_for_file = bool(price_basis)
     price_basis = price_basis or tenant_price_basis(tenant)
     if vat_rate not in VAT_RATES or price_basis not in PRICE_BASES:
         return _back_to_page(request, _t(request, "Unknown VAT rate."))
@@ -299,6 +303,9 @@ async def _export(
             # The list the user came from may well show orders (F-UX-008).
             message += " " + _t(request, "Only confirmed and later orders are exported.")
         return _back_to_page(request, message)
+
+    if chosen_for_file:
+        orders = [replace(o, prices_include_vat=None) for o in orders]
 
     # Local wall-clock time for the file name and the import note.
     now = datetime.now(request_tz(request))

@@ -19,6 +19,7 @@ https://money.cz/wp-content/uploads/2024/10/schemas.zip.
 from __future__ import annotations
 
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -945,3 +946,30 @@ async def test_foreign_customer_id_adds_nothing_to_the_picker(
         assert (
             "Rival Secret Client" not in (await tenant_client.get(f"{path}?customer={rival}")).text
         )
+
+
+def test_each_order_keeps_the_price_basis_it_was_agreed_under() -> None:
+    """The tenant switched from net to gross prices after the first order."""
+    from datetime import date
+
+    from app.services.accounting_export import ExportItem, ExportOrder, ExportPartner
+
+    item = ExportItem(text="x", quantity=Decimal(1), unit="ks", unit_price=Decimal(100))
+    old, new = (
+        ExportOrder(
+            number=number,
+            title="t",
+            currency="CZK",
+            order_date=date(2026, 12, 1),
+            partner=ExportPartner(company="A"),
+            items=(item,),
+            prices_include_vat=agreed,
+        )
+        for number, agreed in (("1", False), ("2", None))
+    )
+    pohoda = build_pohoda_datapack(
+        [old, new], pack_id="p", vat_rate="high", prices_include_vat=True
+    ).decode("cp1250")
+    assert re.findall(r"payVAT>(\w+)<", pohoda) == ["false", "true"]
+    money = build_money_s3_xml([old, new], vat_rate="high", prices_include_vat=True).decode()
+    assert re.findall(r"<TypCeny>(\d)<", money) == ["0", "1"]

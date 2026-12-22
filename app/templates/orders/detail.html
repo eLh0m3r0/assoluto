@@ -8,6 +8,7 @@
    * ``expected_total`` — the total this page rendered. The server
      refuses a confirmation when the live total differs (LOGIC-2), so a
      customer can never accept an amount they did not see.
+     ``price_note_seen`` does the same for the note beside it.
    * ``allow_incomplete`` — the staff "send anyway" override of the
      unpriced-quote guard (LOGIC-7). Only emitted on nodes whose
      ``data-confirm`` already warned about the missing prices. #}
@@ -15,6 +16,7 @@
     {{ csrf_input() }}
     {% if node.expects_total %}
         <input type="hidden" name="expected_total" value="{{ pipeline.expected_total }}">
+        <input type="hidden" name="price_note_seen" value="{{ price_note|note_digest }}">
     {% endif %}
     {% if node.allow_incomplete %}
         <input type="hidden" name="allow_incomplete" value="1">
@@ -437,6 +439,7 @@
                         {{ _('Apply') }}
                     </button>
                     <input type="hidden" name="expected_total" value="{{ pipeline.expected_total }}">
+                    <input type="hidden" name="price_note_seen" value="{{ price_note|note_digest }}">
                     {# Sender-side opt-out (LOGIC-22). The hidden "0" makes an
                        unticked box arrive as an explicit "no"; a POST without
                        the field (stepper buttons) still notifies. Moves to

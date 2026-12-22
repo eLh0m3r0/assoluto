@@ -139,6 +139,9 @@ class Order(Base, TimestampMixin, TenantMixin):
     # when confirming. Empty string = there was none; NULL = confirmed
     # before this was recorded.
     confirmed_price_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # "net" / "gross" at that moment (app.services.vat_settings): accounting
+    # exports must not reread old amounts under a later setting.
+    confirmed_price_basis: Mapped[str | None] = mapped_column(String(10), nullable=True)
 
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Order {self.number} status={self.status.value}>"

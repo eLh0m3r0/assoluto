@@ -15,12 +15,12 @@ from decimal import Decimal
 
 import pytest
 import uvicorn
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.main import create_app
 from app.models.enums import OrderStatus
-from app.models.order import Order, OrderItem
+from app.models.order import Order, OrderComment, OrderItem
 from tests.test_orders_item_autosave import _create_draft_with_item, _login, _seed
 
 playwright_api = pytest.importorskip("playwright.async_api")
@@ -128,6 +128,17 @@ async def _stored(owner_engine, item_id) -> OrderItem:
         ).scalar_one()
 
 
+async def _order(owner_engine, order_id) -> Order:
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as session:
+        return await session.get(Order, order_id)
+
+
+def _transition_button(page, order_id):
+    form = page.locator(f'form[action="/app/orders/{order_id}/transitions/submitted"]')
+    return form.last.locator("button")
+
+
 async def _settled(page) -> None:
     """Wait until every queued save has been answered."""
     await page.evaluate("document.activeElement && document.activeElement.blur()")
@@ -233,6 +244,78 @@ async def test_failed_save_is_marked_and_keeps_the_value(order_page) -> None:
     await page.fill(_field(first, "unit_price"), "78")
     await _settled(page)
     assert await page.locator("[data-row-error]").count() == 0
+
+
+async def test_other_fields_save_does_not_hide_an_unsaved_price(order_page, owner_engine) -> None:
+    """Review of the redesign: a green "Saved" covered the failed price."""
+    page, _, order_id, (first, _second) = order_page
+    await page.route("**/patch", lambda route: route.abort())
+    await page.fill(_field(first, "unit_price"), "77")
+    await _settled(page)
+    await page.unroute("**/patch")
+    await page.fill(_field(first, "quantity"), "5")
+    await _settled(page)
+    row = page.locator(f'[id="item-row-{first}"]')
+    assert await row.locator("[data-row-error]").count() == 1
+    assert await row.locator("[data-row-saved]").count() == 0
+    # The status button stores it first, then goes on.
+    async with page.expect_navigation():
+        await _transition_button(page, order_id).click()
+    assert (await _stored(owner_engine, first)).unit_price == 77
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.SUBMITTED
+
+
+async def test_status_button_refuses_while_a_value_is_invalid(order_page, owner_engine) -> None:
+    page, _, order_id, (first, second) = order_page
+    # Clicked straight from the field, without leaving it first.
+    await page.fill(_field(first, "quantity"), "0")
+    await _transition_button(page, order_id).click()
+    await _settled(page)
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.DRAFT
+    assert await page.locator(f'[id="item-row-{first}"] [data-row-error]').count() == 1
+    # An unreadable number ("12-3") reports an empty value.
+    await page.fill(_field(first, "quantity"), "1")
+    price = page.locator(_field(second, "unit_price"))
+    await price.press("ControlOrMeta+a")
+    await price.press_sequentially("12-3")
+    await _transition_button(page, order_id).click()
+    await _settled(page)
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.DRAFT
+    assert (await _stored(owner_engine, second)).unit_price == 200
+    await price.fill("150")
+    async with page.expect_navigation():
+        await _transition_button(page, order_id).click()
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.SUBMITTED
+
+
+async def test_conflict_stops_the_status_button_once(
+    order_page, tenant_client, owner_engine
+) -> None:
+    page, _, order_id, (first, _second) = order_page
+    await tenant_client.post(
+        f"/app/orders/{order_id}/items/{first}/patch", data={"unit_price": "250"}
+    )
+    await page.fill(_field(first, "unit_price"), "90")
+    await _transition_button(page, order_id).click()
+    await _settled(page)
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.DRAFT
+    async with page.expect_navigation():
+        await _transition_button(page, order_id).click()
+    assert (await _order(owner_engine, order_id)).status == OrderStatus.SUBMITTED
+
+
+async def test_double_click_while_saving_sends_one_comment(order_page, owner_engine) -> None:
+    page, server, order_id, (first, _second) = order_page
+    server.delay = 0.8
+    await page.fill("textarea[name=body]", "Jen jednou")
+    await page.fill(_field(first, "unit_price"), "61")
+    button = page.locator(f'form[action="/app/orders/{order_id}/comments"] button[type=submit]')
+    async with page.expect_navigation():
+        await button.click()
+        await button.click()
+    sm = async_sessionmaker(owner_engine)
+    async with sm() as session:
+        assert await session.scalar(select(func.count()).select_from(OrderComment)) == 1
 
 
 async def test_quick_search_opens_what_was_typed(

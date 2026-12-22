@@ -631,6 +631,7 @@ async def test_disabled_account_is_only_revealed_with_the_password(
     checks = []
     real = service.verify_password
     monkeypatch.setattr(service, "verify_password", lambda p, h: checks.append(h) or real(p, h))
+    monkeypatch.setattr(service, "dummy_verify", lambda p: checks.append("dummy"))
     async with _sm(owner_engine)() as s:
         with pytest.raises(InvalidCredentials):
             await authenticate_identity(s, email=identity.email, password="wrong-password")

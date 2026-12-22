@@ -95,7 +95,12 @@ from app.models.customer import Customer
 from app.models.enums import OrderStatus
 from app.models.order import Order, OrderItem
 from app.models.product import Product
-from app.services.order_service import DEFAULT_STALE_QUOTE_DAYS, ActorRef, build_orders_query
+from app.services.order_service import (
+    DEFAULT_STALE_QUOTE_DAYS,
+    ActorRef,
+    build_orders_query,
+    is_agreed,
+)
 from app.services.vat_settings import VAT_RATES
 from app.timezones import local_date
 
@@ -198,6 +203,8 @@ class ExportOrder:
     items: tuple[ExportItem, ...] = field(default_factory=tuple)
     date_to: date | None = None
     note: str | None = None
+    #: What was agreed for this order; ``None`` = as the whole file.
+    prices_include_vat: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -216,6 +223,12 @@ class ExportFilters:
 
 
 # ---------------------------------------------------------------- helpers
+
+
+def _is_gross(order: ExportOrder, file_default: bool, vat_rate: str) -> bool:
+    """Do this order's prices contain VAT? Without a rate there is none."""
+    agreed = order.prices_include_vat
+    return vat_rate != "none" and (file_default if agreed is None else agreed)
 
 
 def _clip(value: str | None, limit: int) -> str | None:
@@ -337,8 +350,6 @@ def build_pohoda_datapack(
     if vat_rate not in VAT_RATES:
         raise ValueError(f"unsupported VAT rate {vat_rate!r}")
 
-    pay_vat = "true" if prices_include_vat and vat_rate != "none" else "false"
-
     root = ET.Element(f"{{{NS_DAT}}}dataPack")
     root.set("version", "2.0")
     root.set("id", pack_id[:_LEN_ID])
@@ -396,7 +407,8 @@ def build_pohoda_datapack(
                 unit = _clip(it.unit, _LEN_UNIT)
                 if unit:
                     _sub(row, NS_ORD, "unit", unit)
-                _sub(row, NS_ORD, "payVAT", pay_vat)
+                gross = _is_gross(order, prices_include_vat, vat_rate)
+                _sub(row, NS_ORD, "payVAT", "true" if gross else "false")
                 _sub(row, NS_ORD, "rateVAT", vat_rate)
                 if it.unit_price is not None:
                     money = _sub(row, NS_ORD, price_block)
@@ -479,7 +491,6 @@ def build_money_s3_xml(
     if vat_rate not in MONEY_S3_VAT_PERCENT:
         raise ValueError(f"unsupported VAT rate {vat_rate!r}")
     vat_percent = MONEY_S3_VAT_PERCENT[vat_rate]
-    price_type = "1" if prices_include_vat and vat_rate != "none" else "0"
 
     root = ET.Element("MoneyData")
     ico_clean = _fits(ico, _LEN_ICO)
@@ -550,7 +561,8 @@ def build_money_s3_xml(
             if it.unit_price is not None and not foreign:
                 _el(pol, "Cena", _num(it.unit_price))
             _el(pol, "SazbaDPH", vat_percent)
-            _el(pol, "TypCeny", price_type)  # 0 = bez DPH, 1 = s DPH
+            # 0 = bez DPH, 1 = s DPH
+            _el(pol, "TypCeny", "1" if _is_gross(order, prices_include_vat, vat_rate) else "0")
             _el(pol, "Poradi", str(idx))
             if it.unit_price is not None and foreign:
                 _el(pol, "Valuty", _num(it.unit_price))
@@ -680,6 +692,11 @@ async def load_orders_for_export(
                 partner=partner,
                 items=tuple(items),
                 note=o.notes,
+                prices_include_vat=(
+                    o.confirmed_price_basis == "gross"
+                    if o.confirmed_price_basis and is_agreed(o)
+                    else None
+                ),
             )
         )
     return result

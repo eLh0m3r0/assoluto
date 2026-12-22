@@ -111,7 +111,7 @@ from app.models.tenant import Tenant
 from app.models.user import User
 from app.security.passwords import hash_password
 from app.services.price_note import SETTINGS_KEY as PRICE_NOTE_KEY
-from app.services.vat_settings import PRICE_BASIS_KEY, VAT_RATE_KEY
+from app.services.vat_settings import DEFAULT_PRICE_BASIS, PRICE_BASIS_KEY, VAT_RATE_KEY
 
 log = get_logger("app.demo.seed")
 
@@ -1950,6 +1950,7 @@ def _build_order(
         confirmed_at=p.step_time(OrderStatus.CONFIRMED),
         confirmed_by_contact_id=actor(confirm.by).id if confirm else None,
         confirmed_price_note=DEMO_PRICE_NOTE if confirm else None,
+        confirmed_price_basis=DEFAULT_PRICE_BASIS if confirm else None,
         currency="CZK",
         submitted_at=submitted_at,
         delivered_at=p.delivered,

@@ -1907,8 +1907,12 @@ async def orders_transition(
     # page that showed no price at all skipped the check and staff could
     # confirm an amount entered by a colleague meanwhile (F-BE-004).
     check: object = NO_TOTAL_CHECK
+    seen_note: str | None = None
     if target == OrderStatus.CONFIRMED:
-        posted_total = (await request.form()).get("expected_total")
+        form = await request.form()
+        posted_total = form.get("expected_total")
+        posted_note = form.get("price_note_seen")
+        seen_note = posted_note if isinstance(posted_note, str) else None
         if isinstance(posted_total, str):
             check = _parse_expected_total(posted_total)
         elif not principal.is_staff:
@@ -1936,6 +1940,7 @@ async def orders_transition(
             audit_actor=actor_from_principal(principal),
             note=clean_note or None,
             expected_total=check,
+            expected_price_note=seen_note,
             allow_incomplete=principal.is_staff and bool(allow_incomplete),
             promised_delivery_at=promised,
             incomplete_note=_t(request, "Sent although some items had no price."),
