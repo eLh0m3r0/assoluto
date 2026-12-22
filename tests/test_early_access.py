@@ -778,10 +778,10 @@ async def test_homepage_hero_banner_and_ctas_follow_the_date(settings, wipe_db) 
     reset_platform_engine()
 
 
-async def test_terms_carry_the_early_access_clause_and_version_1_2(settings, www) -> None:
+async def test_terms_carry_the_early_access_clause_and_changelog(settings, www) -> None:
     settings.early_access_until = EA_UNTIL
     html = (await www.get("/terms", headers=EN)).text
-    assert "Version 1.2" in html
+    assert "Version 1.3" in html
     assert "Changes in 1.2" in html and "Changes in 1.1" in html
     assert 'id="early-access"' in html
     assert "Until the end of 31 January 2027" in html
