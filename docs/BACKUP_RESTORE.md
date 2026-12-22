@@ -39,7 +39,7 @@ Each production deploy additionally takes a plain pre-migration dump in
 | Primary bucket | `assoluto` @ `nbg1` |
 | GPG key | `Assoluto Backups <backups@assoluto.eu>`, fpr `84CFB7EB56DC2BB92D9450FDAA1026BE816A9384` — public key in `deploy`'s keyring on the VPS; **private key only with the operator** |
 | Env (`/etc/assoluto/env`) | `BACKUP_GPG_RECIPIENT`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT_URL`, `BACKUP_S3_REGION` |
-| Lifecycle | `pg/` objects expire after 180 days, noncurrent versions after 30; `attachments/` never expire (except a purged tenant's prefix, deleted by the retention job) |
+| Lifecycle | `pg/` objects expire after 180 days, noncurrent versions after 30; `attachments/` have no lifecycle rule; `app.ops.offsite_backup` deletes a copy 180 days after the file disappeared from the primary bucket, and the retention job deletes a purged tenant's prefix |
 | Cron | `0 3 * * * cd /opt/assoluto && PORTAL_BACKUP_DIR=/home/deploy/backups PORTAL_KEEP_DAYS=14 ./scripts/backup.sh >> /home/deploy/assoluto-backup.log 2>&1` |
 
 `backup.sh` reads the `BACKUP_*` keys from `/etc/assoluto/env` itself
@@ -202,8 +202,9 @@ database is gone or unrecoverably corrupted.
 ## Off-site sync
 
 If `RCLONE_REMOTE` is set in `/etc/assoluto/env`, the script
-mirrors the entire `/backups` directory (including the encrypted
-files) to the configured remote after every nightly run. Set up
+copies the encrypted dumps (`*.sql.gz.gpg`) to the configured remote
+after every nightly run. It refuses to run without
+`BACKUP_GPG_RECIPIENT`, and plaintext dumps are never copied. Set up
 your remote with `rclone config` once on the VPS as `deploy`; the
 remote name in `RCLONE_REMOTE` (e.g. `b2:portal-backups/pg`) must
 match.

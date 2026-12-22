@@ -1,0 +1,46 @@
+name: Dependency audit
+
+# Checks uv.lock against the public advisory databases. Without it, the
+# Pillow fixes of November 2026 sat unmarked in a routine Dependabot PR
+# for three weeks (audit 2026-12-22, F-LIVE-003). Kept out of ci.yml on
+# purpose: deploy-production waits for the CI workflow, and an advisory
+# published today must not block an unrelated hotfix.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  pull_request:
+    branches: [main]
+    paths:
+      - uv.lock
+      - pyproject.toml
+      - .github/workflows/dependency-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    name: Known vulnerabilities in production dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          version: "0.5.4"
+
+      - name: Export the locked production dependencies
+        run: uv export --locked --no-dev --no-emit-project -o "$RUNNER_TEMP/requirements.txt" > /dev/null
+
+      # CVE-2026-137940: a crash in Pillow's ImageMath, no fixed release yet.
+      # The app does not use ImageMath (guarded by tests/test_supply_chain.py).
+      # Drop the ignore once a fixed Pillow is out.
+      - name: pip-audit
+        run: |
+          uvx pip-audit@2.10.1 -r "$RUNNER_TEMP/requirements.txt" \
+            --require-hashes --disable-pip \
+            --ignore-vuln CVE-2026-137940

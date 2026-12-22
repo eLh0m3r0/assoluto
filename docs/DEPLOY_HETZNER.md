@@ -699,8 +699,9 @@ The workflow does exactly this:
    Run workflow**) with `skip_ci_gate` ticked.
 2. Builds `Dockerfile` for `linux/amd64` using GHA build cache and
    pushes two tags to GHCR: `:<short-sha>` and `:production`.
-3. SSHes in as `deploy` (host key pinned when the
-   `DEPLOY_HOST_FINGERPRINT` secret is set) and:
+3. SSHes in as `deploy` (host key pinned by the
+   `DEPLOY_HOST_FINGERPRINT` secret; the job stops before the build when
+   the secret is empty) and:
    - Syncs `/opt/assoluto` to `origin/production` (compose files, Caddyfile).
    - **Dumps the database** to `~deploy/predeploy-backups/` (mode 600,
      newest 10 kept). A failed dump aborts the deploy — migrations never
@@ -726,12 +727,11 @@ first run will build from scratch (no cache), subsequent runs pull
 cached layers.
 
 If the run fails at the SSH step:
-- If `DEPLOY_HOST_FINGERPRINT` is set, check it matches the **ECDSA**
+- Check that `DEPLOY_HOST_FINGERPRINT` matches the **ECDSA**
   host key: `ssh-keygen -lf /etc/ssh/ssh_host_ecdsa_key.pub` on the VPS
   (the `SHA256:…` part). The Go SSH client in `appleboy/ssh-action`
   prefers ECDSA over ED25519 when the server offers both. Reinstalling
-  the VPS rotates host keys — update the secret then. Unset, the host
-  key is not verified at all.
+  the VPS rotates host keys — update the secret then.
 - Test the key manually: `ssh -i ~/.ssh/assoluto_deploy deploy@<IP>`.
 - Verify `deploy` can run `sudo docker …` without a password.
 
