@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-22 22:19+0100\n"
+"POT-Creation-Date: 2026-12-23 00:25+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: cs\n"
@@ -8870,13 +8870,9 @@ msgstr ""
 "Ano. Napište na team@assoluto.eu s popisem účelu — polovina ceny, u "
 "malých organizací přístup zdarma."
 
-#: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid ""
-"Version 1.3 · effective from February 1, 2027; for accounts created after"
-" its publication, from signup"
-msgstr ""
-"Verze 1.3 · účinnost od 1. února 2027; pro účty založené po jejím "
-"zveřejnění od registrace"
+#: app/templates/www/privacy.html:11
+msgid "Version 1.3 · effective from December 23, 2026"
+msgstr "Verze 1.3 · účinnost od 23. prosince 2026"
 
 #: app/templates/www/privacy.html:14
 msgid ""
@@ -9634,6 +9630,14 @@ msgstr ""
 "nabízíte jako službu třetím stranám, musíte své úpravy zveřejnit pod "
 "stejnou licencí. Pro uzavřené nasazení nás kontaktujte pro komerční "
 "licenci."
+
+#: app/templates/www/terms.html:9
+msgid ""
+"Version 1.3 · effective from December 23, 2026; for accounts created "
+"earlier, 30 days after we notify them by email"
+msgstr ""
+"Verze 1.3 · účinnost od 23. prosince 2026; pro dříve založené účty 30 dní "
+"po oznámení e-mailem"
 
 #: app/templates/www/terms.html:12
 msgid ""

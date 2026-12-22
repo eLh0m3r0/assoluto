@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-22 22:19+0100\n"
+"POT-Creation-Date: 2026-12-23 00:25+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: en\n"
@@ -8037,10 +8037,8 @@ msgid ""
 " price is typical, free access for small organisations."
 msgstr ""
 
-#: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid ""
-"Version 1.3 · effective from February 1, 2027; for accounts created after"
-" its publication, from signup"
+#: app/templates/www/privacy.html:11
+msgid "Version 1.3 · effective from December 23, 2026"
 msgstr ""
 
 #: app/templates/www/privacy.html:14
@@ -8638,6 +8636,12 @@ msgid ""
 "modified version as a service to third parties, you must publish your "
 "modifications under the same licence. For a closed-source deployment, "
 "contact us for a commercial licence."
+msgstr ""
+
+#: app/templates/www/terms.html:9
+msgid ""
+"Version 1.3 · effective from December 23, 2026; for accounts created "
+"earlier, 30 days after we notify them by email"
 msgstr ""
 
 #: app/templates/www/terms.html:12
@@ -11394,5 +11398,11 @@ msgstr ""
 #~ "The client sees each price as soon"
 #~ " as it is saved, even before "
 #~ "you send the quote."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Version 1.3 · effective from February"
+#~ " 1, 2027; for accounts created after"
+#~ " its publication, from signup"
 #~ msgstr ""
 
