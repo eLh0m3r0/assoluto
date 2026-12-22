@@ -616,7 +616,7 @@ async def _upload(client, order_id, name: str, data: bytes, ctype: str):
 
 
 async def test_upload_rules_in_the_demo(demo_client, owner_engine, mock_s3) -> None:
-    await _enter(demo_client, "customer")
+    await _enter(demo_client, "staff")
     order_id = await _order_id(owner_engine, DEMO, "Konzole KM-120 – série 200 ks")
 
     ok = await _upload(demo_client, order_id, "foto.png", _png(), "image/png")
