@@ -588,11 +588,11 @@ link receives nothing beyond that one mail.
   `tenants.settings.signup_ref = {"ref": "portal", "t": "<slug>"}` — no
   cookie involved.
 
-## 11. End of early access: runbook for 1 February 2027
+## 11. End of early access: runbook for 1 July 2027
 
-Early access ends on 31 January 2027 at midnight Prague time
+Early access ends on 30 June 2027 at midnight Prague time
 (`EARLY_ACCESS_UNTIL`). Every trial that nobody converted ends at the same
-moment, so do the work in January, not on the day.
+moment, so do the work in June, not on the day.
 
 **What happens on its own** (no Stripe, times in UTC):
 
@@ -600,15 +600,15 @@ moment, so do the work in January, not on the day.
 |---|---|
 | 14 and 3 days before | Reminder e-mail to the tenant's admins |
 | Any time before | The billing page has "Ask for an invoice". A click e-mails you (`PLATFORM_OPERATOR_EMAIL`) and is shown in the tenant's subscription editor |
-| 1 Feb 03:45 | Trials without "Paid until" expire. Access continues for 3 days |
-| 1 Feb 07:00 | Tenant e-mail: the free period has ended, access until 3 February |
-| 2 Feb 07:00 | Tenant e-mail: last warning with the date |
-| 4 Feb 04:00 | Portals nobody asked to keep are switched off |
-| 18 Feb 04:00 | Portals with an open request are switched off (14 days later than the others), last warning on 10 February |
+| 1 Jul 03:45 | Trials without "Paid until" expire. Access continues for 3 days |
+| 1 Jul 07:00 | Tenant e-mail: the free period has ended, access until 3 July |
+| 2 Jul 07:00 | Tenant e-mail: last warning with the date |
+| 4 Jul 04:00 | Portals nobody asked to keep are switched off |
+| 18 Jul 04:00 | Portals with an open request are switched off (14 days later than the others), last warning on 10 July |
 
 A request extends access once. Asking again does not add days.
 
-**Early January**
+**Early June**
 
 1. `/platform/admin/dashboard`: list tenants on a trial. Call the ones that
    really use the portal, do not rely on the e-mails.
@@ -625,13 +625,13 @@ A request extends access once. Asking again does not add days.
    Any save closes the open request together with its 14 extra days, so do
    not save the price today and the date next week.
 
-**1 to 4 February**
+**1 to 4 July**
 
 1. In the morning check that the e-mails left: log lines
    `periodic.expire_trials.done` and `periodic.billing_notices.done`.
    `periodic.billing_notices.no_recipient` means a tenant without a verified
    admin. Call them.
-2. Go through the open requests before 4 February.
+2. Go through the open requests before 4 July.
 3. Switched off by mistake? Set "Paid until" in the editor, that turns the
    portal on again. Data stays for at least 30 days.
 

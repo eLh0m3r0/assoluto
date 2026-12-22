@@ -115,7 +115,7 @@ class Settings(BaseSettings):
     # 3-day reminders, the billing page, the in-app banner and the
     # marketing banner; after the date everything flips back to the
     # 30-day trial by itself. ISO date; empty string = feature off.
-    early_access_until: date | None = Field(default=date(2027, 1, 31), alias="EARLY_ACCESS_UNTIL")
+    early_access_until: date | None = Field(default=date(2027, 6, 30), alias="EARLY_ACCESS_UNTIL")
     # "Powered by Assoluto" footer in customer-contact emails and in the
     # customer portal (MKT-9). Base URL of the marketing site the footer
     # links to; ``?ref=portal&t=<tenant slug>`` is appended. Empty = derive
@@ -169,9 +169,9 @@ class Settings(BaseSettings):
     # you publish a new version of ``terms.html`` / ``privacy.html``.
     # Format is free but convention is ``YYYY.MM`` or semver.
     # 2026.10 = Terms 1.2 + Privacy 1.2 + DPA 1.0 (early access, retention).
-    # 2026.12 = Terms 1.2 + Privacy 1.3 + DPA 1.0 (log retention wording).
-    # 2027.02 = Terms 1.3 + Privacy 1.3 + DPA 1.0 (founding price, parties).
-    legal_doc_version: str = Field(default="2027.02", alias="LEGAL_DOC_VERSION")
+    # 2026.12 = Terms 1.3 + Privacy 1.3 + DPA 1.0 (founding price, parties,
+    #           log retention wording).
+    legal_doc_version: str = Field(default="2026.12", alias="LEGAL_DOC_VERSION")
     platform_operator_email: str = Field(
         default="team@assoluto.eu", alias="PLATFORM_OPERATOR_EMAIL"
     )

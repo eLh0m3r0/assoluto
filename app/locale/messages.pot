@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-22 22:19+0100\n"
+"POT-Creation-Date: 2026-12-23 00:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -8037,9 +8037,7 @@ msgid ""
 msgstr ""
 
 #: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid ""
-"Version 1.3 · effective from February 1, 2027; for accounts created after"
-" its publication, from signup"
+msgid "Version 1.3 · effective from December 23, 2026"
 msgstr ""
 
 #: app/templates/www/privacy.html:14
