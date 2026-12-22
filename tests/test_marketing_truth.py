@@ -82,6 +82,15 @@ FORBIDDEN_EVERYWHERE = (
     "managed hosting",
     "sme-client-portal",
     "tax document",
+    # Unmeasured numbers and quotes without an author (audit 2026-12-22).
+    "3 minutes",
+    "30 minutes, zero training",
+    "running in 30 minutes",
+    "800K CZK",
+    "Every day twenty people",
+    # The founding price ends with the subscription.
+    "for good",
+    "backups are kept for 14 days",
 )
 
 
@@ -186,11 +195,81 @@ async def test_pricing_page_puts_community_last(www) -> None:
     assert order == ["starter", "pro", "enterprise", "community"]
 
 
-async def test_pricing_lists_pohoda_export_exactly_once(www) -> None:
-    """Team POHODA ships the XML export in parallel; the claim lives in
-    ONE removable line so it can be dropped if that work slips."""
+async def test_pricing_lists_accounting_export_once_with_the_import_offer(www) -> None:
+    """The export is sold together with the offer to do the first import:
+    no real POHODA import has happened yet (F-BIZ-012)."""
     html = (await www.get("/pricing", headers=EN)).text
-    assert html.count("Export of orders to Pohoda (XML)") == 1
+    assert html.count("Order export for POHODA and Money S3 (XML)") == 1
+    assert "We do the first import together with you." in html
+
+
+async def test_every_advertised_file_type_is_accepted(www) -> None:
+    """The features page names the formats; the upload allow-list decides (F-BIZ-009)."""
+    from app.services.attachment_service import is_allowed_upload
+
+    html = (await www.get("/features", headers=EN)).text
+    sentence = re.search(r"Drawings and models: .*?Whole sets as ZIP", html, flags=re.S).group(0)
+    mime = {
+        "PDF": "application/pdf",
+        "JPG": "image/jpeg",
+        "PNG": "image/png",
+        "WebP": "image/webp",
+        "HEIC": "image/heic",
+        "TIFF": "image/tiff",
+        "XLSX": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "DOCX": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "CSV": "text/csv",
+        "TXT": "text/plain",
+        "ZIP": "application/zip",
+    }
+    names = re.findall(
+        r"\b(PDF|DWG|DXF|STEP|IGES|STL|3MF|JPG|PNG|WebP|HEIC|TIFF|XLSX|DOCX|CSV|TXT|ZIP)\b",
+        sentence,
+    )
+    assert len(names) == 17
+    for name in names:
+        content_type = mime.get(name, "application/octet-stream")
+        assert is_allowed_upload(content_type, f"soubor.{name.lower()}"), name
+
+
+@pytest.mark.parametrize("locale", ["cs", "en", "de"])
+async def test_demo_link_is_in_the_menu_of_every_marketing_page(settings, www, locale) -> None:
+    """F-UX-014: /self-hosted and the legal pages used to lose it."""
+    settings.public_demo_tenant = "ukazka"
+    for path in (
+        "/features",
+        "/pricing",
+        "/self-hosted",
+        "/contact",
+        "/security",
+        "/terms",
+        "/dpa",
+    ):
+        html = (await www.get(path, headers={"Accept-Language": locale})).text
+        assert 'data-testid="nav-demo-link"' in html, path
+
+
+async def test_backup_retention_is_the_same_on_every_page(www) -> None:
+    """14 days on the server, 180 off-site (F-BIZ-010)."""
+    from app.ops.offsite_backup import DELETED_FILE_GRACE_DAYS
+
+    assert DELETED_FILE_GRACE_DAYS == 180
+    for path in ("/pricing", "/security", "/privacy", "/dpa"):
+        html = (await www.get(path, headers=EN)).text
+        assert "180 days" in html, path
+        assert "backups are kept for 14 days" not in html, path
+
+
+async def test_privacy_describes_log_rotation_as_configured(www) -> None:
+    """Logs are rotated by size; the page must not promise a time limit (F-BIZ-011)."""
+    from pathlib import Path
+
+    overlay = Path("docker-compose.prod.yml").read_text()
+    size = int(re.search(r'max-size: "(\d+)m"', overlay).group(1))
+    files = int(re.search(r'max-file: "(\d+)"', overlay).group(1))
+    html = (await www.get("/privacy", headers=EN)).text
+    assert f"at most its newest {size * files} MB" in html
+    assert "IP) — 90 days" not in html
 
 
 @pytest.mark.postgres
@@ -300,7 +379,8 @@ async def test_privacy_names_hetzner_storage_not_backblaze(www) -> None:
     assert "Backblaze" not in html
     assert "Object Storage for uploaded files" in html
     assert "encrypted backups" not in html
-    assert "Version 1.2" in html
+    assert "Version 1.3" in html
+    assert "tax document" not in html
 
 
 async def test_cookies_page_lists_exactly_the_cookies_the_app_sets(www) -> None:

@@ -719,9 +719,9 @@ async def test_pricing_shows_early_access_while_the_date_is_ahead(settings, www)
     html = (await www.get("/pricing", headers=EN)).text
     assert 'data-early-access="banner"' in html
     assert f"Early access: free until {label}." in html
-    assert "Then Starter costs 1\u00a0490\u00a0CZK / month, your data stays." in html
+    assert "Then Starter costs 59\u00a0€ / month (1\u00a0490\u00a0CZK), your data stays." in html
     assert (
-        "The first 10 workshops keep the founding price for good: "
+        "The first 10 workshops pay the founding price for as long as their subscription runs: "
         "Starter 490\u00a0CZK, Pro 1\u00a0490\u00a0CZK / month." in html
     )
     assert "Start free" in html

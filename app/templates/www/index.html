@@ -62,7 +62,7 @@
         </div>
 
         <p class="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
-            {{ _("No credit card · Cancel anytime · Up and running in 30 minutes") }}
+            {{ _("No credit card · Cancel anytime · Set it up yourself") }}
         </p>
 
         {{ plans.early_access_banner() }}
@@ -86,7 +86,7 @@
                 {{ _("You run a workshop, not an email client.") }}
             </h2>
             <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">
-                {{ _("Five calls before lunch asking \"where's my order?\" — and three different drawing versions in Outlook. It adds up fast.") }}
+                {{ _("Clients call to ask \"where's my order?\", and several versions of the same drawing sit in Outlook. It adds up.") }}
             </p>
         </div>
 
@@ -98,7 +98,7 @@
                 </div>
                 <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ _("Phones that won't stop") }}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {{ _("\"Every day twenty people call me asking where their order is. Then I have to walk to the shop floor and ask the foreman.\"") }}
+                    {{ _("A client calls to ask where their order is. You walk to the shop floor, ask the foreman and call back. Then the next one calls.") }}
                 </p>
             </div>
             {# Pain 2 #}
@@ -108,7 +108,7 @@
                 </div>
                 <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ _("Outlook as a drawing vault") }}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {{ _("\"I keep searching Outlook for which version of the drawing the client sent last week. And sometimes we make parts from the wrong revision.\"") }}
+                    {{ _("You search your inbox for the version of the drawing the client sent last. If you pick the wrong one, the part is scrap.") }}
                 </p>
             </div>
             {# Pain 3 #}
@@ -116,9 +116,9 @@
                 <div class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/></svg>
                 </div>
-                <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ _("Excel only Jana updates") }}</h3>
+                <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ _("A spreadsheet only one person updates") }}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {{ _("\"We have a spreadsheet, but only Jana keeps it current. When she's sick, nobody knows anything.\"") }}
+                    {{ _("The order overview is in a spreadsheet that one colleague keeps current. When they are off sick, nobody knows what stands where.") }}
                 </p>
             </div>
         </div>
@@ -197,14 +197,14 @@
             {{ feat(
                 '<svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>',
                 _("Drawings and CAD attached to orders"),
-                _("PDF, PNG, DWG, DXF, STEP. Direct upload, previews for PDFs and images. Every drawing attached to its order."),
+                _("PDF, DWG, DXF, STEP, photos, XLSX, DOCX and whole drawing sets in a ZIP. Previews for PDFs and common image formats. Every file attached to its order."),
                 "emerald"
             ) }}
 
             {{ feat(
                 '<svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>',
                 _("Status tracking in real time"),
-                _("The client sees on their own: DRAFT · SUBMITTED · QUOTED · CONFIRMED · IN PRODUCTION · READY · DELIVERED · CLOSED. Most \"where's my order?\" calls go away on their own."),
+                _("The client sees on their own: DRAFT · SUBMITTED · QUOTED · CONFIRMED · IN PRODUCTION · READY · DELIVERED · CLOSED. They do not have to call you to find out."),
                 "violet"
             ) }}
 
@@ -245,7 +245,7 @@
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("How it works") }}</p>
             <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
-                {{ _("Three steps, thirty minutes. No \"implementation project\".") }}
+                {{ _("Three steps. No \"implementation project\".") }}
             </h2>
         </div>
 
@@ -256,7 +256,7 @@
                     <h3 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ _("Sign up, choose a subdomain") }}</h3>
                 </div>
                 <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                    {{ _("Email, password, company name. You'll get your own address — e.g. yourfirm.assoluto.eu — in 30 seconds.") }}
+                    {{ _("Email, password, company name. You get your own address, for example yourfirm.assoluto.eu.") }}
                 </p>
             </li>
             <li class="relative rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900/60">
@@ -287,10 +287,10 @@
         <div class="mx-auto max-w-2xl text-center">
             <p class="text-xs font-semibold uppercase tracking-wide text-brand-600 dark:text-brand-400">{{ _("Why Assoluto") }}</p>
             <h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl dark:text-slate-100">
-                {{ _("Halfway between Excel and a 600K CZK ERP") }}
+                {{ _("Halfway between Excel and a big ERP") }}
             </h2>
             <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">
-                {{ _("You outgrew the spreadsheet. You don't want a year-long ERP implementation. Here's what's in between.") }}
+                {{ _("You outgrew the spreadsheet, but you don't want an ERP implementation project. Here's what's in between.") }}
             </p>
         </div>
 
@@ -322,13 +322,13 @@
                         </td>
                     </tr>
                     {% endmacro %}
-                    {{ compare(_("Setup"), _("0 CZK, 10 years of habits"), _("30 minutes, zero training"), _("3–9 months, 200–800K CZK")) }}
-                    {{ compare(_("Monthly cost"), _("The cost of your patience"), _("1 490 – 2 990 CZK")|replace(' ', '\u00a0'), _("5 – 25K CZK / user")) }}
+                    {{ compare(_("Setup"), _("nothing to set up"), _("you sign up and set it up yourself"), _("an implementation project")) }}
+                    {{ compare(_("Monthly cost"), _("none, you pay with your time"), _("1 490 – 2 990 CZK")|replace(' ', '\u00a0'), _("depends on the vendor, usually per user")) }}
                     {{ compare(_("Client sees order status"), "❌", "✅", "⚠️ " + _("often only via a separate B2B module")) }}
                     {{ compare(_("Czech support"), "—", "✅", "✅ " + _("billable by the hour")) }}
                     {{ compare(_("Audit trail"), "❌", "✅", "✅") }}
                     {{ compare(_("Data in the EU"), _("your laptop"), _("Hetzner DE"), _("depends on the vendor")) }}
-                    {{ compare(_("Can be cancelled"), _("at any time"), _("at any time"), _("12–36 month contracts")) }}
+                    {{ compare(_("Can be cancelled"), _("at any time"), _("at any time"), _("depends on the contract")) }}
                 </tbody>
             </table>
         </div>
@@ -423,7 +423,7 @@
             </a>
         </div>
         <p class="mt-5 text-xs text-brand-200/80">
-            {{ _("Up and running in 30 minutes · Data in the EU (Hetzner DE) · Czech support") }}
+            {{ _("Set it up yourself · Data in the EU (Hetzner DE) · Czech support") }}
         </p>
     </div>
 </section>
