@@ -48,7 +48,8 @@
             </div>
         </div>
         {% if not customer.is_active %}
-            <div role="status" class="mt-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-900/20 dark:text-amber-100">
+            {# data-persistent: app.js removes a plain role="status" after 4 s. #}
+            <div role="status" data-persistent class="mt-3 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-900/20 dark:text-amber-100">
                 {{ _('Archived client: its contacts cannot sign in and it is hidden from pickers. All orders and files are kept.') }}
             </div>
         {% endif %}

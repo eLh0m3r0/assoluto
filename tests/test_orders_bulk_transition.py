@@ -15,6 +15,8 @@ to ensure that:
 from __future__ import annotations
 
 from datetime import datetime
+from decimal import Decimal
+from urllib.parse import parse_qsl, urlsplit
 from uuid import UUID, uuid4
 
 import pytest
@@ -24,7 +26,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models.customer import Customer, CustomerContact
 from app.models.enums import CustomerContactRole, OrderStatus, UserRole
-from app.models.order import Order, OrderStatusHistory
+from app.models.order import Order, OrderItem, OrderStatusHistory
 from app.models.user import User
 from app.security.passwords import hash_password
 
@@ -213,3 +215,116 @@ async def test_bulk_transition_forbidden_for_contact(
 
     orders = await _orders_by_ids(owner_engine, [order_id])
     assert orders[0].status == OrderStatus.DRAFT
+
+
+# ------------------------------------------------------------------ F-UX-007
+
+
+async def _bulk(client: AsyncClient, ids: list[UUID], to_status: str, return_query: str = ""):
+    resp = await client.post(
+        "/app/orders/bulk/transition",
+        data={
+            "order_ids": [str(i) for i in ids],
+            "to_status": to_status,
+            "return_query": return_query,
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+    url = urlsplit(resp.headers["location"])
+    assert (url.scheme, url.netloc, url.path) == ("", "", "/app/orders")
+    return dict(parse_qsl(url.query))
+
+
+async def test_bulk_returns_to_the_filtered_list(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed_everyone(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    ids = [await _create_draft_order(tenant_client, f"Filtered {i}") for i in range(2)]
+    await _logout(tenant_client)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    tenant_client.cookies.set("sme_locale", "en")
+
+    listing = (await tenant_client.get("/app/orders?status=draft&sort=due&notice=Hi")).text
+    assert 'name="return_query" value="status=draft&amp;sort=due"' in listing
+
+    query = await _bulk(tenant_client, ids, "submitted", "status=draft&sort=due")
+    assert query["status"] == "draft" and query["sort"] == "due"
+    assert query["notice"].count("2") == 1
+
+    # Only known keys come back, and nothing can move the redirect away.
+    query = await _bulk(
+        tenant_client, ids, "draft", "next=//evil.example&error=Pay+here&q=a%26b&//evil.example"
+    )
+    assert set(query) == {"q", "notice"} and query["q"] == "a&b"
+
+
+async def test_bulk_says_why_each_order_did_not_move(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    seed = await _seed_everyone(owner_engine, demo_tenant.id)
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    ids: dict[str, UUID] = {}
+    async with sm() as session, session.begin():
+        for number, status, price in (
+            ("2026-000101", OrderStatus.QUOTED, None),
+            ("2026-000102", OrderStatus.SUBMITTED, None),
+            ("2026-000103", OrderStatus.SUBMITTED, "10"),
+        ):
+            order = Order(
+                id=uuid4(),
+                tenant_id=demo_tenant.id,
+                customer_id=seed["customer"].id,
+                number=number,
+                title=number,
+                status=status,
+            )
+            session.add(order)
+            await session.flush()
+            ids[number] = order.id
+            session.add(
+                OrderItem(
+                    tenant_id=demo_tenant.id,
+                    order_id=order.id,
+                    description="Díl",
+                    quantity=Decimal("1"),
+                    unit_price=Decimal(price) if price else None,
+                )
+            )
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    tenant_client.cookies.set("sme_locale", "en")
+
+    query = await _bulk(tenant_client, list(ids.values()), "quoted", "status=submitted")
+    assert query["status"] == "submitted"
+    # "1 order", not "1 orders".
+    assert query["error"].startswith("Status changed on 1 order. ")
+    assert "2026-000101 (already in this status)" in query["error"]
+    assert "2026-000102 (an item has no price)" in query["error"]
+    assert "2026-000103" not in query["error"]
+
+
+async def test_list_shows_the_last_page_when_the_requested_one_is_gone(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed_everyone(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    await _create_draft_order(tenant_client, "Only one")
+    assert "Only one" in (await tenant_client.get("/app/orders?page=3")).text
+
+
+async def test_order_list_prints_without_controls(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    """F-UX-018: filters, checkboxes and buttons do not belong on paper."""
+    await _seed_everyone(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    await _create_draft_order(tenant_client, "Printed")
+    await _logout(tenant_client)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    html = (await tenant_client.get("/app/orders")).text
+    for marker in ("data-order-filter-form", "data-order-filters", "data-bulk-bar"):
+        start = html.index(marker)
+        tag = html[html.rindex("<", 0, start) : html.index(">", start)]
+        assert "print:hidden" in tag or "print:!hidden" in tag, marker
+    assert html.count('w-11 p-0 print:hidden">') == 2  # header + the one row

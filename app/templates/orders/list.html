@@ -5,7 +5,7 @@
 {% block content %}
     <div class="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-6 sm:gap-3">
         <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">{{ _('Orders') }}</h1>
-        <div class="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+        <div class="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2 print:hidden">
             <div class="flex flex-wrap items-center gap-2 max-sm:order-last max-sm:w-full">
                 {# Export the current filter set — pass the same query params through
                    so the CSV matches what the user is actually looking at. #}
@@ -17,8 +17,10 @@
                     </svg>
                     CSV
                 </a>
-                {% if principal.role == "tenant_admin" %}
-                    <a href="/app/admin/exports/pohoda.xml{{ _csv_qs }}"
+                {# One click only once the VAT setting is known; until then
+                   the export page asks (F-BIZ-004). #}
+                {% if principal.role == "tenant_admin" and pohoda_button != "hidden" %}
+                    <a href="/app/admin/exports{{ '/pohoda.xml' if pohoda_button == 'download' else '' }}{{ _csv_qs }}"
                        title="{{ _('Download the listed orders as XML for POHODA (only confirmed and later orders unless you filter by status)') }}"
                        class="btn btn-secondary gap-1.5 px-3 text-xs">
                         {{ _('Export to POHODA') }}
@@ -38,7 +40,7 @@
         {# A "needs action" queue opened from the dashboard (IDEA-1). #}
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-900/20 dark:text-amber-100" data-queue="{{ filters.queue }}">
             <span>{{ _('Work queue') }}: <strong>{{ queue_labels.get(filters.queue, filters.queue) }}</strong></span>
-            <a href="/app/orders" class="text-xs font-medium underline">{{ _('Show all orders') }}</a>
+            <a href="/app/orders" class="text-xs font-medium underline print:hidden">{{ _('Show all orders') }}</a>
         </div>
     {% endif %}
 
@@ -47,13 +49,13 @@
        toggle; the form is its sibling and CSS shows it from 640 px up, so
        desktop renders exactly as before even before (or without) JS. #}
     {% set active_filters = [filters.q, filters.status, filters.customer, filters.assigned]|select|list|length %}
-    <details class="peer mb-2 sm:hidden" data-order-filters{% if active_filters %} open{% endif %}>
+    <details class="peer mb-2 sm:hidden print:hidden" data-order-filters{% if active_filters %} open{% endif %}>
         <summary class="card cursor-pointer px-4 py-3 text-sm font-medium">
             {{ _('Filters') }} ({{ active_filters }})
         </summary>
     </details>
         <form method="get" action="/app/orders" data-no-busy data-order-filter-form
-              class="mb-3 hidden grid-cols-1 gap-3 card p-4 peer-open:grid sm:mb-4 sm:grid sm:grid-cols-4 lg:grid-cols-5">
+              class="mb-3 hidden grid-cols-1 gap-3 card p-4 peer-open:grid sm:mb-4 sm:grid sm:grid-cols-4 lg:grid-cols-5 print:!hidden">
             <label for="orders-filter-q" class="sr-only">{{ _('Search') }}</label>
             <input type="text" id="orders-filter-q" name="q" value="{{ filters.q }}"
                    placeholder="{{ _('Number or title…') }}"
@@ -74,7 +76,7 @@
                     <option value="">{{ _('All clients') }}</option>
                     {% for c in customers %}
                         <option value="{{ c.id }}" {% if filters.customer == c.id|string %}selected{% endif %}>
-                            {{ c.name }}
+                            {{ c.name }}{% if not c.is_active %} ({{ _('archived') }}){% endif %}
                         </option>
                     {% endfor %}
                 </select>
@@ -114,6 +116,7 @@
                   id="orders-bulk-form" data-bulk-form
                   data-confirm="{{ _('Change the status of {count} selected orders? Their clients may be notified by email.') }}">
                 {{ csrf_input() }}
+                <input type="hidden" name="return_query" value="{{ return_qs }}">
         {% endif %}
 
         {% set column = 'lg:table-cell' if principal.is_staff else 'md:table-cell' %}
@@ -136,7 +139,7 @@
                 <thead class="whitespace-nowrap bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                     <tr>
                         {% if principal.is_staff %}
-                            <th class="relative w-11 p-0">
+                            <th class="relative w-11 p-0 print:hidden">
                                 <label class="flex min-h-11 w-11 cursor-pointer items-center justify-center after:absolute after:inset-0">
                                     <input type="checkbox" data-bulk-select-all
                                            aria-label="{{ _('Select all on page') }}"
@@ -148,7 +151,7 @@
                         <th class="hidden h-11 px-2 text-left xl:px-3 {{ column }}">{{ _('Name') }}</th>
                         <th class="h-11 px-3 text-left normal-case tracking-normal text-brand-700 dark:text-brand-300 {{ card_only }}"
                             {% if direction %}aria-sort="{{ direction }}"{% endif %}>
-                            <span class="inline-flex {{ card_only }}">{{ due_link(true) }}</span>
+                            <span class="inline-flex {{ card_only }} print:hidden">{{ due_link(true) }}</span>
                         </th>
                         {% if principal.is_staff %}
                             <th class="hidden px-2 py-3 xl:px-3 text-left {{ column }}">{{ _('Client') }}</th>
@@ -174,7 +177,7 @@
                         <tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50"
                             data-href="/app/orders/{{ order.id }}">
                             {% if principal.is_staff %}
-                                <td class="relative w-11 p-0">
+                                <td class="relative w-11 p-0 print:hidden">
                                     <label class="flex min-h-11 w-11 cursor-pointer items-center justify-center after:absolute after:inset-0">
                                         <input type="checkbox" name="order_ids" value="{{ order.id }}"
                                                data-bulk-row-checkbox
@@ -271,7 +274,7 @@
                once one or more row checkboxes are ticked. All selected row
                checkboxes live inside this same form, so submit is natural. #}
             <div data-bulk-bar
-                 class="fixed inset-x-0 bottom-0 z-40 hidden border-t border-slate-200 bg-white/95 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-h-[75dvh] overflow-y-auto shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+                 class="fixed inset-x-0 bottom-0 z-40 hidden print:hidden border-t border-slate-200 bg-white/95 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] max-h-[75dvh] overflow-y-auto shadow-lg backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-2 sm:gap-3">
                     <span class="text-sm text-slate-600 dark:text-slate-300">
                         <strong data-bulk-count>0</strong>
@@ -312,7 +315,7 @@
                     {{ _('Page') }} <strong>{{ page }}</strong> {{ _('of') }} <strong>{{ total_pages }}</strong>
                     · {{ total }} {{ _('records') }}
                 </span>
-                <div class="flex gap-2">
+                <div class="flex gap-2 print:hidden">
                     {% if page > 1 %}
                         <a href="?page={{ page - 1 }}{{ _base_qs }}"
                            class="link-action rounded-md border border-slate-300 px-3 py-1.5 text-xs hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">

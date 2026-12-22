@@ -118,15 +118,17 @@ async def test_csv_has_bom_and_expected_header(
     # file in the correct encoding.
     assert body.startswith("﻿"), f"missing BOM; got leading bytes: {body[:8]!r}"
 
-    # Header row — semicolon-delimited, first 9 columns.
+    # Header row — semicolon-delimited, 10 columns.
     header = body.lstrip("﻿").split("\r\n", 1)[0]
     cols = header.split(";")
-    assert len(cols) == 9
+    assert len(cols) == 10
     # The English defaults appear when Accept-Language does not negotiate
     # a CZ catalog entry; either way the column order is deterministic.
     assert cols[0] in ("Order number", "Číslo zakázky", "Číslo objednávky")
     # Last columns cover currency + item_count.
-    assert cols[-1] in ("Items", "Položky", "Položek", "Počet položek")
+    assert cols[-2] in ("Items", "Položky", "Položek", "Počet položek")
+    # Appended last (F-BE-012): older column positions stay put.
+    assert cols[-1] in ("Requested delivery", "Požadované dodání", "Požadovaný termín")
 
 
 async def test_staff_sees_all_tenant_orders(

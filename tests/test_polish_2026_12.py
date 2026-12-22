@@ -631,6 +631,36 @@ async def test_due_sort_places_requested_dates_among_promised_ones(
     html_desc = (await tenant_client.get("/app/orders?sort=-due")).text
     assert html_desc.index("Slibeno-pozdeji") < html_desc.index("Pozadovano-brzy")
 
+    # Once promised, the promise decides, not the older wish.
+    await _set(owner_engine, early, promised_delivery_at=date.today() + timedelta(days=40))
+    html = (await tenant_client.get("/app/orders?sort=due")).text
+    assert html.index("Slibeno-pozdeji") < html.index("Pozadovano-brzy")
+
+
+async def test_csv_carries_the_requested_date(tenant_client, owner_engine, demo_tenant) -> None:
+    """F-BE-012: the planner saw a date on screen and an empty cell in the file."""
+    from datetime import date
+
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _set(owner_engine, order_id, requested_delivery_at=date(2027, 3, 9))
+    line = (await tenant_client.get("/app/orders.csv")).text.strip().splitlines()[1]
+    assert line.split(";")[-1] == "09.03.2027"
+
+
+async def test_archived_client_banner_stays_on_screen(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """F-BE-011: app.js removes a role="status" without data-persistent."""
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    await _archive(owner_engine, seed["acme"].id)
+    html = (await tenant_client.get(f"/app/customers/{seed['acme'].id}")).text
+    assert '<div role="status" data-persistent' in html
+
 
 async def test_list_names_the_archived_customer(tenant_client, owner_engine, demo_tenant) -> None:
     seed = await _seed(owner_engine, demo_tenant.id)
