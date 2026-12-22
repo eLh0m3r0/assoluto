@@ -24,6 +24,13 @@ log = get_logger("app.tasks.thumbnail")
 
 THUMBNAIL_MAX_SIZE = (400, 400)
 
+#: The only decoders a customer's bytes may reach. ``Image.open`` picks by
+#: content, not by the declared type, so without this list a TIFF or
+#: JPEG 2000 named ``.png`` went through Pillow's least-tested parsers
+#: (audit F-LIVE-001).
+IMAGE_FORMATS = ("PNG", "JPEG", "WEBP")
+IMAGE_CONTENT_TYPES = frozenset({"image/png", "image/jpeg", "image/webp"})
+
 
 def _render_thumbnail(data: bytes, content_type: str) -> bytes | None:
     """Return JPEG bytes or None if the content type can't be previewed."""
@@ -40,9 +47,9 @@ def _render_thumbnail(data: bytes, content_type: str) -> bytes | None:
     # Pillow raise instead.
     Image.MAX_IMAGE_PIXELS = 40_000_000
 
-    if content_type.startswith("image/"):
+    if content_type in IMAGE_CONTENT_TYPES:
         try:
-            with Image.open(BytesIO(data)) as img:
+            with Image.open(BytesIO(data), formats=IMAGE_FORMATS) as img:
                 img.thumbnail(THUMBNAIL_MAX_SIZE)
                 # ``Image.open`` returns ``ImageFile`` (a subclass of
                 # ``Image``); ``.convert`` returns a fresh ``Image``.

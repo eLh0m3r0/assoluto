@@ -34,6 +34,32 @@
     return Array.prototype.slice.call(results.querySelectorAll(itemSelector));
   }
 
+  // Which query the listed results answer, and the query whose first
+  // result should open as soon as it arrives.
+  var shownQuery = null;
+  var openWhenLoaded = null;
+
+  function openFirst() {
+    openWhenLoaded = null;
+    var first = items()[0];
+    if (first) window.location.href = first.getAttribute("href");
+  }
+
+  document.addEventListener("htmx:configRequest", function (e) {
+    var el = e.detail && e.detail.elt;
+    if (el && el.id === inputId) el.setAttribute("data-asked", el.value);
+  });
+  document.addEventListener("htmx:afterSwap", function (e) {
+    var target = e.detail && e.detail.target;
+    var input = document.getElementById(inputId);
+    if (!target || target.id !== resultsId || !input) return;
+    shownQuery = input.getAttribute("data-asked");
+    if (openWhenLoaded !== null && openWhenLoaded === shownQuery) openFirst();
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === inputId) openWhenLoaded = null;
+  });
+
   function open() {
     var root = getRoot();
     if (!root) return;
@@ -45,6 +71,8 @@
     var input = document.getElementById(inputId);
     if (input) {
       input.value = "";
+      shownQuery = null;
+      openWhenLoaded = null;
       var results = document.getElementById(resultsId);
       if (results) results.innerHTML = "";
       // Timeout lets the browser paint before we steal focus — avoids
@@ -122,15 +150,15 @@
       return;
     }
 
-    // Enter on the input opens the first result.
+    // Enter on the input opens the first result of what is typed now.
+    // If the list still belongs to the previous query, wait for the new
+    // one (F-UX-005: Enter used to open the previous order).
     if (e.key === "Enter") {
       var input = document.getElementById(inputId);
       if (document.activeElement === input) {
-        var list2 = items();
-        if (list2.length) {
-          e.preventDefault();
-          window.location.href = list2[0].getAttribute("href");
-        }
+        e.preventDefault();
+        if (shownQuery === input.value) openFirst();
+        else openWhenLoaded = input.value;
       }
       // Enter on a result link uses the native anchor behaviour.
     }
