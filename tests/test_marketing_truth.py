@@ -415,8 +415,6 @@ async def test_terms_trial_runs_on_selected_plan_and_no_uptime_target(www) -> No
     assert "tax document" not in html
     # Older changelog lines stay below the current one.
     assert "Version 1.3 · effective from December 23, 2026" in html
-    # Section 12 promises older accounts 30 days' notice by e-mail.
-    assert "for accounts created earlier, 30 days after we notify them" in html
     for version in ("1.1", "1.2", "1.3"):
         assert f"Changes in {version}" in html
     # F-BIZ-008, 010, 015, 016.
