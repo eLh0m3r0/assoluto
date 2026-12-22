@@ -460,6 +460,10 @@ the accounting exports use for that order. Stepping back from production to
 CONFIRMED keeps the original record; only a move from before CONFIRMED
 stamps a new one.
 
+**Customers see prices from QUOTED on** (and in their own draft).
+``order_service.contact_sees_prices`` is the only place that decides; every
+view, export, document or answer that shows a price to a contact asks it.
+
 **Attachments.** ``attachment_service.upload_open`` decides who may
 upload when (contacts: DRAFT only; staff: anything but CANCELLED) and
 both the page and the route ask it. ``is_internal`` files are invisible

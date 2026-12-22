@@ -4,7 +4,7 @@
   stores now (the next save's ``base_<field>``).
 
   Expected context: order, item, saved, row_error, stale_total,
-  field_values (dict), conflict_field (str | None).
+  field_values (dict), conflict_field (str | None), show_prices.
 #}
 <div id="row-status-{{ item.id }}" hx-swap-oob="true" data-row-status
      data-field-values="{{ field_values | tojson | forceescape }}"
@@ -21,7 +21,7 @@
         </div>
     {% endif %}
 </div>
-<span id="line-total-{{ item.id }}" hx-swap-oob="true">{{ item.line_total | money_major(order.currency or 'CZK') }}</span>
+<span id="line-total-{{ item.id }}" hx-swap-oob="true">{% if show_prices %}{{ item.line_total | money_major(order.currency or 'CZK') }}{% else %}—{% endif %}</span>
 <span id="row-tick-{{ item.id }}" hx-swap-oob="true" class="print:hidden">
     {% if saved %}
         <span class="ml-2 text-xs text-emerald-600 dark:text-emerald-400" data-row-saved="1">{{ _('Saved') }}</span>

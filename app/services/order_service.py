@@ -912,6 +912,25 @@ def is_agreed(order: Order) -> bool:
     return rank is not None and rank >= _PIPELINE_RANK[OrderStatus.CONFIRMED]
 
 
+def contact_sees_prices(order: Order) -> bool:
+    """May the customer see this order's prices yet? (F-LIVE-006)
+
+    From QUOTED on, yes: sending the quote is what shows them. Before
+    that the supplier is still working on them, and a typo or an internal
+    estimate must not reach the customer. The customer's own draft is the
+    exception: its prices are theirs or come from the catalog they see.
+    A cancelled order shows prices only if its last version was quoted.
+    """
+    if order.status == OrderStatus.DRAFT:
+        return order.created_by_contact_id is not None
+    if order.status == OrderStatus.CANCELLED:
+        return order.quoted_at is not None and (
+            order.submitted_at is None or order.quoted_at >= order.submitted_at
+        )
+    rank = pipeline_rank(order.status)
+    return rank is not None and rank >= _PIPELINE_RANK[OrderStatus.QUOTED]
+
+
 def effective_price_note(order: Order, tenant: object) -> str:
     """The price note that belongs next to this order's amount.
 

@@ -464,9 +464,13 @@
     <section class="mb-8 rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-slate-200 px-5 py-3 dark:border-slate-800">
             <h2 class="font-semibold text-slate-900 dark:text-slate-100">{{ _('Items') }}</h2>
-            {% if principal.is_staff and can_edit_items and order.status.value == 'submitted' %}
+            {% if principal.is_staff and can_edit_items and (not client_sees_prices or order.status.value == 'quoted') %}
                 <p class="mt-0.5 text-xs text-slate-500 print:hidden dark:text-slate-400" data-prices-visible-hint>
-                    {{ _('The client sees each price as soon as it is saved, even before you send the quote.') }}
+                    {% if client_sees_prices %}
+                        {{ _('The quote has been sent. The client sees every price change right away.') }}
+                    {% else %}
+                        {{ _('The client will see the prices once you send the quote.') }}
+                    {% endif %}
                 </p>
             {% endif %}
         </div>

@@ -5,7 +5,7 @@ from __future__ import annotations
 import csv
 import io
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, tzinfo
 from decimal import Decimal
 from urllib.parse import parse_qsl, quote, urlencode
@@ -60,6 +60,7 @@ from app.services.order_service import (
     assign_order,
     build_orders_query,
     bulk_transition,
+    contact_sees_prices,
     create_order,
     duplicate_order,
     effective_price_note,
@@ -288,6 +289,8 @@ async def orders_index(
         request,
         "orders/list.html",
         {
+            # Totals the reader may not see yet (F-LIVE-006).
+            "unpriced_for_reader": {o.id for o in orders if not _shows_prices(o, principal)},
             "principal": principal,
             "tenant": _tenant(request),
             "orders": orders,
@@ -567,7 +570,10 @@ async def orders_export_csv(
                             _fmt_datetime(order.created_at, tz, dialect),
                             _fmt_datetime(order.submitted_at, tz, dialect),
                             _fmt_date(order.promised_delivery_at, dialect),
-                            _fmt_decimal(order.quoted_total, dialect),
+                            _fmt_decimal(
+                                order.quoted_total if _shows_prices(order, principal) else None,
+                                dialect,
+                            ),
                             order.currency,
                             str(item_counts.get(order.id, 0)),
                             _fmt_date(order.requested_delivery_at, dialect),
@@ -807,7 +813,14 @@ async def orders_pdf(
         confirmed_by = f"{_t(request, 'Confirmed by the supplier')}: {name}"
 
     pdf_bytes = render_order_pdf(
-        order, items, customer, tenant, locale=locale, skus=skus, confirmed_by=confirmed_by
+        order,
+        items,
+        customer,
+        tenant,
+        locale=locale,
+        skus=skus,
+        confirmed_by=confirmed_by,
+        show_prices=_shows_prices(order, principal),
     )
 
     from io import BytesIO
@@ -908,6 +921,10 @@ async def orders_detail(
     # Staff always gets full permissions regardless.
     if principal.is_staff:
         perms = OrderPermissions()
+    show_prices = _shows_prices(order, principal)
+    if not show_prices:
+        # The supplier's draft: a price field would have to show the price.
+        perms = replace(perms, can_set_prices=False)
 
     # Products available on this order — only loaded when editable AND
     # the customer is allowed to use the catalog.
@@ -958,6 +975,8 @@ async def orders_detail(
             "attachments": attachments,
             "customer": customer,
             "can_edit_items": _can_edit_items(order, principal),
+            "show_prices": show_prices,
+            "client_sees_prices": contact_sees_prices(order),
             "can_upload_attachments": upload_open(order, is_staff=principal.is_staff),
             "status_pipeline": status_pipeline,
             "staff_choices": staff_choices,
@@ -1013,6 +1032,10 @@ async def _people_names(
 #: Rows rendered in the order-item product picker before the user has to
 #: narrow it down with the search box.
 PRODUCT_PICKER_LIMIT = 200
+
+
+def _shows_prices(order, principal: Principal) -> bool:
+    return principal.is_staff or contact_sees_prices(order)
 
 
 def _can_edit_items(order, principal: Principal) -> bool:
@@ -1210,7 +1233,9 @@ def _status_pipeline(
         "note_targets": note_targets,
         "has_quote_problems": bool(problems),
         "expected_total": (
-            f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
+            f"{Decimal(order.quoted_total):.2f}"
+            if order.quoted_total is not None and _shows_prices(order, principal)
+            else ""
         ),
     }
 
@@ -1292,7 +1317,7 @@ async def orders_add_item(
         perms = OrderPermissions.from_dict(customer.order_permissions if customer else None)
         if not perms.can_add_items:
             raise HTTPException(status_code=403, detail="Adding items is disabled for your account")
-        if unit_price.strip() and not perms.can_set_prices:
+        if unit_price.strip() and not (perms.can_set_prices and contact_sees_prices(order)):
             raise HTTPException(
                 status_code=403, detail="Setting prices is disabled for your account"
             )
@@ -1439,6 +1464,7 @@ async def orders_patch_item(
     # contacts from setting prices if the customer config forbids it.
     from app.services.customer_permissions import OrderPermissions
 
+    show_prices = _shows_prices(order, principal)
     can_set_prices = True
     if not principal.is_staff:
         customer = (
@@ -1447,7 +1473,7 @@ async def orders_patch_item(
         can_set_prices = OrderPermissions.from_dict(
             customer.order_permissions if customer else None
         ).can_set_prices
-    if unit_price is not None and not can_set_prices:
+    if unit_price is not None and not (can_set_prices and show_prices):
         if unit_price.strip():
             raise HTTPException(
                 status_code=403, detail="Setting prices is disabled for your account"
@@ -1459,7 +1485,11 @@ async def orders_patch_item(
     # nothing else moved the total since — otherwise a colleague's
     # repricing would slip into the ``expected_total`` the confirm forms
     # post, defeating LOGIC-2 (W1-3).
-    total_before = f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
+    total_before = (
+        f"{Decimal(order.quoted_total):.2f}"
+        if order.quoted_total is not None and show_prices
+        else ""
+    )
     page_in_sync = page_expected_total is not None and page_expected_total.strip() == total_before
 
     row_error: str | None = None
@@ -1543,11 +1573,14 @@ async def orders_patch_item(
             "stale_total": saved and page_expected_total is not None and not page_in_sync,
             # What the inputs should hold now, by field name.
             "field_values": {
-                name: _field_value(item, name) for name in ("quantity", "unit_price", "note")
+                name: _field_value(item, name)
+                for name in ("quantity", "unit_price", "note")
+                if name != "unit_price" or show_prices
             }
             if saved or conflict_field
             else {},
             "conflict_field": conflict_field,
+            "show_prices": show_prices,
         },
     )
     if saved and page_in_sync:
@@ -1569,6 +1602,7 @@ async def orders_patch_item(
                 ),
                 "price_note": effective_price_note(order, request.state.tenant),
                 "total_card_oob": True,
+                "show_prices": show_prices,
             },
         )
     response = HTMLResponse(html, status_code=status_code)

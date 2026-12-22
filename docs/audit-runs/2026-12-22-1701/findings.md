@@ -6,12 +6,11 @@
 
 > The repository is public. Push these files only together with the fixes.
 >
-> **Update, same day**: all findings are fixed on branch `fix/audit-2026-12-22` except F-LIVE-006, which waits
-> for a decision. Each status names the commit; notes after it say what the operator still has to do.
+> **Update, same day**: all 61 findings are fixed on branch `fix/audit-2026-12-22`. Each status names the commit; notes after it say what the operator still has to do.
 >
 > An independent review of the fixes found eight more faults in them (a failed item save hidden by a later one,
-> a held form sent twice, a price note changed while the customer was confirming, …). They are fixed in the last
-> commit of the branch, with tests, together with one older bug: stepping an order back from production to
+> a held form sent twice, a price note changed while the customer was confirming, …). They are fixed in 09507d2,
+> with tests, together with one older bug: stepping an order back from production to
 > Confirmed replaced the customer's confirmation with the staff member's.
 
 The 60-day window (since 2026-10-23) holds one release, 52 commits from 12–13 December. Security covered the
@@ -371,7 +370,7 @@ core workflow at normal typing speed, and it was reproduced by three independent
 - **Detail**: [live.md](live.md)
 
 ### [LIVE] F-LIVE-006 — Customers see prices while the supplier is still typing them
-- status: manual (79e30a3 adds a notice for staff; whether to hide prices until the quote is sent is the operator's decision)
+- status: fixed (last commit of the branch: customers see prices from Quoted on, and in their own draft)
 - **Auto-fixable**: no
 - **Where**: `app/templates/orders/_total_card.html:40-48`, `app/templates/orders/detail.html`
 - **Detail**: [live.md](live.md)

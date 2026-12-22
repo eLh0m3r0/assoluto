@@ -206,7 +206,7 @@
                                     {% if principal.is_staff %}
                                         <span>{{ customer_by_id[order.customer_id].name if customer_by_id.get(order.customer_id) else "—" }}</span>
                                     {% endif %}
-                                    <span class="col-start-2 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100" data-card-total>{{ order.quoted_total | money_major(order.currency) }}</span>
+                                    <span class="col-start-2 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100" data-card-total>{{ '—' if order.id in unpriced_for_reader else order.quoted_total | money_major(order.currency) }}</span>
                                 </div>
                                 <div class="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400 xl:hidden">
                                     <div class="contents {{ card_only }}">
@@ -244,7 +244,7 @@
                                 </td>
                             {% endif %}
                             <td class="hidden whitespace-nowrap px-2 py-3 xl:px-3 text-right text-slate-700 dark:text-slate-300 {{ column }}">
-                                {{ order.quoted_total | money_major(order.currency) }}
+                                {{ '—' if order.id in unpriced_for_reader else order.quoted_total | money_major(order.currency) }}
                             </td>
                             <td class="hidden px-2 py-3 xl:px-3 whitespace-nowrap {{ column }} {% if _overdue %}font-semibold text-red-700 dark:text-red-300{% else %}text-slate-600 dark:text-slate-400{% endif %}"
                                 {% if _overdue %}data-overdue{% endif %}>

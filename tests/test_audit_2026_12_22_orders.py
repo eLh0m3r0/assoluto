@@ -315,6 +315,94 @@ async def test_item_save_does_not_wait_for_a_running_upload(
     assert resp.status_code == 200
 
 
+@postgres
+async def test_customer_sees_prices_only_once_the_quote_is_sent(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """F-LIVE-006: page, list, CSV, PDF and autosave answers."""
+    import shutil
+    import subprocess
+
+    _, order_id, item_id = await _staff_order(tenant_client, owner_engine, demo_tenant.id)
+    patch = f"/app/orders/{order_id}/items/{item_id}/patch"
+    assert (await tenant_client.post(patch, data={"unit_price": "7777.77"})).status_code == 200
+    staff_page = (await tenant_client.get(f"/app/orders/{order_id}")).text
+    assert "data-prices-visible-hint" in staff_page and "7777.77" in staff_page
+
+    has_pdftotext = shutil.which("pdftotext") is not None
+
+    async def customer_view() -> str:
+        """Everything a customer can open, digits only, as one string."""
+        await _logout(tenant_client)
+        await _login(tenant_client, "jan@acme.cz", "contactpass")
+        texts = [
+            (await tenant_client.get(url)).text
+            for url in (f"/app/orders/{order_id}", "/app/orders", "/app/orders.csv", "/app")
+        ]
+        pdf = await tenant_client.get(f"/app/orders/{order_id}.pdf")
+        assert pdf.status_code == 200
+        if has_pdftotext:
+            cmd = ["pdftotext", "-layout", "-", "-"]
+            texts.append(
+                subprocess.run(
+                    cmd, input=pdf.content, capture_output=True, check=True
+                ).stdout.decode()
+            )
+        return "|".join(re.sub(r"[\s\xa0.,]", "", part) for part in texts)
+
+    async def as_staff(*path: str) -> None:
+        await _logout(tenant_client)
+        await _login(tenant_client, "staff@4mex.cz", "staffpass")
+        await _move(tenant_client, order_id, *path)
+
+    # The supplier's own draft: nothing, not even through an item save.
+    seen = await customer_view()
+    assert "777777" not in seen and "data-price-pending" in seen
+    page = (await tenant_client.get(f"/app/orders/{order_id}")).text
+    assert 'name="unit_price"' not in page
+    saved = await tenant_client.post(patch, data={"quantity": "3", "page_expected_total": ""})
+    assert saved.status_code == 200
+    assert "7777" not in saved.text and "23333" not in saved.text.replace("\xa0", "")
+    assert (await tenant_client.post(patch, data={"unit_price": "1"})).status_code == 403
+    # Item and order total as the supplier now has them.
+    amounts = ("777777", "2333331")
+
+    await as_staff("submitted")
+    seen = await customer_view()
+    assert not any(a in seen for a in amounts) and "data-price-pending" in seen
+
+    await as_staff("quoted")
+    parts = (await customer_view()).split("|")
+    assert (
+        all(a in "|".join(parts) for a in amounts)
+        and "2333331" in parts[-1 if has_pdftotext else 2]
+    )
+
+    # Taken back for rework: hidden again, also after a cancellation.
+    await as_staff("submitted")
+    seen = await customer_view()
+    assert not any(a in seen for a in amounts)
+    await as_staff("cancelled")
+    seen = await customer_view()
+    assert not any(a in seen for a in amounts)
+
+
+@postgres
+async def test_customer_keeps_seeing_prices_in_their_own_draft(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "jan@acme.cz", "contactpass")
+    resp = await tenant_client.post(
+        "/app/orders", data={"title": "Vlastní"}, follow_redirects=False
+    )
+    order_url = resp.headers["location"].split("?", 1)[0]
+    item = {"description": "Díl", "quantity": "1", "unit": "ks", "unit_price": "54.50"}
+    await tenant_client.post(f"{order_url}/items", data=item)
+    page = (await tenant_client.get(order_url)).text
+    assert 'value="54.50"' in page and "data-price-pending" not in page
+
+
 def test_pdf_names_who_confirmed_and_the_agreed_note() -> None:
     import shutil
     import subprocess
