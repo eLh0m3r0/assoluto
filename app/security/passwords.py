@@ -7,6 +7,8 @@ this file knows about `PasswordHasher`.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
 
@@ -35,6 +37,21 @@ def verify_password(password: str, stored_hash: str | None) -> bool:
         return _hasher.verify(stored_hash, password)
     except (VerifyMismatchError, InvalidHashError):
         return False
+
+
+@lru_cache(maxsize=1)
+def _dummy_hash() -> str:
+    return _hasher.hash("no account has this password")
+
+
+def dummy_verify(password: str) -> None:
+    """Spend the time of a real check when there is no hash to check.
+
+    Call it before refusing a login for an unknown address or an account
+    without a password. Otherwise the fast answer tells an outsider that
+    the address is not registered (audit 2026-12-22, F-SEC-008).
+    """
+    verify_password(password, _dummy_hash())
 
 
 def needs_rehash(stored_hash: str) -> bool:

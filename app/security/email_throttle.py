@@ -111,3 +111,25 @@ SIGNUP_THROTTLE = EmailThrottle(max_attempts=3, window_seconds=60 * 60 * 24)
 
 # 5 verification resends per email per day.
 VERIFY_RESEND_THROTTLE = EmailThrottle(max_attempts=5, window_seconds=60 * 60 * 24)
+
+# Invitations per supplier per day, on top of the per-IP limits (audit
+# 2026-12-22, F-SEC-005): anyone can sign up, so an unlimited invite form
+# is a mail relay in Assoluto's name. Keyed by tenant id, resends count.
+# A trial has not paid for anything yet and gets the tighter cap; it still
+# covers inviting a whole customer base in one afternoon.
+_DAY = 60 * 60 * 24
+TENANT_INVITE_THROTTLE = EmailThrottle(max_attempts=200, window_seconds=_DAY)
+TRIAL_INVITE_THROTTLE = EmailThrottle(max_attempts=50, window_seconds=_DAY)
+_TRIAL_STATUSES = frozenset({"trialing", "demo"})
+
+
+def tenant_may_invite(tenant_id: object, subscription_status: str | None) -> bool:
+    """Record one invitation mail and say whether the tenant may send it.
+
+    ``subscription_status`` is what ``app.deps`` put on ``request.state``;
+    ``None`` (self-hosted, no subscription) gets the normal cap.
+    """
+    throttle = (
+        TRIAL_INVITE_THROTTLE if subscription_status in _TRIAL_STATUSES else TENANT_INVITE_THROTTLE
+    )
+    return throttle.allow(str(tenant_id))
