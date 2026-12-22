@@ -5,10 +5,10 @@ from __future__ import annotations
 import csv
 import io
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, tzinfo
 from decimal import Decimal
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qsl, quote, urlencode
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import Principal, get_db, require_login, require_tenant_staff
+from app.i18n import get_translations
 from app.i18n import t as _t
 from app.models.customer import Customer
 from app.models.enums import STATUS_LABELS, OrderStatus
@@ -24,9 +25,12 @@ from app.models.order import Order, OrderItem
 from app.models.product import Product
 from app.routers._amounts import amount_error_message
 from app.security.csrf import verify_csrf
+from app.services.accounting_export import UNEXPORTABLE_QUEUES
 from app.services.attachment_service import list_for_order as list_attachments
+from app.services.attachment_service import upload_open, uploads_default_to_internal
 from app.services.audit_service import actor_from_principal
-from app.services.customer_service import list_customers
+from app.services.csv_cells import csv_row
+from app.services.customer_service import list_customers, with_filtered_customer
 from app.services.money import AmountError, parse_money, parse_quantity
 from app.services.notification_service import (
     build_order_created,
@@ -56,23 +60,28 @@ from app.services.order_service import (
     assign_order,
     build_orders_query,
     bulk_transition,
+    contact_sees_prices,
     create_order,
     duplicate_order,
+    effective_price_note,
     get_order_for_principal,
+    is_agreed,
     last_prices_for_customer,
     list_assignable_staff,
     list_comments,
     list_items,
     list_orders_for_principal,
     list_status_history,
+    lock_order,
     quote_problems,
     remove_item,
     transition_order,
     update_item,
     update_order_header,
 )
-from app.services.price_note import tenant_price_note
 from app.services.product_service import catalog_for_customer
+from app.services.vat_settings import tenant_vat_rate
+from app.templating import _qty_input_filter
 from app.timezones import local_today, request_tz, to_local, tz_label
 
 router = APIRouter(prefix="/app/orders", tags=["orders"], dependencies=[Depends(verify_csrf)])
@@ -132,7 +141,7 @@ def _stale_quote_days(request: Request) -> int:
     return int(getattr(settings, "quote_reminder_days", 0) or DEFAULT_STALE_QUOTE_DAYS)
 
 
-def _queue_labels(request: Request) -> dict[str, str]:
+def queue_labels(request: Request) -> dict[str, str]:
     """Human names of the "needs action" queues (IDEA-1)."""
     return {
         "awaiting_quote": _t(request, "Submitted, waiting for a quote"),
@@ -146,6 +155,25 @@ def _query_without(request: Request, *drop: str) -> str:
     """The current query string minus ``drop`` (and one-shot flashes)."""
     skip = {*drop, "notice", "error"}
     return urlencode([(k, v) for k, v in request.query_params.multi_items() if k not in skip])
+
+
+#: Query keys the order list understands.
+_LIST_KEYS = frozenset({"status", "customer", "assigned", "q", "queue", "sort", "page"})
+
+
+def _list_url(return_query: str, **flash: str) -> str:
+    """The order list as filtered in ``return_query``, plus a flash.
+
+    ``return_query`` comes back from the form, so it only ever supplies
+    values for known keys: the path is fixed and nothing else survives.
+    """
+    try:
+        pairs = parse_qsl(return_query[:2000], max_num_fields=50)
+    except ValueError:
+        pairs = []
+    kept = {k: v for k, v in pairs if k in _LIST_KEYS}
+    query = urlencode({**kept, **flash})
+    return f"/app/orders?{query}" if query else "/app/orders"
 
 
 @router.get("", response_class=HTMLResponse)
@@ -182,31 +210,37 @@ async def orders_index(
     queue_filter = queue if (principal.is_staff and queue in WORK_QUEUES) else None
     sort_key = sort if sort in ("due", "-due") else None
 
-    page = max(1, page)
-    offset = (page - 1) * PAGE_SIZE
+    async def _load(page_no: int):
+        return await list_orders_for_principal(
+            db,
+            actor=_actor(principal),
+            status_filter=status_filter,
+            customer_filter=customer_filter,
+            search=q,
+            assigned_filter=assigned_filter,
+            queue=queue_filter,
+            sort=sort_key,
+            stale_quote_days=_stale_quote_days(request),
+            offset=(page_no - 1) * PAGE_SIZE,
+            limit=PAGE_SIZE,
+            tz=request_tz(request),
+        )
 
-    orders, total = await list_orders_for_principal(
-        db,
-        actor=_actor(principal),
-        status_filter=status_filter,
-        customer_filter=customer_filter,
-        search=q,
-        assigned_filter=assigned_filter,
-        queue=queue_filter,
-        sort=sort_key,
-        stale_quote_days=_stale_quote_days(request),
-        offset=offset,
-        limit=PAGE_SIZE,
-        tz=request_tz(request),
-    )
+    page = max(1, page)
+    orders, total = await _load(page)
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    if total and page > total_pages:
+        # A bulk change can empty the last page of the filtered list the
+        # user returns to; show the new last page, not "nothing matches".
+        page = total_pages
+        orders, total = await _load(page)
 
     customer_by_id: dict = {}
     customers: list = []
     staff_choices: list = []
     assignee_by_id: dict = {}
     if principal.is_staff:
-        customers = await list_customers(db)
+        customers = await with_filtered_customer(db, await list_customers(db), customer_filter)
         customer_by_id = {c.id: c for c in customers}
         staff_choices = await list_assignable_staff(db)
         # Names for the "Owner" column. Built from the picker list, which
@@ -255,6 +289,8 @@ async def orders_index(
         request,
         "orders/list.html",
         {
+            # Totals the reader may not see yet (F-LIVE-006).
+            "unpriced_for_reader": {o.id for o in orders if not _shows_prices(o, principal)},
             "principal": principal,
             "tenant": _tenant(request),
             "orders": orders,
@@ -276,7 +312,18 @@ async def orders_index(
             # page 2 of "Assigned to me" showed everyone's orders.
             "page_qs": _query_without(request, "page"),
             "sort_qs": _query_without(request, "page", "sort"),
-            "queue_labels": _queue_labels(request),
+            # Where a bulk change returns to (F-UX-007).
+            "return_qs": _query_without(request),
+            # "hidden" in queues the export can never match (F-BIZ-007);
+            # "ask" until the tenant says whether it charges VAT (F-BIZ-004).
+            "pohoda_button": (
+                "hidden"
+                if queue_filter in UNEXPORTABLE_QUEUES
+                else "download"
+                if tenant_vat_rate(_tenant(request)) is not None
+                else "ask"
+            ),
+            "queue_labels": queue_labels(request),
             "today": local_today(request_tz(request)),
             "page": page,
             "total_pages": total_pages,
@@ -481,6 +528,8 @@ async def orders_export_csv(
         _t(request, "Quoted total"),
         _t(request, "Currency"),
         _t(request, "Items"),
+        # Last, so the positions of the older columns stay put (F-BE-012).
+        _t(request, "Requested delivery"),
     ]
 
     async def _row_iter() -> AsyncIterator[str]:
@@ -513,17 +562,23 @@ async def orders_export_csv(
 
             for order in page:
                 writer.writerow(
-                    [
-                        order.number,
-                        status_names.get(order.status, order.status.value),
-                        customer_names.get(order.customer_id, ""),
-                        _fmt_datetime(order.created_at, tz, dialect),
-                        _fmt_datetime(order.submitted_at, tz, dialect),
-                        _fmt_date(order.promised_delivery_at, dialect),
-                        _fmt_decimal(order.quoted_total, dialect),
-                        order.currency,
-                        str(item_counts.get(order.id, 0)),
-                    ]
+                    csv_row(
+                        [
+                            order.number,
+                            status_names.get(order.status, order.status.value),
+                            customer_names.get(order.customer_id, ""),
+                            _fmt_datetime(order.created_at, tz, dialect),
+                            _fmt_datetime(order.submitted_at, tz, dialect),
+                            _fmt_date(order.promised_delivery_at, dialect),
+                            _fmt_decimal(
+                                order.quoted_total if _shows_prices(order, principal) else None,
+                                dialect,
+                            ),
+                            order.currency,
+                            str(item_counts.get(order.id, 0)),
+                            _fmt_date(order.requested_delivery_at, dialect),
+                        ]
+                    )
                 )
             yield buffer.getvalue()
             buffer.seek(0)
@@ -744,7 +799,29 @@ async def orders_pdf(
     # Local import so reportlab is only loaded when PDFs are actually served.
     from app.services.pdf_service import render_order_pdf
 
-    pdf_bytes = render_order_pdf(order, items, customer, tenant, locale=locale, skus=skus)
+    # Who agreed (F-BIZ-005): the supplier may confirm for the customer,
+    # and the document has to say which of the two it was.
+    names = await _people_names(
+        db, user_ids=[order.confirmed_by_user_id], contact_ids=[order.confirmed_by_contact_id]
+    )
+    confirmed_by = ""
+    if order.confirmed_by_contact_id:
+        name = names.get(order.confirmed_by_contact_id) or _t(request, "Client")
+        confirmed_by = f"{_t(request, 'Confirmed by the customer')}: {name}"
+    elif order.confirmed_by_user_id:
+        name = names.get(order.confirmed_by_user_id) or _t(request, "Supplier team")
+        confirmed_by = f"{_t(request, 'Confirmed by the supplier')}: {name}"
+
+    pdf_bytes = render_order_pdf(
+        order,
+        items,
+        customer,
+        tenant,
+        locale=locale,
+        skus=skus,
+        confirmed_by=confirmed_by,
+        show_prices=_shows_prices(order, principal),
+    )
 
     from io import BytesIO
 
@@ -781,31 +858,26 @@ async def orders_detail(
     items = await list_items(db, order.id)
     comments = await list_comments(db, order_id=order.id, include_internal=principal.is_staff)
     history = await list_status_history(db, order.id)
-    attachments = await list_attachments(db, order.id)
+    attachments = await list_attachments(db, order.id, include_internal=principal.is_staff)
 
-    # Resolve comment author labels in one batch so the template can
-    # render "<author> · 2026-05-09" instead of an anonymous timestamp.
-    comment_authors: dict[UUID, str] = {}
-    user_ids = {c.author_user_id for c in comments if c.author_user_id is not None}
-    contact_ids = {c.author_contact_id for c in comments if c.author_contact_id is not None}
-    if user_ids:
-        from app.models.user import User as _User
-
-        rows = (
-            await db.execute(select(_User.id, _User.full_name).where(_User.id.in_(user_ids)))
-        ).all()
-        for row in rows:
-            comment_authors[row[0]] = row[1]
-    if contact_ids:
-        from app.models.customer import CustomerContact as _Contact
-
-        rows = (
-            await db.execute(
-                select(_Contact.id, _Contact.full_name).where(_Contact.id.in_(contact_ids))
-            )
-        ).all()
-        for row in rows:
-            comment_authors[row[0]] = row[1]
+    # Names behind comments, files, status changes and the confirmation,
+    # in one batch. "Who, when, why" is what the order page promises
+    # (F-BIZ-005); a deleted account simply has no entry here.
+    people = await _people_names(
+        db,
+        user_ids=[
+            *(c.author_user_id for c in comments),
+            *(h.changed_by_user_id for h in history),
+            *(a.uploaded_by_user_id for a in attachments),
+            order.confirmed_by_user_id,
+        ],
+        contact_ids=[
+            *(c.author_contact_id for c in comments),
+            *(h.changed_by_contact_id for h in history),
+            *(a.uploaded_by_contact_id for a in attachments),
+            order.confirmed_by_contact_id,
+        ],
+    )
 
     customer = (
         await db.execute(select(Customer).where(Customer.id == order.customer_id))
@@ -849,6 +921,10 @@ async def orders_detail(
     # Staff always gets full permissions regardless.
     if principal.is_staff:
         perms = OrderPermissions()
+    show_prices = _shows_prices(order, principal)
+    if not show_prices:
+        # The supplier's draft: a price field would have to show the price.
+        perms = replace(perms, can_set_prices=False)
 
     # Products available on this order — only loaded when editable AND
     # the customer is allowed to use the catalog.
@@ -873,10 +949,16 @@ async def orders_detail(
                 exclude_order_id=order.id,
             )
 
-    from app.services.order_service import is_overdue, pipeline_rank
+    from app.services.order_service import is_overdue
 
-    current_rank = pipeline_rank(order.status)
-    confirmed_rank = pipeline_rank(OrderStatus.CONFIRMED)
+    # The public demo takes only small images and PDFs (app.demo.guard);
+    # offering more would refuse the visitor after the upload (F-BE-008).
+    demo_upload = bool(getattr(request.state, "public_demo", False))
+    max_upload_bytes = request.app.state.settings.max_upload_size_bytes
+    if demo_upload:
+        from app.demo.guard import DEMO_MAX_UPLOAD_BYTES
+
+        max_upload_bytes = min(max_upload_bytes, DEMO_MAX_UPLOAD_BYTES)
 
     html = _templates(request).render(
         request,
@@ -888,12 +970,14 @@ async def orders_detail(
             "order": order,
             "items": items,
             "comments": comments,
-            "comment_authors": comment_authors,
+            "people": people,
             "history": history,
             "attachments": attachments,
             "customer": customer,
             "can_edit_items": _can_edit_items(order, principal),
-            "can_upload_attachments": _can_upload_attachments(order, principal),
+            "show_prices": show_prices,
+            "client_sees_prices": contact_sees_prices(order),
+            "can_upload_attachments": upload_open(order, is_staff=principal.is_staff),
             "status_pipeline": status_pipeline,
             "staff_choices": staff_choices,
             "assignee_name": assignee_name,
@@ -905,14 +989,16 @@ async def orders_detail(
             "last_prices": last_prices,
             "is_overdue": is_overdue(order, today=local_today(request_tz(request))),
             # Past the agreement — a deleted drawing there is evidence lost.
-            "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
+            "is_agreed": is_agreed(order),
             "can_reorder": principal.is_staff or perms.can_add_items,
             # The tenant's VAT / price-basis sentence (W2-1) — shown next
             # to the amount the customer confirms, not only in the PDF.
-            "price_note": tenant_price_note(request.state.tenant),
-            "max_upload_mb": max(
-                1, request.app.state.settings.max_upload_size_bytes // (1024 * 1024)
-            ),
+            "price_note": effective_price_note(order, request.state.tenant),
+            "max_upload_mb": max(1, max_upload_bytes // (1024 * 1024)),
+            "demo_upload": demo_upload,
+            # From production on a staff file is most likely a shop-floor
+            # record, so it starts as internal (F-BIZ-003).
+            "upload_internal_default": uploads_default_to_internal(order),
             "error": error,
             "notice": notice,
         },
@@ -920,9 +1006,36 @@ async def orders_detail(
     return HTMLResponse(html)
 
 
+async def _people_names(
+    db: AsyncSession, *, user_ids: list[UUID | None], contact_ids: list[UUID | None]
+) -> dict[UUID, str]:
+    """``{id: full name}`` for staff users and customer contacts."""
+    from app.models.customer import CustomerContact
+    from app.models.user import User
+
+    names: dict[UUID, str] = {}
+    wanted_users = {i for i in user_ids if i is not None}
+    wanted_contacts = {i for i in contact_ids if i is not None}
+    if wanted_users:
+        rows = await db.execute(select(User.id, User.full_name).where(User.id.in_(wanted_users)))
+        names.update({row[0]: row[1] for row in rows})
+    if wanted_contacts:
+        rows = await db.execute(
+            select(CustomerContact.id, CustomerContact.full_name).where(
+                CustomerContact.id.in_(wanted_contacts)
+            )
+        )
+        names.update({row[0]: row[1] for row in rows})
+    return names
+
+
 #: Rows rendered in the order-item product picker before the user has to
 #: narrow it down with the search box.
 PRODUCT_PICKER_LIMIT = 200
+
+
+def _shows_prices(order, principal: Principal) -> bool:
+    return principal.is_staff or contact_sees_prices(order)
 
 
 def _can_edit_items(order, principal: Principal) -> bool:
@@ -934,17 +1047,6 @@ def _can_edit_items(order, principal: Principal) -> bool:
     if principal.is_staff:
         return order.status in STAFF_ITEM_EDIT_STATES
     return order.status == OrderStatus.DRAFT
-
-
-def _can_upload_attachments(order, principal: Principal) -> bool:
-    """Where the upload form is offered. Staff may attach a file at any
-    stage except a cancelled order — a photo from the shop floor while
-    the order is in production (operator decision 2026-12-12). Contacts
-    keep the item-edit rule (DRAFT only). The customer's
-    ``can_upload_files`` permission is checked separately."""
-    if principal.is_staff:
-        return order.status != OrderStatus.CANCELLED
-    return _can_edit_items(order, principal)
 
 
 # Status *nouns* — what the order currently is — now live next to the
@@ -1131,7 +1233,9 @@ def _status_pipeline(
         "note_targets": note_targets,
         "has_quote_problems": bool(problems),
         "expected_total": (
-            f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
+            f"{Decimal(order.quoted_total):.2f}"
+            if order.quoted_total is not None and _shows_prices(order, principal)
+            else ""
         ),
     }
 
@@ -1213,7 +1317,7 @@ async def orders_add_item(
         perms = OrderPermissions.from_dict(customer.order_permissions if customer else None)
         if not perms.can_add_items:
             raise HTTPException(status_code=403, detail="Adding items is disabled for your account")
-        if unit_price.strip() and not perms.can_set_prices:
+        if unit_price.strip() and not (perms.can_set_prices and contact_sees_prices(order)):
             raise HTTPException(
                 status_code=403, detail="Setting prices is disabled for your account"
             )
@@ -1289,6 +1393,15 @@ async def orders_add_item(
     return _order_redirect(order.id, notice=_t(request, "Item added."))
 
 
+def _field_value(item: OrderItem, field: str) -> str:
+    """The item's value exactly as its autosaving input shows it."""
+    if field == "quantity":
+        return _qty_input_filter(item.quantity)
+    if field == "unit_price":
+        return f"{item.unit_price:.2f}" if item.unit_price is not None else ""
+    return item.notes or ""
+
+
 @router.api_route(
     "/{order_id}/items/{item_id}/patch",
     methods=["POST", "PATCH"],
@@ -1298,35 +1411,50 @@ async def orders_patch_item(
     order_id: UUID,
     item_id: UUID,
     request: Request,
-    quantity: str = Form(""),
-    unit_price: str = Form(""),
-    note: str = Form(""),
-    page_expected_total: str | None = Form(None),
     principal: Principal = Depends(require_login),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
     """Field-level autosave for a single order-item row.
 
-    Called by HTMX from ``_item_row.html`` whenever one of the inline
-    inputs changes (quantity, price, note). Accepts any subset — fields
-    left blank are skipped so typing in the note box does not clobber
-    the quantity on the next keystroke.
+    Each inline input in ``_item_row.html`` saves only itself. Only the
+    fields present in the form are touched: sending the whole row let a
+    half-typed price ride along with a quantity change, and let a note
+    edited in an old tab put the old price back (F-BE-001, F-UX-003).
 
-    Always returns an HTML fragment (the updated row). Validation errors
-    come back as a 200-with-error-fragment so HTMX swaps in place and the
-    user sees the red hint next to the offending input; a genuine state
-    error (order not DRAFT) is a 409 with the same fragment structure.
+    ``base_<field>`` is the value the page last knew. When the stored
+    value has moved since, nothing is written and the answer is a 409
+    naming the current value.
+
+    The answer never contains the inputs, only out-of-band fragments
+    (row status, line total, total card), so whatever the user is typing
+    at that moment stays in place. Validation errors come back as 200
+    with an error fragment; a state error or a conflict is a 409 with the
+    same structure.
     """
+    # Read raw values: FastAPI turns an empty optional form field into
+    # ``None``, which cannot be told from "not sent" (F-BE-003).
+    raw = await request.form()
+
+    def _raw(name: str) -> str | None:
+        value = raw.get(name)
+        return value if isinstance(value, str) else None
+
+    quantity, unit_price, note = _raw("quantity"), _raw("unit_price"), _raw("note")
+    page_expected_total = _raw("page_expected_total")
+
     try:
         order = await get_order_for_principal(db, order_id=order_id, actor=_actor(principal))
     except (OrderNotFound, OrderAccessDenied):
         raise HTTPException(status_code=404, detail="Order not found") from None
 
-    from app.models.order import OrderItem
-
+    # Lock first: the base values, the total comparison and the write all
+    # have to see the same state (F-BE-005).
+    await lock_order(db, order)
     item = (
         await db.execute(
-            select(OrderItem).where(OrderItem.id == item_id, OrderItem.order_id == order_id)
+            select(OrderItem)
+            .where(OrderItem.id == item_id, OrderItem.order_id == order_id)
+            .execution_options(populate_existing=True)
         )
     ).scalar_one_or_none()
     if item is None:
@@ -1334,63 +1462,72 @@ async def orders_patch_item(
 
     # Per-customer permission guard — same shape as add_item. Restricts
     # contacts from setting prices if the customer config forbids it.
+    from app.services.customer_permissions import OrderPermissions
+
+    show_prices = _shows_prices(order, principal)
+    can_set_prices = True
     if not principal.is_staff:
         customer = (
             await db.execute(select(Customer).where(Customer.id == order.customer_id))
         ).scalar_one_or_none()
-        from app.services.customer_permissions import OrderPermissions
-
-        perms = OrderPermissions.from_dict(customer.order_permissions if customer else None)
-        can_set_prices = perms.can_set_prices
-    else:
-        from app.services.customer_permissions import OrderPermissions
-
-        perms = OrderPermissions()
-        can_set_prices = True
-
-    qty: Decimal | None = None
-    price: Decimal | None = None
-    note_value: str | None = None
-
-    row_error: str | None = None
-
-    if quantity.strip():
-        try:
-            qty = parse_quantity(quantity)
-        except AmountError as exc:
-            row_error = amount_error_message(request, exc)
-
-    if row_error is None and unit_price.strip():
-        if not can_set_prices:
+        can_set_prices = OrderPermissions.from_dict(
+            customer.order_permissions if customer else None
+        ).can_set_prices
+    if unit_price is not None and not (can_set_prices and show_prices):
+        if unit_price.strip():
             raise HTTPException(
                 status_code=403, detail="Setting prices is disabled for your account"
             )
+        unit_price = None
+
+    # The total the page was rendered with (sent by ``app.js``; "" = it
+    # showed no total). The total card is refreshed out of band only when
+    # nothing else moved the total since — otherwise a colleague's
+    # repricing would slip into the ``expected_total`` the confirm forms
+    # post, defeating LOGIC-2 (W1-3).
+    total_before = (
+        f"{Decimal(order.quoted_total):.2f}"
+        if order.quoted_total is not None and show_prices
+        else ""
+    )
+    page_in_sync = page_expected_total is not None and page_expected_total.strip() == total_before
+
+    row_error: str | None = None
+    status_code = 200
+    conflict_field: str | None = None
+    if _can_edit_items(order, principal):
+        for field, sent in (("quantity", quantity), ("unit_price", unit_price), ("note", note)):
+            base = _raw(f"base_{field}")
+            current = _field_value(item, field)
+            if sent is None or base is None or base.strip() == current.strip():
+                continue
+            if sent.strip() == current.strip():
+                continue  # both people typed the same value
+            conflict_field = field
+            row_error = _t(
+                request,
+                "Not saved: someone else changed this value to {value}. "
+                "Enter yours again if it should replace it.",
+            ).format(value=current or "—")
+            status_code = 409
+            break
+
+    qty: Decimal | None = None
+    price: Decimal | None = None
+    if row_error is None:
         try:
-            price = parse_money(unit_price)
+            if quantity is not None:
+                qty = parse_quantity(quantity)
+            if unit_price is not None:
+                price = parse_money(unit_price)
         except AmountError as exc:
             row_error = amount_error_message(request, exc)
 
-    # The note field is a free-form string; empty-string means "clear".
-    # The caller sends it on every change because the whole row is
-    # serialised (hx-include="closest tr"); we distinguish "blank was
-    # typed" from "field was absent" by always applying it when the form
-    # field exists at all.
-    if "note" in (await request.form()):
-        note_value = note
-
-    # The total the page was rendered with (sent by ``app.js``). The total
-    # card is refreshed out of band only when nothing else moved the total
-    # since — otherwise a colleague's repricing would slip into the
-    # ``expected_total`` the confirm forms post, defeating LOGIC-2 (W1-3).
-    total_before = f"{Decimal(order.quoted_total):.2f}" if order.quoted_total is not None else ""
-    page_in_sync = page_expected_total is not None and page_expected_total.strip() == total_before
-
-    status_code = 200
     if row_error is None:
         # Wrap the mutation in a SAVEPOINT so a domain error (e.g. the
-        # order transitioning out of DRAFT mid-autosave) can be rolled
-        # back cleanly without killing the request-scoped outer
-        # transaction owned by ``get_db``.
+        # order no longer being editable) can be rolled back cleanly
+        # without killing the request-scoped outer transaction owned by
+        # ``get_db``.
         savepoint = await db.begin_nested()
         try:
             await update_item(
@@ -1399,7 +1536,8 @@ async def orders_patch_item(
                 item=item,
                 quantity=qty,
                 unit_price=price,
-                note=note_value,
+                clear_price=unit_price is not None and price is None,
+                note=note,
                 actor=_actor(principal),
                 audit_actor=actor_from_principal(principal),
             )
@@ -1418,64 +1556,61 @@ async def orders_patch_item(
             await savepoint.rollback()
             row_error = str(exc)
 
-    # Re-read the item so the rendered row reflects whatever actually
-    # landed in the DB (including ``line_total`` recompute on success).
+    # Re-read so the fragments reflect whatever actually landed in the DB.
     await db.refresh(item)
 
-    # Find the 1-based index among the order's items for the "#" column
-    # display — cheap; at most a few dozen rows per order.
-    siblings = await list_items(db, order.id)
-    try:
-        row_index = [s.id for s in siblings].index(item.id) + 1
-    except ValueError:
-        row_index = 0
-
+    saved = row_error is None
     html = _templates(request).render(
         request,
-        "orders/_item_row.html",
+        "orders/_item_saved.html",
         {
             "order": order,
             "item": item,
-            "row_index": row_index,
-            "can_edit_items": _can_edit_items(order, principal),
-            "can_set_prices": can_set_prices,
-            "is_staff": principal.is_staff,
             "row_error": row_error,
-            "saved": row_error is None,
+            "saved": saved,
             # Only a page that told us its total can be "out of date";
             # API callers without the field get no hint (Fable A-6).
-            "stale_total": row_error is None
-            and page_expected_total is not None
-            and not page_in_sync,
-            "perms": perms,
+            "stale_total": saved and page_expected_total is not None and not page_in_sync,
+            # What the inputs should hold now, by field name.
+            "field_values": {
+                name: _field_value(item, name)
+                for name in ("quantity", "unit_price", "note")
+                if name != "unit_price" or show_prices
+            }
+            if saved or conflict_field
+            else {},
+            "conflict_field": conflict_field,
+            "show_prices": show_prices,
         },
     )
-    if row_error is None and page_in_sync:
+    if saved and page_in_sync:
         # Out-of-band refresh of the total card (W1-3): the header sum and
         # the ``expected_total`` the confirm forms post must follow the
         # edit the user just made, or confirming right after it fails the
         # LOGIC-2 check against their own change.
-        from app.services.order_service import pipeline_rank
-
         await db.refresh(order)
         problems = await quote_problems(db, order)
-        current_rank = pipeline_rank(order.status)
-        confirmed_rank = pipeline_rank(OrderStatus.CONFIRMED)
         html += _templates(request).render(
             request,
             "orders/_total_card.html",
             {
                 "order": order,
-                "items": siblings,
-                "is_agreed": current_rank is not None and current_rank >= (confirmed_rank or 0),
+                "items": await list_items(db, order.id),
+                "is_agreed": is_agreed(order),
                 "status_pipeline": _status_pipeline(
                     request, order, principal, quote_problems=problems
                 ),
-                "price_note": tenant_price_note(request.state.tenant),
+                "price_note": effective_price_note(order, request.state.tenant),
                 "total_card_oob": True,
+                "show_prices": show_prices,
             },
         )
-    return HTMLResponse(html, status_code=status_code)
+    response = HTMLResponse(html, status_code=status_code)
+    if request.headers.get("hx-target", "").startswith("item-row-"):
+        # A page rendered before the per-field autosave would swap these
+        # fragments in place of the whole row. Reload it instead.
+        response.headers["HX-Refresh"] = "true"
+    return response
 
 
 @router.post("/{order_id}/items/{item_id}/delete", response_class=HTMLResponse)
@@ -1491,8 +1626,7 @@ async def orders_delete_item(
     except (OrderNotFound, OrderAccessDenied):
         raise HTTPException(status_code=404, detail="Order not found") from None
 
-    from app.models.order import OrderItem
-
+    await lock_order(db, order)
     item = (
         await db.execute(
             select(OrderItem).where(OrderItem.id == item_id, OrderItem.order_id == order_id)
@@ -1551,6 +1685,33 @@ def _customer_mail_suppressed(
 #: Upper bound on one bulk status change (BE-21).
 BULK_MAX_ORDERS = 200
 
+#: Orders named in the "not changed" flash; the rest are only counted.
+BULK_NAMED_FAILURES = 10
+
+
+def _bulk_failure_reason(request: Request, exc: OrderError) -> str:
+    """Why one order of a batch did not move, in the user's words."""
+    if isinstance(exc, EmptyOrder) or str(exc) == "no_items":
+        return _t(request, "has no items")
+    if isinstance(exc, IncompleteQuote):
+        return _t(request, "an item has no price")
+    if isinstance(exc, ForbiddenTransition) and str(exc) == "already in that status":
+        return _t(request, "already in this status")
+    return _t(request, "this change is not allowed")
+
+
+def _bulk_failures(request: Request, failures: list[tuple[str, OrderError]]) -> str:
+    """``Not changed: 2026-1, 2026-2 (an item has no price); …``"""
+    by_reason: dict[str, list[str]] = {}
+    failures = sorted(failures, key=lambda f: f[0])
+    for number, exc in failures[:BULK_NAMED_FAILURES]:
+        by_reason.setdefault(_bulk_failure_reason(request, exc), []).append(number)
+    parts = [f"{', '.join(numbers)} ({reason})" for reason, numbers in by_reason.items()]
+    rest = len(failures) - BULK_NAMED_FAILURES
+    if rest > 0:
+        parts.append(_t(request, "and {count} more").format(count=rest))
+    return _t(request, "Not changed: {numbers}").format(numbers="; ".join(parts))
+
 
 @router.post("/bulk/transition")
 async def orders_bulk_transition(
@@ -1559,6 +1720,7 @@ async def orders_bulk_transition(
     order_ids: list[str] = Form(default=[]),
     to_status: str = Form(...),
     notify_customer: list[str] = Form(default=[]),
+    return_query: str = Form(""),
     principal: Principal = Depends(require_tenant_staff),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -1576,7 +1738,7 @@ async def orders_bulk_transition(
         target = OrderStatus(to_status)
     except ValueError:
         return RedirectResponse(
-            url=f"/app/orders?error={_t(request, 'Unknown status')}",
+            url=_list_url(return_query, error=_t(request, "Unknown status")),
             status_code=303,
         )
 
@@ -1597,7 +1759,7 @@ async def orders_bulk_transition(
 
     if not parsed_ids:
         return RedirectResponse(
-            url=f"/app/orders?error={_t(request, 'Select at least one order.')}",
+            url=_list_url(return_query, error=_t(request, "Select at least one order.")),
             status_code=303,
         )
     if len(parsed_ids) > BULK_MAX_ORDERS:
@@ -1605,7 +1767,7 @@ async def orders_bulk_transition(
         # out recipient queries; an unbounded list is a self-inflicted
         # outage. The UI selects at most one page (20).
         msg = _t(request, "Select at most {count} orders at once.").format(count=BULK_MAX_ORDERS)
-        return RedirectResponse(url=f"/app/orders?error={quote(msg)}", status_code=303)
+        return RedirectResponse(url=_list_url(return_query, error=msg), status_code=303)
 
     # Defence-in-depth: RLS already restricts the tenant; filter by the
     # submitted IDs explicitly so we never act on anything not requested.
@@ -1693,28 +1855,38 @@ async def orders_bulk_transition(
 
         background_tasks.add_task(send_order_notifications, sender, batched)
 
+    # Flash summary. Czech needs three plural forms ("1 zakázka", "3
+    # zakázky", "5 zakázek"); bound to the name ``ngettext`` so the extract
+    # keyword picks the msgids up (CLAUDE.md §7).
+    ngettext = get_translations(getattr(request.state, "locale", None) or "cs").ngettext
     ok = len(result.succeeded)
-    failed = len(result.errors)
-    # Flash summary — localised, but the numeric template is shared.
-    quiet = " " + _t(request, "Customer not notified by e-mail.") if silenced and ok else ""
-    if failed == 0:
-        notice = _t(request, "{count} orders transitioned.").format(count=ok) + quiet
-        return RedirectResponse(url=f"/app/orders?notice={notice}", status_code=303)
-    summary = _t(request, "{ok} transitioned, {failed} failed.").format(ok=ok, failed=failed)
-    summary += quiet
+    parts: list[str] = []
+    if ok:
+        parts.append(
+            ngettext(
+                "Status changed on {count} order.", "Status changed on {count} orders.", ok
+            ).format(count=ok)
+        )
+        if silenced:
+            parts.append(_t(request, "Customer not notified by e-mail."))
+    if not result.failures:
+        if not parts:  # none of the ids exists any more
+            return RedirectResponse(
+                url=_list_url(return_query, error=_t(request, "Select at least one order.")),
+                status_code=303,
+            )
+        return RedirectResponse(
+            url=_list_url(return_query, notice=" ".join(parts)), status_code=303
+        )
     # W2-8: a partial failure is an *error* flash (it stays on screen —
-    # notices fade after 4 s) and names the orders that did not move, so
-    # nobody has to re-check twenty rows by hand. Numbers only, from the
-    # authorised batch; capped so the URL stays short.
-    failed_numbers = sorted(
-        orders_by_id[oid].number for oid in result.errors if oid in orders_by_id
+    # notices fade after 4 s) and names the orders that did not move and
+    # why, so nobody has to re-check twenty rows by hand.
+    parts.append(
+        _bulk_failures(
+            request, [(orders_by_id[oid].number, exc) for oid, exc in result.failures.items()]
+        )
     )
-    if failed_numbers:
-        shown = ", ".join(failed_numbers[:10])
-        if len(failed_numbers) > 10:
-            shown += ", …"
-        summary += " " + _t(request, "Not changed: {numbers}").format(numbers=shown)
-    return RedirectResponse(url=f"/app/orders?error={quote(summary)}", status_code=303)
+    return RedirectResponse(url=_list_url(return_query, error=" ".join(parts)), status_code=303)
 
 
 # --------------------------------------------------------------- transition
@@ -1746,7 +1918,6 @@ async def orders_transition(
     background_tasks: BackgroundTasks,
     note: str = Form(""),
     promised_delivery_at: str = Form(""),
-    expected_total: str | None = Form(None),
     allow_incomplete: str = Form(""),
     notify_customer: list[str] = Form(default=[]),
     principal: Principal = Depends(require_login),
@@ -1765,10 +1936,19 @@ async def orders_transition(
     # Optimistic check on the agreed amount (LOGIC-2). The confirm form
     # posts the total it rendered; a contact *must* send it, so a stale
     # tab or a crafted POST can never accept a price nobody displayed.
+    #
+    # Read raw: FastAPI hands an empty form field over as ``None``, so a
+    # page that showed no price at all skipped the check and staff could
+    # confirm an amount entered by a colleague meanwhile (F-BE-004).
     check: object = NO_TOTAL_CHECK
+    seen_note: str | None = None
     if target == OrderStatus.CONFIRMED:
-        if expected_total is not None:
-            check = _parse_expected_total(expected_total)
+        form = await request.form()
+        posted_total = form.get("expected_total")
+        posted_note = form.get("price_note_seen")
+        seen_note = posted_note if isinstance(posted_note, str) else None
+        if isinstance(posted_total, str):
+            check = _parse_expected_total(posted_total)
         elif not principal.is_staff:
             return _order_redirect(
                 order.id,
@@ -1794,6 +1974,7 @@ async def orders_transition(
             audit_actor=actor_from_principal(principal),
             note=clean_note or None,
             expected_total=check,
+            expected_price_note=seen_note,
             allow_incomplete=principal.is_staff and bool(allow_incomplete),
             promised_delivery_at=promised,
             incomplete_note=_t(request, "Sent although some items had no price."),
@@ -1886,7 +2067,6 @@ async def orders_transition_with_note(
     to_status: str = Form(...),
     note: str = Form(""),
     promised_delivery_at: str = Form(""),
-    expected_total: str | None = Form(None),
     allow_incomplete: str = Form(""),
     notify_customer: list[str] = Form(default=[]),
     principal: Principal = Depends(require_tenant_staff),
@@ -1905,7 +2085,6 @@ async def orders_transition_with_note(
         background_tasks=background_tasks,
         note=note,
         promised_delivery_at=promised_delivery_at,
-        expected_total=expected_total,
         allow_incomplete=allow_incomplete,
         notify_customer=notify_customer,
         principal=principal,

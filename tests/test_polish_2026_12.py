@@ -6,7 +6,10 @@ Each test names the plan item it pins (W1-x / W2-x).
 
 from __future__ import annotations
 
+import re
+
 import pytest
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models.customer import Customer
@@ -386,6 +389,8 @@ async def test_order_again_for_an_archived_client_explains_itself(
     resp = await tenant_client.post(f"/app/orders/{order_id}/duplicate", follow_redirects=False)
     assert resp.status_code == 303
     assert "error=" in unquote(resp.headers["location"])
+    async with owner_engine.connect() as conn:
+        assert await conn.scalar(text("SELECT count(*) FROM orders")) == 1
 
 
 # ------------------------------------------------------------------ W2-13
@@ -519,8 +524,8 @@ def test_upload_allow_list() -> None:
 def test_cad_by_extension_is_stored_as_opaque() -> None:
     from app.services.attachment_service import stored_content_type, stored_filename
 
-    assert stored_content_type("text/html") == "application/octet-stream"
-    assert stored_content_type("application/pdf") == "application/pdf"
+    assert stored_content_type("text/html", "a.dxf") == "application/octet-stream"
+    assert stored_content_type("text/html", "a.pdf") == "application/pdf"
     assert stored_filename("C:\\Users\\x\\vykres.dxf") == "vykres.dxf"
     assert stored_filename("evil.exe. ") == "evil.exe"
 
@@ -631,6 +636,36 @@ async def test_due_sort_places_requested_dates_among_promised_ones(
     html_desc = (await tenant_client.get("/app/orders?sort=-due")).text
     assert html_desc.index("Slibeno-pozdeji") < html_desc.index("Pozadovano-brzy")
 
+    # Once promised, the promise decides, not the older wish.
+    await _set(owner_engine, early, promised_delivery_at=date.today() + timedelta(days=40))
+    html = (await tenant_client.get("/app/orders?sort=due")).text
+    assert html.index("Slibeno-pozdeji") < html.index("Pozadovano-brzy")
+
+
+async def test_csv_carries_the_requested_date(tenant_client, owner_engine, demo_tenant) -> None:
+    """F-BE-012: the planner saw a date on screen and an empty cell in the file."""
+    from datetime import date
+
+    from tests.test_audit_2026_10_03_workflow import _set
+
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    order_id = await _new_order(tenant_client, seed["acme"].id)
+    await _set(owner_engine, order_id, requested_delivery_at=date(2027, 3, 9))
+    line = (await tenant_client.get("/app/orders.csv")).text.strip().splitlines()[1]
+    assert line.split(";")[-1] == "09.03.2027"
+
+
+async def test_archived_client_banner_stays_on_screen(
+    tenant_client, owner_engine, demo_tenant
+) -> None:
+    """F-BE-011: app.js removes a role="status" without data-persistent."""
+    seed = await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "staff@4mex.cz", "staffpass")
+    await _archive(owner_engine, seed["acme"].id)
+    html = (await tenant_client.get(f"/app/customers/{seed['acme'].id}")).text
+    assert '<div role="status" data-persistent' in html
+
 
 async def test_list_names_the_archived_customer(tenant_client, owner_engine, demo_tenant) -> None:
     seed = await _seed(owner_engine, demo_tenant.id)
@@ -651,6 +686,7 @@ async def test_archived_marker_is_not_the_audit_verb(
     await _archive(owner_engine, seed["acme"].id)
     html = (await tenant_client.get(f"/app/orders/{order_id}/edit")).text
     assert "archivoval" not in html  # the audit verb "archived client"
+    assert re.search(r"ACME[^<]*\(archivov", html)
 
 
 async def test_exports_page_keeps_the_queue(tenant_client, owner_engine, demo_tenant) -> None:
@@ -740,7 +776,7 @@ async def test_staff_can_attach_a_file_to_an_order_in_production(
     await _set(owner_engine, order_id, status=OrderStatus.IN_PRODUCTION)
     html = (await tenant_client.get(f"/app/orders/{order_id}")).text
     assert form in html
-    assert "DOCX, ZIP" in html
+    assert "DOCX, CSV, TXT, ZIP" in html
 
     # Cancelled orders take no new files.
     await _set(owner_engine, order_id, status=OrderStatus.CANCELLED)

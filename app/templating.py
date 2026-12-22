@@ -35,6 +35,7 @@ from app import __version__
 from app.config import Settings
 from app.i18n import get_translations, identity_translations
 from app.services.early_access import early_access_info
+from app.services.price_note import price_note_digest
 from app.timezones import format_local, request_tz, to_local
 
 TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
@@ -404,6 +405,7 @@ def _new_environment(locale: str | None = None) -> Environment:
     env.filters["filesize"] = _filesize_filter_for_locale(locale or "en")
     env.filters["pretty_json"] = _pretty_json_filter
     env.filters["money"] = _money_filter
+    env.filters["note_digest"] = price_note_digest
     env.filters["money_major"] = _money_major_filter
     env.filters["localtime"] = _localtime_filter
     env.filters["localdate"] = _localdate_filter

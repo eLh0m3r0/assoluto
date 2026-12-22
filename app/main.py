@@ -32,7 +32,12 @@ from app.routers import search as search_router
 from app.routers import tenant_admin as tenant_admin_router
 from app.routers import www as www_router
 from app.scheduler import build_scheduler
-from app.security.body_limit import FORM_OVERHEAD_BYTES, BodySizeLimitMiddleware
+from app.security.body_limit import (
+    FORM_BODY_BYTES,
+    FORM_OVERHEAD_BYTES,
+    BodySizeLimitMiddleware,
+    upload_paths,
+)
 from app.security.csrf import CsrfCookieMiddleware
 from app.security.head_method import HeadMethodMiddleware
 from app.security.headers import SecurityHeadersMiddleware
@@ -339,6 +344,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_body_bytes=settings.max_upload_size_bytes + FORM_OVERHEAD_BYTES,
+        max_form_bytes=FORM_BODY_BYTES,
+        uploads=lambda: upload_paths(app.routes),
     )
 
     # Public demo guard (E3): inert unless the request addresses the
@@ -515,10 +522,21 @@ def _register_error_handlers(app: FastAPI) -> None:
                 "Reload the page and try again.",
             )
         if status_code == 413:
-            return _t(request, "The file is too large.")
+            if any(pattern.match(request.url.path) for pattern in upload_paths(app.routes)):
+                return _t(request, "The file is too large.")
+            return _t(request, "The submitted form is too large. Shorten the text and try again.")
         return _t(request, "The request could not be processed. Check the form and try again.")
 
-    def _friendly_error_response(request: Request, status_code: int) -> Response:
+    def _friendly_error_response(request: Request, status_code: int, reason: str) -> Response:
+        # The page can only speak in general terms; without this line the
+        # actual cause was recorded nowhere (F-BE-007).
+        get_logger("app.errors").info(
+            "request.refused",
+            status_code=status_code,
+            method=request.method,
+            path=request.url.path,
+            reason=reason[:300],
+        )
         message = _friendly_message(request, status_code)
         match = _ORDER_SUBPATH.match(request.url.path)
         if request.method not in ("GET", "HEAD") and match and match.group(2) == "/":
@@ -529,7 +547,12 @@ def _register_error_handlers(app: FastAPI) -> None:
                 status_code=status.HTTP_303_SEE_OTHER,
             )
         templates: Templates = request.app.state.templates
-        back_url = "/app" if request.url.path.startswith("/app") else "/"
+        if request.url.path.startswith("/app"):
+            back_url = "/app"
+        elif request.url.path.startswith("/platform/"):
+            back_url = "/platform/select-tenant"
+        else:
+            back_url = "/"
         html = templates.render(
             request,
             "errors/error.html",
@@ -550,7 +573,12 @@ def _register_error_handlers(app: FastAPI) -> None:
         request: Request, exc: RequestValidationError
     ) -> Response:
         if _explicit_html(request):
-            return _friendly_error_response(request, 422)
+            # Field names and error types only — never the submitted values.
+            reason = "; ".join(
+                f"{'.'.join(str(part) for part in err.get('loc', ()))}: {err.get('type', '')}"
+                for err in exc.errors()
+            )
+            return _friendly_error_response(request, 422, reason)
         return await request_validation_exception_handler(request, exc)
 
     @app.exception_handler(StarletteHTTPException)
@@ -621,7 +649,7 @@ def _register_error_handlers(app: FastAPI) -> None:
             html = templates.render(request, template, {"principal": None})
             return HTMLResponse(html, status_code=exc.status_code)
         if exc.status_code in _FRIENDLY_STATUSES and _explicit_html(request):
-            return _friendly_error_response(request, exc.status_code)
+            return _friendly_error_response(request, exc.status_code, str(exc.detail))
         return JSONResponse(
             {"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers
         )

@@ -9,6 +9,9 @@
 
 ARG PYTHON_VERSION=3.12
 ARG TAILWIND_VERSION=v3.4.14
+# From sha256sums.txt of that release. Change together with the version.
+ARG TAILWIND_SHA256_X64=85a474091c8770af215d40245bdebc522eaf1a988f3f95759a2ee7ea5392ef53
+ARG TAILWIND_SHA256_ARM64=a358ee6f2401abfcfcdc23f34c823a65c95950755755a86cbb4db819716bc57f
 
 # =============================================================================
 # Stage 1: builder
@@ -36,20 +39,25 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 # Touch a placeholder README so `uv sync` doesn't complain about missing files
 RUN touch README.md
+# --locked: fail instead of silently re-resolving when uv.lock does not
+# match pyproject.toml.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev --no-install-project
+    uv sync --locked --no-dev --no-install-project
 
-# Download Tailwind CSS standalone binary
+# Download Tailwind CSS standalone binary and verify it before running it
 ARG TAILWIND_VERSION
+ARG TAILWIND_SHA256_X64
+ARG TAILWIND_SHA256_ARM64
 RUN set -eux; \
     arch="$(dpkg --print-architecture)"; \
     case "$arch" in \
-        amd64) tw_arch="x64" ;; \
-        arm64) tw_arch="arm64" ;; \
+        amd64) tw_arch="x64"; tw_sha="${TAILWIND_SHA256_X64}" ;; \
+        arm64) tw_arch="arm64"; tw_sha="${TAILWIND_SHA256_ARM64}" ;; \
         *) echo "Unsupported arch: $arch" >&2; exit 1 ;; \
     esac; \
     curl -fsSL -o /usr/local/bin/tailwindcss \
         "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-${tw_arch}"; \
+    echo "${tw_sha}  /usr/local/bin/tailwindcss" | sha256sum -c -; \
     chmod +x /usr/local/bin/tailwindcss
 
 # Copy sources and build Tailwind bundle
@@ -68,7 +76,7 @@ RUN /app/.venv/bin/pybabel compile -d app/locale || true
 
 # Install the project itself into the venv
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --no-dev
+    uv sync --locked --no-dev
 
 # =============================================================================
 # Stage 2: runtime

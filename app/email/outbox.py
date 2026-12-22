@@ -30,7 +30,7 @@ first go.
 
 Privacy: the table is owner-only (``portal_app`` has no grant), the
 rendering context (which may carry a one-shot reset or invitation URL)
-is wiped as soon as the mail is sent, and sent / failed rows are purged
+is wiped as soon as the mail is sent or given up on, and sent / failed rows are purged
 after 7 / 30 days.
 
 If the outbox itself is unavailable (DB down), the helpers fall back to
@@ -66,7 +66,7 @@ FAILED_RETENTION = timedelta(days=30)
 #: Rows processed per job run — bounds one run's duration.
 JOB_BATCH = 100
 
-_COLUMNS = "id, tenant_id, kind, template, to_address, context, locale, attempts"
+_COLUMNS = "id, tenant_id, kind, template, to_address, context, locale, attempts, reply_to"
 
 
 def backoff_after(attempts: int) -> timedelta:
@@ -130,7 +130,14 @@ def _attempt(sender: Any, row: Any, max_tries: int) -> tuple[bool, int, BaseExce
         )
         return False, 1, exc
     error, tries = _send_with_retries(
-        sender, row.kind, row.to_address, subject, html, body_text, max_tries
+        sender,
+        row.kind,
+        row.to_address,
+        subject,
+        html,
+        body_text,
+        max_tries,
+        reply_to=row.reply_to,
     )
     return error is None, tries, error
 
@@ -157,8 +164,11 @@ def _record_outcome(
     if attempts >= MAX_ATTEMPTS:
         conn.execute(
             text(
+                # The context may hold a reset or invitation link; nobody
+                # will send it any more, so it must not sit here for the
+                # 30 days a failed row is kept (F-SEC-004).
                 "UPDATE email_outbox SET failed_at = :now, attempts = :attempts, "
-                "last_error = :err WHERE id = :id"
+                "context = NULL, last_error = :err WHERE id = :id"
             ),
             {"now": now, "attempts": attempts, "err": _short_error(error), "id": row.id},
         )
@@ -196,12 +206,22 @@ def _drop_if_public_demo(conn: Connection, row: Any, now: datetime) -> bool:
 
     Mail is suppressed before it is enqueued (``app.tasks.email_tasks``);
     this catches rows queued before ``PUBLIC_DEMO_TENANT`` was switched
-    on. The context (which may hold a one-shot link) is wiped.
+    on. The context (which may hold a one-shot link) is wiped. Returns
+    True when the caller must not send the row now.
     """
-    from app.demo.guard import mail_suppressed
+    from app.demo.guard import DemoLookupFailed, mail_suppressed
 
-    if row.tenant_id is None or not mail_suppressed(row.tenant_id):
-        return False
+    try:
+        if row.tenant_id is None or not mail_suppressed(row.tenant_id):
+            return False
+    except DemoLookupFailed:
+        # Unknown = don't send. The row stays pending and the job asks
+        # again in a few minutes (F-SEC-007).
+        conn.execute(
+            text("UPDATE email_outbox SET next_attempt_at = :next WHERE id = :id"),
+            {"next": now + backoff_after(3), "id": row.id},
+        )
+        return True
     conn.execute(
         text(
             "UPDATE email_outbox SET failed_at = :now, context = NULL, "
@@ -226,6 +246,7 @@ def enqueue(
     tenant_id: UUID | None = None,
     now: datetime | None = None,
     engine: Engine | None = None,
+    reply_to: str | None = None,
 ) -> UUID:
     """Insert one outbox row (own transaction) and return its id. Blocking."""
     current = now or datetime.now(UTC)
@@ -234,9 +255,9 @@ def enqueue(
         conn.execute(
             text(
                 "INSERT INTO email_outbox (id, tenant_id, kind, template, to_address, "
-                "context, locale, attempts, next_attempt_at, created_at) VALUES "
+                "context, locale, reply_to, attempts, next_attempt_at, created_at) VALUES "
                 "(:id, :tenant_id, :kind, :template, :to, CAST(:context AS JSONB), "
-                ":locale, 0, :next, :now)"
+                ":locale, :reply_to, 0, :next, :now)"
             ),
             {
                 "id": row_id,
@@ -246,6 +267,7 @@ def enqueue(
                 "to": to[:320],
                 "context": _json_context(context),
                 "locale": locale,
+                "reply_to": reply_to[:320] if reply_to else None,
                 "next": current + INLINE_GRACE,
                 "now": current,
             },
@@ -283,6 +305,7 @@ def deliver_via_outbox(
     locale: str | None,
     max_tries: int,
     tenant_id: UUID | None = None,
+    reply_to: str | None = None,
 ) -> bool:
     """Persist the mail, then attempt it inline. Blocking.
 
@@ -297,6 +320,7 @@ def deliver_via_outbox(
             context=context,
             locale=locale,
             tenant_id=tenant_id,
+            reply_to=reply_to,
         )
     except Exception as exc:
         log.warning("email.outbox_unavailable", kind=kind, error_class=type(exc).__name__)

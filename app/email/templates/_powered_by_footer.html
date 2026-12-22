@@ -1,3 +1,8 @@
+{# Set for customer mail when the supplier has no address to reply to
+   (F-BIZ-013); otherwise the mail carries a Reply-To header. #}
+{% if no_reply_hint %}
+<p style="color:#64748b;font-size:12px;margin-top:8px;">{{ _("Please do not reply to this email, nobody would read the answer. Write a comment on the order in the portal instead.") }}</p>
+{% endif %}
 {# "Powered by Assoluto" footer line (MKT-9). `powered_by_url` is only set
    for customer-contact recipients on hosted, non-white-label tenants —
    staff mail and self-hosted installs render nothing. #}

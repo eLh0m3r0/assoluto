@@ -68,13 +68,17 @@ NON_CHECKOUT_PLAN_CODES: frozenset[str] = HIDDEN_PLAN_CODES | frozenset({"enterp
 #   trialing / demo      full                      effective trial end → canceled (expiry job)
 #                                                  = max(trial_ends_at, early-access end), E1
 #   active (Stripe)      full                      — (Stripe drives transitions)
-#   active (manual)      full                      current_period_end → canceled
+#   active (manual)      full                      current_period_end → past_due
 #   past_due             full during dunning       status_changed_at + PAST_DUE_GRACE_DAYS
 #   incomplete           full (first payment SCA)  status_changed_at + NO_ACCESS_GRACE_DAYS
 #   unpaid               none after grace          status_changed_at + NO_ACCESS_GRACE_DAYS
 #   incomplete_expired   none after grace          status_changed_at + NO_ACCESS_GRACE_DAYS
 #   paused               none after grace          status_changed_at + NO_ACCESS_GRACE_DAYS
 #   canceled             none after grace          current_period_end + CANCEL_GRACE_DAYS
+#
+# ``continue_requested_at`` (tenant asked for an invoice, operator has not
+# saved the subscription yet) moves a cut-off out by
+# CONTINUE_REQUEST_EXTENSION_DAYS. Never for a Stripe subscription.
 #
 # Stripe statuses that still own a live, modifiable subscription — a
 # plan change goes through ``Subscription.modify`` rather than a new
@@ -126,6 +130,73 @@ async def get_subscription_for_tenant(db: AsyncSession, tenant_id: UUID) -> Subs
     return (
         await db.execute(select(Subscription).where(Subscription.tenant_id == tenant_id))
     ).scalar_one_or_none()
+
+
+def agreed_monthly_price_cents(subscription: Subscription | None) -> int | None:
+    """Monthly price agreed with this tenant (founding price), or ``None``
+    for the list price. Stripe charges its own price, so it never applies
+    to a Stripe-managed subscription."""
+    if subscription is None or subscription.stripe_subscription_id is not None:
+        return None
+    return subscription.agreed_price_cents
+
+
+def manual_access_end(subscription: Subscription, settings: Settings) -> datetime | None:
+    """When a tenant without Stripe would lose access as things stand now.
+
+    For a running trial that is its end plus the grace period; ``None``
+    when nothing is scheduled (an invoiced, paid period).
+    """
+    from app.tasks.periodic import access_cutoff
+
+    status = subscription.status
+    period_end = subscription.current_period_end
+    if status in ("trialing", "demo"):
+        period_end = effective_trial_end(subscription, settings)
+        if period_end is None:
+            return None
+        status = "canceled"  # what the expiry job will make of it
+    return access_cutoff(
+        status,
+        current_period_end=period_end,
+        status_changed_at=subscription.status_changed_at,
+        canceled_at=subscription.canceled_at,
+        updated_at=subscription.updated_at,
+        continue_requested_at=subscription.continue_requested_at,
+        stripe_managed=subscription.stripe_subscription_id is not None,
+    )
+
+
+async def request_continuation(
+    db: AsyncSession,
+    *,
+    subscription: Subscription,
+    plan: Plan,
+    actor_label: str,
+) -> bool:
+    """Record that the tenant wants to continue and waits for an invoice.
+
+    Returns ``False`` when a request is already open. The first date is
+    kept on purpose: the extension must not grow with every click.
+    """
+    from app.services import audit_service
+    from app.services.audit_service import ActorInfo
+
+    if subscription.continue_requested_at is not None:
+        return False
+    subscription.continue_requested_at = datetime.now(UTC)
+    await db.flush()
+    await audit_service.record(
+        db,
+        action="billing.continue_requested",
+        entity_type="subscription",
+        entity_id=subscription.id,
+        entity_label=f"plan={plan.code}",
+        actor=ActorInfo(type="user", id=None, label=actor_label),
+        after={"plan": plan.code},
+        tenant_id=subscription.tenant_id,
+    )
+    return True
 
 
 def trial_end_for_new_signup(settings: Settings, now: datetime | None = None) -> datetime:
@@ -259,8 +330,9 @@ async def cancel_subscription(
 
     now = datetime.now(UTC)
     if subscription.status == "canceled":
-        anchor = subscription.current_period_end or subscription.canceled_at or now
-        return ("already", anchor + timedelta(days=CANCEL_GRACE_DAYS))
+        if subscription.current_period_end is None and subscription.canceled_at is None:
+            return ("already", now + timedelta(days=CANCEL_GRACE_DAYS))
+        return ("already", manual_access_end(subscription, settings))
 
     stripe = _get_stripe(settings)
     stripe_sub_id = getattr(subscription, "stripe_subscription_id", None)
@@ -271,6 +343,8 @@ async def cancel_subscription(
         status_before = subscription.status
         subscription.status = "canceled"
         subscription.cancel_at_period_end = False
+        # Cancelling withdraws an open "we want to continue".
+        subscription.continue_requested_at = None
         subscription.canceled_at = subscription.canceled_at or now
         # Keep period_end when it is still in the future (paid or trial
         # time the tenant already has); otherwise the grace starts now.

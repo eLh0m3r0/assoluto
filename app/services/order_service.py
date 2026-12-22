@@ -24,6 +24,8 @@ from app.models.user import User
 from app.services import audit_service
 from app.services.audit_service import SYSTEM_ACTOR, ActorInfo
 from app.services.money import MONEY_MAX, AmountError, check_money, check_quantity, line_total
+from app.services.price_note import price_note_digest, tenant_price_note
+from app.services.vat_settings import tenant_price_basis
 from app.timezones import local_date, local_day_start, local_today, tenant_tz, tenant_tz_by_id
 
 
@@ -413,6 +415,23 @@ async def get_order_for_principal(db: AsyncSession, *, order_id: UUID, actor: Ac
     return order
 
 
+async def lock_order(db: AsyncSession, order: Order) -> None:
+    """Lock the order row and re-read it, for the rest of the transaction.
+
+    Every write that depends on the order's status or re-sums its total
+    takes this lock first. Without it, two people saving different lines
+    each summed without the other's uncommitted change and the later
+    commit stored a wrong ``quoted_total``; and an autosave that read
+    QUOTED just before the customer's confirmation committed could still
+    change a line of the confirmed order (audit F-BE-005).
+
+    ``key_share``: writers wait for each other, but not for an attachment
+    row whose file is still travelling to storage.
+    """
+    await db.execute(select(Order.id).where(Order.id == order.id).with_for_update(key_share=True))
+    await db.refresh(order)
+
+
 async def list_items(db: AsyncSession, order_id: UUID) -> list[OrderItem]:
     result = await db.execute(
         select(OrderItem)
@@ -634,6 +653,7 @@ async def add_item(
     - Staff can edit items while the order is in DRAFT, SUBMITTED or
       QUOTED (needed to add quoted prices).
     """
+    await lock_order(db, order)
     _ensure_item_editable(order, actor)
 
     description = description.strip()
@@ -719,6 +739,7 @@ async def remove_item(
     actor: ActorRef,
     audit_actor: ActorInfo | None = None,
 ) -> None:
+    await lock_order(db, order)
     _ensure_item_editable(order, actor)
     snapshot = {
         "item_id": str(item.id),
@@ -752,6 +773,7 @@ async def update_item(
     quantity: Decimal | None = None,
     unit_price: Decimal | None = None,
     note: str | None = None,
+    clear_price: bool = False,
     actor: ActorRef | None = None,
     audit_actor: ActorInfo | None = None,
 ) -> OrderItem:
@@ -762,11 +784,14 @@ async def update_item(
     field. Editability follows :func:`_ensure_item_editable`: contacts can
     only edit in DRAFT, staff in DRAFT / SUBMITTED / QUOTED. Past QUOTED
     the order is contractually agreed; corrections go through a transition
-    instead.
+    instead. ``clear_price=True`` removes the price (``None`` cannot say
+    that: it means "leave it alone").
 
     ``actor`` is optional so existing background-task callers without a
     principal still work; in that case we apply the staff state-rules.
     """
+    await lock_order(db, order)
+    await db.refresh(item)
     if actor is not None:
         _ensure_item_editable(order, actor)
         # Contact scope check — cannot patch somebody else's customer's order.
@@ -784,11 +809,12 @@ async def update_item(
     }
 
     # Validate everything before touching the row, so a rejected value
-    # leaves the item exactly as it was. ``None`` means "do not touch";
-    # there is no sentinel for clearing a price.
+    # leaves the item exactly as it was.
     quantity, unit_price = _validated_amounts(quantity, unit_price)
     new_quantity = quantity if quantity is not None else item.quantity
     new_price = unit_price if unit_price is not None else item.unit_price
+    if clear_price:
+        new_price = None
     try:
         new_total = line_total(Decimal(new_quantity), new_price)
     except AmountError as exc:
@@ -798,8 +824,7 @@ async def update_item(
     if quantity is not None:
         item.quantity = quantity
 
-    if unit_price is not None:
-        item.unit_price = unit_price
+    item.unit_price = new_price
 
     if note is not None:
         # Empty string clears the note; treat "   " as empty too.
@@ -881,8 +906,48 @@ async def _recompute_quoted_total(db: AsyncSession, order: Order) -> None:
 # ---------------------------------------------------------------------------
 
 
-def _stamp_confirmation(order: Order, *, actor: ActorRef, now: datetime) -> None:
-    """Snapshot the agreed amount and who agreed to it (LOGIC-2).
+def is_agreed(order: Order) -> bool:
+    """Has the order reached CONFIRMED (and is it still there or past it)?"""
+    rank = pipeline_rank(order.status)
+    return rank is not None and rank >= _PIPELINE_RANK[OrderStatus.CONFIRMED]
+
+
+def contact_sees_prices(order: Order) -> bool:
+    """May the customer see this order's prices yet? (F-LIVE-006)
+
+    From QUOTED on, yes: sending the quote is what shows them. Before
+    that the supplier is still working on them, and a typo or an internal
+    estimate must not reach the customer. The customer's own draft is the
+    exception: its prices are theirs or come from the catalog they see.
+    A cancelled order shows prices only if its last version was quoted.
+    """
+    if order.status == OrderStatus.DRAFT:
+        return order.created_by_contact_id is not None
+    if order.status == OrderStatus.CANCELLED:
+        return order.quoted_at is not None and (
+            order.submitted_at is None or order.quoted_at >= order.submitted_at
+        )
+    rank = pipeline_rank(order.status)
+    return rank is not None and rank >= _PIPELINE_RANK[OrderStatus.QUOTED]
+
+
+def effective_price_note(order: Order, tenant: object) -> str:
+    """The price note that belongs next to this order's amount.
+
+    Once confirmed, it is the text the customer agreed to, not today's
+    setting: switching "excl. VAT" to "incl. VAT" must not rewrite old
+    orders (F-BIZ-006). Orders confirmed before the note was stored
+    (NULL) fall back to the live one.
+    """
+    if is_agreed(order) and order.confirmed_at and order.confirmed_price_note is not None:
+        return order.confirmed_price_note
+    return tenant_price_note(tenant)
+
+
+async def _stamp_confirmation(
+    db: AsyncSession, order: Order, *, actor: ActorRef, now: datetime
+) -> None:
+    """Snapshot the agreed amount, its price note and who agreed (LOGIC-2).
 
     ``quoted_total`` is a live cache that is re-summed on every item
     edit; it cannot prove what the customer accepted. This copy can.
@@ -891,6 +956,11 @@ def _stamp_confirmation(order: Order, *, actor: ActorRef, now: datetime) -> None
     order.confirmed_at = now
     order.confirmed_by_user_id = actor.id if actor.type == "user" else None
     order.confirmed_by_contact_id = actor.id if actor.type == "contact" else None
+    tenant = (
+        await db.execute(select(Tenant).where(Tenant.id == order.tenant_id))
+    ).scalar_one_or_none()
+    order.confirmed_price_note = tenant_price_note(tenant)
+    order.confirmed_price_basis = tenant_price_basis(tenant)
 
 
 async def _backfill_milestones(
@@ -935,7 +1005,7 @@ async def _backfill_milestones(
         and order.confirmed_at is None
         and actor is not None
     ):
-        _stamp_confirmation(order, actor=actor, now=now)
+        await _stamp_confirmation(db, order, actor=actor, now=now)
     if dst >= _PIPELINE_RANK[OrderStatus.DELIVERED] and order.delivered_at is None:
         order.delivered_at = local_date(now, await tenant_tz_by_id(db, order.tenant_id))
     if dst >= _PIPELINE_RANK[OrderStatus.CLOSED] and order.closed_at is None:
@@ -996,6 +1066,7 @@ async def transition_order(
     note: str | None = None,
     audit_actor: ActorInfo | None = None,
     expected_total: object = NO_TOTAL_CHECK,
+    expected_price_note: str | None = None,
     allow_incomplete: bool = False,
     promised_delivery_at: date | None = None,
     incomplete_note: str = "sent with unpriced items",
@@ -1027,6 +1098,9 @@ async def transition_order(
     * ``expected_total`` (the total the confirming page rendered) must
       equal the live total when landing on **CONFIRMED**, or
       :class:`QuoteChanged` is raised and nothing is written (LOGIC-2).
+      ``expected_price_note`` (:func:`price_note_digest` of the note shown
+      next to it) is held to the same rule when given: "excl. VAT" that
+      turned into "incl. VAT" is a different offer.
 
     Landing on CONFIRMED snapshots ``confirmed_total`` / ``confirmed_at``
     / ``confirmed_by_*``; ``promised_delivery_at`` (staff only) is stored
@@ -1040,10 +1114,7 @@ async def transition_order(
     is the caller's job — this function sends nothing. Callers pass it
     only for a move that would otherwise have mailed the customer.
     """
-    # SELECT ... FOR UPDATE on this order only; serialises concurrent
-    # transitions without touching readers elsewhere.
-    await db.execute(select(Order.id).where(Order.id == order.id).with_for_update())
-    await db.refresh(order)
+    await lock_order(db, order)
 
     if order.status == to_status:
         raise ForbiddenTransition("already in that status")
@@ -1090,9 +1161,14 @@ async def transition_order(
         await _recompute_quoted_total(db, order)
         if not _same_total(order.quoted_total, expected_total):  # type: ignore[arg-type]
             raise QuoteChanged("the quote changed since it was displayed")
+    if to_status == OrderStatus.CONFIRMED and expected_price_note is not None:
+        tenant = await db.get(Tenant, order.tenant_id)
+        if expected_price_note != price_note_digest(effective_price_note(order, tenant)):
+            raise QuoteChanged("the price note changed since it was displayed")
 
     now = datetime.now(UTC)
     previous = order.status
+    was_agreed = is_agreed(order)
     skipped = skipped_statuses(previous, to_status)
     order.status = to_status
 
@@ -1111,7 +1187,10 @@ async def transition_order(
         order.quoted_at = now
     if to_status == OrderStatus.CONFIRMED:
         await _recompute_quoted_total(db, order)
-        _stamp_confirmation(order, actor=actor, now=now)
+        # Stepping back from production is a correction, not a new
+        # agreement: the customer's confirmation stays on record.
+        if not was_agreed or order.confirmed_at is None:
+            await _stamp_confirmation(db, order, actor=actor, now=now)
     if to_status == OrderStatus.DELIVERED and order.delivered_at is None:
         # Stamp only once — if staff toggle DELIVERED off and back on, we
         # keep the original delivery date so SLA numbers remain stable.
@@ -1184,7 +1263,8 @@ class BulkResult:
     """Outcome of a bulk status transition.
 
     ``succeeded`` lists order IDs that transitioned cleanly; ``errors``
-    maps order ID → human-readable reason for the ones that did not.
+    maps order ID → reason (English, for logs) for the ones that did not
+    and ``failures`` the exception behind it, for the router to word.
     The caller is responsible for committing the session after inspecting
     the result — the service only flushes so failures can short-circuit
     without poisoning the outer transaction.
@@ -1192,6 +1272,7 @@ class BulkResult:
 
     succeeded: list[UUID] = field(default_factory=list)
     errors: dict[UUID, str] = field(default_factory=dict)
+    failures: dict[UUID, OrderError] = field(default_factory=dict)
 
 
 async def bulk_transition(
@@ -1234,6 +1315,7 @@ async def bulk_transition(
             )
         except (ForbiddenTransition, ForbiddenActor, OrderAccessDenied, OrderError) as exc:
             result.errors[order.id] = str(exc) or exc.__class__.__name__
+            result.failures[order.id] = exc
             continue
         result.succeeded.append(order.id)
     return result

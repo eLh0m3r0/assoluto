@@ -587,3 +587,86 @@ link receives nothing beyond that one mail.
   query string one click earlier) stores
   `tenants.settings.signup_ref = {"ref": "portal", "t": "<slug>"}` — no
   cookie involved.
+
+## 11. End of early access: runbook for 1 February 2027
+
+Early access ends on 31 January 2027 at midnight Prague time
+(`EARLY_ACCESS_UNTIL`). Every trial that nobody converted ends at the same
+moment, so do the work in January, not on the day.
+
+**What happens on its own** (no Stripe, times in UTC):
+
+| When | What |
+|---|---|
+| 14 and 3 days before | Reminder e-mail to the tenant's admins |
+| Any time before | The billing page has "Ask for an invoice". A click e-mails you (`PLATFORM_OPERATOR_EMAIL`) and is shown in the tenant's subscription editor |
+| 1 Feb 03:45 | Trials without "Paid until" expire. Access continues for 3 days |
+| 1 Feb 07:00 | Tenant e-mail: the free period has ended, access until 3 February |
+| 2 Feb 07:00 | Tenant e-mail: last warning with the date |
+| 4 Feb 04:00 | Portals nobody asked to keep are switched off |
+| 18 Feb 04:00 | Portals with an open request are switched off (14 days later than the others), last warning on 10 February |
+
+A request extends access once. Asking again does not add days.
+
+**Early January**
+
+1. `/platform/admin/dashboard`: list tenants on a trial. Call the ones that
+   really use the portal, do not rely on the e-mails.
+2. Agree the price. In the subscription editor fill in "Agreed price per
+   month" (empty = list price). The customer sees it on the billing page
+   and it counts towards MRR.
+3. Check that the billing details (company, IČO, address) are filled in.
+
+**For every tenant that wants to continue**
+
+1. Issue the invoice outside the app and send it.
+2. Subscription editor: choose the plan, set the agreed price, save.
+3. In the same visit use "Mark as active (manual billing)" with "Paid until".
+   Any save closes the open request together with its 14 extra days, so do
+   not save the price today and the date next week.
+
+**1 to 4 February**
+
+1. In the morning check that the e-mails left: log lines
+   `periodic.expire_trials.done` and `periodic.billing_notices.done`.
+   `periodic.billing_notices.no_recipient` means a tenant without a verified
+   admin. Call them.
+2. Go through the open requests before 4 February.
+3. Switched off by mistake? Set "Paid until" in the editor, that turns the
+   portal on again. Data stays for at least 30 days.
+
+**After that, every invoiced customer**
+
+- You get an e-mail 10 and 3 days before "Paid until". Send the next
+  invoice and move the date once it is paid.
+- If the date passes, the subscription becomes `past_due`. The tenant gets
+  an e-mail at once and a last warning at least 7 days before the cut.
+  Access ends 21 days after the subscription became overdue (Terms: more
+  than 14 days overdue plus 7 days' notice).
+
+## 12. Delete one tenant's data on request
+
+The retention job purges a tenant 30 days after deactivation, if
+`RETENTION_ENFORCE=true`. When a customer asks for deletion sooner:
+
+1. Verify that the request comes from the customer's administrator and that
+   they have exported what they need. **This cannot be undone.**
+2. Deactivate the tenant in `/platform/admin/tenants`. The command refuses an
+   active tenant and the public demo.
+3. Dry run, then the real one:
+
+   ```bash
+   docker exec assoluto-web-1 python -m scripts.purge_tenant <slug>
+   docker exec assoluto-web-1 python -m scripts.purge_tenant <slug> --enforce --confirm <slug>
+   ```
+
+It deletes the same things as the retention job: orders, clients, users,
+products, assets, audit log, files and their copies in the off-site backup
+bucket. Exit code 1 means the file storage or the backup bucket failed; run
+it again, it is safe to repeat.
+
+What stays: the tenant row (name, billing details), subscription and
+invoices, because of accounting; the people's platform accounts, which they
+delete themselves in their profile; and database dumps, which expire on
+their own (14 days on the server, 180 days off-site). Tell the customer
+about the dumps.

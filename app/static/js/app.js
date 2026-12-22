@@ -23,11 +23,23 @@
   }
 
   document.addEventListener("htmx:configRequest", function (evt) {
-    // Item autosave: tell the server which total this page shows, so it
-    // refreshes the total card only when nobody else changed the order
-    // in the meantime (W1-3 / LOGIC-2).
+    // Item autosave: send the value this field had when the page last
+    // heard from the server (a colleague's newer value is then refused,
+    // not overwritten) and the total the page shows, so the total card is
+    // refreshed only when nobody else changed the order (LOGIC-2).
     var src = evt.detail && evt.detail.elt;
-    if (src && src.classList && src.classList.contains("item-row") && evt.detail.parameters) {
+    if (isItemField(src) && evt.detail.parameters) {
+      // An unreadable number ("12-3") reports an empty value, which the
+      // server would take for "remove the price".
+      if (src.validity && src.validity.badInput) {
+        evt.preventDefault();
+        src.setAttribute("data-unsaved", saveFailedText(src));
+        refreshRow(src.closest(".item-row"));
+        saveSettled(src);
+        return;
+      }
+      evt.detail.parameters["base_" + src.name] = src.getAttribute("data-base") || "";
+      src.setAttribute("data-sent", src.value);
       var card = document.getElementById("order-total-card");
       if (card && card.hasAttribute("data-expected-total")) {
         evt.detail.parameters["page_expected_total"] = card.getAttribute("data-expected-total");
@@ -42,52 +54,175 @@
     }
   });
 
-  // -------- item autosave: never fail silently (W1-2 / W1-3) --------
-  // htmx 2 does not swap 4xx/5xx responses by default, so a rejected
-  // autosave (409 "order can no longer be edited") used to leave the
-  // typed value in place looking saved. The server renders the row with
-  // its error for 409/422 — let that swap happen. Anything else (5xx,
-  // expired session, network down) marks the row with a generic message
-  // taken from ``data-save-failed`` on the items ``<tbody>``.
-  function isItemRow(el) {
-    return !!(el && el.classList && el.classList.contains("item-row"));
+  // -------- item autosave (order detail) --------
+  // Each input saves itself and is never replaced, so focus and a value
+  // being typed survive the response. Failures must never look saved.
+  function isItemField(el) {
+    return !!(el && el.hasAttribute && el.hasAttribute("data-item-field"));
   }
 
+  function saveFailedText(field) {
+    var body = field.closest("[data-save-failed]");
+    return body ? body.getAttribute("data-save-failed") : "Not saved.";
+  }
+
+  function isHtmlAnswer(xhr) {
+    return (xhr.getResponseHeader("Content-Type") || "").indexOf("text/html") === 0;
+  }
+
+  function showRowError(field, text) {
+    var row = field.closest(".item-row");
+    var status = row && row.querySelector("[data-row-status]");
+    if (!status) return;
+    var box = document.createElement("div");
+    box.className = "mt-1 text-xs font-medium text-red-600 dark:text-red-400";
+    box.setAttribute("role", "alert");
+    box.setAttribute("data-row-error", "1");
+    box.textContent = text;
+    status.replaceChildren(box);
+    var tick = row.querySelector("[data-row-saved]");
+    if (tick) tick.remove();
+  }
+
+  // htmx 2 does not swap 4xx/5xx answers by default. The server words
+  // its own refusals (409 / 422) as the same fragments, so take them in;
+  // a JSON error from request validation is not one of those.
   document.addEventListener("htmx:beforeSwap", function (evt) {
     var d = evt.detail || {};
-    if (!isItemRow(d.elt) || !d.xhr) return;
-    // Only the server-rendered row (HTML) may replace the row — a JSON
-    // 422 from request validation must not be swapped into the table.
-    var ctype = d.xhr.getResponseHeader("Content-Type") || "";
-    if ((d.xhr.status === 409 || d.xhr.status === 422) && ctype.indexOf("text/html") === 0) {
+    if (!isItemField(d.elt) || !d.xhr) return;
+    if ((d.xhr.status === 409 || d.xhr.status === 422) && isHtmlAnswer(d.xhr)) {
       d.shouldSwap = true;
       d.isError = false;
     }
   });
 
-  function markRowFailed(evt) {
-    var row = evt.detail && evt.detail.elt;
-    if (!isItemRow(row)) return;
-    var x = evt.detail.xhr;
-    if (x && (x.status === 409 || x.status === 422) &&
-        (x.getResponseHeader("Content-Type") || "").indexOf("text/html") === 0) return;
-    var body = row.closest("[data-save-failed]");
-    var text = body ? body.getAttribute("data-save-failed") : "Not saved.";
-    var cell = row.querySelector("td:nth-child(2)") || row.querySelector("td");
-    if (!cell) return;
-    var box = cell.querySelector("[data-row-error]");
-    if (!box) {
-      box = document.createElement("div");
-      box.className = "mt-1 text-xs font-medium text-red-600 dark:text-red-400";
-      box.setAttribute("role", "alert");
-      box.setAttribute("data-row-error", "1");
-      cell.appendChild(box);
-    }
-    box.textContent = text;
-    row.classList.add("bg-red-50", "dark:bg-red-950/30");
+  // ``data-unsaved`` on an input: what it shows is not what the server
+  // has. It stays until that same input saves; a later save of another
+  // input in the row must not make it look stored.
+  function refreshRow(row) {
+    if (!row) return;
+    var unsaved = row.querySelectorAll("[data-item-field][data-unsaved]");
+    row.classList.toggle("bg-red-50", unsaved.length > 0);
+    row.classList.toggle("dark:bg-red-950/30", unsaved.length > 0);
+    if (!unsaved.length) return;
+    var texts = [];
+    unsaved.forEach(function (el) {
+      var text = el.getAttribute("data-unsaved");
+      if (texts.indexOf(text) < 0) texts.push(text);
+    });
+    showRowError(unsaved[0], texts.join(" "));
   }
-  document.addEventListener("htmx:responseError", markRowFailed);
-  document.addEventListener("htmx:sendError", markRowFailed);
+
+  // Runs before htmx sends the next queued save, which therefore already
+  // compares against the value just stored.
+  document.addEventListener("htmx:afterRequest", function (evt) {
+    var field = evt.detail && evt.detail.elt;
+    if (!isItemField(field)) return;
+    saveSettled(field);
+    var xhr = evt.detail.xhr;
+    var row = field.closest(".item-row");
+    if (!row) return;
+    var answered = xhr && [200, 409, 422].indexOf(xhr.status) >= 0 && isHtmlAnswer(xhr);
+    if (!answered) {
+      field.setAttribute("data-unsaved", saveFailedText(field));
+      refreshRow(row);
+      return;
+    }
+    var status = row.querySelector("[data-row-status]");
+    var values = {};
+    try {
+      values = JSON.parse((status && status.getAttribute("data-field-values")) || "{}");
+    } catch (e) { /* keep the page's values */ }
+    if (field.name in values) {
+      var stored = String(values[field.name]);
+      field.setAttribute("data-base", stored);
+      // Show the stored form ("5.50" for "5.5"), unless the user has
+      // already started on another value.
+      if (field.value === field.getAttribute("data-sent")) field.value = stored;
+    }
+    var refusal = status && status.querySelector("[data-row-error]");
+    if (!refusal) {
+      field.removeAttribute("data-unsaved");
+    } else if (field.value === field.getAttribute("data-base")) {
+      // A colleague's value won and is on screen: nothing is unsaved, but
+      // the next status button stops once so that it gets noticed.
+      field.removeAttribute("data-unsaved");
+      row.setAttribute("data-attention", "1");
+    } else {
+      field.setAttribute("data-unsaved", refusal.textContent.trim());
+    }
+    refreshRow(row);
+  });
+
+  // Saves on their way or queued. Forms wait for them (the quote must not
+  // go out with the old price); leaving the page asks.
+  var pendingSaves = [];
+  document.addEventListener("change", function (event) {
+    if (isItemField(event.target)) pendingSaves.push(event.target);
+  }, true);
+  function saveSettled(field) {
+    var at = pendingSaves.indexOf(field);
+    if (at >= 0) pendingSaves.splice(at, 1);
+  }
+
+  // A status button acts on what the page shows, so every item must be
+  // stored first. True = stop, and the reason is scrolled into view.
+  function itemsBlock() {
+    var field = document.querySelector("[data-item-field][data-unsaved]");
+    var row = field ? field.closest(".item-row") : document.querySelector(".item-row[data-attention]");
+    if (!row) return false;
+    document.querySelectorAll(".item-row[data-attention]").forEach(function (el) {
+      el.removeAttribute("data-attention");
+    });
+    if (!row.querySelector("[data-row-error]")) return false; // replaced by a later save
+    row.scrollIntoView({ block: "center" });
+    return true;
+  }
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.requestSubmit) return;
+    if ((form.getAttribute("method") || "").toLowerCase() !== "post") return;
+    var isTransition = (form.getAttribute("action") || "").indexOf("/transitions/") >= 0;
+    if (!pendingSaves.length && isTransition) {
+      // Try once more: after a dropped connection this is all it takes.
+      document.querySelectorAll("[data-item-field][data-unsaved]").forEach(function (el) {
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    }
+    if (!pendingSaves.length) {
+      if (isTransition && itemsBlock()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    // One held submit per form: a second click must not send it twice.
+    if (form.hasAttribute("aria-busy")) return;
+    form.setAttribute("aria-busy", "true");
+    form.classList.add("opacity-60");
+    var submitter = event.submitter;
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 100;
+      if (pendingSaves.length && waited < 15000) return;
+      clearInterval(timer);
+      form.removeAttribute("aria-busy");
+      form.classList.remove("opacity-60");
+      if (pendingSaves.length) {
+        showRowError(pendingSaves[0], saveFailedText(pendingSaves[0]));
+        pendingSaves[0].closest(".item-row").scrollIntoView({ block: "center" });
+        return;
+      }
+      if (isTransition && itemsBlock()) return;
+      form.requestSubmit(submitter || undefined);
+    }, 100);
+  }, true);
+  window.addEventListener("beforeunload", function (event) {
+    if (pendingSaves.length) event.preventDefault();
+  });
 
   // The autosave response carries the total card out-of-band; copy its
   // ``data-expected-total`` into every confirm form on the page.

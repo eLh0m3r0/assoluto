@@ -17,7 +17,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.customer import Customer, CustomerContact
 from app.models.enums import CustomerContactRole, UserRole
 from app.models.user import User
-from app.security.passwords import hash_password, needs_rehash, verify_password
+from app.security.credential_hooks import UserPasswordChanged, user_password_changed
+from app.security.email_address import InvalidEmailAddress, normalize_email
+from app.security.passwords import dummy_verify, hash_password, needs_rehash, verify_password
 from app.security.tokens import (
     ExpiredToken,
     InvalidToken,
@@ -50,6 +52,10 @@ class UnverifiedIdentity(AuthError):
 
 class InvalidInvitation(AuthError):
     pass
+
+
+class InvalidInviteAddress(InvalidInvitation):
+    """The invited address is not exactly one valid e-mail address."""
 
 
 @dataclass(frozen=True)
@@ -117,6 +123,14 @@ async def _has_unverified_identity(email: str, tenant_id: UUID) -> bool:
         return False
 
 
+def _check_password(password: str, stored_hash: str | None) -> bool:
+    """``verify_password`` that takes equally long when there is no hash."""
+    if not stored_hash:
+        dummy_verify(password)
+        return False
+    return verify_password(password, stored_hash)
+
+
 async def authenticate(
     db: AsyncSession,
     email: str,
@@ -140,7 +154,7 @@ async def authenticate(
         # an unknown one answered "invalid credentials", so anyone could
         # enumerate real staff addresses without knowing any password.
         # State is only disclosed to someone who proved they own it.
-        if not verify_password(password, user.password_hash):
+        if not _check_password(password, user.password_hash):
             raise InvalidCredentials()
         if not user.is_active:
             raise AccountDisabled()
@@ -182,11 +196,12 @@ async def authenticate(
         await db.execute(select(CustomerContact).where(CustomerContact.email == email))
     ).scalar_one_or_none()
     if contact is None:
+        dummy_verify(password)
         raise InvalidCredentials()
     # Same ordering rule as the staff branch above: prove the password
     # before disclosing that the account exists but is disabled or has a
     # pending invitation.
-    if not verify_password(password, contact.password_hash):
+    if not _check_password(password, contact.password_hash):
         raise InvalidCredentials()
     if not contact.is_active:
         raise AccountDisabled()
@@ -290,6 +305,13 @@ async def accept_invitation(
     return contact
 
 
+def _invite_address(raw: str) -> str:
+    try:
+        return normalize_email(raw)
+    except InvalidEmailAddress as exc:
+        raise InvalidInviteAddress("invalid e-mail address") from exc
+
+
 async def invite_customer_contact(
     db: AsyncSession,
     *,
@@ -312,6 +334,8 @@ async def invite_customer_contact(
     if customer is None:
         raise InvalidInvitation("unknown customer")
 
+    address = _invite_address(email)
+
     # Plan-limit gate. Only kicks in when the tenant has a subscription
     # to a plan with a non-NULL ``max_contacts`` cap; community / unlimited
     # / self-hosted tenants fall through silently (see ensure_within_limit).
@@ -322,7 +346,7 @@ async def invite_customer_contact(
     contact = CustomerContact(
         tenant_id=tenant_id,
         customer_id=customer_id,
-        email=email.strip().lower(),
+        email=address,
         full_name=full_name.strip(),
         phone=phone,
         role=role,
@@ -373,6 +397,8 @@ async def invite_tenant_staff(
     themselves via `/invite/staff?token=...`. `is_active` stays True so
     the subsequent login works right after accept.
     """
+    address = _invite_address(email)
+
     # Plan-limit gate. See ensure_within_limit for the semantics — this
     # throws PlanLimitExceeded which the router translates into a
     # friendly 402 with an upgrade CTA.
@@ -382,7 +408,7 @@ async def invite_tenant_staff(
 
     user = User(
         tenant_id=tenant_id,
-        email=email.strip().lower(),
+        email=address,
         full_name=full_name.strip(),
         password_hash=None,
         role=role,
@@ -458,6 +484,16 @@ async def change_user_password(
         entity_label=user.email,
         actor=audit_actor or SYSTEM_ACTOR,
         tenant_id=user.tenant_id,
+    )
+    # Last step: it commits on its own connection (platform account).
+    await user_password_changed(
+        UserPasswordChanged(
+            tenant_id=user.tenant_id,
+            user_id=user.id,
+            email=user.email,
+            new_password_hash=user.password_hash,
+            current_password=current_password,
+        )
     )
     return user
 
@@ -575,8 +611,10 @@ async def reset_password_with_token(
     principal_id: UUID,
     new_password: str,
     token_session_version: int,
-) -> None:
+) -> str:
     """Set a new password for the target principal + bump session_version.
+
+    Returns the principal's e-mail address.
 
     Rejects a token whose embedded ``session_version`` no longer matches
     the principal's current value — this is what makes the reset link
@@ -638,3 +676,14 @@ async def reset_password_with_token(
         ),
         tenant_id=tenant_id,
     )
+    if isinstance(row, User):
+        # Last step: it commits on its own connection (platform account).
+        await user_password_changed(
+            UserPasswordChanged(
+                tenant_id=row.tenant_id,
+                user_id=row.id,
+                email=row.email,
+                new_password_hash=row.password_hash or "",
+            )
+        )
+    return row.email

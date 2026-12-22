@@ -22,7 +22,7 @@ app/           Python package — the FastAPI application
   tasks/       Background task bodies (email, thumbnails, periodic cleanup)
   templates/   Jinja2 HTML (base, auth, orders, customers, products, assets, admin, errors, platform)
   platform/    Opt-in SaaS package (Identity, TenantMembership, platform admin)
-migrations/    Alembic (0001-0013 core, 1001-1008 platform/billing)
+migrations/    Alembic (0001-0013 core, 1001+ platform/billing and everything since)
 scripts/       CLI tools: create_tenant, seed_dev, build_tailwind
 tests/         560+ tests (pytest-asyncio, httpx ASGITransport, moto for S3)
 ```
@@ -157,8 +157,8 @@ canonical destinations:
 | tenant `/` (index) | `/app` |
 
 `app/routers/public.py:login_form` does this for the tenant login
-already (via `require_login(optional=True)`). Match the pattern for
-any new auth-shaped route.
+already (via `resolve_signed_in`, see §13). Match the pattern for any
+new auth-shaped route.
 
 ### 9. Flash messages
 
@@ -282,10 +282,22 @@ subdomains. But callers on public pages (``/``, ``/auth/login``,
 redirects to ``/app`` → ``get_current_principal`` rejects the tenant
 mismatch → 401 → bounces to ``/auth/login`` → sees the cookie again.
 
-Use :func:`app.security.session.read_session_for_tenant` for the decode
-+ match in one call. When a mismatch is detected, stamp a Set-Cookie
-deletion via :func:`cookie_mismatches_tenant` + :func:`clear_session`
-so the zombie doesn't re-trigger on the next request.
+**A matching tenant is not enough either.** A cookie can be correctly
+signed, belong to this tenant and still be dead: signed out on another
+device, password changed, account disabled, customer archived (all bump
+or check ``session_version`` / ``is_active``). The public pages used to
+redirect on signature + tenant only, so every *other* device of that
+person looped between ``/app`` and ``/auth/login`` until the cookie
+expired (audit 2026-12-22, F-UX-001). The rule:
+
+* a public page that redirects signed-in visitors asks
+  :func:`app.deps.resolve_signed_in`, which applies exactly the checks of
+  ``get_current_principal`` — never decode the cookie yourself;
+* when it answers ``None``, render the page and call
+  :func:`app.security.session.clear_dead_session` on the response so the
+  zombie cookie doesn't come back.
+
+The platform pages do the same through ``get_current_identity``.
 
 ### 14. Recovery tokens must be single-use
 
@@ -421,6 +433,44 @@ honest: ``STATUS_LABELS`` (nouns) label positions, ``STATUS_ACTIONS``
 goes backwards carries ``data-confirm`` (handled by the delegated
 listener in ``static/js/app.js`` — CSP forbids inline ``onsubmit``).
 
+**The order row is the lock.** ``add_item``, ``update_item``,
+``remove_item`` and ``transition_order`` start with
+``order_service.lock_order`` (``SELECT … FOR UPDATE`` + refresh), so a
+price edit can never slip past a confirmation running at the same time.
+A new function that writes items, totals or status must do the same.
+
+**Item autosave is per field.** Every input in ``orders/_item_row.html``
+posts only itself plus ``base_<field>``, the value it had when the page
+last heard from the server; if the stored value differs, the save is
+refused with 409. The response (``orders/_item_saved.html``) contains
+out-of-band fragments and **never the inputs themselves**: replacing the
+row used to eat what the user was typing. Covered in a real browser by
+``tests/test_item_autosave_browser.py``.
+
+In ``app.js`` an input whose value is not stored carries ``data-unsaved``
+until *that input* saves; status buttons wait for running saves and refuse
+while any input is unsaved. Don't clear a row's error from another field.
+
+**Confirmation is a record.** ``_stamp_confirmation`` stores the total,
+who confirmed and the price note valid at that moment; show the note via
+``effective_price_note(order, tenant)``, not the tenant's current one.
+The confirm form posts ``price_note_seen`` next to ``expected_total``; a
+note changed meanwhile is refused as ``QuoteChanged``. ``confirmed_price_basis`` (net / gross) is what
+the accounting exports use for that order. Stepping back from production to
+CONFIRMED keeps the original record; only a move from before CONFIRMED
+stamps a new one.
+
+**Customers see prices from QUOTED on** (and in their own draft).
+``order_service.contact_sees_prices`` is the only place that decides; every
+view, export, document or answer that shows a price to a contact asks it.
+
+**Attachments.** ``attachment_service.upload_open`` decides who may
+upload when (contacts: DRAFT only; staff: anything but CANCELLED) and
+both the page and the route ask it. ``is_internal`` files are invisible
+to contacts everywhere: list, download, thumbnail, e-mail, activity feed.
+File types are judged by extension (``is_allowed_upload``), never by the
+browser's claim, and only PNG / JPEG / WebP bytes may reach Pillow.
+
 ### 19. Notifications: consent is absolute, everything else yields
 
 ``app/services/notification_service.py`` resolves every order
@@ -470,6 +520,12 @@ Other things to keep in mind:
   the whole group, and must pass ``notification_prefs`` on *every*
   render path including validation-error re-renders (see
   ``tenant_admin._profile_context``).
+
+* **Every customer mail needs an answerable ``Reply-To``.** Resolve it
+  with ``app/services/reply_address.py``; never use the acting staff
+  member's own address, customers don't see it anywhere else. When there
+  is no address, ``no_reply_hint`` prints a line saying so. Mail to staff
+  replies to whoever acted.
 
 Full rationale: ``docs/NOTIFICATIONS_REDESIGN_2026-08-19.md``.
 

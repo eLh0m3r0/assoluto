@@ -41,10 +41,10 @@ Mapping decisions (see also ``docs/POHODA_EXPORT.md``):
   country list.
 * Items are *text items* (no stock link): ``ord:text`` (max 90 chars),
   quantity, unit, unit price, catalogue SKU as ``ord:code``.
-* Prices are exported as entered, ``payVAT=false`` (without VAT). The
-  VAT rate defaults to ``none`` — Assoluto has no tenant VAT model, and a
-  non-VAT payer must not have VAT added on import. A VAT payer picks
-  ``high``/``low`` on the export page and POHODA computes the VAT.
+* Prices are exported as entered. The tenant's VAT setting
+  (:mod:`app.services.vat_settings`), or the choice on the export page,
+  says whether they include VAT (``payVAT``) and at which rate
+  (``rateVAT``); POHODA computes the VAT.
 * CZK prices go to ``homeCurrency``; any other currency goes to
   ``foreignCurrency`` and the order summary names the currency so
   POHODA uses its exchange-rate list (no rate is exported).
@@ -59,9 +59,9 @@ Money S3 (Seyfor) — :func:`build_money_s3_xml`, same selection, native
 * Developer page with current XSDs and samples:
   https://money.cz/navod/s3xmlde/
 * XSDs (``_Document.xsd`` root, ``__Objedn.xsd`` → ``objednavkaType``):
-  https://money.cz/wp-content/uploads/2024/10/schemas.zip
+  https://money.cz/wp-content/uploads/2026/11/schemas.zip
 * Samples, incl. ``OBJP_sklad_neskl.xml`` (received order, UTF-8):
-  https://money.cz/wp-content/uploads/2024/10/vzorove_xml.zip
+  https://money.cz/wp-content/uploads/2026/11/vzorove_xml.zip
 * Manual "XML elektronická výměna dat" (import via Nástroje → Výměna
   dat XML → Import; *Doklad došlý* as a matching key for received
   documents): https://money.cz/wp-content/uploads/2023/07/xml_prenosy.pdf
@@ -69,8 +69,8 @@ Money S3 (Seyfor) — :func:`build_money_s3_xml`, same selection, native
 Money S3 mapping: ``ObjPrij`` per order; Assoluto number →
 ``PrimDoklad`` (the 10-char ``Doklad`` is left for Money's own series);
 title → ``Popis`` (max 50); items as non-stock items with ``SazbaDPH``
-as a percentage (0 / 21 / 12) and ``TypCeny=0`` (price without VAT);
-SKU → ``NesklPolozka/Katalog``. UTF-8 like the official samples.
+as a percentage (0 / 21 / 12) and ``TypCeny`` 0 / 1 (price without / with
+VAT); SKU → ``NesklPolozka/Katalog``. UTF-8 like the official samples.
 
 The XML builders are pure functions over plain dataclasses so they can
 be tested without a database; :func:`load_orders_for_export` does the
@@ -95,7 +95,13 @@ from app.models.customer import Customer
 from app.models.enums import OrderStatus
 from app.models.order import Order, OrderItem
 from app.models.product import Product
-from app.services.order_service import DEFAULT_STALE_QUOTE_DAYS, ActorRef, build_orders_query
+from app.services.order_service import (
+    DEFAULT_STALE_QUOTE_DAYS,
+    ActorRef,
+    build_orders_query,
+    is_agreed,
+)
+from app.services.vat_settings import VAT_RATES
 from app.timezones import local_date
 
 NS_DAT = "http://www.stormware.cz/schema/version_2/data.xsd"
@@ -106,11 +112,15 @@ POHODA_ENCODING = "windows-1250"
 POHODA_MEDIA_TYPE = "application/xml; charset=windows-1250"
 HOME_CURRENCY = "CZK"
 
-#: ``typ:vatRateEnum`` values that make sense for a Czech received order.
-#: (``third`` / ``history*`` exist in the schema but are SK-only or
-#: historical.)
-VAT_RATES: tuple[str, ...] = ("none", "high", "low")
+#: What the builders assume when the caller names no rate. The routes never
+#: rely on it: they use the tenant's setting or ask (F-BIZ-004). The codes
+#: (``VAT_RATES``) are ``typ:vatRateEnum`` values that make sense for a
+#: Czech received order; ``third`` / ``history*`` are SK-only or historical.
 DEFAULT_VAT_RATE = "none"
+
+#: Work queues that hold only orders the default statuses leave out
+#: (submitted, quoted) — an accounting export from them is always empty.
+UNEXPORTABLE_QUEUES: frozenset[str] = frozenset({"awaiting_quote", "stale_quotes"})
 
 #: Statuses exported when the caller does not choose any: confirmed and
 #: later (CONFIRMED, IN_PRODUCTION, READY, DELIVERED, CLOSED). A draft, a
@@ -193,6 +203,8 @@ class ExportOrder:
     items: tuple[ExportItem, ...] = field(default_factory=tuple)
     date_to: date | None = None
     note: str | None = None
+    #: What was agreed for this order; ``None`` = as the whole file.
+    prices_include_vat: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -211,6 +223,12 @@ class ExportFilters:
 
 
 # ---------------------------------------------------------------- helpers
+
+
+def _is_gross(order: ExportOrder, file_default: bool, vat_rate: str) -> bool:
+    """Do this order's prices contain VAT? Without a rate there is none."""
+    agreed = order.prices_include_vat
+    return vat_rate != "none" and (file_default if agreed is None else agreed)
 
 
 def _clip(value: str | None, limit: int) -> str | None:
@@ -313,6 +331,7 @@ def build_pohoda_datapack(
     pack_id: str,
     ico: str | None = None,
     vat_rate: str = DEFAULT_VAT_RATE,
+    prices_include_vat: bool = False,
     application: str = "Assoluto",
     note: str = "Assoluto export",
 ) -> bytes:
@@ -320,6 +339,11 @@ def build_pohoda_datapack(
 
     ``ico`` is the IČO of the *tenant's own* accounting unit; POHODA uses
     it to pick the company the data goes into. Omitted when unknown.
+
+    ``prices_include_vat`` becomes ``ord:payVAT`` ("Ceny jsou uvedeny:
+    bez DPH, včetně DPH"): POHODA then takes the VAT out of the unit
+    price instead of adding it. Without a VAT rate there is nothing to
+    take out, so it stays ``false``.
     """
     if not orders:
         raise NothingToExport("dataPack requires at least one dataPackItem")
@@ -383,7 +407,8 @@ def build_pohoda_datapack(
                 unit = _clip(it.unit, _LEN_UNIT)
                 if unit:
                     _sub(row, NS_ORD, "unit", unit)
-                _sub(row, NS_ORD, "payVAT", "false")
+                gross = _is_gross(order, prices_include_vat, vat_rate)
+                _sub(row, NS_ORD, "payVAT", "true" if gross else "false")
                 _sub(row, NS_ORD, "rateVAT", vat_rate)
                 if it.unit_price is not None:
                     money = _sub(row, NS_ORD, price_block)
@@ -451,12 +476,15 @@ def build_money_s3_xml(
     *,
     ico: str | None = None,
     vat_rate: str = DEFAULT_VAT_RATE,
+    prices_include_vat: bool = False,
     description: str = "Assoluto export",
 ) -> bytes:
     """Serialize ``orders`` as Money S3 ``MoneyData/SeznamObjPrij`` (UTF-8).
 
     ``ObjPrij`` is an ``xs:sequence`` in ``__Objedn.xsd`` — element order
     below follows the schema and must not be shuffled.
+
+    ``prices_include_vat`` picks ``TypCeny`` (0 = without VAT, 1 = with).
     """
     if not orders:
         raise NothingToExport("nothing to export")
@@ -533,7 +561,8 @@ def build_money_s3_xml(
             if it.unit_price is not None and not foreign:
                 _el(pol, "Cena", _num(it.unit_price))
             _el(pol, "SazbaDPH", vat_percent)
-            _el(pol, "TypCeny", "0")  # 0 = bez DPH
+            # 0 = bez DPH, 1 = s DPH
+            _el(pol, "TypCeny", "1" if _is_gross(order, prices_include_vat, vat_rate) else "0")
             _el(pol, "Poradi", str(idx))
             if it.unit_price is not None and foreign:
                 _el(pol, "Valuty", _num(it.unit_price))
@@ -663,6 +692,11 @@ async def load_orders_for_export(
                 partner=partner,
                 items=tuple(items),
                 note=o.notes,
+                prices_include_vat=(
+                    o.confirmed_price_basis == "gross"
+                    if o.confirmed_price_basis and is_agreed(o)
+                    else None
+                ),
             )
         )
     return result

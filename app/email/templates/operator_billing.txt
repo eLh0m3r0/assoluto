@@ -1,0 +1,14 @@
+{% if kind == 'continue' -%}
+{% trans tenant_name=tenant_name, tenant_slug=tenant_slug, plan_name=plan_name, requested_by=requested_by %}{{ tenant_name }} ({{ tenant_slug }}) asked for an invoice for the {{ plan_name }} plan. Requested by: {{ requested_by }}.{% endtrans %}
+
+
+{{ _("Send the invoice and save the new “Paid until” date. Saving closes the request; until then the portal stays on for at most 14 days past its normal end.") }}
+{%- else -%}
+{% trans tenant_name=tenant_name, tenant_slug=tenant_slug, date=date %}{{ tenant_name }} ({{ tenant_slug }}) is paid until {{ date }}.{% endtrans %}
+
+
+{{ _("Send the next invoice and move the “Paid until” date. If the date passes, the customer gets an overdue notice and access ends 21 days later.") }}
+{%- endif %}
+
+
+{{ _("Subscription") }}: {{ admin_url }}

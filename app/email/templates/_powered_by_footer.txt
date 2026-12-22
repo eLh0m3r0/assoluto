@@ -1,3 +1,7 @@
+{% if no_reply_hint %}
+
+{{ _("Please do not reply to this email, nobody would read the answer. Write a comment on the order in the portal instead.") }}
+{% endif %}
 {% if powered_by_url %}
 
 {{ _("Powered by") }} Assoluto — {{ _("a customer portal for manufacturers") }}: {{ powered_by_url }}

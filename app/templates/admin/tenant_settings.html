@@ -50,6 +50,31 @@
             </p>
         </div>
 
+        <fieldset class="grid gap-4 sm:grid-cols-2">
+            <legend class="sr-only">{{ _('VAT') }}</legend>
+            <div>
+                <label for="vat_rate" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('VAT') }}</label>
+                <select id="vat_rate" name="vat_rate"
+                        class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    {% if not vat_rate %}<option value="" selected>{{ _('Not set') }}</option>{% endif %}
+                    <option value="none" {% if vat_rate == 'none' %}selected{% endif %}>{{ _('No VAT (not a VAT payer)') }}</option>
+                    <option value="high" {% if vat_rate == 'high' %}selected{% endif %}>{{ _('Standard rate') }}</option>
+                    <option value="low" {% if vat_rate == 'low' %}selected{% endif %}>{{ _('Reduced rate') }}</option>
+                </select>
+            </div>
+            <div>
+                <label for="price_basis" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('Prices in orders') }}</label>
+                <select id="price_basis" name="price_basis"
+                        class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    <option value="net" {% if price_basis == 'net' %}selected{% endif %}>{{ _('Without VAT') }}</option>
+                    <option value="gross" {% if price_basis == 'gross' %}selected{% endif %}>{{ _('Including VAT') }}</option>
+                </select>
+            </div>
+            <p class="text-xs text-slate-500 sm:col-span-2 dark:text-slate-400">
+                {{ _('Used for the POHODA and Money S3 exports. Amounts shown in the portal do not change.') }}
+            </p>
+        </fieldset>
+
         <div>
             <label for="price_note" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {{ _('Price note on order PDFs') }}
@@ -59,6 +84,26 @@
                       class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">{{ price_note }}</textarea>
             <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
                 {{ _('Printed at the bottom of every order PDF, for example whether prices include VAT. Leave empty to print nothing.') }}
+            </p>
+            {% if not price_note %}
+                {# Only offered while there is no note: it never replaces one. #}
+                <label class="mt-2 flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" name="price_note_from_vat" value="1"
+                           class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700 dark:bg-slate-800">
+                    {{ _('Fill in the note from the VAT setting above, for example “Prices are exclusive of VAT.”') }}
+                </label>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="reply_to_email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                {{ _('Email for client replies') }}
+            </label>
+            <input type="email" id="reply_to_email" name="reply_to_email" value="{{ reply_to_email }}" maxlength="254"
+                   placeholder="{{ _('e.g. orders@company.com') }}"
+                   class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+            <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                {{ _('When a client replies to an email from the portal, the answer goes here, and clients will see this address. If you leave it empty, your billing address is used, unless somebody signs in with it.') }}
             </p>
         </div>
 

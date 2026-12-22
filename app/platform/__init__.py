@@ -29,6 +29,11 @@ def install(app: FastAPI) -> None:
     flag is on. Safe to call multiple times — idempotent.
     """
     from app.platform.routers import billing, gdpr, platform_admin, platform_auth, signup
+    from app.platform.service import on_user_password_changed
+    from app.security.credential_hooks import set_user_password_listener
+
+    # A portal password change must also reach the platform account.
+    set_user_password_listener(on_user_password_changed)
 
     # Register the platform routes with their own prefixes; they live
     # alongside the core tenant routes and share the same FastAPI app.

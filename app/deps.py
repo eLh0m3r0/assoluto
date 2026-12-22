@@ -23,7 +23,7 @@ from app.db.session import get_sessionmaker
 from app.models.customer import Customer, CustomerContact
 from app.models.tenant import Tenant
 from app.models.user import User
-from app.security.session import SessionData, read_session
+from app.security.session import SESSION_COOKIE_NAME, SessionData, read_session
 from app.timezones import tenant_tz
 
 
@@ -278,7 +278,7 @@ async def _stash_subscription_status(
                 text(
                     "SELECT status, trial_ends_at, current_period_end, status_changed_at, "
                     "       canceled_at, updated_at, stripe_subscription_id, "
-                    "       operator_suspended_at "
+                    "       operator_suspended_at, continue_requested_at "
                     "FROM platform_subscriptions WHERE tenant_id = :tid LIMIT 1"
                 ),
                 {"tid": tenant_id},
@@ -334,6 +334,8 @@ async def _stash_subscription_status(
                 status_changed_at=row.status_changed_at,
                 canceled_at=row.canceled_at,
                 updated_at=row.updated_at,
+                continue_requested_at=row.continue_requested_at,
+                stripe_managed=stripe_managed,
             ),
         }
     except Exception:  # pragma: no cover - belt-and-braces
@@ -407,6 +409,29 @@ async def get_current_principal(
         return Principal.from_contact(contact)
 
     return None
+
+
+async def resolve_signed_in(
+    request: Request, tenant: Tenant, settings: Settings
+) -> Principal | None:
+    """The principal a *protected* page would accept, or ``None``.
+
+    For public pages (``/``, ``/auth/login``, ``/auth/password-reset``)
+    that send signed-in visitors on to the portal. They must decide with
+    exactly the same checks as :func:`get_current_principal`: a cookie can
+    be correctly signed and belong to this tenant and still be dead —
+    logged out on another device, password changed, account disabled,
+    customer archived. Redirecting on the signature alone bounced such a
+    visitor between ``/app`` and the login page forever (audit
+    2026-12-22, F-UX-001).
+
+    Opens a short session of its own, and only when a cookie is present.
+    """
+    if not request.cookies.get(SESSION_COOKIE_NAME):
+        return None
+    async with get_sessionmaker()() as session, session.begin():
+        await set_tenant_context(session, str(tenant.id))
+        return await get_current_principal(request, tenant=tenant, db=session, settings=settings)
 
 
 async def require_login(

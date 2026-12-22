@@ -616,7 +616,7 @@ async def _upload(client, order_id, name: str, data: bytes, ctype: str):
 
 
 async def test_upload_rules_in_the_demo(demo_client, owner_engine, mock_s3) -> None:
-    await _enter(demo_client, "customer")
+    await _enter(demo_client, "staff")
     order_id = await _order_id(owner_engine, DEMO, "Konzole KM-120 – série 200 ks")
 
     ok = await _upload(demo_client, order_id, "foto.png", _png(), "image/png")
@@ -1034,3 +1034,100 @@ async def test_marketing_pages_show_the_demo_button_only_when_configured(setting
                 assert resp.status_code == 200, path
                 has_link = "https://ukazka.assoluto.eu/demo" in resp.text
                 assert has_link is bool(configured), (path, configured)
+
+
+# ----------------------------------------- the lookup itself fails (F-SEC-007)
+
+
+@pytest.fixture
+def broken_lookup(monkeypatch, demo):
+    """The database can't say which tenant is the demo; call it to repair."""
+    from app.demo import guard
+
+    names = ("resolve_demo_tenant_id", "resolve_demo_tenant_id_sync")
+    real = {name: getattr(guard, name) for name in names}
+
+    async def fail(settings):
+        raise ConnectionError("database restarting")
+
+    def fail_sync(settings):
+        raise ConnectionError("database restarting")
+
+    guard.reset_cache()
+    monkeypatch.setattr(guard, names[0], fail)
+    monkeypatch.setattr(guard, names[1], fail_sync)
+
+    def repair() -> None:
+        for name, function in real.items():
+            monkeypatch.setattr(guard, name, function)
+
+    return repair
+
+
+async def test_guard_refuses_requests_while_it_cannot_tell(
+    settings, demo_client, broken_lookup, demo, owner_engine
+) -> None:
+    blocked = await demo_client.get("/app/admin/export")
+    assert blocked.status_code == 503
+    assert blocked.headers["retry-after"]
+    # Other portals on the same server are not affected.
+    other = await _client(settings, "somebody-else")
+    async with other:
+        assert (await other.get("/healthz")).status_code == 200
+    broken_lookup()
+    assert (await demo_client.get("/demo")).status_code == 200
+
+
+async def test_mail_waits_until_the_guard_can_tell(
+    broken_lookup, demo, owner_engine, monkeypatch
+) -> None:
+    """Neither sent (it may be the demo) nor lost (it may be a customer)."""
+    from datetime import UTC, datetime, timedelta
+
+    from app.email.outbox import drain_outbox_now
+    from app.email.sender import CaptureSender
+    from app.tasks import email_tasks
+
+    other = await seed_demo(slug=OTHER, password=PASSWORD, engine=owner_engine, files=False)
+    sender = CaptureSender()
+    context = {"order_number": "1", "order_title": "T", "tenant_name": "X"}
+
+    def send(tenant_id) -> None:
+        email_tasks._render_and_send(
+            sender, "comment", "order_comment", "a@b.example.com", context, "cs", tenant_id
+        )
+
+    async def pending() -> int:
+        async with owner_engine.connect() as conn:
+            return (
+                await conn.execute(
+                    text(
+                        "SELECT count(*) FROM email_outbox "
+                        "WHERE sent_at IS NULL AND failed_at IS NULL"
+                    )
+                )
+            ).scalar_one()
+
+    send(demo.tenant_id)
+    send(other.tenant_id)
+    assert sender.outbox == []
+    assert await pending() == 2
+    now = datetime.now(UTC) + timedelta(hours=1)
+    await drain_outbox_now(sender, now=now)
+    assert sender.outbox == [] and await pending() == 2
+
+    broken_lookup()
+    await drain_outbox_now(sender, now=now + timedelta(hours=8))
+    assert len(sender.outbox) == 1  # the other tenant's; the demo's was dropped
+    assert await pending() == 0
+
+
+async def test_mail_is_not_sent_directly_when_nothing_can_be_checked(
+    broken_lookup, demo, monkeypatch
+) -> None:
+    from app.email.sender import CaptureSender
+    from app.tasks import email_tasks
+
+    sender = CaptureSender()
+    email_tasks._safe_send(sender, "comment", "a@b.cz", "s", "h", "t", demo.tenant_id)
+    assert sender.outbox == []

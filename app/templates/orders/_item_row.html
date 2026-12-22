@@ -1,12 +1,16 @@
 {#
-  Fragment: a single order-item row (``<tr>``) used inside the items
-  table on ``orders/detail.html`` AND returned stand-alone as the HTMX
-  swap target from ``POST /app/orders/{id}/items/{item_id}/patch``.
+  One order-item row (``<tr>``) of the items table on ``orders/detail.html``.
 
-  The row itself carries the ``hx-patch`` attribute so that any
-  ``change`` event inside (be it the quantity, price or note input)
-  triggers a debounced autosave. ``hx-swap="outerHTML"`` replaces the
-  whole row with whatever the server returns — including error state.
+  Every editable input saves only itself: ``change`` PATCHes that one
+  field plus ``base_<field>``, the value the page last knew (added in
+  ``app.js``). The response is swapped nowhere (``hx-swap="none"``) and
+  carries out-of-band fragments only, see ``_item_saved.html``. Do not go
+  back to replacing the row: it took the focus and the half-typed price
+  with it, and a queued save of a replaced row was silently dropped
+  (audit 2026-12-22, F-BE-001 / F-BE-002 / F-UX-003).
+
+  ``hx-sync`` on the shared ``<tbody>`` keeps saves in order, so each one
+  compares against the total its predecessor left behind.
 
   Expected context:
     order             Order         (for the URL)
@@ -15,52 +19,41 @@
     can_edit_items    bool          (hides inputs when False)
     can_set_prices    bool          (hides the price input for restricted contacts)
     is_staff          bool          (staff always sees price)
-    row_error         str | None    (validation error from a failed PATCH)
-    saved             bool          (True on a successful PATCH — flashes a green tick)
+    show_prices       bool          (False = a customer before the quote is sent)
 
   Read-only prices go through ``money_major`` (P2-1: "385.00" next to
   "77 000 Kč" looked like two different systems); the editable input
   keeps the raw number a browser number field expects.
 #}
 {% from "_units.html" import unit %}
-<tr id="item-row-{{ item.id }}"
-    class="item-row max-sm:flex max-sm:flex-wrap max-sm:py-2"
+{% macro autosave(field, value) -%}
+    data-item-field="{{ field }}" data-base="{{ value }}"
     hx-patch="/app/orders/{{ order.id }}/items/{{ item.id }}/patch"
-    hx-trigger="change delay:500ms"
-    hx-sync="closest tbody:queue all"
-    hx-target="this"
-    hx-swap="outerHTML"
-    hx-include="closest tr"
-    hx-indicator="#saving-{{ item.id }}">
+    hx-trigger="change" hx-sync="closest tbody:queue all" hx-swap="none"
+    hx-indicator="#saving-{{ item.id }}"
+{%- endmacro %}
+<tr id="item-row-{{ item.id }}"
+    class="item-row max-sm:flex max-sm:flex-wrap max-sm:py-2">
     <td class="px-4 py-2 align-top text-slate-500 max-sm:w-8 max-sm:shrink-0 max-sm:pl-4 max-sm:pr-0 dark:text-slate-400">{{ row_index }}</td>
     <td class="min-w-[12rem] px-4 py-2 align-top text-slate-900 max-sm:min-w-0 max-sm:w-[calc(100%-2rem)] max-sm:pl-2 dark:text-slate-100">
         <div class="[overflow-wrap:anywhere]">{{ item.description }}</div>
         {% if can_edit_items %}
             <input type="text" name="note" value="{{ item.notes or '' }}"
+                   id="item-{{ item.id }}-note" {{ autosave('note', item.notes or '') }}
+                   aria-label="{{ _('Note (optional)') }}"
                    placeholder="{{ _('Note (optional)') }}"
                    class="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
         {% elif item.notes %}
             <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ item.notes }}</div>
         {% endif %}
-        {% if row_error %}
-            <div class="mt-1 text-xs font-medium text-red-600 dark:text-red-400"
-                 role="alert" data-row-error="1">
-                {{ row_error }}
-            </div>
-        {% elif stale_total %}
-            {# Saved, but the order changed elsewhere since this page was
-               loaded — the header total is not refreshed (LOGIC-2). #}
-            <div class="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300"
-                 role="status" data-persistent data-stale-total="1">
-                {{ _('Saved. The order was changed elsewhere — reload the page to see the current total.') }}
-            </div>
-        {% endif %}
+        <div id="row-status-{{ item.id }}" data-row-status></div>
     </td>
     <td class="px-4 py-2 align-top text-right text-slate-700 max-sm:w-1/3 max-sm:px-2 max-sm:pl-4 max-sm:text-left dark:text-slate-300">
         <span class="mb-0.5 block text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Quantity') }}</span>
         {% if can_edit_items %}
             <input type="number" inputmode="decimal" step="0.001" min="0.001" name="quantity"
                    value="{{ item.quantity | qty_input }}"
+                   id="item-{{ item.id }}-quantity" {{ autosave('quantity', item.quantity | qty_input) }}
                    class="w-24 rounded border border-slate-200 bg-white px-2 py-1 text-right text-sm max-sm:w-full max-sm:px-1 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                    aria-label="{{ _('Quantity') }}">
             <span class="text-xs text-slate-500 dark:text-slate-400">{{ unit(item.unit) }}</span>
@@ -71,11 +64,13 @@
     <td class="px-4 py-2 align-top text-right text-slate-700 max-sm:w-1/3 max-sm:px-2 max-sm:text-left dark:text-slate-300">
         <span class="mb-0.5 block text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Price per unit') }}</span>
         {% if can_edit_items and (is_staff or can_set_prices) %}
+            {% set price_value = '%.2f'|format(item.unit_price) if item.unit_price is not none else '' %}
             <input type="number" inputmode="decimal" step="0.01" min="0" name="unit_price"
-                   value="{{ '%.2f'|format(item.unit_price) if item.unit_price is not none else '' }}"
+                   value="{{ price_value }}"
+                   id="item-{{ item.id }}-unit_price" {{ autosave('unit_price', price_value) }}
                    class="w-24 rounded border border-slate-200 bg-white px-2 py-1 text-right text-sm max-sm:w-full max-sm:px-1 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                    aria-label="{{ _('Price per unit') }}">
-        {% elif item.unit_price is not none %}
+        {% elif show_prices and item.unit_price is not none %}
             <span class="whitespace-nowrap" data-unit-price>{{ item.unit_price | money_major(order.currency or 'CZK') }}</span>
         {% else %}
             —
@@ -83,14 +78,11 @@
     </td>
     <td class="whitespace-nowrap px-4 py-2 align-top text-right text-slate-900 max-sm:w-1/3 max-sm:flex-1 max-sm:px-2 max-sm:pr-4 max-sm:font-medium dark:text-slate-100" data-line-total>
         <span class="mb-0.5 block text-xs font-medium text-slate-600 sm:hidden dark:text-slate-300">{{ _('Total') }}</span>
-        {{ item.line_total | money_major(order.currency or 'CZK') }}
+        <span id="line-total-{{ item.id }}">{% if show_prices %}{{ item.line_total | money_major(order.currency or 'CZK') }}{% else %}—{% endif %}</span>
     </td>
     {% if can_edit_items %}
         <td class="px-4 py-2 align-top text-right max-sm:w-full max-sm:py-0 max-sm:pl-4">
-            {# Saving indicator — fades in while HTMX is in flight thanks
-               to ``.htmx-request`` (vendored CSS toggles opacity on the
-               element whose id matches ``hx-indicator``). A success tick
-               briefly replaces it after ``saved=True``. #}
+            {# Fades in while a save is in flight (``.htmx-request``). #}
             <span id="saving-{{ item.id }}"
                   class="htmx-indicator inline-flex items-center text-xs text-slate-500 dark:text-slate-400"
                   aria-live="polite">
@@ -103,17 +95,13 @@
                 </svg>
                 <span class="ml-1">{{ _('Saving…') }}</span>
             </span>
-            {% if saved %}
-                <span class="ml-2 text-xs text-emerald-600 dark:text-emerald-400" data-row-saved="1">
-                    {{ _('Saved') }}
-                </span>
-            {% endif %}
+            <span id="row-tick-{{ item.id }}" class="print:hidden"></span>
             {# Confirmed (UX-06): the red link sits right next to the
                autosaving inputs, and a priced line is gone in one click. #}
             <form method="post"
                   action="/app/orders/{{ order.id }}/items/{{ item.id }}/delete"
                   data-confirm="{{ _('Delete this item?') }}"
-                  class="inline">
+                  class="inline print:hidden">
                 {{ csrf_input() }}
                 <button type="submit" class="link-action ml-2 text-xs text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
                     {{ _('Delete') }}

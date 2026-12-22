@@ -10,10 +10,17 @@ retyping them. Code: `app/services/accounting_export.py`, route
 * **Tenant admins only.** Staff with another role get 403, customer
   contacts get 403.
 * **Admin → Accounting export** (`/app/admin/exports`): choose statuses,
-  period (order creation date), client, VAT rate and your own IČO, then
+  period (order creation date), client, VAT and your own IČO, then
   **Download for POHODA**.
 * **Orders list → Export to POHODA** downloads the orders matching the
-  filters currently applied to the list.
+  filters currently applied to the list, with the VAT setting from
+  **Admin → Portal settings**. While that setting has never been chosen,
+  the button opens the export page instead, which asks. The button is
+  hidden in the work queues "waiting for a quote" and "quotes waiting for
+  the client": they hold no confirmed order, so the file would be empty.
+* Filters carried over from the list that have no field on the export page
+  (work queue, search, responsible person) are named there, each with a
+  link that removes it.
 * By default only **confirmed and later** orders are exported (confirmed,
   in production, ready, delivered, closed): drafts, requests waiting for
   a price, unaccepted quotes and cancelled orders are left out. Tick them on
@@ -79,16 +86,20 @@ must be the IČO of **the supplier (the tenant)**, not the customer's.
 | `ord:orderItem/ord:text` | item description (max 90 chars; the `SKU — ` prefix of catalogue items is removed) |
 | `ord:code` | catalogue SKU of the linked product |
 | `ord:quantity`, `ord:unit` | quantity, unit (max 10 chars) |
-| `ord:payVAT` | always `false`: prices are without VAT |
-| `ord:rateVAT` | `none` by default; `high` / `low` when chosen on the export page |
+| `ord:payVAT` | `false`: prices are without VAT; `true`: prices include it. Always `false` when `rateVAT` is `none`. |
+| `ord:rateVAT` | `none` (not a VAT payer), `high` or `low` |
 | `typ:unitPrice` | unit price, under `homeCurrency` for CZK, otherwise under `foreignCurrency` |
 | `ord:orderSummary/ord:foreignCurrency/typ:currency/typ:ids` | order currency when not CZK. No exchange rate is sent, so POHODA uses its own rate list. |
 
-**VAT.** Assoluto has no tenant-level VAT model. Prices are exported
-exactly as entered with `payVAT=false`. The default is `rateVAT=none`,
-because a tenant that is not a VAT payer must not have VAT added. A VAT
-payer selects **Standard rate** (`high`) or **Reduced rate** (`low`), and
-POHODA then calculates VAT on top of the exported prices.
+**VAT.** Prices are exported exactly as entered. The tenant says once in
+**Portal settings** whether it charges VAT (no / standard / reduced rate)
+and whether prices in orders are without VAT or include it
+(`tenants.settings.vat_rate`, `price_basis`). Both exports use it as the
+default, and the export page can override it for one file. With prices
+without VAT, POHODA adds the VAT; with prices including VAT, it takes the
+VAT out of them (XSD: *"Ceny jsou uvedeny: bez DPH, včetně DPH"*). All
+lines of one file share one rate. How POHODA rounds the VAT taken out of a
+gross price has not been checked in a real installation.
 
 **Not exported:** country (POHODA expects a code from its own country
 list), payment method, price level, stock links (items are imported as
@@ -120,7 +131,8 @@ for i in 1 2 3; do for f in $(grep -aho 'schemaLocation="[^"]*"' *.xsd | sed 's/
 cd - && POHODA_XSD_DIR=/tmp/pohoda-xsd uv run --with lxml pytest tests/test_accounting_export.py -k xsd
 ```
 
-On 2026-10-04 the generated files validated against the downloaded XSDs.
+On 2026-10-04 the generated files validated against the downloaded XSDs,
+and again on 2026-12-22 with prices including VAT (`payVAT=true`).
 This covered the builder test and a real HTTP response from the route,
 for all three VAT rates and for CZK and EUR orders. **No import into a
 real POHODA installation has been done yet.** Do one trial import
@@ -169,18 +181,19 @@ Seyfor's manual *XML elektronická výměna dat*
 | `Polozka/Popis` | item text (max 50). If it is cut, the full text goes to `Polozka/Poznamka`, together with the item note. |
 | `Polozka/PocetMJ`, `NesklPolozka/MJ` | quantity, unit |
 | `Polozka/Cena` (CZK) or `Polozka/Valuty` (foreign currency) | unit price |
-| `Polozka/SazbaDPH` | `0` by default; `21` (standard) or `12` (reduced) when chosen |
-| `Polozka/TypCeny` | `0`: price without VAT |
+| `Polozka/SazbaDPH` | `0` (not a VAT payer), `21` (standard) or `12` (reduced) |
+| `Polozka/TypCeny` | `0`: price without VAT, `1`: price including VAT (only with a VAT rate) |
 | `NesklPolozka/Katalog` | catalogue SKU |
 
 Sources: <https://money.cz/navod/s3xmlde/> (developer page),
-XSDs <https://money.cz/wp-content/uploads/2024/10/schemas.zip> (root
+XSDs <https://money.cz/wp-content/uploads/2026/11/schemas.zip> (root
 `_Document.xsd`, order type in `__Objedn.xsd`), samples
-<https://money.cz/wp-content/uploads/2024/10/vzorove_xml.zip>
+<https://money.cz/wp-content/uploads/2026/11/vzorove_xml.zip>
 (`OBJP_sklad_neskl.xml`).
 
 On 2026-10-04 the output validated against `_Document.xsd`, for all VAT
-rates and for CZK, EUR and empty orders. For the optional test, set
+rates and for CZK, EUR and empty orders, and on 2026-12-22 against the
+November 2026 schemas, also with prices including VAT. For the optional test, set
 `MONEY_S3_XSD_DIR` to the unpacked `Schemas` folder. **No trial import
 into a real Money S3 has been done yet.** In particular, it is not
 verified whether Money accepts a received order without `Doklad` or

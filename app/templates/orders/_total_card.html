@@ -7,12 +7,18 @@
   longer trips the LOGIC-2 "quote changed" guard on the user's own edit.
 
   Expected context: order, items, is_agreed, status_pipeline,
-  total_card_oob (bool, optional).
+  show_prices, total_card_oob (bool, optional), people ({id: name}, optional).
 #}
 <div id="order-total-card"{% if total_card_oob %} hx-swap-oob="true"{% endif %}
      data-expected-total="{{ status_pipeline.expected_total }}"
      class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-    {% if is_agreed and order.confirmed_at %}
+    {% if not show_prices %}
+        {# A customer before the quote is sent (F-LIVE-006). #}
+        <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Quoted total') }}</div>
+        <div class="mt-1 text-sm text-slate-900 dark:text-slate-100" data-price-pending>
+            {% if order.status.value == 'cancelled' %}—{% else %}{{ _('The supplier is preparing the price. You will see it here once they send the quote.') }}{% endif %}
+        </div>
+    {% elif is_agreed and order.confirmed_at %}
         <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Confirmed total') }}</div>
         <div class="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-100" data-confirmed-total>
             {{ order.confirmed_total | money_major(order.currency) }}
@@ -20,6 +26,18 @@
         <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {{ _('Confirmed on') }} {{ order.confirmed_at|localtime }}
         </div>
+        {# Who agreed (F-BIZ-005): staff may confirm for the customer, and
+           then both sides must be able to see that. #}
+        {% set _names = people|default({}) %}
+        {% if order.confirmed_by_contact_id or order.confirmed_by_user_id %}
+            <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-confirmed-by>
+                {% if order.confirmed_by_contact_id %}
+                    {{ _('Confirmed by the customer') }}: {{ _names.get(order.confirmed_by_contact_id) or _('Client') }}
+                {% else %}
+                    {{ _('Confirmed by the supplier') }}: {{ _names.get(order.confirmed_by_user_id) or _('Supplier team') }}
+                {% endif %}
+            </div>
+        {% endif %}
         {% if order.quoted_total is not none and order.confirmed_total is not none and order.quoted_total != order.confirmed_total %}
             <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">
                 {{ _('Current total') }}: {{ order.quoted_total | money_major(order.currency) }}
@@ -49,10 +67,10 @@
             {% endif %}
         {% endif %}
     {% endif %}
-    {% if price_note and (order.quoted_total is not none or order.confirmed_total is not none) %}
+    {% if show_prices and price_note and (order.quoted_total is not none or order.confirmed_total is not none) %}
         <div class="mt-1 whitespace-pre-line text-xs text-slate-500 dark:text-slate-400" data-price-note>{{ price_note }}</div>
     {% endif %}
-    {% if status_pipeline.has_quote_problems and items %}
+    {% if show_prices and status_pipeline.has_quote_problems and items %}
         <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">{{ _('Some items have no price yet.') }}</div>
     {% endif %}
 </div>

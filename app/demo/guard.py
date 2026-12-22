@@ -136,10 +136,17 @@ def resolve_demo_tenant_id_sync(settings: Settings) -> UUID | None:
     return _remember(slug, row)
 
 
+class DemoLookupFailed(RuntimeError):
+    """The database could not say whether a tenant is the public demo."""
+
+
 def mail_suppressed(tenant_id: UUID | str | None = None) -> bool:
     """True when a mail for ``tenant_id`` (or this request) must not go out.
 
-    Called from the send / enqueue layer for every templated mail.
+    Called from the send / enqueue layer for every templated mail. Raises
+    :class:`DemoLookupFailed` when the answer is unknown: guessing "no"
+    would let demo mail out, guessing "yes" would lose a customer's mail
+    (audit 2026-12-22, F-SEC-007).
     """
     if _DEMO_REQUEST.get():
         return True
@@ -150,9 +157,9 @@ def mail_suppressed(tenant_id: UUID | str | None = None) -> bool:
         return False
     try:
         demo_id = resolve_demo_tenant_id_sync(settings)
-    except Exception as exc:  # pragma: no cover - DB down; the send fails anyway
+    except Exception as exc:
         log.warning("public_demo.lookup_failed", error_class=type(exc).__name__)
-        return False
+        raise DemoLookupFailed from exc
     return demo_id is not None and str(demo_id) == str(tenant_id)
 
 
@@ -371,12 +378,28 @@ class PublicDemoMiddleware:
             return False
         try:
             return await resolve_demo_tenant_id(self.settings) is not None
-        except Exception as exc:  # DB trouble: the route will report it
+        except Exception as exc:
             log.warning("public_demo.lookup_failed", error_class=type(exc).__name__)
-            return False
+            raise DemoLookupFailed from exc
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] != "http" or not await self._is_demo(scope):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        try:
+            is_demo = await self._is_demo(scope)
+        except DemoLookupFailed:
+            # This is the demo's host, but the guard cannot confirm it.
+            # Letting the request through would switch every block off for
+            # as long as the lookup fails (F-SEC-007).
+            from starlette.responses import PlainTextResponse
+
+            response = PlainTextResponse(
+                "Service temporarily unavailable", status_code=503, headers={"Retry-After": "10"}
+            )
+            await response(scope, receive, send)
+            return
+        if not is_demo:
             await self.app(scope, receive, send)
             return
 

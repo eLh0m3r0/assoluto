@@ -15,8 +15,8 @@ od {datum} do 31. 1. 2027.
 
 **2. Cena.**
 - Do 31. 1. 2027 zdarma (early access), bez platební karty.
-- Poté zakládající cena **490 Kč / měsíc (Starter) napořád**, dokud
-  předplatné trvá (program zakládajících zákazníků — prvních 10 dílen).
+- Poté zakládající cena **490 Kč / měsíc (Starter)** po celou dobu,
+  kdy předplatné bez přerušení trvá (program zakládajících zákazníků — prvních 10 dílen).
   Případně Pro za zakládajících 1 490 Kč / měsíc.
 - Provozovatel není plátce DPH; fakturace převodem.
 - Pokud firma po 31. 1. 2027 nepokračuje, nic neplatí; data si může

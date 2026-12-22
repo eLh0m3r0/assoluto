@@ -85,6 +85,12 @@ def _reset_app_caches() -> None:
     db_session.get_sessionmaker.cache_clear()
     # Resolved public-demo tenant ids outlive a test's wiped DB otherwise.
     demo_guard.reset_cache()
+    # In-process throttles count per account / per tenant.
+    from app.security import email_throttle, login_throttle
+
+    login_throttle.reset()
+    email_throttle.TENANT_INVITE_THROTTLE.reset()
+    email_throttle.TRIAL_INVITE_THROTTLE.reset()
 
 
 @pytest.fixture

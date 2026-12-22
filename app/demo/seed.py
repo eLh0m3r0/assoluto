@@ -111,6 +111,7 @@ from app.models.tenant import Tenant
 from app.models.user import User
 from app.security.passwords import hash_password
 from app.services.price_note import SETTINGS_KEY as PRICE_NOTE_KEY
+from app.services.vat_settings import DEFAULT_PRICE_BASIS, PRICE_BASIS_KEY, VAT_RATE_KEY
 
 log = get_logger("app.demo.seed")
 
@@ -1948,6 +1949,8 @@ def _build_order(
         confirmed_total=total if confirm else None,
         confirmed_at=p.step_time(OrderStatus.CONFIRMED),
         confirmed_by_contact_id=actor(confirm.by).id if confirm else None,
+        confirmed_price_note=DEMO_PRICE_NOTE if confirm else None,
+        confirmed_price_basis=DEFAULT_PRICE_BASIS if confirm else None,
         currency="CZK",
         submitted_at=submitted_at,
         delivered_at=p.delivered,
@@ -2127,6 +2130,10 @@ async def seed_demo(
                 # The fictional shop is a VAT payer; its order PDFs say
                 # so under the totals (P2-3).
                 PRICE_NOTE_KEY: DEMO_PRICE_NOTE,
+                # Settings are read-only in the public demo, so the
+                # one-click POHODA export needs them seeded.
+                VAT_RATE_KEY: "high",
+                PRICE_BASIS_KEY: "net",
             }
             await session.flush()
             tid = tenant.id

@@ -53,7 +53,7 @@ from reportlab.platypus import (
 # Czech documents ("Unit price", "Subtotal", the footer).
 from app.i18n import gettext as _t
 from app.models.enums import OrderStatus
-from app.services.price_note import tenant_price_note
+from app.services.order_service import effective_price_note
 from app.timezones import format_local, tenant_tz
 
 if TYPE_CHECKING:  # pragma: no cover - type hints only
@@ -309,6 +309,8 @@ def render_order_pdf(
     *,
     locale: str = "cs",
     skus: Mapping[UUID, str] | None = None,
+    confirmed_by: str = "",
+    show_prices: bool = True,
 ) -> bytes:
     """Render a single order to PDF and return the raw bytes.
 
@@ -321,8 +323,11 @@ def render_order_pdf(
 
     ``skus`` maps ``product_id`` → the catalog product's SKU for the
     "SKU" column; a free-text line (or a product no longer in the map)
-    prints an empty cell. The tenant's price note
-    (:mod:`app.services.price_note`) is printed under the totals.
+    prints an empty cell. The price note belonging to this order
+    (:func:`app.services.order_service.effective_price_note`) is printed
+    under the totals, and ``confirmed_by`` (already worded) under the
+    confirmed amount. ``show_prices=False`` prints a dash for every amount
+    (a customer before the quote is sent).
     """
     font, font_bold = _register_fonts()
     # Every timestamp on the document is the tenant's local time (E2).
@@ -448,6 +453,9 @@ def render_order_pdf(
     ]
     data: list[list] = [header]
 
+    def _money(value: Decimal | None) -> str:
+        return format_money(value, order.currency, locale=locale) if show_prices else "—"
+
     subtotal = Decimal("0")
     priced_lines = 0
     unpriced_lines = 0
@@ -478,8 +486,8 @@ def render_order_pdf(
                 _sku_paragraph(sku, normal, sku_width),
                 Paragraph(_esc(name), normal),
                 Paragraph(_esc(qty_str), normal),
-                Paragraph(format_money(item.unit_price, order.currency, locale=locale), normal),
-                Paragraph(format_money(line_total, order.currency, locale=locale), normal),
+                Paragraph(_money(item.unit_price), normal),
+                Paragraph(_money(line_total), normal),
             ]
         )
 
@@ -518,14 +526,12 @@ def render_order_pdf(
         [
             Paragraph(f"<b>{_t(locale, 'Subtotal')}</b>", th),
             Paragraph(
-                format_money(total_value, order.currency, locale=locale)
-                if total_value is not None
-                else "—",
+                _money(total_value) if total_value is not None else "—",
                 th,
             ),
         ],
     ]
-    if unpriced_lines and items:
+    if unpriced_lines and items and show_prices:
         totals_rows.append(
             [Paragraph(_esc(_t(locale, "Some items have no price yet.")), normal), ""]
         )
@@ -538,7 +544,7 @@ def render_order_pdf(
     # price note (below the totals) is where that sentence belongs.
     confirmed_total = getattr(order, "confirmed_total", None)
     confirmed_at = getattr(order, "confirmed_at", None)
-    if confirmed_at is not None and confirmed_total is not None:
+    if confirmed_at is not None and confirmed_total is not None and show_prices:
         totals_rows.append(
             [
                 Paragraph(
@@ -549,6 +555,8 @@ def render_order_pdf(
                 Paragraph(format_money(confirmed_total, order.currency, locale=locale), th),
             ]
         )
+        if confirmed_by:
+            totals_rows.append([Paragraph(_esc(confirmed_by), normal), ""])
     totals_table = Table(totals_rows, colWidths=[130 * mm, 45 * mm])
     totals_table.setStyle(
         TableStyle(
@@ -565,7 +573,7 @@ def render_order_pdf(
     # The tenant's own sentence about the price basis (VAT, payment
     # terms). Printed only when set: the portal does not know whether the
     # supplier is a VAT payer and must not guess on a commercial document.
-    price_note = tenant_price_note(tenant)
+    price_note = effective_price_note(order, tenant)
     if price_note:
         story.append(Spacer(1, 10))
         story.append(Paragraph(_esc(price_note).replace("\n", "<br/>"), normal))

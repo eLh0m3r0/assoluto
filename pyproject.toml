@@ -21,6 +21,9 @@ classifiers = [
 dependencies = [
     # Web framework
     "fastapi>=0.115",
+    # 1.10 enforces field limits on urlencoded forms (PYSEC-2026-249); verify_csrf
+    # parses forms before authentication.
+    "starlette>=1.10",
     "uvicorn[standard]>=0.32",
     # Floor raised from 0.0.12: older releases carry known multipart
     # parsing DoS advisories, and verify_csrf calls request.form() on
@@ -50,7 +53,7 @@ dependencies = [
     "apscheduler>=3.10,<4",
     # Storage
     "boto3>=1.35",
-    "pillow>=11",
+    "pillow>=13",
     # Misc
     "python-slugify>=8.0",
     "httpx>=0.27",
@@ -84,6 +87,7 @@ dev = [
     "respx>=0.21",
     "moto[s3]>=5.0",
     "aiosqlite>=0.20",
+    "playwright>=1.49",
 ]
 
 [build-system]

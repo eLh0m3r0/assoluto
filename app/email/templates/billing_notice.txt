@@ -1,0 +1,27 @@
+{% trans full_name=full_name %}Hello {{ full_name }},{% endtrans %}
+
+
+{% if stage == 'expired' -%}
+{% trans tenant_name=tenant_name %}the free period of the portal {{ tenant_name }} has ended.{% endtrans %}
+{%- elif status == 'past_due' -%}
+{% trans tenant_name=tenant_name %}we have not received the payment for the portal {{ tenant_name }}.{% endtrans %}
+{%- else -%}
+{% trans tenant_name=tenant_name %}the subscription of the portal {{ tenant_name }} has ended.{% endtrans %}
+{%- endif %}
+
+
+{% trans access_end_date=access_end_date %}You and your clients can use it until {{ access_end_date }}. After that nobody will be able to sign in.{% endtrans %}
+
+
+{% if status == 'past_due' -%}
+{{ _("If you have already paid, please reply to this email and we will sort it out. If the invoice is missing, tell us and we will send it again.") }}
+{%- elif continue_requested -%}
+{{ _("We have your request to continue. If you have not received an invoice yet, please reply to this email.") }}
+{%- else -%}
+{{ _("Want to continue? Ask for an invoice on the billing page or reply to this email. Your orders, clients and drawings stay where they are.") }}
+{%- endif %}
+
+
+{{ _("Your plan and billing") }}: {{ billing_url }}
+
+{{ _("If you do not want to continue, export your data by that date. We can restore the portal within 30 days after it is switched off.") }}

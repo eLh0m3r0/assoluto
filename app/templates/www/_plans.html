@@ -31,8 +31,14 @@
     <strong class="font-semibold text-emerald-800 dark:text-emerald-300">{{ _("Early access: free until") }} {{ early_access_offer.until_label }}.</strong>
     {# Name the plan (W2-11): "1 490" and "490" without one read as the
        price of whatever plan the visitor was looking at. #}
-    {{ plan_prices(_("Then Starter costs 1 490 CZK / month, your data stays.")) }}
-    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ plan_prices(_("The first 10 workshops keep the founding price for good: Starter 490 CZK, Pro 1 490 CZK / month.")) }}</a>
+    {# EUR first outside Czech, like the plan cards below (F-UX-015). The
+       founding price exists in CZK only. #}
+    {% if locale == 'cs' or not locale %}
+        {{ plan_prices(_("Then Starter costs 1 490 CZK / month, your data stays.")) }}
+    {% else %}
+        {{ plan_prices(_("Then Starter costs 59 € / month (1 490 CZK), your data stays."))|replace('59 €', '59\u00a0€') }}
+    {% endif %}
+    <a href="#founding-customers" class="font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-800 dark:text-brand-300">{{ plan_prices(_("The first 10 workshops pay the founding price for as long as their subscription runs: Starter 490 CZK, Pro 1 490 CZK / month.")) }}</a>
 </div>
 {% endif %}
 {% endmacro %}
@@ -150,11 +156,11 @@
         {{ _("Assoluto is new and we would rather say so than invent references. The first 10 workshops that start paying get:") }}
     </p>
     <ul class="mt-4 space-y-2 text-sm text-slate-700 dark:text-slate-300">
-        <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ plan_prices(_("the original price for good: 490 CZK / month for Starter, 1 490 CZK / month for Pro,")) }}</span></li>
+        <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ plan_prices(_("the founding price for as long as the subscription runs without interruption: 490 CZK / month for Starter, 1 490 CZK / month for Pro. It ends when you cancel;")) }}</span></li>
         <li class="flex items-start gap-2"><span aria-hidden="true" class="mt-0.5 text-amber-600">★</span> <span>{{ _("onboarding free of charge — we set the portal up together with you.") }}</span></li>
     </ul>
     <p class="mt-4 text-sm text-slate-700 dark:text-slate-300">
-        {{ _("In return we ask for a named reference: your company name and a sentence or two about how the portal works for you, published here.") }}
+        {{ _("In return you let us name your company as a reference on this site and in our sales materials. We publish quotes and numbers only in the wording you approve.") }}
     </p>
     <a href="/contact" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100">
         {{ _("I'm interested — write to us") }}

@@ -25,6 +25,21 @@ async def list_customers(db: AsyncSession) -> list[Customer]:
     return list(result.scalars().all())
 
 
+async def with_filtered_customer(
+    db: AsyncSession, customers: list[Customer], customer_id: UUID | None
+) -> list[Customer]:
+    """``customers`` plus the one a filter points at, if it is archived.
+
+    Pickers offer active customers only. A page filtered by an archived
+    one then showed "All clients" and dropped the filter on the next
+    submit (F-UX-017, F-BE-006). RLS keeps another tenant's id out.
+    """
+    if customer_id is None or any(c.id == customer_id for c in customers):
+        return customers
+    archived = await db.get(Customer, customer_id)
+    return [*customers, archived] if archived is not None else customers
+
+
 # Statuses that count as "open" for the engagement-metrics badge on
 # the customer list — the same definition as the dashboard's "Open
 # orders" card (no DRAFT, nothing finished), so the badges add up to it.

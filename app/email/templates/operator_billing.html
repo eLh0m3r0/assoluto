@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="{{ locale or 'cs' }}">
+<head><meta charset="utf-8"><title>{{ tenant_name }}</title></head>
+<body style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #111827; line-height: 1.5;">
+    {% if kind == 'continue' %}
+    <p>{% trans tenant_name=tenant_name, tenant_slug=tenant_slug, plan_name=plan_name, requested_by=requested_by %}{{ tenant_name }} ({{ tenant_slug }}) asked for an invoice for the {{ plan_name }} plan. Requested by: {{ requested_by }}.{% endtrans %}</p>
+    <p>{{ _("Send the invoice and save the new “Paid until” date. Saving closes the request; until then the portal stays on for at most 14 days past its normal end.") }}</p>
+    {% else %}
+    <p>{% trans tenant_name=tenant_name, tenant_slug=tenant_slug, date=date %}{{ tenant_name }} ({{ tenant_slug }}) is paid until {{ date }}.{% endtrans %}</p>
+    <p>{{ _("Send the next invoice and move the “Paid until” date. If the date passes, the customer gets an overdue notice and access ends 21 days later.") }}</p>
+    {% endif %}
+    <p><a href="{{ admin_url }}" style="color: #2563eb;">{{ _("Subscription") }}</a></p>
+</body>
+</html>

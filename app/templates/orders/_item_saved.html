@@ -1,0 +1,29 @@
+{#
+  Answer to an item autosave: out-of-band fragments only, never the
+  inputs. ``app.js`` reads ``data-field-values`` to learn what the server
+  stores now (the next save's ``base_<field>``).
+
+  Expected context: order, item, saved, row_error, stale_total,
+  field_values (dict), conflict_field (str | None), show_prices.
+#}
+<div id="row-status-{{ item.id }}" hx-swap-oob="true" data-row-status
+     data-field-values="{{ field_values | tojson | forceescape }}"
+     {% if conflict_field %}data-conflict="{{ conflict_field }}"{% endif %}>
+    {% if row_error %}
+        <div class="mt-1 text-xs font-medium text-red-600 dark:text-red-400"
+             role="alert" data-row-error="1">{{ row_error }}</div>
+    {% elif stale_total %}
+        {# Saved, but the order changed elsewhere since this page was
+           loaded, so the header total is not refreshed (LOGIC-2). #}
+        <div class="mt-1 text-xs font-medium text-amber-700 dark:text-amber-300"
+             role="status" data-persistent data-stale-total="1">
+            {{ _('Saved. The order was changed elsewhere — reload the page to see the current total.') }}
+        </div>
+    {% endif %}
+</div>
+<span id="line-total-{{ item.id }}" hx-swap-oob="true">{% if show_prices %}{{ item.line_total | money_major(order.currency or 'CZK') }}{% else %}—{% endif %}</span>
+<span id="row-tick-{{ item.id }}" hx-swap-oob="true" class="print:hidden">
+    {% if saved %}
+        <span class="ml-2 text-xs text-emerald-600 dark:text-emerald-400" data-row-saved="1">{{ _('Saved') }}</span>
+    {% endif %}
+</span>

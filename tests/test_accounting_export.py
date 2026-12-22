@@ -19,6 +19,7 @@ https://money.cz/wp-content/uploads/2024/10/schemas.zip.
 from __future__ import annotations
 
 import os
+import re
 import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -27,7 +28,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models.customer import Customer, CustomerContact
@@ -241,8 +242,11 @@ def test_validates_against_official_xsd() -> None:
         _order(number="2026-000002", currency="EUR", items=()),
     ]
     for rate in ("none", "high", "low"):
-        doc = etree.fromstring(build_pohoda_datapack(orders, pack_id="p", ico="1", vat_rate=rate))
-        assert schema.validate(doc), schema.error_log
+        for gross in (False, True):
+            xml = build_pohoda_datapack(
+                orders, pack_id="p", ico="1", vat_rate=rate, prices_include_vat=gross
+            )
+            assert schema.validate(etree.fromstring(xml)), schema.error_log
 
 
 # ------------------------------------------------------- Money S3 builder
@@ -349,8 +353,9 @@ def test_money_s3_validates_against_official_xsd() -> None:
         _order(number="2026-000003", items=(), partner=ExportPartner(company="")),
     ]
     for rate in ("none", "high", "low"):
-        doc = etree.fromstring(build_money_s3_xml(orders, ico="1", vat_rate=rate))
-        assert schema.validate(doc), schema.error_log
+        for gross in (False, True):
+            xml = build_money_s3_xml(orders, ico="1", vat_rate=rate, prices_include_vat=gross)
+            assert schema.validate(etree.fromstring(xml)), schema.error_log
 
 
 # ------------------------------------------------------------- HTTP layer
@@ -362,7 +367,7 @@ async def _seed(owner_engine, tenant_id) -> dict:
         await s.execute(
             update(Tenant)
             .where(Tenant.id == tenant_id)
-            .values(settings={"billing_ico": "99887766"})
+            .values(settings={"billing_ico": "99887766", "vat_rate": "none"})
         )
         admin = User(
             id=uuid4(),
@@ -682,3 +687,289 @@ async def test_money_s3_refused_for_staff_and_contact(
     resp = await tenant_client.get("/app/admin/exports/money-s3.xml", follow_redirects=False)
     assert resp.status_code == 403
     assert b"MoneyData" not in resp.content
+
+
+# ------------------------------------------- VAT setting (F-BIZ-004)
+
+
+def test_gross_prices_are_declared_as_such() -> None:
+    row = _parse(
+        build_pohoda_datapack([_order()], pack_id="p", vat_rate="high", prices_include_vat=True)
+    ).find(".//ord:orderItem", NS)
+    assert row.findtext("ord:payVAT", namespaces=NS) == "true"
+    assert row.findtext("ord:rateVAT", namespaces=NS) == "high"
+    money = ET.fromstring(build_money_s3_xml([_order()], vat_rate="low", prices_include_vat=True))
+    assert money.findtext(".//Polozka/TypCeny") == "1"
+    assert money.findtext(".//Polozka/SazbaDPH") == "12"
+
+
+def test_gross_is_ignored_for_a_non_payer() -> None:
+    row = _parse(
+        build_pohoda_datapack([_order()], pack_id="p", vat_rate="none", prices_include_vat=True)
+    ).find(".//ord:orderItem", NS)
+    assert row.findtext("ord:payVAT", namespaces=NS) == "false"
+    money = ET.fromstring(build_money_s3_xml([_order()], vat_rate="none", prices_include_vat=True))
+    assert money.findtext(".//Polozka/TypCeny") == "0"
+
+
+async def _set_settings(owner_engine, tenant_id, settings: dict) -> None:
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as s, s.begin():
+        await s.execute(update(Tenant).where(Tenant.id == tenant_id).values(settings=settings))
+
+
+async def _settings(owner_engine, tenant_id) -> dict:
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as s:
+        return dict((await s.get(Tenant, tenant_id)).settings)
+
+
+@pg
+async def test_export_asks_until_the_vat_setting_is_known(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    """One click used to hand a VAT payer a file with no VAT on any line."""
+    await _seed(owner_engine, demo_tenant.id)
+    await _set_settings(owner_engine, demo_tenant.id, {})
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+
+    listing = (await tenant_client.get("/app/orders?status=confirmed")).text
+    assert 'href="/app/admin/exports?status=confirmed"' in listing
+    assert "/app/admin/exports/pohoda.xml" not in listing
+
+    for name in ("pohoda", "money-s3"):
+        resp = await tenant_client.get(
+            f"/app/admin/exports/{name}.xml?status=confirmed", follow_redirects=False
+        )
+        assert resp.status_code == 303
+        assert resp.headers["location"].startswith("/app/admin/exports?status=confirmed&error=")
+
+    page = (await tenant_client.get("/app/admin/exports")).text
+    assert "data-vat-hint" in page
+    assert '<option value="" selected>' in page
+
+    # An explicit choice on the page still works without the setting.
+    ok = await tenant_client.get("/app/admin/exports/pohoda.xml?vat_rate=high&price_basis=gross")
+    assert {el.text for el in _parse(ok.content).iter(f"{{{NS['ord']}}}payVAT")} == {"true"}
+
+
+@pg
+async def test_vat_setting_is_the_default_of_both_exports(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    resp = await tenant_client.post(
+        "/app/admin/tenant-settings",
+        data={
+            "default_locale": "cs",
+            "price_note": "",
+            "vat_rate": "high",
+            "price_basis": "gross",
+        },
+        follow_redirects=False,
+    )
+    assert resp.status_code == 303
+
+    root = _parse((await tenant_client.get("/app/admin/exports/pohoda.xml")).content)
+    assert {el.text for el in root.iter(f"{{{NS['ord']}}}rateVAT")} == {"high"}
+    assert {el.text for el in root.iter(f"{{{NS['ord']}}}payVAT")} == {"true"}
+    money = ET.fromstring((await tenant_client.get("/app/admin/exports/money-s3.xml")).content)
+    assert money.findtext(".//Polozka/SazbaDPH") == "21"
+    assert money.findtext(".//Polozka/TypCeny") == "1"
+
+    # Still overridable for one file.
+    root = _parse(
+        (
+            await tenant_client.get("/app/admin/exports/pohoda.xml?vat_rate=low&price_basis=net")
+        ).content
+    )
+    assert {el.text for el in root.iter(f"{{{NS['ord']}}}rateVAT")} == {"low"}
+    assert {el.text for el in root.iter(f"{{{NS['ord']}}}payVAT")} == {"false"}
+
+    page = (await tenant_client.get("/app/admin/exports")).text
+    assert "data-vat-hint" not in page
+    assert '<option value="high" selected>' in page
+    assert '<option value="gross" selected>' in page
+    assert "/app/admin/exports/pohoda.xml" in (await tenant_client.get("/app/orders")).text
+
+
+@pg
+async def test_price_note_offer_never_replaces_a_note(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    form = {
+        "default_locale": "en",
+        "price_note": "",
+        "vat_rate": "high",
+        "price_basis": "gross",
+        "price_note_from_vat": "1",
+    }
+    assert "price_note_from_vat" in (await tenant_client.get("/app/admin/tenant-settings")).text
+    await tenant_client.post("/app/admin/tenant-settings", data=form)
+    assert (await _settings(owner_engine, demo_tenant.id))["price_note"] == "Prices include VAT."
+
+    # A note exists: no offer, and a stale form cannot overwrite it.
+    assert "price_note_from_vat" not in (await tenant_client.get("/app/admin/tenant-settings")).text
+    await tenant_client.post(
+        "/app/admin/tenant-settings", data={**form, "price_note": "Vlastní text"}
+    )
+    assert (await _settings(owner_engine, demo_tenant.id))["price_note"] == "Vlastní text"
+    await tenant_client.post("/app/admin/tenant-settings", data=form)
+    assert not (await _settings(owner_engine, demo_tenant.id)).get("price_note")
+
+
+@pg
+async def test_unknown_vat_setting_is_refused(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    resp = await tenant_client.post(
+        "/app/admin/tenant-settings", data={"default_locale": "cs", "vat_rate": "21"}
+    )
+    assert resp.status_code == 400
+    assert (await _settings(owner_engine, demo_tenant.id))["vat_rate"] == "none"
+
+
+# ------------------------- queues and carried filters (F-BIZ-007, F-BE-006)
+
+
+@pg
+async def test_exports_contain_exactly_the_queue(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    """``no_promise`` = confirmed, in production or ready without a date."""
+    ids = await _seed(owner_engine, demo_tenant.id)
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as s, s.begin():
+        s.add(
+            Order(
+                id=uuid4(),
+                tenant_id=demo_tenant.id,
+                customer_id=ids["acme_id"],
+                number="2026-000005",
+                title="Slíbená",
+                status=OrderStatus.CONFIRMED,
+                promised_delivery_at=date(2026, 12, 1),
+            )
+        )
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+
+    pohoda = await tenant_client.get("/app/admin/exports/pohoda.xml?queue=no_promise")
+    assert _numbers(pohoda.content) == ["2026-000001"]
+    money = await tenant_client.get("/app/admin/exports/money-s3.xml?queue=no_promise")
+    numbers = [el.text for el in ET.fromstring(money.content).iter("PrimDoklad")]
+    assert numbers == ["2026-000001"]
+
+
+@pg
+async def test_pohoda_button_is_hidden_where_it_cannot_match(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    for queue, shown in (
+        ("awaiting_quote", False),
+        ("stale_quotes", False),
+        ("no_promise", True),
+        ("overdue", True),
+    ):
+        html = (await tenant_client.get(f"/app/orders?queue={queue}")).text
+        assert ("/app/admin/exports/pohoda.xml" in html) is shown, queue
+        assert "/app/orders.csv" in html
+
+    # A stale link explains itself instead of contradicting the list.
+    resp = await tenant_client.get(
+        "/app/admin/exports/pohoda.xml?queue=awaiting_quote", follow_redirects=False
+    )
+    assert (
+        "confirmed+and+later" in resp.headers["location"]
+        or "potvrzen" in resp.headers["location"].lower()
+    )
+
+
+@pg
+async def test_export_page_names_the_filters_it_carries(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    page = (
+        await tenant_client.get(
+            "/app/admin/exports?queue=overdue&q=h%C5%99%C3%ADdel&assigned=unassigned&status=ready"
+        )
+    ).text
+    for key in ("queue", "q", "assigned"):
+        assert f'data-carried="{key}"' in page
+    assert "<strong>hřídel</strong>" in page
+    # "Remove" drops that one filter and keeps the rest.
+    assert "/app/admin/exports?q=h%C5%99%C3%ADdel&amp;assigned=unassigned&amp;status=ready" in page
+    assert "data-carried-filters" not in (await tenant_client.get("/app/admin/exports")).text
+
+
+@pg
+async def test_archived_client_stays_selected(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    """The select showed "All clients" and the next submit dropped the
+    filter, on the order list and on the export page."""
+    ids = await _seed(owner_engine, demo_tenant.id)
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as s, s.begin():
+        await s.execute(
+            update(Customer).where(Customer.id == ids["other_id"]).values(is_active=False)
+        )
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    for path in ("/app/orders", "/app/admin/exports"):
+        html = (await tenant_client.get(f"{path}?customer={ids['other_id']}")).text
+        option = html[html.index(f'<option value="{ids["other_id"]}"') :].split("</option>")[0]
+        assert "selected" in option and "(archiv" in option, path
+        assert str(ids["other_id"]) not in (await tenant_client.get(path)).text
+
+
+@pg
+async def test_foreign_customer_id_adds_nothing_to_the_picker(
+    tenant_client: AsyncClient, owner_engine, demo_tenant
+) -> None:
+    await _seed(owner_engine, demo_tenant.id)
+    await _seed_foreign_tenant(owner_engine)
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as s:
+        rival = (
+            await s.execute(select(Customer.id).where(Customer.name == "Rival Secret Client"))
+        ).scalar_one()
+    await _login(tenant_client, "admin@4mex.cz", "adminpass")
+    for path in ("/app/orders", "/app/admin/exports"):
+        assert (
+            "Rival Secret Client" not in (await tenant_client.get(f"{path}?customer={rival}")).text
+        )
+
+
+def test_each_order_keeps_the_price_basis_it_was_agreed_under() -> None:
+    """The tenant switched from net to gross prices after the first order."""
+    from datetime import date
+
+    from app.services.accounting_export import ExportItem, ExportOrder, ExportPartner
+
+    item = ExportItem(text="x", quantity=Decimal(1), unit="ks", unit_price=Decimal(100))
+    old, new = (
+        ExportOrder(
+            number=number,
+            title="t",
+            currency="CZK",
+            order_date=date(2026, 12, 1),
+            partner=ExportPartner(company="A"),
+            items=(item,),
+            prices_include_vat=agreed,
+        )
+        for number, agreed in (("1", False), ("2", None))
+    )
+    pohoda = build_pohoda_datapack(
+        [old, new], pack_id="p", vat_rate="high", prices_include_vat=True
+    ).decode("cp1250")
+    assert re.findall(r"payVAT>(\w+)<", pohoda) == ["false", "true"]
+    money = build_money_s3_xml([old, new], vat_rate="high", prices_include_vat=True).decode()
+    assert re.findall(r"<TypCeny>(\d)<", money) == ["0", "1"]

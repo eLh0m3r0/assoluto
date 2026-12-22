@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
-from sqlalchemy import Enum, ForeignKey, Integer, String, Uuid
+from sqlalchemy import Boolean, Enum, ForeignKey, Integer, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -61,6 +61,12 @@ class OrderAttachment(Base, TimestampMixin, TenantMixin):
     )
     uploaded_by_contact_id: Mapped[UUID | None] = mapped_column(
         ForeignKey("customer_contacts.id", ondelete="SET NULL"), nullable=True
+    )
+
+    # Visible to tenant staff only — never listed, served or announced to
+    # the customer. Only staff can set it.
+    is_internal: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
     )
 
     def __repr__(self) -> str:  # pragma: no cover

@@ -119,6 +119,14 @@ class Subscription(Base, TimestampMixin):
         DateTime(timezone=True), nullable=True
     )
 
+    # --- manual invoicing (migration 1015) ------------------------------
+    # Monthly price agreed with this tenant; NULL = the plan's list price.
+    agreed_price_cents: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # The tenant asked to continue and waits for the operator's invoice.
+    continue_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
 
 @event.listens_for(Subscription.status, "set")
 def _stamp_status_change(target: Subscription, value: str, oldvalue: object, _initiator) -> None:

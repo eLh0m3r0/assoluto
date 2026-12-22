@@ -13,7 +13,13 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
-from app.deps import Principal, get_current_principal, get_current_tenant, get_db
+from app.deps import (
+    Principal,
+    get_current_principal,
+    get_current_tenant,
+    get_db,
+    resolve_signed_in,
+)
 from app.i18n import t as _t
 from app.logging import get_logger
 from app.models.tenant import Tenant
@@ -21,9 +27,8 @@ from app.security.csrf import verify_csrf
 from app.security.rate_limit import limit as rate_limit
 from app.security.session import (
     SessionData,
+    clear_dead_session,
     clear_session,
-    cookie_mismatches_tenant,
-    read_session_for_tenant,
     write_session,
 )
 from app.services import audit_service
@@ -153,19 +158,14 @@ async def landing(
 
     tenant = await _get_current_tenant(request, settings)
 
-    # Authenticated for THIS tenant — skip the landing page entirely.
-    # A cookie signed for a different tenant must NOT trigger the
-    # redirect (otherwise /app 401s → /auth/login → sees cookie →
-    # back to /app → loop).
-    if read_session_for_tenant(request, settings.app_secret_key, str(tenant.id)) is not None:
+    # Really signed in to THIS tenant — skip the landing page entirely.
+    # A decodable cookie is not enough: /app would 401 on a dead one and
+    # send the visitor straight back here (see ``resolve_signed_in``).
+    if await resolve_signed_in(request, tenant, settings) is not None:
         return RedirectResponse(url="/app", status_code=status.HTTP_303_SEE_OTHER)
 
     response = HTMLResponse(_templates(request).render(request, "index.html", {"tenant": tenant}))
-    # Cookie leaked across subdomains (or is otherwise stale) — clear
-    # it so the next request starts clean instead of re-triggering the
-    # mismatch path.
-    if cookie_mismatches_tenant(request, settings.app_secret_key, str(tenant.id)):
-        clear_session(response)
+    clear_dead_session(request, response)
     return response
 
 
@@ -180,13 +180,11 @@ async def login_form(
     notice: str | None = None,
     next: str | None = None,
 ) -> Response:
-    # Already-authenticated visitors for THIS tenant should not see the
-    # login form. A cookie signed for a different tenant must NOT be
-    # honoured here — otherwise a visitor whose browser carries a stale
-    # cookie from tenant A hits ERR_TOO_MANY_REDIRECTS on tenant B
-    # because /app 401s (tenant mismatch) → /auth/login sees the cookie
-    # → bounces to /app → loop.
-    if read_session_for_tenant(request, settings.app_secret_key, str(tenant.id)) is not None:
+    # Visitors who are really signed in to THIS tenant should not see the
+    # login form. Any other cookie — foreign tenant, logged out elsewhere,
+    # disabled account — must NOT be honoured here, or /app 401s and sends
+    # them back: ERR_TOO_MANY_REDIRECTS with no way to sign in.
+    if await resolve_signed_in(request, tenant, settings) is not None:
         dest = _safe_next_path(next) if next else "/app"
         if dest in ("/", "/auth/login"):
             dest = "/app"
@@ -204,10 +202,7 @@ async def login_form(
             {"tenant": tenant, "error": None, "notice": banner, "next": next or ""},
         )
     )
-    # Stamp a Set-Cookie deletion if the inbound cookie was mismatched,
-    # so the next request doesn't re-trigger the same path.
-    if cookie_mismatches_tenant(request, settings.app_secret_key, str(tenant.id)):
-        clear_session(response)
+    clear_dead_session(request, response)
     return response
 
 
@@ -222,7 +217,37 @@ async def login_submit(
     db: AsyncSession = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
-    client_ip = (request.client.host if request.client else "?") or "?"
+    from app.security import login_throttle
+    from app.security.rate_limit import _client_ip as real_client_ip
+
+    client_ip = real_client_ip(request)
+    throttle_key = login_throttle.account_key(str(tenant.id), email)
+    if not login_throttle.attempt_allowed(throttle_key, client_ip):
+        _auth_logger.warning(
+            "auth.login.account_throttled",
+            email=email[:255],
+            tenant=tenant.slug,
+            ip=client_ip,
+        )
+        html = _templates(request).render(
+            request,
+            "auth/login.html",
+            {
+                "tenant": tenant,
+                "email": email,
+                "error": _t(
+                    request,
+                    "Too many sign-in attempts. Try again in 15 minutes, or reset your password.",
+                ),
+                "notice": None,
+                "next": next,
+            },
+        )
+        return HTMLResponse(
+            html,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            headers={"Retry-After": str(login_throttle.WINDOW_SECONDS)},
+        )
     try:
         login = await authenticate(db, email, password)
     except AccountDisabled:
@@ -285,6 +310,8 @@ async def login_submit(
             url=f"/platform/check-email?email={_qp(email)}",
             status_code=status.HTTP_303_SEE_OTHER,
         )
+
+    login_throttle.remember_success(throttle_key, client_ip)
 
     # Successful login: write a real audit_events row and a security log.
     # The audit row makes "who logged in to this tenant when" queryable
@@ -609,7 +636,18 @@ async def staff_invite_form(
         return HTMLResponse(html, status_code=400)
 
     if tenant_id != tenant.id:
-        raise InvalidInvitation("tenant mismatch")
+        html = _templates(request).render(
+            request,
+            "auth/staff_invite_accept.html",
+            {
+                "tenant": tenant,
+                "token": token,
+                "user": None,
+                "error": _t(request, "The invitation belongs to a different tenant."),
+                "notice": None,
+            },
+        )
+        return HTMLResponse(html, status_code=400)
 
     user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
 
@@ -717,9 +755,9 @@ async def password_reset_request_form(
 ) -> Response:
     # Users already signed in to THIS tenant change their password via
     # the profile page — the public reset flow exists only for "I
-    # forgot my password" visitors. Cross-tenant stale cookies are
-    # treated as "no session" here for the same reason as /auth/login.
-    if read_session_for_tenant(request, settings.app_secret_key, str(tenant.id)) is not None:
+    # forgot my password" visitors. A dead cookie counts as "no session"
+    # here for the same reason as on /auth/login.
+    if await resolve_signed_in(request, tenant, settings) is not None:
         return RedirectResponse(url="/app/admin/profile", status_code=status.HTTP_303_SEE_OTHER)
     response = HTMLResponse(
         _templates(request).render(
@@ -728,8 +766,7 @@ async def password_reset_request_form(
             {"tenant": tenant, "error": None, "notice": None},
         )
     )
-    if cookie_mismatches_tenant(request, settings.app_secret_key, str(tenant.id)):
-        clear_session(response)
+    clear_dead_session(request, response)
     return response
 
 
@@ -900,7 +937,7 @@ async def password_reset_confirm_submit(
         return HTMLResponse("Tenant mismatch", status_code=400)
 
     try:
-        await reset_password_with_token(
+        reset_email = await reset_password_with_token(
             db,
             tenant_id=tenant_id,
             principal_type=principal_type,
@@ -921,6 +958,14 @@ async def password_reset_confirm_submit(
         )
         return HTMLResponse(html, status_code=400)
 
+    # The reset link proved who this is: let them sign in from here even
+    # while somebody else keeps the account's login throttle full.
+    from app.security import login_throttle
+    from app.security.rate_limit import _client_ip as real_client_ip
+
+    login_throttle.remember_success(
+        login_throttle.account_key(str(tenant.id), reset_email), real_client_ip(request)
+    )
     return RedirectResponse(
         url="/auth/login?notice=password_reset",
         status_code=303,
