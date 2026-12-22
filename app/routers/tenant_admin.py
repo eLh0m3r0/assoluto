@@ -16,6 +16,9 @@ from app.i18n import t as _t
 from app.models.enums import UserRole
 from app.models.user import User
 from app.security.csrf import verify_csrf
+from app.security.email_address import InvalidEmailAddress, normalize_email
+from app.security.email_throttle import tenant_may_invite
+from app.security.rate_limit import limit as rate_limit
 from app.services import audit_service, sla_service
 from app.services.audit_service import ActorInfo, actor_from_principal
 from app.services.auth_service import (
@@ -35,6 +38,8 @@ from app.services.notification_prefs import (
 from app.services.price_note import MAX_LENGTH as PRICE_NOTE_MAX_LENGTH
 from app.services.price_note import SETTINGS_KEY as PRICE_NOTE_SETTINGS_KEY
 from app.services.price_note import normalize_price_note, tenant_price_note
+from app.services.reply_address import SETTINGS_KEY as REPLY_TO_SETTINGS_KEY
+from app.services.reply_address import configured_reply_to
 from app.tasks.email_tasks import send_staff_invitation
 from app.timezones import (
     CURATED_TIMEZONES,
@@ -66,6 +71,20 @@ def _require_tenant_admin(principal: Principal) -> None:
             status_code=403,
             detail="Tenant admin required",
         )
+
+
+def _users_redirect(*, notice: str | None = None, error: str | None = None) -> RedirectResponse:
+    key, message = ("error", error) if error is not None else ("notice", notice or "")
+    return RedirectResponse(url=f"/app/admin/users?{key}={quote(message or '')}", status_code=303)
+
+
+def invite_cap_message(request: Request) -> str:
+    """Shown when the supplier used up its daily invitations (F-SEC-005)."""
+    return _t(
+        request,
+        "Your company has reached today's limit for invitations. Try again tomorrow, "
+        "or write to us if you need to invite more people.",
+    )
 
 
 async def _other_active_admins_exist(db: AsyncSession, *, exclude_user_id: UUID) -> bool:
@@ -182,6 +201,7 @@ async def users_index(
 
 
 @router.post("/users/invite", response_class=HTMLResponse)
+@rate_limit("60/hour")
 async def users_invite(
     request: Request,
     background_tasks: BackgroundTasks,
@@ -201,7 +221,10 @@ async def users_invite(
     # Explicit uniqueness check BEFORE insert — keeps the session alive
     # so we can re-render the page on conflict. Relying on IntegrityError
     # would taint the open transaction.
-    normalized_email = email.strip().lower()
+    try:
+        normalized_email = normalize_email(email)
+    except InvalidEmailAddress:
+        return _users_redirect(error=_t(request, "Email address is not valid."))
     dup = (
         await db.execute(select(User).where(User.email == normalized_email))
     ).scalar_one_or_none()
@@ -221,10 +244,15 @@ async def users_invite(
         )
         return HTMLResponse(html, status_code=400)
 
+    if not tenant_may_invite(
+        principal.tenant_id, getattr(request.state, "subscription_status", None)
+    ):
+        return _users_redirect(error=invite_cap_message(request))
+
     user = await invite_tenant_staff(
         db,
         tenant_id=principal.tenant_id,
-        email=email,
+        email=normalized_email,
         full_name=full_name,
         role=role_enum,
         audit_actor=actor_from_principal(principal),
@@ -272,7 +300,9 @@ async def users_disable(
     if target is None:
         raise HTTPException(status_code=404, detail="User not found")
     if target.id == principal.id:
-        raise HTTPException(status_code=400, detail="Cannot disable yourself")
+        return _users_redirect(
+            error=_t(request, "You cannot deactivate your own account. Ask another administrator.")
+        )
     # Last-admin guard: disabling the only remaining active admin would
     # brick the admin UI for the whole tenant. Make the operator promote
     # someone else first.
@@ -408,7 +438,13 @@ async def users_edit(
     # Demoting yourself would brick the admin UI — block it. Promoting
     # others is fine. Role swaps on other admins are also fine.
     if target.id == principal.id and role_enum != UserRole.TENANT_ADMIN:
-        raise HTTPException(status_code=400, detail="Cannot demote yourself")
+        return _users_redirect(
+            error=_t(
+                request,
+                "You cannot take the administrator role away from yourself. "
+                "Ask another administrator.",
+            )
+        )
     # Last-admin guard: demoting the only remaining active admin would
     # brick the admin UI. Catches the case where the principal is editing
     # someone else (their own self-demote already guarded above).
@@ -510,7 +546,9 @@ async def users_resend_invite(
 
     from app.security.email_throttle import INVITE_RESEND_THROTTLE
 
-    if not INVITE_RESEND_THROTTLE.allow(target.email):
+    if not INVITE_RESEND_THROTTLE.allow(target.email) or not tenant_may_invite(
+        principal.tenant_id, getattr(request.state, "subscription_status", None)
+    ):
         return RedirectResponse(
             url=(
                 "/app/admin/users?error="
@@ -881,6 +919,7 @@ def _render_tenant_settings(
     locale_code: str,
     timezone_name: str,
     price_note: str = "",
+    reply_to_email: str = "",
     notice: str | None = None,
     error: str | None = None,
 ) -> HTMLResponse:
@@ -893,6 +932,7 @@ def _render_tenant_settings(
             "tenant_default_locale": locale_code,
             "tenant_timezone": timezone_name,
             "price_note": price_note,
+            "reply_to_email": reply_to_email,
             "price_note_max_length": PRICE_NOTE_MAX_LENGTH,
             "curated_timezones": CURATED_TIMEZONES,
             "other_timezones": [z for z in timezone_choices() if z not in CURATED_TIMEZONES],
@@ -925,6 +965,7 @@ async def tenant_settings_form(
         locale_code=current_locale,
         timezone_name=tenant_timezone_name(tenant),
         price_note=tenant_price_note(tenant),
+        reply_to_email=configured_reply_to(tenant) or "",
         notice=_t(request, "Saved.") if saved else None,
     )
 
@@ -935,6 +976,7 @@ async def tenant_settings_update(
     default_locale: str = Form(...),
     timezone: str | None = Form(None),
     price_note: str | None = Form(None),
+    reply_to_email: str | None = Form(None),
     principal: Principal = Depends(require_tenant_staff),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -962,6 +1004,7 @@ async def tenant_settings_update(
                 locale_code=code,
                 timezone_name=tenant_timezone_name(tenant),
                 price_note=normalize_price_note(price_note),
+                reply_to_email=(reply_to_email or "").strip(),
                 error=_t(request, "Unknown time zone. Pick one from the list."),
             )
 
@@ -978,7 +1021,25 @@ async def tenant_settings_update(
                 locale_code=code,
                 timezone_name=tz_name or tenant_timezone_name(tenant),
                 price_note=note,
+                reply_to_email=(reply_to_email or "").strip(),
                 error=_t(request, "The price note is too long."),
+            )
+
+    # ``reply_to_email``: same absent / empty distinction as the note.
+    reply_to: str | None = None
+    if reply_to_email is not None or "reply_to_email" in await request.form():
+        raw_reply_to = (reply_to_email or "").strip()
+        try:
+            reply_to = normalize_email(raw_reply_to) if raw_reply_to else ""
+        except InvalidEmailAddress:
+            return _render_tenant_settings(
+                request,
+                principal,
+                locale_code=code,
+                timezone_name=tz_name or tenant_timezone_name(tenant),
+                price_note=note if note is not None else tenant_price_note(tenant),
+                reply_to_email=raw_reply_to,
+                error=_t(request, "Email address is not valid."),
             )
 
     # Re-load the row under the current session so SQLAlchemy emits
@@ -1007,6 +1068,15 @@ async def tenant_settings_update(
         if note_before != note:
             before[PRICE_NOTE_SETTINGS_KEY] = note_before
             after[PRICE_NOTE_SETTINGS_KEY] = note
+    if reply_to is not None:
+        reply_to_before = current.get(REPLY_TO_SETTINGS_KEY) or ""
+        if reply_to:
+            current[REPLY_TO_SETTINGS_KEY] = reply_to
+        else:
+            current.pop(REPLY_TO_SETTINGS_KEY, None)
+        if reply_to_before != reply_to:
+            before[REPLY_TO_SETTINGS_KEY] = reply_to_before
+            after[REPLY_TO_SETTINGS_KEY] = reply_to
     row.settings = current
     await db.flush()
     if after:

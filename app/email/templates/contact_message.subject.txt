@@ -1,0 +1,1 @@
+[Assoluto] {% trans name=name %}Message from {{ name }}{% endtrans %}

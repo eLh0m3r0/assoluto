@@ -1,0 +1,4 @@
+{{ _("Full name") }}: {{ name }}
+{{ _("Email") }}: {{ email }}
+
+{{ message }}

@@ -22,19 +22,27 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
 from app.deps import Principal, get_db, require_login
 from app.i18n import t as _t
+from app.models.customer import CustomerContact
 from app.models.enums import CustomerContactRole
 from app.routers.customers import schedule_contact_invitation
 from app.security.csrf import verify_csrf
+from app.security.email_address import normalize_email
+from app.security.email_throttle import tenant_may_invite
 from app.security.rate_limit import limit as rate_limit
 from app.services import audit_service
 from app.services.audit_service import actor_from_principal
-from app.services.auth_service import InvalidInvitation, invite_customer_contact
+from app.services.auth_service import (
+    InvalidInvitation,
+    InvalidInviteAddress,
+    invite_customer_contact,
+)
 from app.services.customer_service import get_customer, list_contacts_for_customer
 
 router = APIRouter(prefix="/app/me", tags=["customer-team"], dependencies=[Depends(verify_csrf)])
@@ -102,6 +110,10 @@ async def team_invite(
     customer = await get_customer(db, _own_customer_id(principal))
     if customer is None or not customer.is_active:
         raise HTTPException(status_code=404, detail="Customer not found")
+    if not tenant_may_invite(
+        principal.tenant_id, getattr(request.state, "subscription_status", None)
+    ):
+        return _redirect(error=_t(request, "Too many invitations sent recently. Try again later."))
     if not (email or "").strip() or not (full_name or "").strip():
         return _redirect(error=_t(request, "Please fill in all fields."))
 
@@ -115,10 +127,35 @@ async def team_invite(
                 full_name=full_name,
                 role=CustomerContactRole.CUSTOMER_USER,
             )
-    except IntegrityError:
-        return _redirect(error=_t(request, "A contact with the same email already exists."))
-    except InvalidInvitation:
-        return _redirect(error=_t(request, "The invitation could not be created."))
+    except InvalidInviteAddress:
+        return _redirect(error=_t(request, "Email address is not valid."))
+    except (IntegrityError, InvalidInvitation) as exc:
+        if isinstance(exc, IntegrityError):
+            address = normalize_email(email)
+            own_colleague = await db.execute(
+                select(CustomerContact.id).where(
+                    CustomerContact.customer_id == customer.id,
+                    CustomerContact.email == address,
+                )
+            )
+            if own_colleague.first():
+                return _redirect(error=_t(request, "A contact with the same email already exists."))
+            # The address belongs to a contact of *another* client. Saying so
+            # would tell this client who else the supplier works with
+            # (F-SEC-009); the supplier sees the attempt in its audit log.
+            await audit_service.record(
+                db,
+                action="customer_contact.invite_refused",
+                entity_type="customer_contact",
+                entity_id=principal.id,
+                entity_label=address,
+                actor=actor_from_principal(principal),
+                after={"customer": customer.name},
+                tenant_id=principal.tenant_id,
+            )
+        return _redirect(
+            error=_t(request, "This address cannot be invited here. Please ask your supplier.")
+        )
 
     await audit_service.record(
         db,

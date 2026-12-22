@@ -15,12 +15,12 @@ from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
-from markupsafe import escape
 
 from app.config import Settings, get_settings
 from app.i18n import t as _t
 from app.security.contact_filter import is_disposable_email, looks_like_bot_local_part
 from app.security.csrf import verify_csrf
+from app.security.email_address import InvalidEmailAddress, normalize_email
 from app.security.rate_limit import limit as rate_limit
 from app.urls import public_demo_url
 
@@ -225,38 +225,20 @@ async def contact_submit(
             )
         )
     try:
-        from email_validator import EmailNotValidError
-        from email_validator import validate_email as _ve
-
-        _ve(email, check_deliverability=False)
-    except EmailNotValidError:
+        email = normalize_email(email)
+    except InvalidEmailAddress:
         return _reject(_t(request, "Email address is not valid."))
 
-    # Fire-and-forget: use the existing email sender to mail us the message.
-    # Every piece of user input is HTML-escaped before being interpolated
-    # into the email body (the Subject header is encoded by EmailMessage).
-    from app.tasks.email_tasks import _safe_send
+    from app.tasks.email_tasks import send_contact_message
 
-    sender = request.app.state.email_sender
-    support_to = settings.smtp_from or "support@localhost"
-    safe_name = escape(name)
-    safe_email = escape(email)
-    # Preserve newlines in the HTML view by replacing them after escape.
-    safe_message_html = str(escape(message)).replace("\n", "<br>")
-    body_text = f"Jméno: {name}\nE-mail: {email}\n\n{message}\n"
-    body_html = (
-        f"<p><strong>Jméno:</strong> {safe_name}</p>"
-        f"<p><strong>E-mail:</strong> {safe_email}</p>"
-        f"<p>{safe_message_html}</p>"
-    )
     background_tasks.add_task(
-        _safe_send,
-        sender,
-        "contact",
-        support_to,
-        f"[Assoluto] Kontakt od {name}",
-        body_html,
-        body_text,
+        send_contact_message,
+        request.app.state.email_sender,
+        to=settings.smtp_from or "support@localhost",
+        name=" ".join(name.split()),
+        email=email,
+        message=message,
+        locale=settings.default_locale,
     )
 
     html = _templates(request).render(

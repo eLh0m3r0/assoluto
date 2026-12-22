@@ -113,6 +113,9 @@ async def test_job_gives_up_after_max_attempts(owner_engine, wipe_db) -> None:
     assert row.sent_at is None
     assert row.failed_at is not None
     assert row.attempts == outbox.MAX_ATTEMPTS
+    # Nobody will send the one-shot link any more, so it must not linger for
+    # the 30 days a failed row is kept (F-SEC-004).
+    assert row.context is None
     calls_at_give_up = broken.calls
 
     # A given-up row is never tried again.

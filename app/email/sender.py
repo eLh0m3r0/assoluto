@@ -30,6 +30,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from app.config import Settings
 from app.i18n import get_translations, identity_translations
+from app.security.email_address import safe_reply_to
 
 EMAIL_TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
@@ -104,7 +105,11 @@ def render_email(
     # can reflect the render locale (``<html lang="{{ locale }}">``).
     render_ctx = {"locale": locale or "", **context}
 
-    subject = env.get_template(f"{template_name}.subject.txt").render(**render_ctx).strip()
+    # One line, always: a line break inside an order title or a name would
+    # make ``EmailMessage`` refuse the whole mail.
+    subject = " ".join(
+        env.get_template(f"{template_name}.subject.txt").render(**render_ctx).split()
+    )
     html = env.get_template(f"{template_name}.html").render(**render_ctx)
 
     try:
@@ -127,7 +132,9 @@ def _html_to_text(html: str) -> str:
 
 
 class EmailSender(Protocol):
-    def send(self, *, to: str, subject: str, html: str, text: str) -> None: ...
+    def send(
+        self, *, to: str, subject: str, html: str, text: str, reply_to: str | None = None
+    ) -> None: ...
 
 
 class SmtpSender:
@@ -141,11 +148,16 @@ class SmtpSender:
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
 
-    def send(self, *, to: str, subject: str, html: str, text: str) -> None:
+    def send(
+        self, *, to: str, subject: str, html: str, text: str, reply_to: str | None = None
+    ) -> None:
         msg = EmailMessage()
         msg["Subject"] = subject
         msg["From"] = self._settings.smtp_from
         msg["To"] = to
+        # Validated again right at the header: one bare address or nothing.
+        if address := safe_reply_to(reply_to):
+            msg["Reply-To"] = address
         msg.set_content(text)
         msg.add_alternative(html, subtype="html")
 
@@ -163,6 +175,7 @@ class CapturedEmail:
     subject: str
     html: str
     text: str
+    reply_to: str | None = None
 
 
 @dataclass
@@ -171,8 +184,12 @@ class CaptureSender:
 
     outbox: list[CapturedEmail] = field(default_factory=list)
 
-    def send(self, *, to: str, subject: str, html: str, text: str) -> None:
-        self.outbox.append(CapturedEmail(to=to, subject=subject, html=html, text=text))
+    def send(
+        self, *, to: str, subject: str, html: str, text: str, reply_to: str | None = None
+    ) -> None:
+        self.outbox.append(
+            CapturedEmail(to=to, subject=subject, html=html, text=text, reply_to=reply_to)
+        )
 
 
 def build_sender(settings: Settings) -> EmailSender:

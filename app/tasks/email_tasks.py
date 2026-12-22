@@ -27,6 +27,7 @@ import time
 from collections.abc import Iterable
 from typing import Any
 
+from app.demo.guard import DemoLookupFailed
 from app.email.sender import EmailSender, render_email
 from app.logging import get_logger
 from app.models.enums import STATUS_LABELS as _STATUS_LABELS
@@ -96,6 +97,7 @@ def _send_with_retries(
     html: str,
     text: str,
     max_attempts: int,
+    reply_to: str | None = None,
 ) -> tuple[Exception | None, int]:
     """Try ``sender.send`` up to ``max_attempts`` times with exponential
     backoff. Returns ``(last_error_or_None, attempts_used)``; never raises.
@@ -109,7 +111,7 @@ def _send_with_retries(
         log.info("email.attempt", kind=kind, to=to, attempt=attempt)
         started = time.monotonic()
         try:
-            sender.send(to=to, subject=subject, html=html, text=text)
+            sender.send(to=to, subject=subject, html=html, text=text, reply_to=reply_to)
             duration_ms = int((time.monotonic() - started) * 1000)
             log.info(
                 "email.sent",
@@ -182,6 +184,7 @@ def _safe_send(
     html: str,
     text: str,
     tenant_id: Any = None,
+    reply_to: str | None = None,
 ) -> None:
     """Send one pre-rendered email, retrying briefly on transient failures.
 
@@ -192,16 +195,21 @@ def _safe_send(
     attempt and end up in the ``email.failed`` log with ``attempts`` set.
 
     Templated mails go through the durable outbox instead (see
-    :func:`_render_and_send`); this direct path remains for pre-rendered
-    mail (the public contact form) and as the fallback when the outbox
-    table can't be written.
+    :func:`_render_and_send`); this direct path remains as the fallback
+    when the outbox table can't be written.
     """
     if _killswitch_engaged(kind, to, subject):
         return
-    if _suppressed_for_public_demo(kind, to, tenant_id):
+    try:
+        if _suppressed_for_public_demo(kind, to, tenant_id):
+            return
+    except DemoLookupFailed:
+        log.error("email.dropped_demo_unknown", kind=kind, to=to)
         return
 
-    last_exc, attempts = _send_with_retries(sender, kind, to, subject, html, text, _MAX_ATTEMPTS)
+    last_exc, attempts = _send_with_retries(
+        sender, kind, to, subject, html, text, _MAX_ATTEMPTS, reply_to=reply_to
+    )
     if last_exc is None:
         return
     log.error(
@@ -222,6 +230,7 @@ def _render_and_send(
     context: dict,
     locale: str | None,
     tenant_id: Any = None,
+    reply_to: str | None = None,
 ) -> None:
     """Persist ``template`` for ``to`` in the outbox and send it.
 
@@ -230,13 +239,20 @@ def _render_and_send(
     fails, the ``deliver_email_outbox`` job keeps retrying with backoff
     (audit BE-09). If the outbox can't be written, or is disabled, this
     is the old direct render + send.
+
+    ``reply_to`` is where the recipient's answer belongs. Mail without it
+    is answered to ``SMTP_FROM``, i.e. to the platform operator.
     """
     from app.config import get_settings
 
     if _killswitch_engaged(kind, to, template):
         return
-    if _suppressed_for_public_demo(kind, to, tenant_id):
-        return
+    try:
+        if _suppressed_for_public_demo(kind, to, tenant_id):
+            return
+    except DemoLookupFailed:
+        # The outbox asks again before it sends the row.
+        pass
     if get_settings().email_outbox_enabled:
         from app.email.outbox import deliver_via_outbox
 
@@ -249,10 +265,13 @@ def _render_and_send(
             locale=locale,
             max_tries=_MAX_ATTEMPTS,
             tenant_id=tenant_id,
+            reply_to=reply_to,
         ):
             return
     rendered = render_email(template, context, locale=locale)
-    _safe_send(sender, kind, to, rendered.subject, rendered.html, rendered.text, tenant_id)
+    _safe_send(
+        sender, kind, to, rendered.subject, rendered.html, rendered.text, tenant_id, reply_to
+    )
 
 
 def send_invitation(
@@ -265,6 +284,7 @@ def send_invitation(
     invite_url: str,
     locale: str | None = None,
     powered_by_url: str = "",
+    reply_to: str | None = None,
 ) -> None:
     """Send an invitation email to a new customer contact.
 
@@ -284,6 +304,33 @@ def send_invitation(
             "powered_by_url": powered_by_url,
         },
         locale,
+        reply_to=reply_to,
+    )
+
+
+def send_contact_message(
+    sender: EmailSender,
+    *,
+    to: str,
+    name: str,
+    email: str,
+    message: str,
+    locale: str | None = None,
+) -> None:
+    """Forward a public contact-form message to the operator.
+
+    Through the outbox like every other mail (it used to exist only in
+    memory, so an SMTP outage lost the lead), and answerable with a plain
+    "Reply" (F-BIZ-013).
+    """
+    _render_and_send(
+        sender,
+        "contact",
+        "contact_message",
+        to,
+        {"name": name, "email": email, "message": message},
+        locale,
+        reply_to=email,
     )
 
 
@@ -379,6 +426,7 @@ def send_order_notification(sender: EmailSender, notification: Any) -> None:
         notification.context(),
         notification.recipient.locale,
         getattr(notification, "tenant_id", None),
+        getattr(notification, "reply_to", None),
     )
 
 
