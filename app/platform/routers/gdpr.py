@@ -93,6 +93,9 @@ async def tenants_where_last_admin(db: AsyncSession, identity: Identity) -> list
                     User.tenant_id == tenant.id,
                     User.role == UserRole.TENANT_ADMIN,
                     User.is_active.is_(True),
+                    # An invited admin who never accepted cannot run the
+                    # portal (F-SEC-006; same rule in tenant_admin.py).
+                    User.password_hash.is_not(None),
                     User.id != user.id,
                     User.id.not_in(support_user_ids),
                 )

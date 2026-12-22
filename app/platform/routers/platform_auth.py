@@ -360,6 +360,7 @@ async def _contact_customer_archived(db: AsyncSession, target) -> bool:
 @router.get("/platform/select-tenant", response_class=HTMLResponse)
 async def select_tenant(
     request: Request,
+    expired: bool = False,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
 ) -> HTMLResponse:
@@ -392,7 +393,11 @@ async def select_tenant(
         {
             "identity": identity,
             "memberships": resolved,
-            "error": None,
+            "error": (
+                _t(request, "The link to the portal has expired. Open the portal again.")
+                if expired
+                else None
+            ),
             "notice": None,
             "principal": None,
         },
@@ -570,10 +575,10 @@ async def complete_switch(
             token,
             max_age_seconds=60,
         )
-    except ExpiredToken:
-        raise HTTPException(status_code=400, detail="Handoff token expired") from None
-    except InvalidToken:
-        raise HTTPException(status_code=400, detail="Invalid handoff token") from None
+    except (ExpiredToken, InvalidToken):
+        # Usually a page opened again after its 60 s token ran out. The
+        # portal list is one click away from a fresh one.
+        return RedirectResponse(url="/platform/select-tenant?expired=1", status_code=303)
 
     # The identity that signed the handoff must match the cookie-holder.
     if str(identity.id) != str(payload.get("iid")):
