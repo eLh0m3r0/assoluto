@@ -22,7 +22,7 @@ app/           Python package — the FastAPI application
   tasks/       Background task bodies (email, thumbnails, periodic cleanup)
   templates/   Jinja2 HTML (base, auth, orders, customers, products, assets, admin, errors, platform)
   platform/    Opt-in SaaS package (Identity, TenantMembership, platform admin)
-migrations/    Alembic (0001-0013 core, 1001-1008 platform/billing)
+migrations/    Alembic (0001-0013 core, 1001+ platform/billing and everything since)
 scripts/       CLI tools: create_tenant, seed_dev, build_tailwind
 tests/         560+ tests (pytest-asyncio, httpx ASGITransport, moto for S3)
 ```
@@ -420,6 +420,31 @@ honest: ``STATUS_LABELS`` (nouns) label positions, ``STATUS_ACTIONS``
 (verbs) label only the primary CTA; and any move that skips steps or
 goes backwards carries ``data-confirm`` (handled by the delegated
 listener in ``static/js/app.js`` — CSP forbids inline ``onsubmit``).
+
+**The order row is the lock.** ``add_item``, ``update_item``,
+``remove_item`` and ``transition_order`` start with
+``order_service.lock_order`` (``SELECT … FOR UPDATE`` + refresh), so a
+price edit can never slip past a confirmation running at the same time.
+A new function that writes items, totals or status must do the same.
+
+**Item autosave is per field.** Every input in ``orders/_item_row.html``
+posts only itself plus ``base_<field>``, the value it had when the page
+last heard from the server; if the stored value differs, the save is
+refused with 409. The response (``orders/_item_saved.html``) contains
+out-of-band fragments and **never the inputs themselves**: replacing the
+row used to eat what the user was typing. Covered in a real browser by
+``tests/test_item_autosave_browser.py``.
+
+**Confirmation is a record.** ``_stamp_confirmation`` stores the total,
+who confirmed and the price note valid at that moment; show the note via
+``effective_price_note(order, tenant)``, not the tenant's current one.
+
+**Attachments.** ``attachment_service.upload_open`` decides who may
+upload when (contacts: DRAFT only; staff: anything but CANCELLED) and
+both the page and the route ask it. ``is_internal`` files are invisible
+to contacts everywhere: list, download, thumbnail, e-mail, activity feed.
+File types are judged by extension (``is_allowed_upload``), never by the
+browser's claim, and only PNG / JPEG / WebP bytes may reach Pillow.
 
 ### 19. Notifications: consent is absolute, everything else yields
 

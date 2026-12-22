@@ -6,7 +6,10 @@ Each test names the plan item it pins (W1-x / W2-x).
 
 from __future__ import annotations
 
+import re
+
 import pytest
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.models.customer import Customer
@@ -386,6 +389,8 @@ async def test_order_again_for_an_archived_client_explains_itself(
     resp = await tenant_client.post(f"/app/orders/{order_id}/duplicate", follow_redirects=False)
     assert resp.status_code == 303
     assert "error=" in unquote(resp.headers["location"])
+    async with owner_engine.connect() as conn:
+        assert await conn.scalar(text("SELECT count(*) FROM orders")) == 1
 
 
 # ------------------------------------------------------------------ W2-13
@@ -519,8 +524,8 @@ def test_upload_allow_list() -> None:
 def test_cad_by_extension_is_stored_as_opaque() -> None:
     from app.services.attachment_service import stored_content_type, stored_filename
 
-    assert stored_content_type("text/html") == "application/octet-stream"
-    assert stored_content_type("application/pdf") == "application/pdf"
+    assert stored_content_type("text/html", "a.dxf") == "application/octet-stream"
+    assert stored_content_type("text/html", "a.pdf") == "application/pdf"
     assert stored_filename("C:\\Users\\x\\vykres.dxf") == "vykres.dxf"
     assert stored_filename("evil.exe. ") == "evil.exe"
 
@@ -651,6 +656,7 @@ async def test_archived_marker_is_not_the_audit_verb(
     await _archive(owner_engine, seed["acme"].id)
     html = (await tenant_client.get(f"/app/orders/{order_id}/edit")).text
     assert "archivoval" not in html  # the audit verb "archived client"
+    assert re.search(r"ACME[^<]*\(archivov", html)
 
 
 async def test_exports_page_keeps_the_queue(tenant_client, owner_engine, demo_tenant) -> None:
@@ -740,7 +746,7 @@ async def test_staff_can_attach_a_file_to_an_order_in_production(
     await _set(owner_engine, order_id, status=OrderStatus.IN_PRODUCTION)
     html = (await tenant_client.get(f"/app/orders/{order_id}")).text
     assert form in html
-    assert "DOCX, ZIP" in html
+    assert "DOCX, CSV, TXT, ZIP" in html
 
     # Cancelled orders take no new files.
     await _set(owner_engine, order_id, status=OrderStatus.CANCELLED)

@@ -117,6 +117,13 @@
     {%- endif -%}
 {%- endmacro %}
 
+{# "Jan Novák" for an id pair, or a role name once the account is gone. #}
+{% macro who(user_id, contact_id) -%}
+    {%- if user_id -%}{{ people.get(user_id) or _('Supplier team') }}
+    {%- elif contact_id -%}{{ people.get(contact_id) or _('Client') }}
+    {%- else -%}{{ _('System') }}{%- endif -%}
+{%- endmacro %}
+
 {% block content %}
     <div class="mb-6">
         {% with items=[(_('Dashboard'), '/app'), (_('Orders'), '/app/orders'), (order.number, None)] %}
@@ -129,7 +136,7 @@
             {% with status=order.status.value %}
                 {% include "orders/_status_badge.html" %}
             {% endwith %}
-            <div class="ml-auto flex items-stretch gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
+            <div class="ml-auto flex items-stretch gap-2 print:hidden max-sm:w-full max-sm:[&>*]:flex-1">
                 {% if principal.is_staff %}
                     <a href="/app/orders/{{ order.id }}/edit"
                        class="btn btn-secondary gap-1.5 px-3 py-1.5 text-center text-xs max-sm:px-1">
@@ -179,7 +186,7 @@
     {# Assignment. Staff-only — a customer must not see the supplier's
        internal staff list, let alone who is working on their job. Submits
        on change so it is one interaction, not two. #}
-    <section class="mb-6 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <section class="mb-6 rounded-lg border border-slate-200 bg-white px-5 py-4 shadow-sm print:hidden dark:border-slate-800 dark:bg-slate-900">
         <form method="post" action="/app/orders/{{ order.id }}/assign"
               class="flex flex-wrap items-center gap-3">
             {{ csrf_input() }}
@@ -237,7 +244,7 @@
             <div class="flex items-center justify-between gap-2">
                 <div class="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">{{ _('Promised delivery') }}</div>
                 {% if principal.is_staff %}
-                    <a href="/app/orders/{{ order.id }}/edit" class="text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">{{ _('Edit') }}</a>
+                    <a href="/app/orders/{{ order.id }}/edit" class="print:hidden text-xs font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">{{ _('Edit') }}</a>
                 {% endif %}
             </div>
             <div class="mt-1 text-sm {% if is_overdue %}font-semibold text-red-700 dark:text-red-300{% else %}text-slate-900 dark:text-slate-100{% endif %}">
@@ -269,7 +276,7 @@
             {# P2-6: "click any step" describes the staff stepper; a client
                only ever gets the one primary button below. #}
             {% if pipeline.has_actions and principal.is_staff %}
-                <p class="text-xs text-slate-500 dark:text-slate-400" data-staff-hint>
+                <p class="text-xs text-slate-500 print:hidden dark:text-slate-400" data-staff-hint>
                     {{ _('Click any step to move the order there.') }}
                 </p>
             {% endif %}
@@ -327,7 +334,7 @@
         {% endif %}
 
         {% if pipeline.primary or pipeline.reopen or pipeline.cancel %}
-            <div class="mt-5 flex flex-wrap items-end gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div class="mt-5 flex flex-wrap items-end gap-3 print:hidden border-t border-slate-200 pt-4 dark:border-slate-800">
                 {% if pipeline.primary %}
                     <form method="post" action="/app/orders/{{ order.id }}/transitions/{{ pipeline.primary.value }}"
                           class="flex flex-wrap items-end gap-3"
@@ -392,7 +399,7 @@
             {# Staff: move with a reason (LOGIC-22). The note lands in the
                status history and in the customer's email; moving back to
                Draft never emails the customer. #}
-            <details class="mt-4 rounded-lg border border-slate-200 px-4 py-3 text-sm dark:border-slate-800">
+            <details class="mt-4 print:hidden rounded-lg border border-slate-200 px-4 py-3 text-sm dark:border-slate-800">
                 <summary class="cursor-pointer font-medium text-slate-700 dark:text-slate-200">{{ _('Change status with a note') }}</summary>
                 <form method="post" action="/app/orders/{{ order.id }}/status"
                       class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[auto_1fr_auto_auto] sm:items-end"
@@ -452,6 +459,11 @@
     <section class="mb-8 rounded-lg border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div class="border-b border-slate-200 px-5 py-3 dark:border-slate-800">
             <h2 class="font-semibold text-slate-900 dark:text-slate-100">{{ _('Items') }}</h2>
+            {% if principal.is_staff and can_edit_items and order.status.value == 'submitted' %}
+                <p class="mt-0.5 text-xs text-slate-500 print:hidden dark:text-slate-400" data-prices-visible-hint>
+                    {{ _('The client sees each price as soon as it is saved, even before you send the quote.') }}
+                </p>
+            {% endif %}
         </div>
         {% if items %}
             {# From ``sm`` up a table (overflow-x-auto as a safety net);
@@ -495,7 +507,7 @@
                    most ``product_limit`` rows, so a large catalog is
                    narrowed here instead of silently truncated. #}
                 <form method="get" action="/app/orders/{{ order.id }}" data-no-busy
-                      class="flex flex-wrap items-center gap-2 border-t border-gray-200 bg-gray-50 px-5 pt-4 text-sm dark:border-slate-800 dark:bg-slate-800/40">
+                      class="flex flex-wrap items-center gap-2 border-t border-gray-200 bg-gray-50 px-5 pt-4 print:hidden text-sm dark:border-slate-800 dark:bg-slate-800/40">
                     <label for="product-q" class="text-xs text-slate-500 dark:text-slate-400">{{ _('Search the catalog') }}</label>
                     <input type="search" id="product-q" name="product_q" value="{{ product_q }}"
                            placeholder="{{ _('SKU or name…') }}"
@@ -510,7 +522,7 @@
             {% endif %}
             <form method="post" action="/app/orders/{{ order.id }}/items"
                   id="add-item-form"
-                  class="grid grid-cols-1 gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-6">
+                  class="grid grid-cols-1 gap-3 border-t border-gray-200 bg-gray-50 px-5 py-4 print:hidden dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-6">
                 {{ csrf_input() }}
 
                 {# Product picker — shown only when catalog is enabled #}
@@ -617,6 +629,18 @@
                                         {% endfor %}
                                     {% endif %}
                                 </div>
+                                {# Who and when, and what came after the
+                                   agreement: a later file must not pass for
+                                   the agreed drawing (F-BIZ-003). #}
+                                <div class="text-xs text-slate-500 dark:text-slate-400" data-attachment-meta>
+                                    {{ who(att.uploaded_by_user_id, att.uploaded_by_contact_id) }} · {{ att.created_at|localtime }}
+                                    {% if att.is_internal %}
+                                        · <span class="font-medium text-amber-700 dark:text-amber-300" data-internal-file>{{ _('internal') }}</span>
+                                    {% endif %}
+                                    {% if is_agreed and order.confirmed_at and att.created_at > order.confirmed_at %}
+                                        · <span class="text-slate-700 dark:text-slate-300" data-after-confirmation>{{ _('added after confirmation') }}</span>
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                         {# Staff may delete any file, but past confirmation the
@@ -626,7 +650,7 @@
                            only while the order is a draft. #}
                         {% set _own = att.uploaded_by_contact_id == principal.id %}
                         {% if principal.is_staff or (order.status.value == 'draft' and _own) %}
-                            <form method="post" action="/app/attachments/{{ att.id }}/delete"
+                            <form method="post" action="/app/attachments/{{ att.id }}/delete" class="print:hidden"
                                   data-confirm="{% if is_agreed %}{{ _('This order is already confirmed. Delete the file %(name)s anyway? The deletion is recorded in the audit log.', name=att.filename) }}{% else %}{{ _('Delete the file %(name)s?', name=att.filename) }}{% endif %}">
                                 {{ csrf_input() }}
                                 <button type="submit" class="text-xs text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300">
@@ -644,7 +668,7 @@
         {% if can_upload_attachments and perms.can_upload_files %}
             <form method="post" action="/app/orders/{{ order.id }}/attachments"
                   enctype="multipart/form-data"
-                  class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-[1fr_1fr_auto]">
+                  class="grid grid-cols-1 gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 print:hidden dark:border-slate-800 dark:bg-slate-800/40 sm:grid-cols-[1fr_1fr_auto]">
                 {{ csrf_input() }}
                 <label for="attachment-file" class="sr-only">{{ _('File') }}</label>
                 <input type="file" id="attachment-file" name="file" required
@@ -667,9 +691,22 @@
                 </button>
                 {# Say the limits before a 30 MB upload over mobile data,
                    not after it (W2-3 / Codex ANA-7). #}
-                <p class="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400">
-                    {{ _('Up to {mb} MB · PDF, images, DWG, DXF, STEP, STL, IGES, XLSX, DOCX, ZIP').format(mb=max_upload_mb) }}
+                <p class="text-xs text-slate-500 sm:col-span-3 dark:text-slate-400" data-upload-hint>
+                    {% if demo_upload %}
+                        {{ _('Up to {mb} MB · in the demo only images (PNG, JPEG, WebP) and PDF').format(mb=max_upload_mb) }}
+                    {% else %}
+                        {{ _('Up to {mb} MB · PDF, images including HEIC and TIFF, CAD files, XLSX, DOCX, CSV, TXT, ZIP').format(mb=max_upload_mb) }}
+                    {% endif %}
                 </p>
+                {% if principal.is_staff %}
+                    <label class="flex items-start gap-2 text-sm text-slate-600 sm:col-span-3 dark:text-slate-300">
+                        <input type="checkbox" name="is_internal" value="1" class="mt-1" {% if upload_internal_default %}checked{% endif %}>
+                        <span>
+                            {{ _('Internal (staff only)') }}
+                            <span class="block text-xs text-slate-500 dark:text-slate-400">{{ _('If you leave this unticked, the client sees the file and gets an e-mail about it.') }}</span>
+                        </span>
+                    </label>
+                {% endif %}
             </form>
         {% endif %}
     </section>
@@ -681,17 +718,9 @@
         </div>
         <ul class="divide-y divide-slate-100 dark:divide-slate-800">
             {% for comment in comments %}
-                {% set author_id = comment.author_user_id or comment.author_contact_id %}
-                {% set author_name = comment_authors.get(author_id) if author_id else None %}
-                {% if not author_name %}
-                    {% if comment.author_user_id %}{% set author_name = _('Supplier team') %}
-                    {% elif comment.author_contact_id %}{% set author_name = _('Client') %}
-                    {% else %}{% set author_name = _('System') %}
-                    {% endif %}
-                {% endif %}
                 <li class="px-5 py-3 {% if comment.is_internal %}bg-amber-50 dark:bg-amber-900/20{% endif %}">
                     <div class="flex flex-wrap items-baseline gap-x-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ author_name }}</span>
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ who(comment.author_user_id, comment.author_contact_id) }}</span>
                         <span>·</span>
                         <span>{{ comment.created_at|localtime }}</span>
                         {% if comment.is_internal %}<span>·</span><span class="text-amber-700 dark:text-amber-300">{{ _('internal') }}</span>{% endif %}
@@ -703,7 +732,7 @@
             {% endfor %}
         </ul>
         <form method="post" action="/app/orders/{{ order.id }}/comments"
-              class="border-t border-slate-200 bg-slate-50 px-5 py-4 dark:border-slate-800 dark:bg-slate-800/40">
+              class="border-t border-slate-200 bg-slate-50 px-5 py-4 print:hidden dark:border-slate-800 dark:bg-slate-800/40">
             {{ csrf_input() }}
             <textarea name="body" rows="3" required placeholder="{{ _('Write a comment…') }}"
                       aria-label="{{ _('Write a comment…') }}"
@@ -774,7 +803,14 @@
                         {% endif %}
                     </div>
                     <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {{ entry.created_at|localtime }}
+                        {{ entry.created_at|localtime }} · <span data-history-actor>
+                            {%- if entry.changed_by_user_id and not principal.is_staff -%}
+                                {# Clients are not shown who works on their job. #}
+                                {{- _('Supplier team') -}}
+                            {%- else -%}
+                                {{- who(entry.changed_by_user_id, entry.changed_by_contact_id) -}}
+                            {%- endif -%}
+                        </span>
                         {% if entry.note %}· {{ entry.note }}{% endif %}
                     </div>
                 </li>

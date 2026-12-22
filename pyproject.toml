@@ -87,6 +87,7 @@ dev = [
     "respx>=0.21",
     "moto[s3]>=5.0",
     "aiosqlite>=0.20",
+    "playwright>=1.49",
 ]
 
 [build-system]

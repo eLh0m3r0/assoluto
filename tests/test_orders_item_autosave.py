@@ -136,10 +136,11 @@ async def test_staff_autosave_quantity_on_draft(
     )
     assert resp.status_code == 200, resp.text
     body = resp.text
-    # The row carries the item's id so HTMX knows what to swap; the new
-    # quantity must be present and no error marker.
-    assert f"item-row-{item_id}" in body
-    assert 'value="7"' in body
+    # Fragments only, addressed by id. The inputs must never come back:
+    # replacing them loses what the user is typing (F-BE-001).
+    assert f'id="line-total-{item_id}" hx-swap-oob="true"' in body
+    assert "<input" not in body
+    assert "&#34;quantity&#34;: &#34;7&#34;" in body
     assert "data-row-error" not in body
     assert "data-row-saved" in body
 

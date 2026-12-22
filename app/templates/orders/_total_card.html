@@ -7,7 +7,7 @@
   longer trips the LOGIC-2 "quote changed" guard on the user's own edit.
 
   Expected context: order, items, is_agreed, status_pipeline,
-  total_card_oob (bool, optional).
+  total_card_oob (bool, optional), people ({id: name}, optional).
 #}
 <div id="order-total-card"{% if total_card_oob %} hx-swap-oob="true"{% endif %}
      data-expected-total="{{ status_pipeline.expected_total }}"
@@ -20,6 +20,18 @@
         <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {{ _('Confirmed on') }} {{ order.confirmed_at|localtime }}
         </div>
+        {# Who agreed (F-BIZ-005): staff may confirm for the customer, and
+           then both sides must be able to see that. #}
+        {% set _names = people|default({}) %}
+        {% if order.confirmed_by_contact_id or order.confirmed_by_user_id %}
+            <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" data-confirmed-by>
+                {% if order.confirmed_by_contact_id %}
+                    {{ _('Confirmed by the customer') }}: {{ _names.get(order.confirmed_by_contact_id) or _('Client') }}
+                {% else %}
+                    {{ _('Confirmed by the supplier') }}: {{ _names.get(order.confirmed_by_user_id) or _('Supplier team') }}
+                {% endif %}
+            </div>
+        {% endif %}
         {% if order.quoted_total is not none and order.confirmed_total is not none and order.quoted_total != order.confirmed_total %}
             <div class="mt-1 text-xs text-amber-700 dark:text-amber-300">
                 {{ _('Current total') }}: {{ order.quoted_total | money_major(order.currency) }}

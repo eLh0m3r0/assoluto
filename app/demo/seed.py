@@ -1948,6 +1948,7 @@ def _build_order(
         confirmed_total=total if confirm else None,
         confirmed_at=p.step_time(OrderStatus.CONFIRMED),
         confirmed_by_contact_id=actor(confirm.by).id if confirm else None,
+        confirmed_price_note=DEMO_PRICE_NOTE if confirm else None,
         currency="CZK",
         submitted_at=submitted_at,
         delivered_at=p.delivered,

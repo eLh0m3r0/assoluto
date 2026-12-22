@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import unicodedata
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.attachment import OrderAttachment
-from app.models.enums import AttachmentKind
+from app.models.enums import AttachmentKind, OrderStatus
 from app.models.order import Order
 from app.models.tenant import Tenant
 from app.services import audit_service
@@ -27,100 +28,133 @@ class AttachmentTypeNotAllowed(AttachmentError):
     pass
 
 
-ALLOWED_CONTENT_TYPES: set[str] = {
-    "application/pdf",
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-    # CAD formats — stored as opaque blobs, no thumbnail generation.
-    "application/acad",
-    "image/vnd.dwg",
-    "application/dxf",
-    "image/vnd.dxf",
-    "application/octet-stream",  # fallback for DWG/DXF uploads
-    # 3D CAD (STEP / STL / IGES) — promised on the website; browsers and
-    # operating systems report them under many names (W2-3).
-    "model/step",
-    "model/stl",
-    "model/iges",
-    "application/step",
-    "application/sla",
-    "application/vnd.ms-pki.stl",
-    "application/iges",
-    # Bills of materials and specifications (Fable PLAN_REVIEW #11):
-    # macro-free Office formats only; .xlsm / .docm stay blocked below.
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    # ZIP archives (operator decision 2026-12-12): a drawing set is often
-    # sent as one archive. Browsers report it under several names.
-    "application/zip",
-    "application/x-zip-compressed",
-    "application/x-zip",
+#: What may be uploaded, by file extension, and the type it is stored and
+#: served with. The browser's own claim is not trusted: the same RAR used
+#: to pass or fail depending on which browser sent it, and anything called
+#: ``application/octet-stream`` slipped past the block list (F-LIVE-005,
+#: F-BIZ-009). Legacy .xls / .doc stay out: they can carry macros.
+DOCUMENT_TYPES: dict[str, str] = {
+    ".pdf": "application/pdf",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".csv": "text/csv",
+    ".txt": "text/plain",
 }
+IMAGE_TYPES: dict[str, str] = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".jpe": "image/jpeg",
+    ".jfif": "image/jpeg",
+    ".webp": "image/webp",
+    # Stored without a preview: decoding them is attack surface we do not
+    # need (see app.tasks.thumbnail_tasks).
+    ".heic": "image/heic",
+    ".heif": "image/heif",
+    ".tif": "image/tiff",
+    ".tiff": "image/tiff",
+}
+ARCHIVE_TYPES: dict[str, str] = {".zip": "application/zip"}
 
-#: CAD files are accepted by extension whatever MIME type the browser
-#: reports for them (Windows calls ``.stl`` ``application/vnd.ms-pki.stl``,
-#: some browsers send nothing at all).
-CAD_EXTENSIONS: tuple[str, ...] = (".dwg", ".dxf", ".step", ".stp", ".stl", ".iges", ".igs")
-
-#: Accepted by extension like the CAD files above (some browsers send a
-#: ZIP with no MIME type or an unlisted one).
-ARCHIVE_EXTENSIONS: tuple[str, ...] = (".zip",)
-
-#: Never accepted, even as ``application/octet-stream``: executables,
-#: scripts, browser-renderable markup and macro-enabled Office files. The
-#: forced ``Content-Disposition: attachment`` on download makes them inert
-#: in the portal itself, but the portal must not become a trusted channel
-#: for handing them to the supplier (W2-3 / Fable SEC-1).
-BLOCKED_EXTENSIONS: tuple[str, ...] = (
-    ".exe", ".msi", ".com", ".scr", ".pif", ".bat", ".cmd", ".ps1", ".psm1",
-    ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh", ".hta", ".jar", ".lnk",
-    ".reg", ".dll", ".sh", ".app", ".html", ".htm", ".xhtml", ".svg",
-    ".docm", ".xlsm", ".pptm", ".dotm", ".xltm", ".iso", ".img",
-    ".xlsb", ".xlam", ".xla", ".ppam", ".potm", ".sldm", ".xll", ".mht",
-    ".mhtml", ".url", ".scf", ".cpl", ".msc", ".chm", ".gadget", ".appx",
-    ".msix", ".vb", ".ws", ".psc1", ".ps1xml", ".vhd", ".vhdx", ".dmg", ".pkg",
+#: CAD and machine files: opaque blobs whatever type the browser reports.
+CAD_EXTENSIONS: tuple[str, ...] = (
+    ".dwg", ".dxf", ".step", ".stp", ".stl", ".iges", ".igs", ".3mf", ".obj",
+    ".sldprt", ".sldasm", ".slddrw", ".ipt", ".iam", ".idw", ".prt", ".asm", ".drw",
+    ".catpart", ".catproduct", ".catdrawing", ".x_t", ".x_b", ".sat", ".jt", ".3dm",
+    ".f3d", ".par", ".psm", ".dft", ".nc", ".cnc", ".tap", ".gcode", ".mpf",
 )  # fmt: skip
+
+_KNOWN_TYPES: dict[str, str] = {**DOCUMENT_TYPES, **IMAGE_TYPES, **ARCHIVE_TYPES}
+
+#: The only types accepted for a file whose name has no extension at all.
+_TYPES_WITHOUT_EXTENSION: frozenset[str] = frozenset(
+    {"application/pdf", "image/png", "image/jpeg", "image/webp"}
+)
 
 
 def stored_filename(filename: str) -> str:
     """The name exactly as it will be stored and offered on download:
     basename, at most 255 characters, without trailing dots / spaces
-    (Windows drops those, turning ``evil.exe.`` into ``evil.exe``).
+    (Windows drops those, turning ``evil.exe.`` into ``evil.exe``) and
+    without invisible or control characters anywhere (a zero-width space
+    after ``.exe`` hides the extension from a naive check).
     The allow-list must judge this name, not the raw one (Fable A-4)."""
-    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1][:255]
-    return name.rstrip(". ") or "upload.bin"
+    name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+    name = "".join(
+        " " if unicodedata.category(ch) == "Zs" else ch
+        for ch in name
+        if unicodedata.category(ch) not in ("Cc", "Cf", "Zl", "Zp")
+    )
+    name = name[:255].rstrip(". ")
+    return name or "upload.bin"
+
+
+def _extension(name: str) -> str:
+    stem, dot, ext = name.lower().rpartition(".")
+    return f".{ext}" if dot and stem else ""
 
 
 def is_allowed_upload(content_type: str, filename: str) -> bool:
-    """The upload allow-list: a known MIME type or a CAD extension, and
-    never a blocked extension."""
-    name = stored_filename(filename).lower()
-    if name.endswith(BLOCKED_EXTENSIONS):
+    """The upload allow-list, judged on the file name as stored.
+
+    The browser's type only decides for a name without an extension, and
+    can veto one case: something it recognises as a web page or script.
+    """
+    name = stored_filename(filename)
+    ext = _extension(name)
+    declared = (content_type or "").lower().split(";", 1)[0].strip()
+    if not ext:
+        return declared in _TYPES_WITHOUT_EXTENSION
+    if ext in (".csv", ".txt") and declared in ("text/html", "application/xhtml+xml"):
         return False
-    normalized_ct = (content_type or "application/octet-stream").lower().strip()
-    return normalized_ct in ALLOWED_CONTENT_TYPES or name.endswith(
-        CAD_EXTENSIONS + ARCHIVE_EXTENSIONS
-    )
+    return ext in _KNOWN_TYPES or ext in CAD_EXTENSIONS
 
 
-def stored_content_type(content_type: str) -> str:
-    """Keep the client's MIME only when it is on the allow-list; a file
-    accepted for its CAD extension is stored as an opaque blob (an
-    ``evil.dxf`` declared as ``text/html`` must not keep that type)."""
-    normalized_ct = (content_type or "application/octet-stream").lower().strip()
-    return normalized_ct if normalized_ct in ALLOWED_CONTENT_TYPES else "application/octet-stream"
+def stored_content_type(content_type: str, filename: str) -> str:
+    """The type the file is stored with, derived from its extension."""
+    ext = _extension(stored_filename(filename))
+    if ext:
+        return _KNOWN_TYPES.get(ext, "application/octet-stream")
+    declared = (content_type or "").lower().split(";", 1)[0].strip()
+    return declared if declared in _TYPES_WITHOUT_EXTENSION else "application/octet-stream"
 
 
 def _detect_kind(content_type: str, filename: str) -> AttachmentKind:
-    name = filename.lower()
+    """Badge for the file list. ``content_type`` is the stored one."""
+    if _extension(filename) in CAD_EXTENSIONS:
+        return AttachmentKind.DRAWING
     if content_type.startswith("image/"):
         return AttachmentKind.PHOTO
-    if name.endswith((".dwg", ".dxf", ".step", ".stp", ".stl", ".iges", ".igs")):
-        return AttachmentKind.DRAWING
-    if content_type == "application/pdf":
+    if content_type in DOCUMENT_TYPES.values():
         return AttachmentKind.DOCUMENT
     return AttachmentKind.OTHER
+
+
+# ------------------------------------------------------------ who, when
+
+
+def upload_open(order: Order, *, is_staff: bool) -> bool:
+    """May this side add a file to ``order`` in its current status?
+
+    Staff may at any stage except a cancelled order, e.g. a photo from
+    the shop floor during production (operator decision 2026-12-12).
+    Contacts only while it is a draft: a drawing slipped into an agreed
+    order is one the shop may produce from by mistake. The page and the
+    upload route both ask here (F-SEC-001).
+    """
+    if is_staff:
+        return order.status != OrderStatus.CANCELLED
+    return order.status == OrderStatus.DRAFT
+
+
+def uploads_default_to_internal(order: Order) -> bool:
+    """Pre-tick "internal" from production on (F-BIZ-003)."""
+    return order.status in (
+        OrderStatus.IN_PRODUCTION,
+        OrderStatus.READY,
+        OrderStatus.DELIVERED,
+        OrderStatus.CLOSED,
+    )
 
 
 def build_storage_key(
@@ -159,6 +193,7 @@ async def create_attachment_row(
     order_item_id: UUID | None = None,
     uploaded_by_user_id: UUID | None = None,
     uploaded_by_contact_id: UUID | None = None,
+    is_internal: bool = False,
     audit_actor: ActorInfo | None = None,
 ) -> OrderAttachment:
     """Insert an OrderAttachment row BEFORE the upload occurs.
@@ -171,16 +206,9 @@ async def create_attachment_row(
     if size_bytes > max_size_bytes:
         raise AttachmentTooLarge(f"file exceeds max size of {max_size_bytes} bytes")
 
-    # Reject anything that isn't an allowed MIME — this both enforces the
-    # whitelist defined above and prevents arbitrary uploads (executables,
-    # archives, scripts) from landing in S3 and counting against plan
-    # storage. Browsers can lie about the type, so this is defense-in-depth
-    # alongside the forced ``Content-Disposition: attachment`` on download.
-    normalized_ct = (content_type or "application/octet-stream").lower().strip()
-    if not is_allowed_upload(normalized_ct, filename):
+    if not is_allowed_upload(content_type, filename):
         raise AttachmentTypeNotAllowed(
-            f"content type {normalized_ct!r} is not allowed; "
-            f"accepted: PDF, PNG/JPEG/WebP images, DWG/DXF/STEP/STL/IGES drawings, XLSX/DOCX, ZIP"
+            f"{stored_filename(filename)!r} is not an accepted file type"
         )
 
     # Plan storage quota — 2 GB on Starter, 20 GB on Pro, unlimited on
@@ -199,18 +227,20 @@ async def create_attachment_row(
         soft=uploaded_by_contact_id is not None,
     )
 
+    file_type = stored_content_type(content_type, filename)
     attachment = OrderAttachment(
         id=uuid4(),
         tenant_id=tenant.id,
         order_id=order.id,
         order_item_id=order_item_id,
-        kind=_detect_kind(content_type, filename),
+        kind=_detect_kind(file_type, stored_filename(filename)),
         filename=stored_filename(filename),
-        content_type=stored_content_type(content_type),
+        content_type=file_type,
         size_bytes=size_bytes,
         storage_key="",  # set below once id is fixed
         uploaded_by_user_id=uploaded_by_user_id,
         uploaded_by_contact_id=uploaded_by_contact_id,
+        is_internal=is_internal and uploaded_by_contact_id is None,
     )
     attachment.storage_key = build_storage_key(
         tenant=tenant,
@@ -235,19 +265,24 @@ async def create_attachment_row(
             after={
                 "order_id": str(order.id),
                 "size_bytes": size_bytes,
-                "content_type": normalized_ct,
+                "content_type": file_type,
+                **({"is_internal": True} if attachment.is_internal else {}),
             },
         )
     return attachment
 
 
-async def list_for_order(db: AsyncSession, order_id: UUID) -> list[OrderAttachment]:
-    result = await db.execute(
+async def list_for_order(
+    db: AsyncSession, order_id: UUID, *, include_internal: bool
+) -> list[OrderAttachment]:
+    stmt = (
         select(OrderAttachment)
         .where(OrderAttachment.order_id == order_id)
         .order_by(OrderAttachment.created_at)
     )
-    return list(result.scalars().all())
+    if not include_internal:
+        stmt = stmt.where(OrderAttachment.is_internal.is_(False))
+    return list((await db.execute(stmt)).scalars().all())
 
 
 async def get_attachment(db: AsyncSession, attachment_id: UUID) -> OrderAttachment | None:
@@ -306,13 +341,17 @@ async def delete_attachment(
         ),
         "order_status": order.status.value if order is not None else None,
     }
+    if attachment.is_internal:
+        snapshot["is_internal"] = True
     await db.delete(attachment)
     await db.flush()
     await audit_service.record(
         db,
         action="attachment.deleted",
-        entity_type="order",
-        entity_id=attachment.order_id,
+        # The customer's activity feed shows events of type "order"; an
+        # internal file must not surface there even when it is deleted.
+        entity_type="attachment" if attachment.is_internal else "order",
+        entity_id=attachment.id if attachment.is_internal else attachment.order_id,
         entity_label=order.number if order is not None else str(attachment.order_id),
         actor=audit_actor or SYSTEM_ACTOR,
         before=snapshot,

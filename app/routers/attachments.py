@@ -36,6 +36,7 @@ from app.services.attachment_service import (
     delete_attachment,
     get_attachment,
     keys_still_unreferenced,
+    upload_open,
 )
 from app.services.audit_service import actor_from_principal
 from app.services.order_service import (
@@ -43,6 +44,7 @@ from app.services.order_service import (
     OrderAccessDenied,
     OrderNotFound,
     get_order_for_principal,
+    list_items,
 )
 from app.storage import s3 as s3_storage
 from app.tasks.thumbnail_tasks import generate_thumbnail
@@ -64,6 +66,15 @@ def _upload_size(file: UploadFile) -> int:
     return size
 
 
+async def _visible_attachment(db, attachment_id: UUID, principal: Principal):
+    """The attachment, or ``None`` when it is an internal one and the
+    caller is a customer contact. The order check is separate."""
+    attachment = await get_attachment(db, attachment_id)
+    if attachment is not None and attachment.is_internal and not principal.is_staff:
+        return None
+    return attachment
+
+
 def _actor(principal: Principal) -> ActorRef:
     return ActorRef(
         type=principal.type,
@@ -82,6 +93,7 @@ async def upload_attachment(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     order_item_id: str = Form(""),
+    is_internal: str = Form(""),
     principal: Principal = Depends(require_login),
     db=Depends(get_db),
 ) -> Response:
@@ -127,6 +139,17 @@ async def upload_attachment(
             )
         raise HTTPException(status_code=status_code, detail=detail)
 
+    if not upload_open(order, is_staff=principal.is_staff):
+        if principal.is_staff:
+            message = _t(request, "Files cannot be added to a cancelled order.")
+        else:
+            message = _t(
+                request,
+                "Files can be added only while the order is a draft. "
+                "Send the supplier a comment if something changed.",
+            )
+        return _refuse(409, "Uploads are closed for this order", message)
+
     size_bytes = _upload_size(file)
     if size_bytes <= 0:
         return _refuse(400, "Empty file", _t(request, "The file is empty."))
@@ -159,6 +182,8 @@ async def upload_attachment(
             item_uuid = UUID(order_item_id)
         except ValueError:
             raise HTTPException(status_code=400, detail="Invalid order_item_id") from None
+        if item_uuid not in {i.id for i in await list_items(db, order.id)}:
+            return _refuse(400, "Unknown item", _t(request, "The file could not be uploaded."))
 
     tenant = request.state.tenant
     try:
@@ -173,6 +198,7 @@ async def upload_attachment(
             order_item_id=item_uuid,
             uploaded_by_user_id=principal.id if principal.is_staff else None,
             uploaded_by_contact_id=principal.id if not principal.is_staff else None,
+            is_internal=principal.is_staff and bool(is_internal),
             audit_actor=actor_from_principal(principal),
         )
     except AttachmentTooLarge as exc:
@@ -185,8 +211,9 @@ async def upload_attachment(
             str(exc),
             _t(
                 request,
-                "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP), "
-                "drawings (DWG, DXF, STEP, STL, IGES), XLSX / DOCX and ZIP.",
+                "This file type cannot be uploaded. Allowed: PDF, images (PNG, JPEG, WebP, "
+                "HEIC, TIFF), CAD files, XLSX, DOCX, CSV, TXT and ZIP. Save older XLS and DOC "
+                "files as XLSX or DOCX.",
             ),
         )
     except AttachmentError as exc:
@@ -224,16 +251,23 @@ async def upload_attachment(
     from app.services.notification_service import build_order_attachment
     from app.urls import tenant_base_url
 
-    notifications = await build_order_attachment(
-        db,
-        tenant=tenant,
-        order=order,
-        uploader_email=principal.email,
-        uploader_name=principal.full_name,
-        uploader_is_staff=principal.is_staff,
-        filename=attachment.filename,
-        base_url=tenant_base_url(settings, tenant),
-        settings=settings,
+    # A staff upload mails the customer side only, so an internal file has
+    # nobody to announce it to.
+    internal = attachment.is_internal
+    notifications = (
+        []
+        if internal
+        else await build_order_attachment(
+            db,
+            tenant=tenant,
+            order=order,
+            uploader_email=principal.email,
+            uploader_name=principal.full_name,
+            uploader_is_staff=principal.is_staff,
+            filename=attachment.filename,
+            base_url=tenant_base_url(settings, tenant),
+            settings=settings,
+        )
     )
 
     # IMPORTANT: commit BEFORE registering the background task. FastAPI runs
@@ -252,7 +286,10 @@ async def upload_attachment(
             send_order_notifications, request.app.state.email_sender, notifications
         )
 
-    notice = quote(_t(request, "Attachment uploaded."))
+    if internal:
+        notice = quote(_t(request, "Internal file uploaded. The client does not see it."))
+    else:
+        notice = quote(_t(request, "Attachment uploaded."))
     return RedirectResponse(url=f"/app/orders/{order.id}?notice={notice}", status_code=303)
 
 
@@ -263,7 +300,7 @@ async def download_attachment(
     principal: Principal = Depends(require_login),
     db=Depends(get_db),
 ) -> Response:
-    attachment = await get_attachment(db, attachment_id)
+    attachment = await _visible_attachment(db, attachment_id, principal)
     if attachment is None:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
@@ -290,7 +327,7 @@ async def thumbnail_redirect(
     principal: Principal = Depends(require_login),
     db=Depends(get_db),
 ) -> Response:
-    attachment = await get_attachment(db, attachment_id)
+    attachment = await _visible_attachment(db, attachment_id, principal)
     if attachment is None or attachment.thumbnail_key is None:
         raise HTTPException(status_code=404, detail="No thumbnail")
     try:
@@ -328,7 +365,7 @@ async def delete_attachment_route(
     principal: Principal = Depends(require_login),
     db=Depends(get_db),
 ) -> Response:
-    attachment = await get_attachment(db, attachment_id)
+    attachment = await _visible_attachment(db, attachment_id, principal)
     if attachment is None:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
