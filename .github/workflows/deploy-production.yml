@@ -16,10 +16,10 @@ name: Deploy to production
 #   DEPLOY_USER              — SSH user (e.g. "deploy")
 #   DEPLOY_SSH_KEY           — private key (OpenSSH format, full file contents)
 #   DEPLOY_PORT              — optional, defaults to 22
-#   DEPLOY_HOST_FINGERPRINT  — optional but recommended: SHA256 host key
-#                              fingerprint (`ssh-keygen -lf
-#                              /etc/ssh/ssh_host_ed25519_key.pub` on the VPS).
-#                              Unset = host key is not verified.
+#   DEPLOY_HOST_FINGERPRINT  — SHA256 fingerprint of the VPS's ECDSA host key
+#                              (see docs/DEPLOY_HETZNER.md). Without it the
+#                              host key would not be verified, so the deploy
+#                              refuses to start.
 # Optional repository variable:
 #   PUBLIC_HEALTH_URL        — defaults to https://assoluto.eu/healthz
 #
@@ -112,6 +112,17 @@ jobs:
       packages: write
 
     steps:
+      # Before the image is built and pushed: the ssh action silently skips
+      # host key verification when the fingerprint is empty.
+      - name: Require the SSH host key fingerprint
+        env:
+          FINGERPRINT: ${{ secrets.DEPLOY_HOST_FINGERPRINT }}
+        run: |
+          if [ -z "$FINGERPRINT" ]; then
+            echo "::error::Secret DEPLOY_HOST_FINGERPRINT is empty, so the server's identity cannot be verified. Set it as described in docs/DEPLOY_HETZNER.md and run the deploy again."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

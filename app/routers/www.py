@@ -129,8 +129,8 @@ async def security_txt(request: Request) -> PlainTextResponse:
 
 
 @router.get("/self-hosted", response_class=HTMLResponse)
-async def self_hosted(request: Request) -> HTMLResponse:
-    html = _templates(request).render(request, "www/self_hosted.html", {"principal": None})
+async def self_hosted(request: Request, settings: Settings = Depends(get_settings)) -> HTMLResponse:
+    html = _templates(request).render(request, "www/self_hosted.html", marketing_context(settings))
     return HTMLResponse(html)
 
 
@@ -273,7 +273,7 @@ async def terms(request: Request, settings: Settings = Depends(get_settings)) ->
     html = _templates(request).render(
         request,
         "www/terms.html",
-        {"principal": None, **_operator_context(settings)},
+        marketing_context(settings),
     )
     return HTMLResponse(html)
 
@@ -284,7 +284,7 @@ async def privacy(request: Request, settings: Settings = Depends(get_settings)) 
     html = _templates(request).render(
         request,
         "www/privacy.html",
-        {"principal": None, **_operator_context(settings)},
+        marketing_context(settings),
     )
     return HTMLResponse(html)
 
@@ -302,7 +302,7 @@ async def dpa(request: Request, settings: Settings = Depends(get_settings)) -> H
     html = _templates(request).render(
         request,
         "www/dpa.html",
-        {"principal": None, **_operator_context(settings)},
+        marketing_context(settings),
     )
     return HTMLResponse(html)
 
@@ -321,7 +321,7 @@ async def cookies_policy(
     html = _templates(request).render(
         request,
         "www/cookies.html",
-        {"principal": None, **_operator_context(settings)},
+        marketing_context(settings),
     )
     return HTMLResponse(html)
 
@@ -413,6 +413,6 @@ async def imprint(request: Request, settings: Settings = Depends(get_settings)) 
     html = _templates(request).render(
         request,
         "www/imprint.html",
-        {"principal": None, **_operator_context(settings)},
+        marketing_context(settings),
     )
     return HTMLResponse(html)

@@ -130,7 +130,7 @@
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
                 </div>
                 <h2 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{{ _("Drawings and CAD in the right place") }}</h2>
-                <p class="mt-3 text-slate-600 dark:text-slate-300">{{ _("PDF, PNG, JPG, DWG, DXF, STEP, STL — anything the shop floor needs. Direct upload to S3 (up to 50 MB / file). Thumbnails for PDFs and images.") }}</p>
+                <p class="mt-3 text-slate-600 dark:text-slate-300">{{ _("Drawings and models: PDF, DWG, DXF, STEP, IGES, STL, 3MF and common native CAD files. Photos and scans: JPG, PNG, WebP, HEIC, TIFF. Documents: XLSX, DOCX, CSV, TXT. Whole sets as ZIP. Up to 50 MB per file, previews for PDF, JPG, PNG and WebP.") }}</p>
                 <p class="mt-3 text-slate-600 dark:text-slate-300">{{ _("Attachments go to the whole order, or to a specific line item. Clients see only their own files.") }}</p>
             </div>
         </article>
@@ -224,7 +224,7 @@
     {# CTA strip #}
     <div class="mx-auto mt-16 max-w-3xl rounded-2xl bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900 p-10 text-center dark:from-slate-950 dark:via-brand-900/70 dark:to-slate-950">
         <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">{{ _("See it in your own data") }}</h2>
-        <p class="mt-3 text-brand-100">{{ _("Sign up, invite one client, run one order through. 30 minutes, no card.") }}</p>
+        <p class="mt-3 text-brand-100">{{ _("Sign up, invite one client, run one order through. No card needed.") }}</p>
         <a href="/platform/signup" class="mt-6 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-slate-900 shadow-lg transition hover:bg-slate-100">
             {% if early_access_offer.active %}{{ _("Start free") }}{% else %}{{ _("Start 30-day trial") }}{% endif %}
             <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>

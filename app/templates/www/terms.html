@@ -6,7 +6,10 @@
 <section class="mx-auto max-w-3xl pb-16 text-slate-700 dark:text-slate-300">
     <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100">{{ _("Terms of Service") }}</h1>
     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        {{ _("Version 1.2 · effective from October 6, 2026") }}
+        {{ _("Version 1.3 · effective from February 1, 2027; for accounts created after its publication, from signup") }}
+    </p>
+    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        {{ _("Changes in 1.3: the contract for the goods is between the Customer and their client only (section 2); the founding price is exempt from price changes (section 4); the wording on the brand (section 5), the Data Processing Agreement (section 7) and backup retention (section 8) matches what applies.") }}
     </p>
     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
         {{ _("Changes in 1.2: new early access clause in section 4 — the Hosted Service is free until the date stated there; what happens afterwards.") }}
@@ -40,6 +43,9 @@
             </p>
             <p class="mt-2">
                 {{ _("The Service is offered as a hosted SaaS at assoluto.eu (hereinafter \"Hosted Service\") and, separately, as open-source software released under AGPL-3.0-or-later that the Customer may install on their own infrastructure (\"Self-Hosted\"). These Terms govern the Hosted Service. Self-Hosted use is governed by the AGPL-3.0 license file in the source repository; nothing in these Terms restricts the Customer's rights under that license.") }}
+            </p>
+            <p class="mt-2" id="no-party">
+                {{ _("The Provider only supplies the tool. A contract for goods or work agreed through the Service is concluded solely between the Customer and their own client; the Provider is not a party to it. The Customer is responsible for the content of quotes and orders, in particular for prices, VAT statements, deadlines and drawings.") }}
             </p>
         </section>
 
@@ -87,6 +93,7 @@
             </p>
             <p class="mt-2">
                 {{ _("The Provider may unilaterally adjust prices and plan limits with at least 30 days' prior notice sent to the Customer's billing email. If the Customer disagrees with the new price, they may cancel the subscription before it takes effect; otherwise continued use after the effective date constitutes acceptance.") }}
+                {{ _("The price agreed under the founding customers programme is exempt from this: it stays the same for as long as the Customer's subscription runs without interruption, and it ends when the subscription is cancelled.") }}
             </p>
         </section>
 
@@ -99,7 +106,7 @@
                 {{ _("The Customer warrants that they have the right to upload and use the Customer Content (including the right to upload personal data of their own end clients in the role of a data controller — see the Privacy Policy on the Provider's role as a processor for that data).") }}
             </p>
             <p class="mt-2">
-                {{ _("The Service software (with the exception of code released under AGPL-3.0 in the public source repository), the Assoluto trademark and brand assets remain the exclusive property of the Provider. The AGPL-3.0 license does not grant any rights to the \"Assoluto\" name, logo, or assoluto.eu domain (see the NOTICE file in the source repository).") }}
+                {{ _("The Service software (with the exception of code released under AGPL-3.0 in the public source repository), the \"Assoluto\" name, the logo and brand assets remain the exclusive property of the Provider. The AGPL-3.0 license does not grant any rights to the \"Assoluto\" name, logo, or assoluto.eu domain (see the NOTICE file in the source repository).") }}
             </p>
         </section>
 
@@ -125,7 +132,7 @@
             <p class="mt-2">
                 {{ _("The Provider processes the Customer's personal data and acts as a data processor for end-client personal data uploaded by the Customer. The full processing notice and the list of subprocessors is set out in the") }}
                 <a href="/privacy" class="text-brand-600 hover:text-brand-700">{{ _("Privacy Policy") }}</a>,
-                {{ _("which forms an integral part of these Terms. Customers requiring a separate written Data Processing Agreement (DPA) under Article 28 GDPR may request one at team@assoluto.eu — the Provider's standard DPA is available at no cost.") }}
+                {{ _("which forms an integral part of these Terms.") }}
             </p>
             <p class="mt-2">
                 {{ _("The Provider's standard Data Processing Agreement is published at") }}
@@ -136,7 +143,7 @@
         <section>
             <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ _("8. Service availability, no formal SLA on Starter/Pro") }}</h2>
             <p class="mt-2">
-                {{ _("The Provider operates the Hosted Service with reasonable care, with daily database backups retained for 14 days. The Starter and Pro plans do not include a contractual service-level agreement (SLA); planned and unplanned downtime, force-majeure events, and outages caused by upstream subprocessors (Hetzner, Stripe, Brevo) do not give rise to any compensation claim. The Enterprise plan may include a separately-negotiated written SLA — contact team@assoluto.eu.") }}
+                {{ _("The Provider operates the Hosted Service with reasonable care, with daily encrypted database backups retained for 14 days on the server and 180 days in a second location. The Starter and Pro plans do not include a contractual service-level agreement (SLA); planned and unplanned downtime, force-majeure events, and outages caused by upstream subprocessors (Hetzner, Stripe, Brevo) do not give rise to any compensation claim. The Enterprise plan may include a separately-negotiated written SLA — contact team@assoluto.eu.") }}
             </p>
             <p class="mt-2">
                 {{ _("The Provider performs upgrades during low-traffic windows where possible. Brief service interruptions during deployment (typically under 60 seconds) are an ordinary part of operating the Service and are not considered an outage.") }}

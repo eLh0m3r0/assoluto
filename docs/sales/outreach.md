@@ -41,8 +41,8 @@ doména a logo jen na vyžádání (Enterprise).
 **Nabídka (early access):**
 - Zdarma do **31. 1. 2027**, bez karty. Data zůstávají.
 - Potom 1 490 Kč / měsíc (Starter).
-- **Prvních 10 dílen** si drží zakládající cenu **490 Kč / měsíc napořád**
-  (výměnou za jmennou referenci — viz pilot-agreement.md).
+- **Prvních 10 dílen** si drží zakládající cenu **490 Kč / měsíc, dokud předplatné
+  bez přerušení trvá** (po zrušení zaniká; výměnou za jmennou referenci — viz pilot-agreement.md).
 - Veřejná ukázka bez registrace: **https://ukazka.assoluto.eu/demo**
 
 ---
@@ -198,7 +198,7 @@ vyžádání** (viz §2).
 > https://ukazka.assoluto.eu/demo
 >
 > Teď běží early access: zdarma do 31. 1. 2027, bez karty. Prvních 10
-> dílen si drží cenu 490 Kč měsíčně napořád.
+> dílen si drží cenu 490 Kč měsíčně po celou dobu předplatného.
 >
 > Hodí se vám {den} na 15 minut, ať to projdeme na vaší zakázce?
 >
@@ -220,7 +220,7 @@ vyžádání** (viz §2).
 > Proklikněte si to bez registrace: https://ukazka.assoluto.eu/demo
 >
 > Early access je zdarma do 31. 1. 2027. Prvním 10 dílnám necháváme
-> 490 Kč měsíčně napořád.
+> 490 Kč měsíčně po celou dobu předplatného.
 >
 > Stačí 15 minut — kdy se vám to hodí?
 >
@@ -242,7 +242,7 @@ v roadmapě, ne v produktu.)*
 >
 > Ukázka: https://ukazka.assoluto.eu/demo
 >
-> Zdarma do 31. 1. 2027, prvních 10 dílen 490 Kč měsíčně napořád.
+> Zdarma do 31. 1. 2027, prvních 10 dílen 490 Kč měsíčně po celou dobu předplatného.
 > Mám vám to ukázat na 15 minut {den}?
 >
 > {podpis jako výše}
@@ -274,7 +274,7 @@ Bez automatizace a hromadných zpráv; 10–20 personalizovaných denně.
 | **„Máme ERP / Pohodu / Money.“** | „Assoluto ERP nenahrazuje — je to okno pro vaše odběratele. Zakázky můžete exportovat do XML pro POHODA a Money S3. Zkušební import do vaší konkrétní Pohody bychom udělali spolu na pilotu.“ U Helios / Money S5 s vlastním portálem: „Pokud portál už máte a odběratelé ho používají, Assoluto nepotřebujete.“ |
 | **„Stačí nám Excel.“** | „Excel funguje pro vás — odběratel do něj ale nevidí, takže volá. Portál nemění vaši evidenci, jen odběrateli ukáže stav a vezme od něj výkres na správné místo. Kolik těch telefonů týdně je?“ (nechat ho spočítat) |
 | **„Moji zákazníci se nebudou přihlašovat.“** | „Nemusí všichni. Zakázku můžete založit vy za ně; upozornění na změnu stavu chodí e-mailem s odkazem. Přihlásit se musí, až když chtějí něco udělat — potvrdit nabídku, nahrát výkres. Začněte s 2–3 odběrateli, kteří nejvíc volají.“ |
-| **„Je to drahé.“** | „Do 31. 1. 2027 to nestojí nic. Pak 1 490 Kč měsíčně, prvních 10 dílen 490 Kč napořád. Spočítejte si, kolik stojí hodina, kterou týdně strávíte telefonem a přepisováním — a jedna zakázka vyrobená podle špatného výkresu.“ (čísla ať řekne on; **naše čísla nemáme**) |
+| **„Je to drahé.“** | „Do 31. 1. 2027 to nestojí nic. Pak 1 490 Kč měsíčně, prvních 10 dílen 490 Kč po celou dobu předplatného. Spočítejte si, kolik stojí hodina, kterou týdně strávíte telefonem a přepisováním — a jedna zakázka vyrobená podle špatného výkresu.“ (čísla ať řekne on; **naše čísla nemáme**) |
 | **„Bezpečnost dat / kde to běží?“** | „Data jsou v EU, u Hetzneru v Německu. Každý dodavatel je oddělený přímo v databázi a každý odběratel vidí jen své zakázky. Denní zálohy (databáze šifrovaně) i kopie výkresů ve druhé lokalitě. Všechno je popsané na **assoluto.eu/security**, smlouva o zpracování osobních údajů je na **assoluto.eu/dpa**. Kód je open source.“ Neříkat „certifikace“, „ISO“, „šifrování na disku“, „99,9 % dostupnost“ — nemáme. |
 | **„Jste malá firma, co když skončíte?“** | „Data si kdykoli stáhnete jako ZIP (CSV + všechny soubory). A protože je kód open source (AGPL), můžete si Assoluto provozovat i sami na vlastním serveru.“ |
 | **„Teď nemám čas.“** | „Rozumím. Ukázka bez registrace trvá 5 minut, kdykoli: https://ukazka.assoluto.eu/demo. Můžu se ozvat {za 2 týdny}?“ |

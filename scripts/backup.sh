@@ -26,6 +26,8 @@
 #                            BACKUP_GPG_RECIPIENT — plaintext never leaves the box.
 #   RCLONE_REMOTE          — legacy alternative: e.g. b2:portal-backups (must be
 #                            pre-configured in `rclone config`); empty = skip.
+#                            Also requires BACKUP_GPG_RECIPIENT, and copies only
+#                            the encrypted dumps.
 #   PORTAL_ENV_FILE        — default /etc/assoluto/env. BACKUP_GPG_RECIPIENT,
 #                            BACKUP_S3_BUCKET and RCLONE_REMOTE are read from it
 #                            when not already set, because cron does not load it.
@@ -95,6 +97,10 @@ find "${BACKUP_DIR}" -name 'portal-*.sql.gz.gpg' -type f -mtime "+${KEEP_DAYS}" 
 
 # ---------- Off-site sync ----------
 if [ -n "${RCLONE_REMOTE:-}" ]; then
+    if [ -z "${BACKUP_GPG_RECIPIENT:-}" ]; then
+        echo "[backup] ERROR: RCLONE_REMOTE is set but BACKUP_GPG_RECIPIENT is not — refusing to ship plaintext" >&2
+        exit 1
+    fi
     echo "[backup] Copying ${BACKUP_DIR} -> ${RCLONE_REMOTE}"
     # `copy`, NOT `sync`. `sync` is a destructive mirror: it deletes
     # remote objects that are absent locally, so an emptied or
@@ -105,7 +111,11 @@ if [ -n "${RCLONE_REMOTE:-}" ]; then
     # Retention off-site is therefore the REMOTE's job — set a bucket
     # lifecycle rule (and object lock / versioning) at the provider.
     # PORTAL_KEEP_DAYS below only rotates the LOCAL copies.
-    rclone copy "${BACKUP_DIR}" "${RCLONE_REMOTE}/pg" --progress --retries=3
+    #
+    # Only encrypted dumps: the directory may still hold plaintext .sql.gz
+    # files from before encryption was switched on.
+    rclone copy "${BACKUP_DIR}" "${RCLONE_REMOTE}/pg" \
+        --include 'portal-*.sql.gz.gpg' --progress --retries=3
 fi
 
 # ---------- Off-site (S3, different location) ----------
