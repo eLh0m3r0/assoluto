@@ -49,6 +49,7 @@ from app.models.customer import Customer, CustomerContact
 from app.models.order import Order, OrderComment, OrderItem, OrderStatusHistory
 from app.models.product import Product
 from app.models.user import User
+from app.services.csv_cells import csv_row
 
 log = get_logger("app.export")
 
@@ -62,7 +63,7 @@ def _rows_to_csv(rows: list[Any], columns: list[str]) -> bytes:
     writer = csv.writer(buf)
     writer.writerow(columns)
     for row in rows:
-        writer.writerow(["" if getattr(row, c, None) is None else getattr(row, c) for c in columns])
+        writer.writerow(csv_row(getattr(row, c, None) for c in columns))
     return buf.getvalue().encode("utf-8-sig")  # BOM: Excel opens CS/DE text correctly
 
 
