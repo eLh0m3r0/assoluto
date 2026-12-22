@@ -21,6 +21,7 @@ from app.tasks.periodic import (
     cleanup_stale_invited_contacts,
     enforce_canceled_subscriptions,
     expire_demo_trials,
+    send_billing_notices,
     send_trial_nurture_emails,
     send_weekly_order_summaries,
 )
@@ -108,6 +109,17 @@ def build_scheduler() -> AsyncIOScheduler:
         send_trial_nurture_emails,
         trigger=CronTrigger(hour=8, minute=0),  # 08:00 UTC daily
         id="send_trial_nurture_emails",
+        replace_existing=True,
+        max_instances=1,
+        misfire_grace_time=600,
+    )
+
+    # Expiry / overdue / last-warning mails and the operator's "Paid
+    # until" reminders. After expire_demo_trials, in working hours.
+    scheduler.add_job(
+        send_billing_notices,
+        trigger=CronTrigger(hour=7, minute=0),  # 07:00 UTC daily
+        id="send_billing_notices",
         replace_existing=True,
         max_instances=1,
         misfire_grace_time=600,

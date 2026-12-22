@@ -1,0 +1,1 @@
+{% if stage == 'past_due' %}{% trans tenant_name=tenant_name %}Payment overdue: {{ tenant_name }}{% endtrans %}{% elif stage == 'expired' %}{% trans tenant_name=tenant_name %}The free period has ended: {{ tenant_name }}{% endtrans %}{% else %}{% trans access_end_date=access_end_date %}Your portal will be switched off on {{ access_end_date }}{% endtrans %}{% endif %}

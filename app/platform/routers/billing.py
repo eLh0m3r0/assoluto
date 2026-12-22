@@ -11,10 +11,11 @@ transfer" message (production, CEO decision D2).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from urllib.parse import quote, urlencode
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Form, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,6 +31,7 @@ from app.platform.billing.service import (
     NON_CHECKOUT_PLAN_CODES,
     BillingError,
     CheckoutInProgress,
+    agreed_monthly_price_cents,
     cancel_subscription,
     change_subscription_plan,
     create_billing_portal_session,
@@ -37,14 +39,18 @@ from app.platform.billing.service import (
     get_subscription_for_tenant,
     list_invoices_for_tenant,
     list_plans,
+    manual_access_end,
     open_checkout_session,
+    request_continuation,
     set_subscription_plan,
     verify_webhook,
 )
 from app.platform.deps import get_platform_db, require_verified_identity
+from app.platform.flash import read_flash, sign_flash
 from app.platform.models import Identity
 from app.platform.service import list_memberships_for_identity
 from app.security.csrf import verify_csrf
+from app.tasks.email_tasks import send_operator_billing_notice
 
 log = get_logger("app.billing")
 
@@ -65,7 +71,7 @@ _ENDED_STRIPE_STATUSES = frozenset({"canceled", "incomplete_expired"})
 
 # A trial / lapsed tenant without a Stripe subscription gets a primary
 # "Continue on <plan>" button on its current plan (BIZ-02).
-_CONTINUE_STATUSES = frozenset({"trialing", "canceled", "demo"})
+_CONTINUE_STATUSES = frozenset({"trialing", "canceled", "demo", "past_due"})
 
 
 def _templates(request: Request):
@@ -124,6 +130,10 @@ class BillingContext:
 
     def url(self, path: str = "/platform/billing", **params: str) -> str:
         query = {k: v for k, v in params.items() if v is not None}
+        # Flash texts travel signed — see app.platform.flash.
+        for key in ("notice", "error"):
+            if key in query:
+                query[key] = sign_flash(get_settings().app_secret_key, query[key])
         if self.multi:
             query["tenant"] = self.slug
         return f"{path}?{urlencode(query)}" if query else path
@@ -316,6 +326,8 @@ async def billing_dashboard(
     settings: Settings = Depends(get_settings),
 ) -> HTMLResponse:
     ctx = await _resolve_billing_context(db, identity, request, tenant)
+    notice = read_flash(settings.app_secret_key, notice)
+    error = read_flash(settings.app_secret_key, error)
 
     subscription = await get_subscription_for_tenant(db, ctx.tenant.id)
     plans = await list_plans(db)
@@ -346,6 +358,8 @@ async def billing_dashboard(
     # ``notice`` may also arrive as a query-string flash from the
     # cancel-subscription route; in that case keep what was sent.
 
+    # Production without Stripe: we invoice by bank transfer (D2).
+    invoiced = not settings.stripe_enabled and not settings.billing_demo_checkout_allowed
     live_stripe_sub = bool(
         subscription is not None
         and subscription.stripe_subscription_id
@@ -355,7 +369,10 @@ async def billing_dashboard(
     # subscription needs a primary button to keep the plan they are on —
     # the dashboard used to show only the words "Current plan".
     # E1: a trial covered by early access is free until that date — the
-    # page states it calmly instead of pushing a payment button.
+    # page states it calmly instead of pushing a payment button. Where we
+    # invoice by hand the button only asks for an invoice, and it must be
+    # there before the date: on the day itself everybody would ask at
+    # once (F-BIZ-001).
     from app.platform.billing.early_access import covered_by_early_access, effective_trial_end
     from app.services.early_access import format_until
 
@@ -367,11 +384,24 @@ async def billing_dashboard(
         subscription is not None
         and current_plan is not None
         and not live_stripe_sub
-        and not early_access
+        and (invoiced or not early_access)
         and subscription.status in _CONTINUE_STATUSES
+        and subscription.operator_suspended_at is None
         and current_plan.code not in NON_CHECKOUT_PLAN_CODES
     ):
         continue_plan = current_plan
+
+    # An open request replaces the button: it says since when, and until
+    # when the portal stays on whatever happens with the invoice.
+    continue_requested_at = None
+    access_until = None
+    if subscription is not None and not live_stripe_sub:
+        continue_requested_at = subscription.continue_requested_at
+        access_until = manual_access_end(subscription, settings)
+        if not ctx.tenant.is_active or (
+            access_until is not None and access_until <= datetime.now(UTC)
+        ):
+            access_until = None  # nothing left to promise
 
     offline_plan = None
     if checkout == "offline" and plan:
@@ -410,7 +440,11 @@ async def billing_dashboard(
             or settings.billing_demo_checkout_allowed,
             "operator_email": settings.platform_operator_email,
             "live_stripe_sub": live_stripe_sub,
-            "continue_plan": continue_plan,
+            "continue_plan": continue_plan if continue_requested_at is None else None,
+            "continue_requested_at": continue_requested_at,
+            "access_until": access_until,
+            "invoiced": invoiced,
+            "agreed_price_cents": agreed_monthly_price_cents(subscription),
             "offline_checkout": checkout == "offline",
             "offline_plan": offline_plan,
             "resume_plan": resume_plan,
@@ -430,6 +464,7 @@ async def billing_dashboard(
 async def _run_checkout(
     request: Request,
     *,
+    background_tasks: BackgroundTasks,
     ctx: BillingContext,
     plan_code: str,
     identity: Identity,
@@ -542,7 +577,8 @@ async def _run_checkout(
     if not settings.stripe_enabled:
         if not settings.billing_demo_checkout_allowed:
             # Production without Stripe (D2): never flip the plan, never
-            # say "success". The customer wants to pay — that is a lead.
+            # say "success". The customer wants to pay — that is a lead:
+            # tell the operator, and keep the portal on meanwhile.
             log.warning(
                 "billing.checkout_offline",
                 tenant_id=str(tenant.id),
@@ -550,7 +586,29 @@ async def _run_checkout(
                 plan=plan.code,
                 identity=identity.email,
             )
-            await db.commit()  # release the advisory lock
+            is_new = False
+            if subscription is not None and subscription.status in _CONTINUE_STATUSES:
+                is_new = await request_continuation(
+                    db, subscription=subscription, plan=plan, actor_label=identity.email
+                )
+            # A repeated click on the same plan does not mail again.
+            if is_new or subscription is None or subscription.plan_id != plan.id:
+                background_tasks.add_task(
+                    send_operator_billing_notice,
+                    request.app.state.email_sender,
+                    to=settings.platform_operator_email,
+                    kind="continue",
+                    tenant_name=tenant.name,
+                    tenant_slug=tenant.slug,
+                    admin_url=(
+                        f"{settings.app_base_url.rstrip('/')}"
+                        f"/platform/admin/tenants/{tenant.id}/subscription"
+                    ),
+                    plan_name=plan.name,
+                    requested_by=identity.email,
+                    locale=settings.default_locale,
+                )
+            await db.commit()  # release the advisory lock; before the task runs (§2)
             return _redirect(ctx.url(checkout="offline", plan=plan.code))
 
         # Dev / staging demo: flip the local subscription immediately.
@@ -630,6 +688,7 @@ def _clear_selected_plan(tenant: Tenant) -> None:
 async def start_checkout(
     plan_code: str,
     request: Request,
+    background_tasks: BackgroundTasks,
     tenant: str | None = None,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
@@ -637,7 +696,13 @@ async def start_checkout(
 ) -> Response:
     ctx = await _resolve_billing_context(db, identity, request, tenant)
     return await _run_checkout(
-        request, ctx=ctx, plan_code=plan_code, identity=identity, db=db, settings=settings
+        request,
+        background_tasks=background_tasks,
+        ctx=ctx,
+        plan_code=plan_code,
+        identity=identity,
+        db=db,
+        settings=settings,
     )
 
 
@@ -741,6 +806,7 @@ async def billing_details_form(
     tenant: str | None = None,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
 ) -> HTMLResponse:
     """Form for the Czech-tax billing identity (IČO, DIČ, fakturační
     adresa). Required before any Stripe checkout — the locally-rendered
@@ -763,8 +829,8 @@ async def billing_details_form(
                 "billing_address": blob.get("billing_address") or "",
             },
             "next": next,
-            "notice": notice,
-            "error": error,
+            "notice": read_flash(settings.app_secret_key, notice),
+            "error": read_flash(settings.app_secret_key, error),
             "principal": None,
         },
     )
@@ -782,12 +848,14 @@ async def billing_details_save(
     tenant: str | None = None,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
 ) -> Response:
     from app.routers.public import _safe_next_path
 
     ctx = await _resolve_billing_context(db, identity, request, tenant)
-    details_url = ctx.url("/platform/billing/details")
-    sep = "&" if "?" in details_url else "?"
+
+    def _error(message: str) -> RedirectResponse:
+        return _redirect(ctx.url("/platform/billing/details", error=message))
 
     cleaned = {
         "billing_name": billing_name.strip(),
@@ -798,19 +866,17 @@ async def billing_details_save(
 
     # IČO must be 8 digits; DIČ optional but if present, validate basic shape.
     if not cleaned["billing_name"]:
-        return _redirect(f"{details_url}{sep}error={quote('Fakturační název je povinný.')}")
+        return _error("Fakturační název je povinný.")
     if not (cleaned["billing_ico"].isdigit() and len(cleaned["billing_ico"]) == 8):
-        return _redirect(f"{details_url}{sep}error={quote('IČO musí být přesně 8 číslic.')}")
+        return _error("IČO musí být přesně 8 číslic.")
     if not cleaned["billing_address"]:
-        return _redirect(f"{details_url}{sep}error={quote('Fakturační adresa je povinná.')}")
+        return _error("Fakturační adresa je povinná.")
     if cleaned["billing_dic"] and not (
         cleaned["billing_dic"].upper().startswith("CZ")
         and cleaned["billing_dic"][2:].isdigit()
         and 8 <= len(cleaned["billing_dic"]) - 2 <= 10
     ):
-        return _redirect(
-            f"{details_url}{sep}error={quote('DIČ musí být ve formátu CZ + 8 až 10 číslic.')}"
-        )
+        return _error("DIČ musí být ve formátu CZ + 8 až 10 číslic.")
 
     # Re-load the tenant under this session so SQLAlchemy emits the UPDATE.
     from sqlalchemy import select
@@ -848,11 +914,12 @@ async def billing_details_save(
 
     await db.commit()
 
-    safe_next = _safe_next_path(next) or "/platform/billing"
-    if safe_next == "/":
+    safe_next = _safe_next_path(next)
+    if not safe_next.startswith("/platform/billing"):
         safe_next = ctx.url()
     sep = "&" if "?" in safe_next else "?"
-    return _redirect(f"{safe_next}{sep}notice={quote('Fakturační údaje uloženy.')}")
+    flash = sign_flash(settings.app_secret_key, "Fakturační údaje uloženy.")
+    return _redirect(f"{safe_next}{sep}notice={quote(flash)}")
 
 
 # ------------------------------------------------- post-verify checkout
@@ -862,6 +929,7 @@ async def billing_details_save(
 async def post_verify_checkout(
     plan_code: str,
     request: Request,
+    background_tasks: BackgroundTasks,
     tenant: str | None = None,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
@@ -888,7 +956,13 @@ async def post_verify_checkout(
     ctx = await _resolve_billing_context(db, identity, request, tenant)
 
     response = await _run_checkout(
-        request, ctx=ctx, plan_code=plan_code, identity=identity, db=db, settings=settings
+        request,
+        background_tasks=background_tasks,
+        ctx=ctx,
+        plan_code=plan_code,
+        identity=identity,
+        db=db,
+        settings=settings,
     )
     # Mint tenant-local session so the downstream billing dashboard /
     # app routes recognise this user without a second login.

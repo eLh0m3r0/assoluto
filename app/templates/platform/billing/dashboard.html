@@ -26,10 +26,16 @@
 
     {# -------------------------- production without Stripe (D2) #}
     {% if offline_checkout %}
-        <div role="status" class="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-slate-800 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-slate-100">
+        {# data-persistent: this box is the only confirmation of the
+           request; app.js would remove a plain status box after 6 s. #}
+        <div role="status" data-persistent class="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-slate-800 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-slate-100">
             <p class="font-semibold">{{ _("Online payment is being set up — we invoice by bank transfer.") }}</p>
             <p class="mt-1">
-                {{ _("Write to us and we will send you an invoice; your portal keeps running in the meantime.") }}
+                {% if continue_requested_at %}
+                    {{ _("We have your request and will email you an invoice.") }}
+                {% else %}
+                    {{ _("Write to us and we will send you an invoice.") }}
+                {% endif %}
                 {% if offline_plan %}{{ _("Plan:") }} <strong>{{ offline_plan.name }}</strong>.{% endif %}
             </p>
             <a href="mailto:{{ operator_email }}?subject={{ ('Assoluto — ' ~ tenant.slug ~ ((' — ' ~ offline_plan.name) if offline_plan else ''))|urlencode }}"
@@ -81,6 +87,8 @@
         </div>
     {% endif %}
 
+    {% set price_cents = agreed_price_cents if agreed_price_cents is not none else (current_plan.monthly_price_cents if current_plan else 0) %}
+
     {# -------------------------- current subscription summary #}
     <div class="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:bg-slate-900 dark:border-slate-800">
         <div class="flex flex-wrap items-start justify-between gap-4">
@@ -109,13 +117,20 @@
                             · {{ _("Trial until") }} {{ trial_until|localdate }}
                         {% elif subscription.status == 'canceled' and subscription.current_period_end %}
                             · {{ _("Access until") }} {{ subscription.current_period_end|localdate }}
-                        {% elif subscription.current_period_end %}
+                        {% elif subscription.current_period_end and subscription.stripe_subscription_id %}
                             · {{ _("Next billing") }} {{ subscription.current_period_end|localdate }}
+                        {% elif subscription.current_period_end %}
+                            · {{ _("Paid until") }} {{ subscription.current_period_end|localdate }}
                         {% endif %}
                     {% else %}
                         {{ _("No active subscription") }}
                     {% endif %}
                 </p>
+                {% if agreed_price_cents is not none %}
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-300" data-agreed-price>
+                        {{ _("Your agreed price:") }} <strong>{{ agreed_price_cents|money(current_plan.currency if current_plan else 'CZK') }}</strong> {{ _("/month") }}
+                    </p>
+                {% endif %}
             </div>
             {% if not stripe_enabled and demo_checkout_allowed %}
                 {# Dev / staging only. In production without Stripe the
@@ -132,9 +147,9 @@
             <div class="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-slate-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-slate-100" data-early-access="billing">
                 <p class="font-semibold">{{ _("Free early access until") }} {{ early_access_label }}</p>
                 <p class="mt-1">
-                    {% if current_plan and current_plan.monthly_price_cents > 0 %}
+                    {% if current_plan and price_cents > 0 %}
                         {{ _("Your plan:") }} <strong>{{ current_plan.name }}</strong>
-                        — {{ _("after early access") }} {{ current_plan.monthly_price_cents|money(current_plan.currency) }} {{ _("/month") }}, {{ _("invoiced.") }}
+                        — {{ _("after early access") }} {{ price_cents|money(current_plan.currency) }} {{ _("/month") }}, {{ _("invoiced.") }}
                     {% endif %}
                     {{ _("Nothing is charged until then and your data stays.") }}
                 </p>
@@ -144,20 +159,33 @@
                        class="font-medium text-brand-600 underline underline-offset-2 hover:text-brand-700 dark:text-brand-400">{{ _("Write to us") }}</a>
                 </p>
             </div>
+        {% endif %}
+        {% if continue_requested_at %}
+            <div class="mt-4 rounded-lg border border-brand-200 bg-brand-50 p-4 text-sm text-slate-800 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-slate-100" data-continue-requested>
+                <p class="font-semibold">{{ _("You asked for an invoice on") }} {{ continue_requested_at|localdate }}</p>
+                <p class="mt-1">
+                    {{ _("We will email it to you.") }}
+                    {% if access_until %}{{ _("Until we sort it out, the portal stays on at least until") }} {{ access_until|localdate }}.{% endif %}
+                </p>
+            </div>
         {% elif continue_plan %}
             <form method="post" action="/platform/billing/checkout/{{ continue_plan.code }}{{ tenant_qs }}" class="mt-4">
                 {{ csrf_input() }}
                 <button type="submit"
                         class="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
-                    {{ _("Continue on") }} {{ continue_plan.name }}
+                    {% if early_access %}{{ _("Ask for an invoice") }}{% else %}{{ _("Continue on") }} {{ continue_plan.name }}{% endif %}
                 </button>
-                {% if not demo_checkout_allowed %}
+                {% if early_access %}
+                    <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                        {{ _("You can arrange it now. We only invoice the time after early access.") }}
+                    </p>
+                {% elif not demo_checkout_allowed %}
                     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {{ _("Online card payment is being set up. Until then we invoice by bank transfer.") }}
                     </p>
                 {% endif %}
             </form>
-        {% elif not demo_checkout_allowed and subscription and subscription.status in ('trialing', 'canceled', 'demo') %}
+        {% elif not early_access and not demo_checkout_allowed and subscription and subscription.status in ('trialing', 'canceled', 'demo') %}
             <p class="mt-4 text-sm text-slate-600 dark:text-slate-300">
                 {{ _("Online card payment is being set up. Until then we invoice by bank transfer — write to") }}
                 <a href="mailto:{{ operator_email }}" class="font-medium text-brand-600 underline underline-offset-2">{{ operator_email }}</a>.
@@ -238,7 +266,7 @@
                     <li>{{ _("Orders/month:") }} {{ plan.max_orders_per_month or "∞" }}</li>
                     <li>{{ _("Storage:") }} {% if plan.max_storage_mb %}{{ (plan.max_storage_mb / 1024)|round(1) }} GB{% else %}∞{% endif %}</li>
                 </ul>
-                {% if current_plan and plan.id == current_plan.id and continue_plan and continue_plan.id == plan.id %}
+                {% if current_plan and plan.id == current_plan.id and continue_plan and continue_plan.id == plan.id and not early_access %}
                     <form method="post" action="/platform/billing/checkout/{{ plan.code }}{{ tenant_qs }}" class="mt-auto pt-4">
                         {{ csrf_input() }}
                         <button type="submit"

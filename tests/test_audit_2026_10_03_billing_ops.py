@@ -134,8 +134,9 @@ async def test_manual_active_with_end_date_expires(owner_engine, wipe_db) -> Non
     )
     assert await expire_demo_trials(now=NOW) == 1
     sub = await _sub(owner_engine, tenant.id)
-    assert sub.status == "canceled"
-    assert sub.canceled_at is not None
+    # F-BIZ-002: overdue, not canceled — the Terms promise 14 + 7 days.
+    assert sub.status == "past_due"
+    assert sub.canceled_at is None
 
 
 async def test_legacy_manual_active_without_marker_is_left_alone(owner_engine, wipe_db) -> None:

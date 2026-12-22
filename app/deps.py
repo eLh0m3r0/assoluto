@@ -278,7 +278,7 @@ async def _stash_subscription_status(
                 text(
                     "SELECT status, trial_ends_at, current_period_end, status_changed_at, "
                     "       canceled_at, updated_at, stripe_subscription_id, "
-                    "       operator_suspended_at "
+                    "       operator_suspended_at, continue_requested_at "
                     "FROM platform_subscriptions WHERE tenant_id = :tid LIMIT 1"
                 ),
                 {"tid": tenant_id},
@@ -334,6 +334,8 @@ async def _stash_subscription_status(
                 status_changed_at=row.status_changed_at,
                 canceled_at=row.canceled_at,
                 updated_at=row.updated_at,
+                continue_requested_at=row.continue_requested_at,
+                stripe_managed=stripe_managed,
             ),
         }
     except Exception:  # pragma: no cover - belt-and-braces
