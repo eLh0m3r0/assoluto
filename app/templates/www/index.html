@@ -323,7 +323,7 @@
                     </tr>
                     {% endmacro %}
                     {{ compare(_("Setup"), _("nothing to set up"), _("you sign up and set it up yourself"), _("an implementation project")) }}
-                    {{ compare(_("Monthly cost"), _("none, you pay with your time"), _("1 490 – 2 990 CZK")|replace(' ', '\u00a0'), _("depends on the vendor, usually per user")) }}
+                    {{ compare(_("Monthly cost"), _("none, you pay with your time"), (_("1 490 – 2 990 CZK") if locale == 'cs' or not locale else "59 – 119 €")|replace(' ', '\u00a0'), _("depends on the vendor, usually per user")) }}
                     {{ compare(_("Client sees order status"), "❌", "✅", "⚠️ " + _("often only via a separate B2B module")) }}
                     {{ compare(_("Czech support"), "—", "✅", "✅ " + _("billable by the hour")) }}
                     {{ compare(_("Audit trail"), "❌", "✅", "✅") }}

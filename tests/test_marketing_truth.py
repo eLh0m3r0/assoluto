@@ -129,6 +129,8 @@ async def test_homepage_has_no_fabricated_social_proof_and_shows_founding_progra
 async def test_homepage_prices_and_jsonld_match_d3(home) -> None:
     html = (await home.get("/", headers=EN)).text
     assert "1&nbsp;490" in html and "2&nbsp;990" in html
+    # The comparison table leads with EUR outside Czech, like the cards.
+    assert "59\u00a0\u2013\u00a0119\u00a0€" in html
     data = _jsonld(html)
     app = next(d for d in data if d["@type"] == "SoftwareApplication")
     prices = {o["name"]: o["price"] for o in app["offers"]}
@@ -138,7 +140,9 @@ async def test_homepage_prices_and_jsonld_match_d3(home) -> None:
     # The FAQ JSON-LD is built from the same list as the visible FAQ.
     for entity in faq["mainEntity"]:
         assert entity["name"] in html
-        assert "encrypted" not in entity["acceptedAnswer"]["text"]
+        # Only the backups are encrypted (scripts/backup.sh), nothing else.
+        answer = entity["acceptedAnswer"]["text"]
+        assert "encrypted" not in answer.replace("backed up daily; encrypted copies", "")
 
 
 @pytest.mark.postgres
