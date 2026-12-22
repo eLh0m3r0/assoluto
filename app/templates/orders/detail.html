@@ -347,6 +347,8 @@
                                 {% if price_note %}
                                     <span class="block whitespace-pre-line text-xs text-slate-500 dark:text-slate-400">{{ price_note }}</span>
                                 {% endif %}
+                                {# Assoluto only carries the message (F-BIZ-015, Terms §2). #}
+                                <span class="block text-xs text-slate-500 dark:text-slate-400" data-contract-party>{{ _('You are placing this order with:') }} {{ tenant.name }}</span>
                             </p>
                         {% endif %}
                         {% if pipeline.primary.asks_promise %}

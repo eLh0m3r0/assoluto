@@ -19,7 +19,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.main import create_app
-from app.models.order import OrderItem
+from app.models.enums import OrderStatus
+from app.models.order import Order, OrderItem
 from tests.test_orders_item_autosave import _create_draft_with_item, _login, _seed
 
 playwright_api = pytest.importorskip("playwright.async_api")
@@ -215,7 +216,10 @@ async def test_status_button_waits_for_the_save(order_page, owner_engine) -> Non
     async with page.expect_navigation():
         await form.last.locator("button").click()
     assert (await _stored(owner_engine, first)).unit_price == 333
-    assert "submitted" in await page.content()
+    sm = async_sessionmaker(owner_engine)
+    async with sm() as session:
+        order = await session.get(Order, order_id)
+    assert (order.status, order.quoted_total) == (OrderStatus.SUBMITTED, 1199)
 
 
 async def test_failed_save_is_marked_and_keeps_the_value(order_page) -> None:

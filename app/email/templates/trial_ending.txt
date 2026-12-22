@@ -7,7 +7,7 @@
 
 {{ _("After that the portal continues at 1 490 CZK per month (Starter) or 2 990 CZK per month (Pro), invoiced. Your orders, clients and drawings stay where they are.") }}
 
-{{ _("The first 10 workshops that start paying keep the founding price for good: 490 CZK per month for Starter, 1 490 CZK per month for Pro.") }}
+{{ _("The first 10 workshops that start paying keep the founding price for as long as their subscription runs without interruption: 490 CZK per month for Starter, 1 490 CZK per month for Pro.") }}
 
 {{ _("Want to continue? Just reply to this email and we will send you an invoice.") }}
 

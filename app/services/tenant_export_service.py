@@ -200,6 +200,7 @@ _TABLES: list[tuple[str, Any, list[str]]] = [
             "filename",
             "content_type",
             "size_bytes",
+            "is_internal",
             "storage_key",
             "created_at",
         ],
