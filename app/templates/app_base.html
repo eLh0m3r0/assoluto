@@ -62,7 +62,9 @@
             <div role="alert" class="border-b border-amber-300 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-900/20">
                 <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm text-amber-900 dark:text-amber-100 sm:px-6">
                     <span class="font-semibold">⚠ {{ _("Payment overdue") }}</span>
-                    {% if is_admin %}
+                    {% if is_admin and not sub_info.stripe_managed %}
+                        <span>{{ _("We have not received your payment yet. If you have already paid, please let us know.") }}</span>
+                    {% elif is_admin %}
                         <span>{{ _("Your most recent invoice failed. Stripe is retrying — please check your payment method to avoid losing access.") }}</span>
                     {% else %}
                         <span>{{ _("There is a problem with this portal's subscription payment. Your administrator has been notified.") }}</span>

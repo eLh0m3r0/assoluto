@@ -29,7 +29,9 @@ from app.platform.session import (
     clear_platform_session,
     write_platform_session,
 )
+from app.security import login_throttle
 from app.security.csrf import verify_csrf
+from app.security.rate_limit import _client_ip as real_client_ip
 from app.security.rate_limit import limit as rate_limit
 from app.security.session import SessionData, write_session
 
@@ -79,6 +81,28 @@ async def platform_login_submit(
     db: AsyncSession = Depends(get_platform_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
+    # Per-account limit on top of the per-IP one, as on the tenant login
+    # (F-LIVE-004): this account opens every portal it is a member of.
+    client_ip = real_client_ip(request)
+    throttle_key = login_throttle.account_key("platform", email)
+    if not login_throttle.attempt_allowed(throttle_key, client_ip):
+        html = _templates(request).render(
+            request,
+            "platform/login.html",
+            {
+                "error": _t(
+                    request,
+                    "Too many sign-in attempts. Try again in 15 minutes, or reset your password.",
+                ),
+                "notice": None,
+                "principal": None,
+            },
+        )
+        return HTMLResponse(
+            html,
+            status_code=429,
+            headers={"Retry-After": str(login_throttle.WINDOW_SECONDS)},
+        )
     try:
         identity = await authenticate_identity(db, email, password)
     except (InvalidCredentials, AccountDisabled) as exc:
@@ -94,6 +118,7 @@ async def platform_login_submit(
         )
         return HTMLResponse(html, status_code=401)
 
+    login_throttle.remember_success(throttle_key, client_ip)
     await db.commit()
 
     response = RedirectResponse(
@@ -310,7 +335,9 @@ async def platform_password_reset_confirm_submit(
         return HTMLResponse(html, status_code=400)
 
     try:
-        await reset_platform_password(db, identity_id, password, token_session_version=token_sv)
+        reset_email = await reset_platform_password(
+            db, identity_id, password, token_session_version=token_sv
+        )
         await db.commit()
     except Exception:
         # Covers an already-consumed link as well as a genuine failure.
@@ -329,6 +356,10 @@ async def platform_password_reset_confirm_submit(
         )
         return HTMLResponse(html, status_code=400)
 
+    # The link proved who this is: not kept out by somebody else's guesses.
+    login_throttle.remember_success(
+        login_throttle.account_key("platform", reset_email), real_client_ip(request)
+    )
     return RedirectResponse(
         url="/platform/login?notice=password_reset",
         status_code=303,
@@ -360,6 +391,7 @@ async def _contact_customer_archived(db: AsyncSession, target) -> bool:
 @router.get("/platform/select-tenant", response_class=HTMLResponse)
 async def select_tenant(
     request: Request,
+    expired: bool = False,
     identity: Identity = Depends(require_verified_identity),
     db: AsyncSession = Depends(get_platform_db),
 ) -> HTMLResponse:
@@ -392,7 +424,11 @@ async def select_tenant(
         {
             "identity": identity,
             "memberships": resolved,
-            "error": None,
+            "error": (
+                _t(request, "The link to the portal has expired. Open the portal again.")
+                if expired
+                else None
+            ),
             "notice": None,
             "principal": None,
         },
@@ -570,10 +606,10 @@ async def complete_switch(
             token,
             max_age_seconds=60,
         )
-    except ExpiredToken:
-        raise HTTPException(status_code=400, detail="Handoff token expired") from None
-    except InvalidToken:
-        raise HTTPException(status_code=400, detail="Invalid handoff token") from None
+    except (ExpiredToken, InvalidToken):
+        # Usually a page opened again after its 60 s token ran out. The
+        # portal list is one click away from a fresh one.
+        return RedirectResponse(url="/platform/select-tenant?expired=1", status_code=303)
 
     # The identity that signed the handoff must match the cookie-holder.
     if str(identity.id) != str(payload.get("iid")):

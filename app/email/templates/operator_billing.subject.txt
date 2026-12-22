@@ -1,0 +1,1 @@
+{% if kind == 'continue' %}{% trans tenant_name=tenant_name %}Wants an invoice: {{ tenant_name }}{% endtrans %}{% else %}{% trans tenant_name=tenant_name, date=date %}Paid until {{ date }}: {{ tenant_name }}{% endtrans %}{% endif %}

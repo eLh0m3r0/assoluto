@@ -61,6 +61,11 @@ NO_ACCESS_GRACE_DAYS = CANCEL_GRACE_DAYS
 NO_ACCESS_STATUSES: frozenset[str] = frozenset(
     {"unpaid", "incomplete", "incomplete_expired", "paused"}
 )
+# A tenant that asked to continue (``continue_requested_at``) waits for
+# the operator's invoice, so its cut-off moves out by this much — once.
+# The operator saving the subscription closes the request (F-BIZ-001).
+# Only for subscriptions Stripe does not manage.
+CONTINUE_REQUEST_EXTENSION_DAYS = 14
 
 
 def _system_actor(job: str):
@@ -300,11 +305,19 @@ async def expire_demo_trials(now: datetime | None = None) -> int:
       are left alone so nobody is cut off by a date that was never
       meant as an end date; the operator re-saves them with one.
 
-    Status flips to ``canceled``; ``plan_id`` is intentionally left as
+    Trials flip to ``canceled``; ``plan_id`` is intentionally left as
     a record of what the tenant had. Per Option A there is no free
     hosted "Community" fallback — once canceled, the tenant has
     ``CANCEL_GRACE_DAYS`` days from ``current_period_end`` before
     ``enforce_canceled_subscriptions`` deactivates them.
+
+    Invoiced rows flip to ``past_due`` instead (F-BIZ-002): the Terms
+    allow a suspension only more than 14 days after the due date, after a
+    notice and at least 7 days to pay. ``PAST_DUE_GRACE_DAYS`` covers
+    both, and :func:`send_billing_notices` sends the notices. They used
+    to be ``canceled`` like a trial, i.e. cut off after three days.
+
+    Returns how many rows changed.
     """
     current = now or datetime.now(UTC)
     early_access_end = early_access_ends_at(get_settings().early_access_until)
@@ -342,20 +355,39 @@ async def expire_demo_trials(now: datetime | None = None) -> int:
                         f"      CASE WHEN {COVERED_BY_EARLY_ACCESS_SQL} "
                         "           THEN CAST(:early_access_end AS timestamptz) END) "
                         "WHERE s.stripe_subscription_id IS NULL "
-                        "  AND ( "
-                        "    (s.status IN ('trialing', 'demo') "
-                        "     AND s.trial_ends_at IS NOT NULL "
-                        f"     AND {EFFECTIVE_TRIAL_END_SQL} < :now) "
-                        "    OR (s.status = 'active' "
-                        "     AND s.status_changed_at IS NOT NULL "
-                        "     AND s.current_period_end IS NOT NULL "
-                        "     AND s.current_period_end < :now) "
-                        "  ) "
+                        "  AND s.status IN ('trialing', 'demo') "
+                        "  AND s.trial_ends_at IS NOT NULL "
+                        f"  AND {EFFECTIVE_TRIAL_END_SQL} < :now "
                         "RETURNING s.id, s.tenant_id"
                     ),
                     {"now": current, "early_access_end": early_access_end},
                 )
                 expired_rows = result.all()
+                overdue_rows = (
+                    await conn.execute(
+                        text(
+                            "UPDATE platform_subscriptions AS s "
+                            "SET status = 'past_due', status_changed_at = :now "
+                            "WHERE s.stripe_subscription_id IS NULL "
+                            "  AND s.status = 'active' "
+                            "  AND s.status_changed_at IS NOT NULL "
+                            "  AND s.current_period_end IS NOT NULL "
+                            "  AND s.current_period_end < :now "
+                            "RETURNING s.id, s.tenant_id"
+                        ),
+                        {"now": current},
+                    )
+                ).all()
+                for sub_id, tenant_id in overdue_rows:
+                    await _billing_job_audit(
+                        conn,
+                        job="expire_demo_trials",
+                        action="billing.payment_overdue",
+                        entity_type="subscription",
+                        entity_id=sub_id,
+                        tenant_id=tenant_id,
+                        after={"status": "past_due", "at": current.isoformat()},
+                    )
                 for sub_id, tenant_id in expired_rows:
                     await _billing_job_audit(
                         conn,
@@ -366,9 +398,12 @@ async def expire_demo_trials(now: datetime | None = None) -> int:
                         tenant_id=tenant_id,
                         after={"status": "canceled", "at": current.isoformat()},
                     )
-                expired = len(expired_rows)
-                log.info("periodic.expire_trials.done", expired=expired)
-                return expired
+                log.info(
+                    "periodic.expire_trials.done",
+                    expired=len(expired_rows),
+                    overdue=len(overdue_rows),
+                )
+                return len(expired_rows) + len(overdue_rows)
             finally:
                 await conn.execute(
                     text("SELECT pg_advisory_unlock(:id)"),
@@ -419,37 +454,54 @@ def access_cutoff(
     status_changed_at: datetime | None,
     canceled_at: datetime | None = None,
     updated_at: datetime | None = None,
+    continue_requested_at: datetime | None = None,
+    stripe_managed: bool = False,
 ) -> datetime | None:
     """When does a tenant in ``status`` lose access? ``None`` = not scheduled.
+
+    An open "we want to continue" request moves the date out by
+    ``CONTINUE_REQUEST_EXTENSION_DAYS`` (not for Stripe subscriptions).
 
     Single source for the entitlement table in
     ``app.platform.billing.service`` (Codex-8). Used by the in-app
     banners; ``enforce_canceled_subscriptions`` applies the same rules
     in SQL (see ``_CUTOFF_SQL``).
     """
+    extension = timedelta(
+        days=CONTINUE_REQUEST_EXTENSION_DAYS
+        if continue_requested_at is not None and not stripe_managed
+        else 0
+    )
     if status == "canceled":
         anchor = current_period_end or canceled_at or status_changed_at or updated_at
-        return anchor + timedelta(days=CANCEL_GRACE_DAYS) if anchor else None
+        return anchor + timedelta(days=CANCEL_GRACE_DAYS) + extension if anchor else None
     anchor = status_changed_at or updated_at
     if anchor is None:
         return None
     if status == "past_due":
-        return anchor + timedelta(days=PAST_DUE_GRACE_DAYS)
+        return anchor + timedelta(days=PAST_DUE_GRACE_DAYS) + extension
     if status in NO_ACCESS_STATUSES:
-        return anchor + timedelta(days=NO_ACCESS_GRACE_DAYS)
+        return anchor + timedelta(days=NO_ACCESS_GRACE_DAYS) + extension
     return None
 
+
+_CONTINUE_EXTENSION_SQL = (
+    "(CASE WHEN s.continue_requested_at IS NOT NULL AND s.stripe_subscription_id IS NULL "
+    f" THEN interval '{CONTINUE_REQUEST_EXTENSION_DAYS} days' ELSE interval '0 days' END)"
+)
 
 # SQL twin of :func:`access_cutoff` — "the grace window has elapsed".
 _CUTOFF_SQL = (
     "("
     "  (s.status = 'canceled' "
     "   AND COALESCE(s.current_period_end, s.canceled_at, s.status_changed_at, s.updated_at)"
-    "       < :canceled_cutoff) "
+    f"       + {_CONTINUE_EXTENSION_SQL} < :canceled_cutoff) "
     "  OR (s.status = 'past_due' "
-    "   AND COALESCE(s.status_changed_at, s.updated_at) < :past_due_cutoff) "
+    "   AND COALESCE(s.status_changed_at, s.updated_at)"
+    f"       + {_CONTINUE_EXTENSION_SQL} < :past_due_cutoff) "
     "  OR (s.status IN ('unpaid', 'incomplete', 'incomplete_expired', 'paused') "
-    "   AND COALESCE(s.status_changed_at, s.updated_at) < :no_access_cutoff) "
+    "   AND COALESCE(s.status_changed_at, s.updated_at)"
+    f"       + {_CONTINUE_EXTENSION_SQL} < :no_access_cutoff) "
     ")"
 )
 
@@ -462,7 +514,9 @@ async def enforce_canceled_subscriptions(now: datetime | None = None) -> int:
     * ``canceled`` — ``CANCEL_GRACE_DAYS`` after ``current_period_end``
       so the operator can export their data;
     * ``past_due`` — ``PAST_DUE_GRACE_DAYS`` after the status changed,
-      i.e. after Stripe's dunning retries had their chance;
+      i.e. after Stripe's dunning retries had their chance, or — for an
+      invoiced customer — after the 14 days overdue plus 7 days' notice
+      the Terms promise;
     * ``unpaid`` / ``incomplete`` / ``incomplete_expired`` / ``paused`` —
       ``NO_ACCESS_GRACE_DAYS`` after the status changed. These used to be
       stored verbatim and never acted on, so such tenants kept access
@@ -472,6 +526,9 @@ async def enforce_canceled_subscriptions(now: datetime | None = None) -> int:
     user/contact's ``session_version`` so any in-flight browser session
     fails its next request. Tenants with ``is_active=false`` see the
     neutral "portal temporarily unavailable" page.
+
+    An open request to continue moves each of these dates out by
+    ``CONTINUE_REQUEST_EXTENSION_DAYS``.
 
     A later Stripe recovery (``active``) re-enables the tenant via the
     webhook, unless a platform admin suspended it.
@@ -850,6 +907,33 @@ async def _activation_state(session, tenant_id) -> TenantActivationState:
     )
 
 
+async def _mailable_admins(session, tenant_id) -> list:
+    """Active TENANT_ADMIN users we may write to: never a support-access
+    user (LOGIC-20), never an address still waiting for verification
+    (BIZ-09)."""
+    from app.models.enums import UserRole
+    from app.models.user import User as UserModel
+
+    unverified = {
+        row[0] for row in (await session.execute(_UNVERIFIED_EMAILS_SQL, {"tid": tenant_id})).all()
+    }
+    admins = (
+        (
+            await session.execute(
+                select(UserModel).where(
+                    UserModel.tenant_id == tenant_id,
+                    UserModel.role == UserRole.TENANT_ADMIN,
+                    UserModel.is_active.is_(True),
+                    UserModel.id.not_in(_SUPPORT_USER_IDS),
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    return [admin for admin in admins if admin.email.strip().lower() not in unverified]
+
+
 async def _run_trial_nurture(
     engine,
     current: datetime,
@@ -860,9 +944,7 @@ async def _run_trial_nurture(
     activation_on: bool = False,
 ) -> int:
     """Inner body of :func:`send_trial_nurture_emails` (lock already held)."""
-    from app.models.enums import UserRole
     from app.models.tenant import Tenant
-    from app.models.user import User as UserModel
     from app.services.locale_service import resolve_email_locale
     from app.tasks.email_tasks import send_trial_nurture
 
@@ -897,26 +979,7 @@ async def _run_trial_nurture(
                 continue
             stage, days_left = due
 
-            unverified = {
-                row[0]
-                for row in (await session.execute(_UNVERIFIED_EMAILS_SQL, {"tid": tenant_id})).all()
-            }
-            admins = [
-                admin
-                for admin in (
-                    await session.execute(
-                        select(UserModel).where(
-                            UserModel.tenant_id == tenant_id,
-                            UserModel.role == UserRole.TENANT_ADMIN,
-                            UserModel.is_active.is_(True),
-                            UserModel.id.not_in(_SUPPORT_USER_IDS),
-                        )
-                    )
-                )
-                .scalars()
-                .all()
-                if admin.email.strip().lower() not in unverified
-            ]
+            admins = await _mailable_admins(session, tenant_id)
             if not admins:
                 continue
 
@@ -966,6 +1029,212 @@ async def _run_trial_nurture(
             )
 
     return sent
+
+
+# ----------------------------------------------- billing notices (F-BIZ-001/002)
+
+BILLING_NOTICES_LOCK_ID = 42_011
+#: tenants.settings marker: {"<stage>": "<iso date it was sent for>"}. A
+#: later date (extension, new invoice period) earns its own notice.
+BILLING_NOTICES_SENT_KEY = "_billing_notices_sent"
+#: The final notice goes out this long before the cut-off. After a trial
+#: the whole window is only CANCEL_GRACE_DAYS; everybody else gets the 7
+#: days the Terms promise (8, because the job runs once a day).
+FINAL_NOTICE_LEAD_SHORT = timedelta(days=2)
+FINAL_NOTICE_LEAD = timedelta(days=8)
+#: Operator reminders before an invoiced customer's "Paid until".
+PAID_UNTIL_REMINDER_DAYS = (3, 10)
+
+# Manually managed subscriptions of tenants that still have access.
+_BILLING_NOTICE_ROWS_SQL = text(
+    "SELECT s.tenant_id, s.status, s.current_period_end, s.status_changed_at, "
+    "       s.canceled_at, s.updated_at, s.continue_requested_at "
+    "FROM platform_subscriptions s JOIN tenants t ON t.id = s.tenant_id "
+    "WHERE s.stripe_subscription_id IS NULL AND s.operator_suspended_at IS NULL "
+    "  AND t.is_active = true "
+    "  AND (s.status IN ('canceled', 'past_due') "
+    "       OR (s.status = 'active' AND s.status_changed_at IS NOT NULL "
+    "           AND s.current_period_end IS NOT NULL))"
+)
+
+
+def _due_billing_notice(row, now: datetime, sent: dict) -> tuple[str, datetime] | None:
+    """Return ``(stage, date the notice is about)`` or ``None``.
+
+    Stages: ``paid_until_10`` / ``paid_until_3`` (operator), ``expired``,
+    ``past_due`` and ``final`` (tenant). ``final`` wins over the first
+    notice, so a job that was down for days sends the urgent one.
+    """
+
+    def _is_new(stage: str, about: datetime) -> bool:
+        return sent.get(stage) != about.isoformat()
+
+    if row.status == "active":
+        days_left = _calendar_days_left(now, row.current_period_end)
+        for days in PAID_UNTIL_REMINDER_DAYS:
+            if 0 <= days_left <= days:
+                stage = f"paid_until_{days}"
+                return (
+                    (stage, row.current_period_end)
+                    if _is_new(stage, row.current_period_end)
+                    else None
+                )
+        return None
+
+    cutoff = access_cutoff(
+        row.status,
+        current_period_end=row.current_period_end,
+        status_changed_at=row.status_changed_at,
+        canceled_at=row.canceled_at,
+        updated_at=row.updated_at,
+        continue_requested_at=row.continue_requested_at,
+    )
+    if cutoff is None or now >= cutoff:
+        return None  # enforce_canceled_subscriptions takes it from here
+    short = row.status == "canceled" and row.continue_requested_at is None
+    if cutoff - now <= (FINAL_NOTICE_LEAD_SHORT if short else FINAL_NOTICE_LEAD):
+        return ("final", cutoff) if _is_new("final", cutoff) else None
+    if row.status == "past_due":
+        about = row.status_changed_at or row.updated_at
+        return ("past_due", about) if _is_new("past_due", about) else None
+    # Expired by the job, not canceled by the tenant itself: the job stamps
+    # ``canceled_at`` after the period ended, a self-service cancel never does.
+    if (
+        row.canceled_at is not None
+        and row.current_period_end is not None
+        and row.canceled_at > row.current_period_end
+        and _is_new("expired", row.current_period_end)
+    ):
+        return "expired", row.current_period_end
+    return None
+
+
+async def send_billing_notices(now: datetime | None = None, sender=None) -> int:
+    """Tell people before a subscription costs them their access.
+
+    Daily, after the expiry job. For subscriptions Stripe does not manage:
+
+    * the operator hears 10 and 3 days before an invoiced customer's
+      "Paid until", in time to send the next invoice;
+    * the tenant's admins hear when their trial expired or their payment
+      became overdue, and once more before the cut-off.
+
+    Idempotent: ``tenants.settings["_billing_notices_sent"]`` records which
+    date each stage was sent for. Returns the number of e-mails sent.
+    """
+    from app.email.sender import build_sender
+
+    settings = get_settings()
+    if not settings.feature_platform:
+        return 0
+    current = now or datetime.now(UTC)
+    mail = sender if sender is not None else build_sender(settings)
+
+    engine = _owner_engine()
+    try:
+        async with engine.connect() as lock_conn:
+            got_lock = (
+                await lock_conn.execute(
+                    text("SELECT pg_try_advisory_lock(:id)"), {"id": BILLING_NOTICES_LOCK_ID}
+                )
+            ).scalar()
+            if not got_lock:
+                log.info("periodic.billing_notices.skipped", reason="lock held")
+                return 0
+            try:
+                async with engine.connect() as conn:
+                    rows = (await conn.execute(_BILLING_NOTICE_ROWS_SQL)).all()
+                sent = 0
+                for row in rows:
+                    try:
+                        sent += await _send_billing_notice(engine, row, current, mail, settings)
+                    except Exception as exc:
+                        # One broken tenant must not silence the others.
+                        log.error(
+                            "periodic.billing_notices.failed",
+                            tenant_id=str(row.tenant_id),
+                            error_class=type(exc).__name__,
+                        )
+            finally:
+                await lock_conn.execute(
+                    text("SELECT pg_advisory_unlock(:id)"), {"id": BILLING_NOTICES_LOCK_ID}
+                )
+        log.info("periodic.billing_notices.done", sent=sent)
+        return sent
+    finally:
+        await engine.dispose()
+
+
+async def _send_billing_notice(engine, row, current: datetime, mail, settings) -> int:
+    from app.models.tenant import Tenant
+    from app.services.locale_service import resolve_email_locale
+    from app.tasks.email_tasks import send_billing_notice, send_operator_billing_notice
+
+    base_url = settings.app_base_url.rstrip("/")
+    sm = async_sessionmaker(engine, expire_on_commit=False)
+    async with sm() as session, session.begin():
+        tenant = (
+            await session.execute(
+                # Blocks a concurrent settings write, not the outbox's FK check.
+                select(Tenant).where(Tenant.id == row.tenant_id).with_for_update(key_share=True)
+            )
+        ).scalar_one()
+        marker = dict((tenant.settings or {}).get(BILLING_NOTICES_SENT_KEY) or {})
+        due = _due_billing_notice(row, current, marker)
+        if due is None:
+            return 0
+        stage, about = due
+
+        def _day(value: datetime) -> str:
+            return value.astimezone(EARLY_ACCESS_TZ).strftime("%d.%m.%Y")
+
+        count = 0
+        if stage.startswith("paid_until_"):
+            send_operator_billing_notice(
+                mail,
+                to=settings.platform_operator_email,
+                kind="paid_until",
+                tenant_name=tenant.name,
+                tenant_slug=tenant.slug,
+                admin_url=f"{base_url}/platform/admin/tenants/{tenant.id}/subscription",
+                date=_day(about),
+                locale=settings.default_locale,
+            )
+            count = 1
+        else:
+            cutoff = access_cutoff(
+                row.status,
+                current_period_end=row.current_period_end,
+                status_changed_at=row.status_changed_at,
+                canceled_at=row.canceled_at,
+                updated_at=row.updated_at,
+                continue_requested_at=row.continue_requested_at,
+            )
+            assert cutoff is not None  # _due_billing_notice checked it
+            for admin in await _mailable_admins(session, tenant.id):
+                send_billing_notice(
+                    mail,
+                    to=admin.email,
+                    stage=stage,
+                    status=row.status,
+                    full_name=admin.full_name,
+                    tenant_name=tenant.name,
+                    billing_url=f"{base_url}/platform/billing?tenant={tenant.slug}",
+                    access_end_date=_day(cutoff),
+                    continue_requested=row.continue_requested_at is not None,
+                    locale=resolve_email_locale(recipient=admin, tenant=tenant, settings=settings),
+                    tenant_id=tenant.id,
+                )
+                count += 1
+        if not count:
+            log.warning(
+                "periodic.billing_notices.no_recipient", tenant_id=str(tenant.id), stage=stage
+            )
+            return 0
+        marker[stage] = about.isoformat()
+        tenant.settings = {**(tenant.settings or {}), BILLING_NOTICES_SENT_KEY: marker}
+    log.info("periodic.billing_notices.sent", tenant_id=str(row.tenant_id), stage=stage)
+    return count
 
 
 # Weekly open-orders summary to each opted-in customer (IDEA-10). Lock id

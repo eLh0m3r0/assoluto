@@ -6,12 +6,13 @@ Gated by `require_platform_admin`, so a regular Identity cannot see it.
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from urllib.parse import quote
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
-from sqlalchemy import func, select, text
+from sqlalchemy import case, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.i18n import t as _t
@@ -31,6 +32,10 @@ from app.platform.service import (
     update_tenant,
 )
 from app.security.csrf import verify_csrf
+from app.services.money import AmountError, parse_money
+
+# Per month. Far above any plan, and it fits the INTEGER cents column.
+AGREED_PRICE_MAX = Decimal(1_000_000)
 
 
 def _redir_tenants(notice: str | None = None, error: str | None = None) -> RedirectResponse:
@@ -267,16 +272,24 @@ async def admin_dashboard(
     # currency so we never sum across CZK / EUR. For simplicity we take
     # the dominant currency (first row) and report it; a multi-currency
     # deployment would break this out per currency.
+    # F-BIZ-008: a manually invoiced tenant pays its agreed price.
+    paid_price = case(
+        (
+            Subscription.stripe_subscription_id.is_(None),
+            func.coalesce(Subscription.agreed_price_cents, Plan.monthly_price_cents),
+        ),
+        else_=Plan.monthly_price_cents,
+    )
     mrr_rows = (
         await db.execute(
             select(
                 Plan.currency,
-                func.coalesce(func.sum(Plan.monthly_price_cents), 0).label("total"),
+                func.coalesce(func.sum(paid_price), 0).label("total"),
             )
             .join(Subscription, Subscription.plan_id == Plan.id)
             .where(paid_filter)
             .group_by(Plan.currency)
-            .order_by(func.sum(Plan.monthly_price_cents).desc())
+            .order_by(func.sum(paid_price).desc())
         )
     ).all()
     mrr_cents = int(mrr_rows[0].total) if mrr_rows else 0
@@ -609,8 +622,8 @@ async def subscription_edit(
     * ``quick_action`` is validated — a malformed value is an error
       flash, not a 500;
     * "set active" (manual billing) requires an explicit end date
-      (``active_until``); the periodic expiry job cancels such a row at
-      that date like a trial, instead of leaving it free forever;
+      (``active_until``); the periodic expiry job turns such a row into
+      ``past_due`` at that date, instead of leaving it free forever;
     * actions that grant time also lift a *billing* hard cut
       (``tenants.is_active``), so "extend trial" on a lapsed tenant
       really lets them back in. An operator suspension is never lifted
@@ -687,12 +700,30 @@ async def subscription_edit(
             )
         )
 
+    # Validated before anything is changed. An emptied field means "list
+    # price"; quick actions do not send it and leave the price alone.
+    # (FastAPI's Form() cannot tell an empty field from a missing one.)
+    form = await request.form()
+    new_price = sub.agreed_price_cents
+    if not quick_action and "agreed_price" in form:
+        try:
+            price = parse_money(str(form["agreed_price"]))
+        except AmountError:
+            price = Decimal(-1)
+        if price is not None and not 0 <= price <= AGREED_PRICE_MAX:
+            return _error(_t(request, "Enter the agreed price as a number, for example 490."))
+        new_price = None if price is None else int(price * 100)
+
     before = {
         "plan_id": str(sub.plan_id),
         "status": sub.status,
         "trial_ends_at": sub.trial_ends_at.isoformat() if sub.trial_ends_at else None,
         "current_period_end": (
             sub.current_period_end.isoformat() if sub.current_period_end else None
+        ),
+        "agreed_price_cents": sub.agreed_price_cents,
+        "continue_requested_at": (
+            sub.continue_requested_at.isoformat() if sub.continue_requested_at else None
         ),
     }
 
@@ -724,8 +755,8 @@ async def subscription_edit(
         grants_time = True
     elif quick_action == "set_active":
         # Operator marks it active without Stripe (invoice / bank
-        # transfer). The paid-until date is mandatory: the expiry job
-        # cancels the row at that date, exactly like a trial.
+        # transfer). The paid-until date is mandatory: at that date the
+        # expiry job marks the row past_due (F-BIZ-002).
         until = _parse(active_until)
         if until is None or until <= now:
             return _error(_t(request, "“Mark as active” needs a “paid until” date in the future."))
@@ -761,6 +792,15 @@ async def subscription_edit(
         if sub.trial_ends_at and sub.trial_ends_at > now and sub.status in {"canceled", "past_due"}:
             sub.status = "trialing"
             grants_time = True
+        # A late payment arrived and the operator moved the period end.
+        elif sub.status == "past_due" and sub.current_period_end and sub.current_period_end > now:
+            sub.status = "active"
+            sub.status_changed_at = now
+            grants_time = True
+        sub.agreed_price_cents = new_price
+
+    # The operator dealt with the tenant's "we want to continue".
+    sub.continue_requested_at = None
 
     notice = _t(request, "Changes saved.")
     if grants_time:
@@ -785,6 +825,10 @@ async def subscription_edit(
         "trial_ends_at": sub.trial_ends_at.isoformat() if sub.trial_ends_at else None,
         "current_period_end": (
             sub.current_period_end.isoformat() if sub.current_period_end else None
+        ),
+        "agreed_price_cents": sub.agreed_price_cents,
+        "continue_requested_at": (
+            sub.continue_requested_at.isoformat() if sub.continue_requested_at else None
         ),
     }
     if before != after:
@@ -821,14 +865,22 @@ async def tenants_grant_support_access(
 
     from app.services import audit_service
 
+    if await db.get(Tenant, tenant_id) is None:
+        raise HTTPException(status_code=404)
     try:
         user, _ = await grant_platform_admin_support_access(
             db,
             identity=identity,
             tenant_id=tenant_id,
         )
-    except PlatformError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from None
+    except PlatformError:
+        # Stale page: the tenant was deactivated meanwhile.
+        return _redir_tenants(
+            error=_t(
+                request,
+                "Support access was not granted: the tenant is deactivated. Reactivate it first.",
+            )
+        )
 
     # Audit to the target tenant's log — that's where the tenant admin
     # looks to see who entered their portal.

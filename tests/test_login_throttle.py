@@ -158,3 +158,45 @@ async def test_a_failed_login_always_costs_one_password_check(
     monkeypatch.setattr(passwords, "_hasher", Counting())
     assert (await _attempt(tenant_client, email, "wrong")).status_code == 401
     assert checks == ["$argon2id"]
+
+
+@pytest.mark.postgres
+async def test_platform_login_has_the_same_limit(
+    platform_client, owner_engine, monkeypatch
+) -> None:
+    from datetime import UTC, datetime
+
+    from app.platform.models import Identity
+
+    ip = {"now": "198.51.100.1"}
+    monkeypatch.setattr(
+        "app.platform.routers.platform_auth.real_client_ip", lambda request: ip["now"]
+    )
+    sm = async_sessionmaker(owner_engine, expire_on_commit=False)
+    async with sm() as session, session.begin():
+        session.add(
+            Identity(
+                email=OWNER,
+                full_name="Owner",
+                password_hash=hash_password(PASSWORD),
+                email_verified_at=datetime.now(UTC),
+            )
+        )
+
+    async def attempt(password: str, address: str) -> int:
+        ip["now"] = address
+        platform_client.cookies.clear()
+        resp = await platform_client.post(
+            "/platform/login",
+            data={"email": OWNER, "password": password},
+            follow_redirects=False,
+        )
+        return resp.status_code
+
+    assert await attempt(PASSWORD, "198.51.100.1") == 303  # a known address from now on
+    codes = [
+        await attempt(f"guess-{i}", f"203.0.113.{i}") for i in range(login_throttle.MAX_ATTEMPTS)
+    ]
+    assert codes[: login_throttle.MAX_ATTEMPTS - 1] == [401] * (login_throttle.MAX_ATTEMPTS - 1)
+    assert await attempt(PASSWORD, "203.0.113.200") == 429
+    assert await attempt(PASSWORD, "198.51.100.1") == 303

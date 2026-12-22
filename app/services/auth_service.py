@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.customer import Customer, CustomerContact
 from app.models.enums import CustomerContactRole, UserRole
 from app.models.user import User
+from app.security.credential_hooks import UserPasswordChanged, user_password_changed
 from app.security.email_address import InvalidEmailAddress, normalize_email
 from app.security.passwords import dummy_verify, hash_password, needs_rehash, verify_password
 from app.security.tokens import (
@@ -484,6 +485,16 @@ async def change_user_password(
         actor=audit_actor or SYSTEM_ACTOR,
         tenant_id=user.tenant_id,
     )
+    # Last step: it commits on its own connection (platform account).
+    await user_password_changed(
+        UserPasswordChanged(
+            tenant_id=user.tenant_id,
+            user_id=user.id,
+            email=user.email,
+            new_password_hash=user.password_hash,
+            current_password=current_password,
+        )
+    )
     return user
 
 
@@ -665,4 +676,14 @@ async def reset_password_with_token(
         ),
         tenant_id=tenant_id,
     )
+    if isinstance(row, User):
+        # Last step: it commits on its own connection (platform account).
+        await user_password_changed(
+            UserPasswordChanged(
+                tenant_id=row.tenant_id,
+                user_id=row.id,
+                email=row.email,
+                new_password_hash=row.password_hash or "",
+            )
+        )
     return row.email

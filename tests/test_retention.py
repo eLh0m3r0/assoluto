@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import text
 
 from app.storage import s3 as s3_mod
-from app.tasks.retention import enforce_retention
+from app.tasks.retention import PurgeRefused, enforce_retention, purge_tenant
 from tests.test_attachments_flow import _point_settings_at_moto as _moto_env
 from tests.test_attachments_flow import mock_s3 as _mock_s3
 
@@ -309,3 +309,43 @@ async def test_deactivation_trigger_stamps_and_clears(owner_engine, wipe_db) -> 
         )
         == 1
     )
+
+
+# ------------------------------------------- purge on request (F-BIZ-010)
+
+
+async def test_purge_tenant_on_request_does_not_wait_30_days(owner_engine, world) -> None:
+    recent = world["recent"]
+    count = "SELECT count(*) FROM users WHERE tenant_id = :t"
+
+    with pytest.raises(PurgeRefused):
+        await purge_tenant("alive", enforce=True)
+    with pytest.raises(PurgeRefused):
+        await purge_tenant("no-such-tenant", enforce=True)
+
+    dry = await purge_tenant("recent")
+    assert dry["rows"] > 0 and dry["objects"] == 1
+    assert await _count(owner_engine, count, t=recent["id"]) == 1
+    assert recent["key"] in _keys()
+
+    done = await purge_tenant("recent", enforce=True)
+    assert done["s3_ok"] and done["backup_ok"]
+    assert await _count(owner_engine, count, t=recent["id"]) == 0
+    assert recent["key"] not in _keys()
+    # Nobody else is touched, not even a tenant the daily job would purge.
+    for other in (world["active"], world["gone"]):
+        assert await _count(owner_engine, count, t=other["id"]) == 1
+        assert other["key"] in _keys()
+
+
+async def test_purge_refuses_the_public_demo(settings) -> None:
+    settings.public_demo_tenant = "ukazka"
+    with pytest.raises(PurgeRefused):
+        await purge_tenant("ukazka", enforce=True)
+
+
+def test_purge_cli_needs_the_slug_twice(capsys) -> None:
+    from scripts.purge_tenant import main
+
+    assert main(["acme", "--enforce"]) == 2
+    assert "--confirm acme" in capsys.readouterr().err

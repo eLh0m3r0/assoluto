@@ -99,9 +99,102 @@ async def _purge_backup_copies(storage_prefix: str, enforce: bool) -> int:
     )
 
 
-async def _purge_tenants(engine, now: datetime, enforce: bool, stats: dict[str, Any]) -> None:
+async def _purge_one_tenant(
+    engine,
+    now: datetime,
+    enforce: bool,
+    *,
+    tenant_id,
+    slug: str,
+    storage_prefix: str | None,
+    deactivated_at: datetime | None,
+) -> dict[str, Any]:
+    """Purge (or count) one tenant's rows, files and backup copies."""
     from app.storage import s3 as s3_storage
 
+    counts: dict[str, int] = {}
+    async with engine.begin() as conn:
+        for table in _TENANT_TABLES:
+            if enforce:
+                result = await conn.execute(
+                    text(f"DELETE FROM {table} WHERE tenant_id = :tid"),
+                    {"tid": tenant_id},
+                )
+                counts[table] = result.rowcount or 0
+            else:
+                counts[table] = (
+                    await conn.execute(
+                        text(f"SELECT count(*) FROM {table} WHERE tenant_id = :tid"),
+                        {"tid": tenant_id},
+                    )
+                ).scalar_one()
+
+    prefix = (storage_prefix or "").rstrip("/") + "/"
+    objects: list[str] = []
+    s3_ok = True
+    if prefix != "/":
+        try:
+            objects = [o["key"] for o in await s3_storage.list_objects_async(prefix)]
+            if enforce and objects:
+                await s3_storage.delete_objects_async(objects)
+        except Exception as exc:
+            s3_ok = False
+            # The DB purge stands; leftover objects have no row any
+            # more, so the orphan sweep removes them on a later run.
+            log.warning(
+                "retention.tenant_s3_failed",
+                tenant=slug,
+                error_class=type(exc).__name__,
+            )
+
+    # Copies of the tenant's drawings in the off-site backup bucket are
+    # part of "the data is permanently deleted" (Terms §4, DPA). Unlike
+    # the primary bucket there is no orphan sweep there, so a failure
+    # leaves the tenant unmarked and the whole purge is retried — the
+    # DB and primary-bucket steps above are idempotent.
+    backup_ok = True
+    backup_versions = 0
+    if prefix != "/":
+        try:
+            backup_versions = await _purge_backup_copies(prefix, enforce)
+        except Exception as exc:
+            backup_ok = False
+            log.warning(
+                "retention.tenant_backup_failed",
+                tenant=slug,
+                error_class=type(exc).__name__,
+            )
+
+    if enforce and backup_ok:
+        async with engine.begin() as conn:
+            await conn.execute(
+                text(
+                    "UPDATE tenants SET settings = COALESCE(settings, '{}'::jsonb) "
+                    "|| jsonb_build_object('_purged_at', CAST(:ts AS text)) WHERE id = :tid"
+                ),
+                {"ts": now.isoformat(), "tid": tenant_id},
+            )
+
+    log.info(
+        "retention.tenant.deleted" if enforce else "retention.tenant.would_delete",
+        tenant=slug,
+        tenant_id=str(tenant_id),
+        deactivated_at=deactivated_at.isoformat() if deactivated_at else None,
+        rows=sum(counts.values()),
+        s3_objects=len(objects),
+        backup_object_versions=backup_versions,
+        **{f"rows_{k}": v for k, v in counts.items() if v},
+    )
+    return {
+        "rows": sum(counts.values()),
+        "objects": len(objects),
+        "backup_versions": backup_versions,
+        "s3_ok": s3_ok,
+        "backup_ok": backup_ok,
+    }
+
+
+async def _purge_tenants(engine, now: datetime, enforce: bool, stats: dict[str, Any]) -> None:
     async with engine.connect() as conn:
         due = (
             await conn.execute(
@@ -117,81 +210,80 @@ async def _purge_tenants(engine, now: datetime, enforce: bool, stats: dict[str, 
         ).all()
 
     for tenant_id, slug, storage_prefix, deactivated_at in due:
-        counts: dict[str, int] = {}
-        async with engine.begin() as conn:
-            for table in _TENANT_TABLES:
-                if enforce:
-                    result = await conn.execute(
-                        text(f"DELETE FROM {table} WHERE tenant_id = :tid"),
-                        {"tid": tenant_id},
-                    )
-                    counts[table] = result.rowcount or 0
-                else:
-                    counts[table] = (
-                        await conn.execute(
-                            text(f"SELECT count(*) FROM {table} WHERE tenant_id = :tid"),
-                            {"tid": tenant_id},
-                        )
-                    ).scalar_one()
-
-        prefix = (storage_prefix or "").rstrip("/") + "/"
-        objects: list[str] = []
-        if prefix != "/":
-            try:
-                objects = [o["key"] for o in await s3_storage.list_objects_async(prefix)]
-                if enforce and objects:
-                    await s3_storage.delete_objects_async(objects)
-            except Exception as exc:
-                # The DB purge stands; leftover objects have no row any
-                # more, so the orphan sweep removes them on a later run.
-                log.warning(
-                    "retention.tenant_s3_failed",
-                    tenant=slug,
-                    error_class=type(exc).__name__,
-                )
-
-        # Copies of the tenant's drawings in the off-site backup bucket are
-        # part of "the data is permanently deleted" (Terms §4, DPA). Unlike
-        # the primary bucket there is no orphan sweep there, so a failure
-        # leaves the tenant unmarked and the whole purge is retried — the
-        # DB and primary-bucket steps above are idempotent.
-        backup_ok = True
-        backup_versions = 0
-        if prefix != "/":
-            try:
-                backup_versions = await _purge_backup_copies(prefix, enforce)
-            except Exception as exc:
-                backup_ok = False
-                log.warning(
-                    "retention.tenant_backup_failed",
-                    tenant=slug,
-                    error_class=type(exc).__name__,
-                )
-
-        if enforce and backup_ok:
-            async with engine.begin() as conn:
-                await conn.execute(
-                    text(
-                        "UPDATE tenants SET settings = COALESCE(settings, '{}'::jsonb) "
-                        "|| jsonb_build_object('_purged_at', CAST(:ts AS text)) WHERE id = :tid"
-                    ),
-                    {"ts": now.isoformat(), "tid": tenant_id},
-                )
-
-        log.info(
-            "retention.tenant.deleted" if enforce else "retention.tenant.would_delete",
-            tenant=slug,
-            tenant_id=str(tenant_id),
-            deactivated_at=deactivated_at.isoformat() if deactivated_at else None,
-            rows=sum(counts.values()),
-            s3_objects=len(objects),
-            backup_object_versions=backup_versions,
-            **{f"rows_{k}": v for k, v in counts.items() if v},
+        result = await _purge_one_tenant(
+            engine,
+            now,
+            enforce,
+            tenant_id=tenant_id,
+            slug=slug,
+            storage_prefix=storage_prefix,
+            deactivated_at=deactivated_at,
         )
         stats["tenants"].append(slug)
-        stats["tenant_rows"] += sum(counts.values())
-        stats["tenant_objects"] += len(objects)
-        stats["tenant_backup_versions"] += backup_versions
+        stats["tenant_rows"] += result["rows"]
+        stats["tenant_objects"] += result["objects"]
+        stats["tenant_backup_versions"] += result["backup_versions"]
+
+
+class PurgeRefused(Exception):
+    """The tenant must not (or cannot) be purged right now."""
+
+
+async def purge_tenant(
+    slug: str, *, enforce: bool = False, now: datetime | None = None
+) -> dict[str, Any]:
+    """Purge one tenant on request, without waiting ``TENANT_GRACE``.
+
+    For a deletion request (GDPR Art. 17, end of the DPA) — the daily job
+    covers the ordinary case. Same steps as the job, same lock. Refuses a
+    tenant that is still active, so it always takes two deliberate steps,
+    and the public demo. Dry-run unless ``enforce``; may be re-run after a
+    failure. Used by ``scripts/purge_tenant.py``.
+    """
+    if slug == (get_settings().public_demo_tenant or None):
+        raise PurgeRefused("this is the public demo tenant")
+    engine = _owner_engine()
+    try:
+        async with engine.connect() as lock_conn:
+            got_lock = (
+                await lock_conn.execute(
+                    text("SELECT pg_try_advisory_lock(:id)"), {"id": RETENTION_LOCK_ID}
+                )
+            ).scalar()
+            await lock_conn.commit()
+            if not got_lock:
+                raise PurgeRefused("the retention job is running, try again in a few minutes")
+            try:
+                async with engine.connect() as conn:
+                    row = (
+                        await conn.execute(
+                            text(
+                                "SELECT id, storage_prefix, is_active, deactivated_at "
+                                "FROM tenants WHERE slug = :slug"
+                            ),
+                            {"slug": slug},
+                        )
+                    ).one_or_none()
+                if row is None:
+                    raise PurgeRefused("no such tenant")
+                if row.is_active:
+                    raise PurgeRefused("the tenant is active, deactivate it first")
+                return await _purge_one_tenant(
+                    engine,
+                    now or datetime.now(UTC),
+                    enforce,
+                    tenant_id=row.id,
+                    slug=slug,
+                    storage_prefix=row.storage_prefix,
+                    deactivated_at=row.deactivated_at,
+                )
+            finally:
+                await lock_conn.execute(
+                    text("SELECT pg_advisory_unlock(:id)"), {"id": RETENTION_LOCK_ID}
+                )
+                await lock_conn.commit()
+    finally:
+        await engine.dispose()
 
 
 async def _purge_audit(engine, now: datetime, enforce: bool, stats: dict[str, Any]) -> None:

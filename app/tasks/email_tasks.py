@@ -526,6 +526,80 @@ def send_contact_erased_notice(
     )
 
 
+def send_billing_notice(
+    sender: EmailSender,
+    *,
+    to: str,
+    stage: str,
+    status: str,
+    full_name: str,
+    tenant_name: str,
+    billing_url: str,
+    access_end_date: str,
+    continue_requested: bool = False,
+    locale: str | None = None,
+    tenant_id: Any = None,
+) -> None:
+    """Tell a tenant admin that access to the portal is about to end.
+
+    ``stage`` is ``expired`` (trial over), ``past_due`` (invoice unpaid)
+    or ``final`` (last warning). Every stage names ``access_end_date``.
+    """
+    _render_and_send(
+        sender,
+        f"billing_notice_{stage}",
+        "billing_notice",
+        to,
+        {
+            "stage": stage,
+            "status": status,
+            "full_name": full_name,
+            "tenant_name": tenant_name,
+            "billing_url": billing_url,
+            "access_end_date": access_end_date,
+            "continue_requested": continue_requested,
+        },
+        locale,
+        tenant_id,
+    )
+
+
+def send_operator_billing_notice(
+    sender: EmailSender,
+    *,
+    to: str,
+    kind: str,
+    tenant_name: str,
+    tenant_slug: str,
+    admin_url: str,
+    date: str = "",
+    plan_name: str = "",
+    requested_by: str = "",
+    locale: str | None = None,
+) -> None:
+    """Tell the operator to act on a manually invoiced subscription.
+
+    ``kind`` is ``continue`` (the tenant wants an invoice) or
+    ``paid_until`` (the paid period ends on ``date``).
+    """
+    _render_and_send(
+        sender,
+        f"operator_billing_{kind}",
+        "operator_billing",
+        to,
+        {
+            "kind": kind,
+            "tenant_name": tenant_name,
+            "tenant_slug": tenant_slug,
+            "admin_url": admin_url,
+            "date": date,
+            "plan_name": plan_name,
+            "requested_by": requested_by,
+        },
+        locale,
+    )
+
+
 #: Nurture stage → email template basename. Time-based trial stages keep
 #: their historical ``trial_<stage>`` names; the behaviour-based
 #: activation nudges (BIZ-16) have their own triples.

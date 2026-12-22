@@ -8,16 +8,19 @@ and F-BE-008 (billing-details validation, audit row, gate redirect).
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from httpx import ASGITransport
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from app.config import get_settings
 from app.email.sender import CaptureSender
 from app.main import create_app
 from app.models.audit_event import AuditEvent
 from app.models.tenant import Tenant
+from app.platform.flash import read_flash
 from tests.conftest import CsrfAwareClient
 from tests.test_billing import _mark_verified
 
@@ -267,10 +270,10 @@ async def test_billing_details_post_validation_branches(
     )
     assert resp.status_code == 303
     assert "/platform/billing/details?error=" in resp.headers["location"]
-    # Decoded query string should mention the relevant field.
-    from urllib.parse import unquote
-
-    assert error_fragment in unquote(resp.headers["location"])
+    # The flash text travels signed (F-SEC-010).
+    query = parse_qs(urlsplit(resp.headers["location"]).query)
+    message = read_flash(get_settings().app_secret_key, query["error"][0])
+    assert message is not None and error_fragment in message
 
 
 async def test_checkout_gates_when_billing_details_missing(billing_client, owner_engine) -> None:

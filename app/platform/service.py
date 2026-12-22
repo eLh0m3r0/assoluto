@@ -20,11 +20,13 @@ from app.models.enums import UserRole
 from app.models.tenant import Tenant
 from app.models.user import User
 from app.platform.models import (
+    MEMBERSHIP_ACCESS_MEMBER,
     MEMBERSHIP_ACCESS_SUPPORT,
     Identity,
     TenantMembership,
 )
-from app.security.passwords import hash_password, verify_password
+from app.security.credential_hooks import UserPasswordChanged
+from app.security.passwords import dummy_verify, hash_password, verify_password
 
 
 class PlatformError(Exception):
@@ -97,13 +99,21 @@ async def create_or_get_identity(
 
 
 async def authenticate_identity(db: AsyncSession, email: str, password: str) -> Identity:
+    """Check a platform login.
+
+    Password first, account state second, like the tenant login: a
+    disabled account is only disclosed to someone who knows its password.
+    An unknown address costs one Argon2 check too, so the response time
+    does not tell whether the account exists (F-SEC-008).
+    """
     identity = await find_identity_by_email(db, email)
     if identity is None or not identity.password_hash:
+        dummy_verify(password)
+        raise InvalidCredentials()
+    if not verify_password(password, identity.password_hash):
         raise InvalidCredentials()
     if not identity.is_active:
         raise AccountDisabled()
-    if not verify_password(password, identity.password_hash):
-        raise InvalidCredentials()
     identity.last_login_at = datetime.now(UTC)
     await db.flush()
     return identity
@@ -154,8 +164,10 @@ async def reset_platform_password(
     identity_id: UUID,
     new_password: str,
     token_session_version: int | None = None,
-) -> None:
+) -> str:
     """Set a new platform password, consuming the reset token.
+
+    Returns the account's e-mail address.
 
     Raises ``InvalidCredentials`` when the token's ``session_version``
     no longer matches the row — i.e. it was already used, or any other
@@ -179,6 +191,76 @@ async def reset_platform_password(
     # Kills this token AND every live platform session for the identity.
     identity.session_version += 1
     await db.flush()
+    return identity.email
+
+
+async def apply_user_password_change(db: AsyncSession, event: UserPasswordChanged) -> None:
+    """Keep the platform account in step with a tenant user's new password.
+
+    Signup stores one password twice: on the tenant ``User`` and on the
+    ``Identity``. Changing it in the portal used to leave the old one
+    valid at ``/platform/login``, from where ``/platform/switch`` opens
+    the same tenant again (F-SEC-003).
+
+    An identity can belong to several tenants, and a tenant must never be
+    able to take over the others through a password set inside it. So the
+    new hash is copied to the identity only with proof that this is the
+    identity's owner:
+
+    * **change** — the current password the user typed is also the
+      identity's password;
+    * **reset** — the link was e-mailed to the identity's own address.
+      ``/platform/password-reset`` asks for exactly the same proof. No
+      screen shows a reset link to a tenant admin.
+
+    Without that proof (a separate platform password, or a user whose
+    address differs) the platform password stays as it is. The identity's
+    ``session_version`` is bumped in every case, which signs out open
+    platform sessions and voids pending platform reset links; the most a
+    tenant can cause for somebody else's identity is a new login.
+
+    Only active ``member`` links count. A support-access user is the
+    operator's own identity and has no password in the tenant.
+    """
+    identities = (
+        (
+            await db.execute(
+                select(Identity)
+                .join(TenantMembership, TenantMembership.identity_id == Identity.id)
+                .where(
+                    TenantMembership.user_id == event.user_id,
+                    TenantMembership.tenant_id == event.tenant_id,
+                    TenantMembership.access_type == MEMBERSHIP_ACCESS_MEMBER,
+                    TenantMembership.is_active.is_(True),
+                )
+            )
+        )
+        .scalars()
+        .all()
+    )
+    for identity in identities:
+        if event.current_password is not None:
+            is_owner = verify_password(event.current_password, identity.password_hash)
+        else:
+            is_owner = identity.email.lower() == event.email.strip().lower()
+        if is_owner:
+            identity.password_hash = event.new_password_hash
+        identity.session_version += 1
+    await db.flush()
+
+
+async def on_user_password_changed(event: UserPasswordChanged) -> None:
+    """Listener for :mod:`app.security.credential_hooks` (owner role)."""
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app.config import get_settings
+
+    engine = create_async_engine(get_settings().database_owner_url, future=True)
+    try:
+        async with AsyncSession(engine) as db, db.begin():
+            await apply_user_password_change(db, event)
+    finally:
+        await engine.dispose()
 
 
 # --------------------------------------------------------- membership helpers
@@ -339,6 +421,10 @@ async def create_tenant_with_owner(
     db.add(owner)
     await db.flush()
 
+    existing = await find_identity_by_email(db, owner_email)
+    if existing is not None and pre_verified_identity and existing.email_verified_at is None:
+        await _take_over_unverified_identity(db, existing, password=owner_password)
+
     identity = await create_or_get_identity(
         db,
         email=owner_email,
@@ -349,6 +435,31 @@ async def create_tenant_with_owner(
     await link_user_to_identity(db, user=owner, identity=identity)
 
     return tenant, owner
+
+
+async def _take_over_unverified_identity(
+    db: AsyncSession, identity: Identity, *, password: str
+) -> None:
+    """Make an unverified account safe to hand to a new tenant owner.
+
+    Anybody can register an address they do not own. Linking that row as
+    it is would give its creator a valid password for the new tenant, one
+    click on the verification mail away (F-SEC-011). The operator vouches
+    for the address, so the row gets the password the operator set, its
+    sessions and reset links end, and whatever it was linked to before is
+    cut loose.
+    """
+    from sqlalchemy import update
+
+    identity.password_hash = hash_password(password)
+    identity.session_version += 1
+    identity.email_verified_at = datetime.now(UTC)
+    await db.execute(
+        update(TenantMembership)
+        .where(TenantMembership.identity_id == identity.id)
+        .values(is_active=False)
+    )
+    await db.flush()
 
 
 async def deactivate_tenant(db: AsyncSession, *, tenant_id: UUID) -> None:
