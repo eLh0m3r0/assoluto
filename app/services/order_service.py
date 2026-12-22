@@ -1227,7 +1227,8 @@ class BulkResult:
     """Outcome of a bulk status transition.
 
     ``succeeded`` lists order IDs that transitioned cleanly; ``errors``
-    maps order ID → human-readable reason for the ones that did not.
+    maps order ID → reason (English, for logs) for the ones that did not
+    and ``failures`` the exception behind it, for the router to word.
     The caller is responsible for committing the session after inspecting
     the result — the service only flushes so failures can short-circuit
     without poisoning the outer transaction.
@@ -1235,6 +1236,7 @@ class BulkResult:
 
     succeeded: list[UUID] = field(default_factory=list)
     errors: dict[UUID, str] = field(default_factory=dict)
+    failures: dict[UUID, OrderError] = field(default_factory=dict)
 
 
 async def bulk_transition(
@@ -1277,6 +1279,7 @@ async def bulk_transition(
             )
         except (ForbiddenTransition, ForbiddenActor, OrderAccessDenied, OrderError) as exc:
             result.errors[order.id] = str(exc) or exc.__class__.__name__
+            result.failures[order.id] = exc
             continue
         result.succeeded.append(order.id)
     return result

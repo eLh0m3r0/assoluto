@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import date, datetime, tzinfo
 from decimal import Decimal
-from urllib.parse import quote, urlencode
+from urllib.parse import parse_qsl, quote, urlencode
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
@@ -17,6 +17,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import Principal, get_db, require_login, require_tenant_staff
+from app.i18n import get_translations
 from app.i18n import t as _t
 from app.models.customer import Customer
 from app.models.enums import STATUS_LABELS, OrderStatus
@@ -24,10 +25,12 @@ from app.models.order import Order, OrderItem
 from app.models.product import Product
 from app.routers._amounts import amount_error_message
 from app.security.csrf import verify_csrf
+from app.services.accounting_export import UNEXPORTABLE_QUEUES
 from app.services.attachment_service import list_for_order as list_attachments
 from app.services.attachment_service import upload_open, uploads_default_to_internal
 from app.services.audit_service import actor_from_principal
-from app.services.customer_service import list_customers
+from app.services.csv_cells import csv_row
+from app.services.customer_service import list_customers, with_filtered_customer
 from app.services.money import AmountError, parse_money, parse_quantity
 from app.services.notification_service import (
     build_order_created,
@@ -76,6 +79,7 @@ from app.services.order_service import (
     update_order_header,
 )
 from app.services.product_service import catalog_for_customer
+from app.services.vat_settings import tenant_vat_rate
 from app.templating import _qty_input_filter
 from app.timezones import local_today, request_tz, to_local, tz_label
 
@@ -136,7 +140,7 @@ def _stale_quote_days(request: Request) -> int:
     return int(getattr(settings, "quote_reminder_days", 0) or DEFAULT_STALE_QUOTE_DAYS)
 
 
-def _queue_labels(request: Request) -> dict[str, str]:
+def queue_labels(request: Request) -> dict[str, str]:
     """Human names of the "needs action" queues (IDEA-1)."""
     return {
         "awaiting_quote": _t(request, "Submitted, waiting for a quote"),
@@ -150,6 +154,25 @@ def _query_without(request: Request, *drop: str) -> str:
     """The current query string minus ``drop`` (and one-shot flashes)."""
     skip = {*drop, "notice", "error"}
     return urlencode([(k, v) for k, v in request.query_params.multi_items() if k not in skip])
+
+
+#: Query keys the order list understands.
+_LIST_KEYS = frozenset({"status", "customer", "assigned", "q", "queue", "sort", "page"})
+
+
+def _list_url(return_query: str, **flash: str) -> str:
+    """The order list as filtered in ``return_query``, plus a flash.
+
+    ``return_query`` comes back from the form, so it only ever supplies
+    values for known keys: the path is fixed and nothing else survives.
+    """
+    try:
+        pairs = parse_qsl(return_query[:2000], max_num_fields=50)
+    except ValueError:
+        pairs = []
+    kept = {k: v for k, v in pairs if k in _LIST_KEYS}
+    query = urlencode({**kept, **flash})
+    return f"/app/orders?{query}" if query else "/app/orders"
 
 
 @router.get("", response_class=HTMLResponse)
@@ -186,31 +209,37 @@ async def orders_index(
     queue_filter = queue if (principal.is_staff and queue in WORK_QUEUES) else None
     sort_key = sort if sort in ("due", "-due") else None
 
-    page = max(1, page)
-    offset = (page - 1) * PAGE_SIZE
+    async def _load(page_no: int):
+        return await list_orders_for_principal(
+            db,
+            actor=_actor(principal),
+            status_filter=status_filter,
+            customer_filter=customer_filter,
+            search=q,
+            assigned_filter=assigned_filter,
+            queue=queue_filter,
+            sort=sort_key,
+            stale_quote_days=_stale_quote_days(request),
+            offset=(page_no - 1) * PAGE_SIZE,
+            limit=PAGE_SIZE,
+            tz=request_tz(request),
+        )
 
-    orders, total = await list_orders_for_principal(
-        db,
-        actor=_actor(principal),
-        status_filter=status_filter,
-        customer_filter=customer_filter,
-        search=q,
-        assigned_filter=assigned_filter,
-        queue=queue_filter,
-        sort=sort_key,
-        stale_quote_days=_stale_quote_days(request),
-        offset=offset,
-        limit=PAGE_SIZE,
-        tz=request_tz(request),
-    )
+    page = max(1, page)
+    orders, total = await _load(page)
     total_pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    if total and page > total_pages:
+        # A bulk change can empty the last page of the filtered list the
+        # user returns to; show the new last page, not "nothing matches".
+        page = total_pages
+        orders, total = await _load(page)
 
     customer_by_id: dict = {}
     customers: list = []
     staff_choices: list = []
     assignee_by_id: dict = {}
     if principal.is_staff:
-        customers = await list_customers(db)
+        customers = await with_filtered_customer(db, await list_customers(db), customer_filter)
         customer_by_id = {c.id: c for c in customers}
         staff_choices = await list_assignable_staff(db)
         # Names for the "Owner" column. Built from the picker list, which
@@ -280,7 +309,18 @@ async def orders_index(
             # page 2 of "Assigned to me" showed everyone's orders.
             "page_qs": _query_without(request, "page"),
             "sort_qs": _query_without(request, "page", "sort"),
-            "queue_labels": _queue_labels(request),
+            # Where a bulk change returns to (F-UX-007).
+            "return_qs": _query_without(request),
+            # "hidden" in queues the export can never match (F-BIZ-007);
+            # "ask" until the tenant says whether it charges VAT (F-BIZ-004).
+            "pohoda_button": (
+                "hidden"
+                if queue_filter in UNEXPORTABLE_QUEUES
+                else "download"
+                if tenant_vat_rate(_tenant(request)) is not None
+                else "ask"
+            ),
+            "queue_labels": queue_labels(request),
             "today": local_today(request_tz(request)),
             "page": page,
             "total_pages": total_pages,
@@ -485,6 +525,8 @@ async def orders_export_csv(
         _t(request, "Quoted total"),
         _t(request, "Currency"),
         _t(request, "Items"),
+        # Last, so the positions of the older columns stay put (F-BE-012).
+        _t(request, "Requested delivery"),
     ]
 
     async def _row_iter() -> AsyncIterator[str]:
@@ -517,17 +559,20 @@ async def orders_export_csv(
 
             for order in page:
                 writer.writerow(
-                    [
-                        order.number,
-                        status_names.get(order.status, order.status.value),
-                        customer_names.get(order.customer_id, ""),
-                        _fmt_datetime(order.created_at, tz, dialect),
-                        _fmt_datetime(order.submitted_at, tz, dialect),
-                        _fmt_date(order.promised_delivery_at, dialect),
-                        _fmt_decimal(order.quoted_total, dialect),
-                        order.currency,
-                        str(item_counts.get(order.id, 0)),
-                    ]
+                    csv_row(
+                        [
+                            order.number,
+                            status_names.get(order.status, order.status.value),
+                            customer_names.get(order.customer_id, ""),
+                            _fmt_datetime(order.created_at, tz, dialect),
+                            _fmt_datetime(order.submitted_at, tz, dialect),
+                            _fmt_date(order.promised_delivery_at, dialect),
+                            _fmt_decimal(order.quoted_total, dialect),
+                            order.currency,
+                            str(item_counts.get(order.id, 0)),
+                            _fmt_date(order.requested_delivery_at, dialect),
+                        ]
+                    )
                 )
             yield buffer.getvalue()
             buffer.seek(0)
@@ -1606,6 +1651,33 @@ def _customer_mail_suppressed(
 #: Upper bound on one bulk status change (BE-21).
 BULK_MAX_ORDERS = 200
 
+#: Orders named in the "not changed" flash; the rest are only counted.
+BULK_NAMED_FAILURES = 10
+
+
+def _bulk_failure_reason(request: Request, exc: OrderError) -> str:
+    """Why one order of a batch did not move, in the user's words."""
+    if isinstance(exc, EmptyOrder) or str(exc) == "no_items":
+        return _t(request, "has no items")
+    if isinstance(exc, IncompleteQuote):
+        return _t(request, "an item has no price")
+    if isinstance(exc, ForbiddenTransition) and str(exc) == "already in that status":
+        return _t(request, "already in this status")
+    return _t(request, "this change is not allowed")
+
+
+def _bulk_failures(request: Request, failures: list[tuple[str, OrderError]]) -> str:
+    """``Not changed: 2026-1, 2026-2 (an item has no price); …``"""
+    by_reason: dict[str, list[str]] = {}
+    failures = sorted(failures, key=lambda f: f[0])
+    for number, exc in failures[:BULK_NAMED_FAILURES]:
+        by_reason.setdefault(_bulk_failure_reason(request, exc), []).append(number)
+    parts = [f"{', '.join(numbers)} ({reason})" for reason, numbers in by_reason.items()]
+    rest = len(failures) - BULK_NAMED_FAILURES
+    if rest > 0:
+        parts.append(_t(request, "and {count} more").format(count=rest))
+    return _t(request, "Not changed: {numbers}").format(numbers="; ".join(parts))
+
 
 @router.post("/bulk/transition")
 async def orders_bulk_transition(
@@ -1614,6 +1686,7 @@ async def orders_bulk_transition(
     order_ids: list[str] = Form(default=[]),
     to_status: str = Form(...),
     notify_customer: list[str] = Form(default=[]),
+    return_query: str = Form(""),
     principal: Principal = Depends(require_tenant_staff),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -1631,7 +1704,7 @@ async def orders_bulk_transition(
         target = OrderStatus(to_status)
     except ValueError:
         return RedirectResponse(
-            url=f"/app/orders?error={_t(request, 'Unknown status')}",
+            url=_list_url(return_query, error=_t(request, "Unknown status")),
             status_code=303,
         )
 
@@ -1652,7 +1725,7 @@ async def orders_bulk_transition(
 
     if not parsed_ids:
         return RedirectResponse(
-            url=f"/app/orders?error={_t(request, 'Select at least one order.')}",
+            url=_list_url(return_query, error=_t(request, "Select at least one order.")),
             status_code=303,
         )
     if len(parsed_ids) > BULK_MAX_ORDERS:
@@ -1660,7 +1733,7 @@ async def orders_bulk_transition(
         # out recipient queries; an unbounded list is a self-inflicted
         # outage. The UI selects at most one page (20).
         msg = _t(request, "Select at most {count} orders at once.").format(count=BULK_MAX_ORDERS)
-        return RedirectResponse(url=f"/app/orders?error={quote(msg)}", status_code=303)
+        return RedirectResponse(url=_list_url(return_query, error=msg), status_code=303)
 
     # Defence-in-depth: RLS already restricts the tenant; filter by the
     # submitted IDs explicitly so we never act on anything not requested.
@@ -1748,28 +1821,38 @@ async def orders_bulk_transition(
 
         background_tasks.add_task(send_order_notifications, sender, batched)
 
+    # Flash summary. Czech needs three plural forms ("1 zakázka", "3
+    # zakázky", "5 zakázek"); bound to the name ``ngettext`` so the extract
+    # keyword picks the msgids up (CLAUDE.md §7).
+    ngettext = get_translations(getattr(request.state, "locale", None) or "cs").ngettext
     ok = len(result.succeeded)
-    failed = len(result.errors)
-    # Flash summary — localised, but the numeric template is shared.
-    quiet = " " + _t(request, "Customer not notified by e-mail.") if silenced and ok else ""
-    if failed == 0:
-        notice = _t(request, "{count} orders transitioned.").format(count=ok) + quiet
-        return RedirectResponse(url=f"/app/orders?notice={notice}", status_code=303)
-    summary = _t(request, "{ok} transitioned, {failed} failed.").format(ok=ok, failed=failed)
-    summary += quiet
+    parts: list[str] = []
+    if ok:
+        parts.append(
+            ngettext(
+                "Status changed on {count} order.", "Status changed on {count} orders.", ok
+            ).format(count=ok)
+        )
+        if silenced:
+            parts.append(_t(request, "Customer not notified by e-mail."))
+    if not result.failures:
+        if not parts:  # none of the ids exists any more
+            return RedirectResponse(
+                url=_list_url(return_query, error=_t(request, "Select at least one order.")),
+                status_code=303,
+            )
+        return RedirectResponse(
+            url=_list_url(return_query, notice=" ".join(parts)), status_code=303
+        )
     # W2-8: a partial failure is an *error* flash (it stays on screen —
-    # notices fade after 4 s) and names the orders that did not move, so
-    # nobody has to re-check twenty rows by hand. Numbers only, from the
-    # authorised batch; capped so the URL stays short.
-    failed_numbers = sorted(
-        orders_by_id[oid].number for oid in result.errors if oid in orders_by_id
+    # notices fade after 4 s) and names the orders that did not move and
+    # why, so nobody has to re-check twenty rows by hand.
+    parts.append(
+        _bulk_failures(
+            request, [(orders_by_id[oid].number, exc) for oid, exc in result.failures.items()]
+        )
     )
-    if failed_numbers:
-        shown = ", ".join(failed_numbers[:10])
-        if len(failed_numbers) > 10:
-            shown += ", …"
-        summary += " " + _t(request, "Not changed: {numbers}").format(numbers=shown)
-    return RedirectResponse(url=f"/app/orders?error={quote(summary)}", status_code=303)
+    return RedirectResponse(url=_list_url(return_query, error=" ".join(parts)), status_code=303)
 
 
 # --------------------------------------------------------------- transition

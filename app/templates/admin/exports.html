@@ -15,6 +15,28 @@
 
     {% include "_flash.html" %}
 
+    {% if vat_setting_missing %}
+        <div role="status" data-persistent data-vat-hint class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-900/20 dark:text-amber-100">
+            {{ _('Choose below whether you charge VAT. Save it once in Portal settings and the export button on the order list will download the file straight away.') }}
+            <a href="/app/admin/tenant-settings#vat_rate" class="font-medium underline">{{ _('Portal settings') }}</a>
+        </div>
+    {% endif %}
+
+    {% if carried_filters %}
+        {# These have no field in the form below, so name them (F-BE-006). #}
+        <div data-carried-filters class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-900/20 dark:text-amber-100">
+            <p>{{ _('Only orders matching these filters from the order list will be exported:') }}</p>
+            <ul class="mt-1 space-y-1">
+                {% for f in carried_filters %}
+                    <li class="flex flex-wrap items-baseline justify-between gap-x-3" data-carried="{{ f.key }}">
+                        <span>{{ f.label }}: <strong>{{ f.value }}</strong></span>
+                        <a href="{{ f.url }}" class="font-medium underline">{{ _('Remove filter') }}</a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     <form method="get" action="/app/admin/exports/pohoda.xml" data-no-busy
           class="space-y-5 rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         {% if filters.q %}<input type="hidden" name="q" value="{{ filters.q }}">{% endif %}
@@ -57,7 +79,7 @@
                     class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
                 <option value="">{{ _('All clients') }}</option>
                 {% for c in customers %}
-                    <option value="{{ c.id }}" {% if filters.customer == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                    <option value="{{ c.id }}" {% if filters.customer == c.id|string %}selected{% endif %}>{{ c.name }}{% if not c.is_active %} ({{ _('archived') }}){% endif %}</option>
                 {% endfor %}
             </select>
         </div>
@@ -65,13 +87,22 @@
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
                 <label for="exp-vat" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('VAT rate for items') }}</label>
-                <select id="exp-vat" name="vat_rate"
+                <select id="exp-vat" name="vat_rate" required
                         class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    {% if not vat_rate %}<option value="" selected>{{ _('Choose…') }}</option>{% endif %}
                     <option value="none" {% if vat_rate == 'none' %}selected{% endif %}>{{ _('No VAT (not a VAT payer)') }}</option>
                     <option value="high" {% if vat_rate == 'high' %}selected{% endif %}>{{ _('Standard rate') }}</option>
                     <option value="low" {% if vat_rate == 'low' %}selected{% endif %}>{{ _('Reduced rate') }}</option>
                 </select>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('Prices are exported without VAT; the accounting program adds VAT at the chosen rate.') }}</p>
+            </div>
+            <div>
+                <label for="exp-price-basis" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('Prices in orders') }}</label>
+                <select id="exp-price-basis" name="price_basis"
+                        class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
+                    <option value="net" {% if price_basis == 'net' %}selected{% endif %}>{{ _('Without VAT') }}</option>
+                    <option value="gross" {% if price_basis == 'gross' %}selected{% endif %}>{{ _('Including VAT') }}</option>
+                </select>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('The accounting program adds VAT to prices without VAT and takes it out of prices that include it.') }}</p>
             </div>
             <div>
                 <label for="exp-ico" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _('Your company ID in the accounting program') }}</label>
@@ -80,6 +111,8 @@
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _('Marks which company (accounting unit) the file belongs to. Leave empty to import into the one that is open.') }}</p>
             </div>
         </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400" data-duplicates-hint>{{ _('Importing two files that contain the same order may create it twice in the accounting program. Export each period once.') }}</p>
 
         <div class="flex items-center justify-between gap-3 pt-2">
             <p class="text-xs text-slate-500 dark:text-slate-400">{{ _('At most') }} {{ max_orders }} {{ _('orders per file.') }}</p>

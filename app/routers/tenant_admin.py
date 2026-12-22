@@ -35,6 +35,16 @@ from app.services.notification_prefs import (
 from app.services.price_note import MAX_LENGTH as PRICE_NOTE_MAX_LENGTH
 from app.services.price_note import SETTINGS_KEY as PRICE_NOTE_SETTINGS_KEY
 from app.services.price_note import normalize_price_note, tenant_price_note
+from app.services.vat_settings import (
+    DEFAULT_PRICE_BASIS,
+    PRICE_BASES,
+    PRICE_BASIS_KEY,
+    VAT_RATE_KEY,
+    VAT_RATES,
+    suggested_price_note,
+    tenant_price_basis,
+    tenant_vat_rate,
+)
 from app.tasks.email_tasks import send_staff_invitation
 from app.timezones import (
     CURATED_TIMEZONES,
@@ -881,6 +891,8 @@ def _render_tenant_settings(
     locale_code: str,
     timezone_name: str,
     price_note: str = "",
+    vat_rate: str | None = None,
+    price_basis: str = DEFAULT_PRICE_BASIS,
     notice: str | None = None,
     error: str | None = None,
 ) -> HTMLResponse:
@@ -894,6 +906,8 @@ def _render_tenant_settings(
             "tenant_timezone": timezone_name,
             "price_note": price_note,
             "price_note_max_length": PRICE_NOTE_MAX_LENGTH,
+            "vat_rate": vat_rate or "",
+            "price_basis": price_basis,
             "curated_timezones": CURATED_TIMEZONES,
             "other_timezones": [z for z in timezone_choices() if z not in CURATED_TIMEZONES],
             "notice": notice,
@@ -925,6 +939,8 @@ async def tenant_settings_form(
         locale_code=current_locale,
         timezone_name=tenant_timezone_name(tenant),
         price_note=tenant_price_note(tenant),
+        vat_rate=tenant_vat_rate(tenant),
+        price_basis=tenant_price_basis(tenant),
         notice=_t(request, "Saved.") if saved else None,
     )
 
@@ -935,6 +951,9 @@ async def tenant_settings_update(
     default_locale: str = Form(...),
     timezone: str | None = Form(None),
     price_note: str | None = Form(None),
+    vat_rate: str | None = Form(None),
+    price_basis: str | None = Form(None),
+    price_note_from_vat: str | None = Form(None),
     principal: Principal = Depends(require_tenant_staff),
     db: AsyncSession = Depends(get_db),
 ) -> Response:
@@ -950,6 +969,13 @@ async def tenant_settings_update(
         raise HTTPException(status_code=400, detail="Unsupported locale")
 
     tenant = _tenant(request)
+    # VAT: absent or empty = leave it alone. There is no way back to "not
+    # set": once the exports know, they should not forget.
+    if (vat_rate and vat_rate not in VAT_RATES) or (price_basis and price_basis not in PRICE_BASES):
+        raise HTTPException(status_code=400, detail="Unknown VAT setting")
+    vat_after = vat_rate or tenant_vat_rate(tenant)
+    basis_after = price_basis or tenant_price_basis(tenant)
+
     # ``timezone`` absent (an older form) = leave it alone; present but
     # not an IANA zone = refuse the whole save, nothing half-applied.
     tz_name: str | None = None
@@ -962,6 +988,8 @@ async def tenant_settings_update(
                 locale_code=code,
                 timezone_name=tenant_timezone_name(tenant),
                 price_note=normalize_price_note(price_note),
+                vat_rate=vat_after,
+                price_basis=basis_after,
                 error=_t(request, "Unknown time zone. Pick one from the list."),
             )
 
@@ -978,8 +1006,14 @@ async def tenant_settings_update(
                 locale_code=code,
                 timezone_name=tz_name or tenant_timezone_name(tenant),
                 price_note=note,
+                vat_rate=vat_after,
+                price_basis=basis_after,
                 error=_t(request, "The price note is too long."),
             )
+    # Offered only while there is no note, so it can never replace one —
+    # neither the text in this form nor one a colleague saved meanwhile.
+    if price_note_from_vat and vat_after and not note and not tenant_price_note(tenant):
+        note = suggested_price_note(vat_after, basis_after, code)
 
     # Re-load the row under the current session so SQLAlchemy emits
     # the UPDATE. ``request.state.tenant`` is read-only for this purpose.
@@ -1007,6 +1041,17 @@ async def tenant_settings_update(
         if note_before != note:
             before[PRICE_NOTE_SETTINGS_KEY] = note_before
             after[PRICE_NOTE_SETTINGS_KEY] = note
+    chosen: dict[str, str] = {}
+    if vat_after:
+        chosen[VAT_RATE_KEY] = vat_after
+    # "net" is the default; no need to record it before the rate is known.
+    if vat_after or basis_after != DEFAULT_PRICE_BASIS:
+        chosen[PRICE_BASIS_KEY] = basis_after
+    for key, value in chosen.items():
+        if current.get(key) != value:
+            before[key] = current.get(key)
+            after[key] = value
+            current[key] = value
     row.settings = current
     await db.flush()
     if after:
