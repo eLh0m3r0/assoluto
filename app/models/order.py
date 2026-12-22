@@ -135,6 +135,11 @@ class Order(Base, TimestampMixin, TenantMixin):
         ForeignKey("customer_contacts.id", ondelete="SET NULL"), nullable=True
     )
 
+    # The tenant's price note ("prices exclude VAT") as the customer saw it
+    # when confirming. Empty string = there was none; NULL = confirmed
+    # before this was recorded.
+    confirmed_price_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     def __repr__(self) -> str:  # pragma: no cover
         return f"<Order {self.number} status={self.status.value}>"
 
