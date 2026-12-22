@@ -115,7 +115,7 @@ class Settings(BaseSettings):
     # 3-day reminders, the billing page, the in-app banner and the
     # marketing banner; after the date everything flips back to the
     # 30-day trial by itself. ISO date; empty string = feature off.
-    early_access_until: date | None = Field(default=date(2027, 1, 31), alias="EARLY_ACCESS_UNTIL")
+    early_access_until: date | None = Field(default=date(2027, 6, 30), alias="EARLY_ACCESS_UNTIL")
     # "Powered by Assoluto" footer in customer-contact emails and in the
     # customer portal (MKT-9). Base URL of the marketing site the footer
     # links to; ``?ref=portal&t=<tenant slug>`` is appended. Empty = derive

@@ -196,8 +196,8 @@ These are deliberately out of scope for the engineering audit but
 should be resolved before the launch announcement:
 
 1. **Make `vaclavmudra@icloud.com` (or chosen email) a platform admin.**
-   Today the only platform admin on prod is `alice@test-a.cz` — a test
-   account. Run on prod:
+   Today the only platform admin on prod is a test account
+   (disabled 2026-12-23). Run on prod:
    ```bash
    ssh -i ~/.ssh/hetzner_assoluto deploy@assoluto.eu
    cd /opt/assoluto
@@ -286,7 +286,7 @@ after the verification round. Final prod state matches the pre-audit
 state:
 
 - Tenants: `demo`, `test-a`, `test-b`, `test-c`, `testfirma` (5 total)
-- Platform identities: `alice@test-a.cz` (admin),
+- Platform identities: one test admin (disabled 2026-12-23),
   `bob@test-b.cz`, `charlie@test-c.cz`, `vaclavmudra@icloud.com` (4 total)
 
 No real-customer data was modified at any point. No Stripe API was

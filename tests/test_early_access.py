@@ -66,8 +66,8 @@ def _today_prague() -> date:
 # ====================================================================== rule
 
 
-def test_setting_default_is_31_january_2027_and_empty_means_off() -> None:
-    assert Settings.model_fields["early_access_until"].default == date(2027, 1, 31)
+def test_setting_default_is_30_june_2027_and_empty_means_off() -> None:
+    assert Settings.model_fields["early_access_until"].default == date(2027, 6, 30)
     assert Settings(EARLY_ACCESS_UNTIL="").early_access_until is None
     assert Settings(EARLY_ACCESS_UNTIL="2027-03-01").early_access_until == date(2027, 3, 1)
 
