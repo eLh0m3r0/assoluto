@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2026-12-23 00:34+0100\n"
+"POT-Creation-Date: 2027-01-02 09:50+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -571,6 +571,7 @@ msgstr "Name"
 #: app/templates/me/team.html:49 app/templates/platform/check_email.html:34
 #: app/templates/platform/login.html:18
 #: app/templates/platform/password_reset_request.html:18
+#: app/templates/platform/signup_complete.html:29
 #: app/templates/www/contact.html:34 app/templates/www/contact.html:114
 msgid "Email"
 msgstr "E-Mail"
@@ -620,6 +621,7 @@ msgid "Verify email"
 msgstr "E-Mail bestätigen"
 
 #: app/email/templates/email_verification.html:28
+#: app/email/templates/signup_link.html:19
 msgid ""
 "The link is valid for 24 hours. If the button doesn't work, copy this URL"
 " into your browser:"
@@ -646,6 +648,7 @@ msgstr ""
 "%(company_name)s."
 
 #: app/email/templates/email_verification.txt:11
+#: app/email/templates/signup_link.txt:7
 msgid "The link is valid for 24 hours."
 msgstr "Der Link ist 24 Stunden gültig."
 
@@ -1255,6 +1258,39 @@ msgstr ""
 "%(tenant_name)s hat Ihnen ein Angebot gesendet, das noch nicht bestätigt "
 "wurde."
 
+#: app/email/templates/signup_link.html:6
+#: app/email/templates/signup_link.html:10
+#: app/email/templates/signup_link.txt:1
+#: app/templates/platform/signup_complete.html:3
+msgid "Finish setting up your portal"
+msgstr "Portal fertig einrichten"
+
+#: app/email/templates/signup_link.html:11
+#: app/email/templates/signup_link.txt:3
+msgid ""
+"Someone asked to set up an Assoluto portal with this email address. If it"
+" was you, open the link and choose a password:"
+msgstr ""
+"Jemand möchte mit dieser E-Mail-Adresse ein Assoluto-Portal einrichten. "
+"Wenn Sie das waren, öffnen Sie den Link und wählen Sie ein Passwort:"
+
+#: app/email/templates/signup_link.html:15
+msgid "Choose a password"
+msgstr "Passwort wählen"
+
+#: app/email/templates/signup_link.html:24
+#: app/email/templates/signup_link.txt:9
+msgid ""
+"If it was not you, ignore this email. Nothing has been created and the "
+"request will be deleted within 8 days."
+msgstr ""
+"Wenn Sie das nicht waren, ignorieren Sie diese E-Mail. Es wurde nichts "
+"angelegt und die Anfrage wird innerhalb von 8 Tagen gelöscht."
+
+#: app/email/templates/signup_link.subject.txt:1
+msgid "Finish setting up your portal — Assoluto"
+msgstr "Portal fertig einrichten — Assoluto"
+
 #: app/email/templates/staff_invitation.html:6
 #, python-format
 msgid "Team invitation — %(tenant_name)s"
@@ -1635,65 +1671,69 @@ msgstr "Erste Kundenanmeldung"
 msgid "First order by a customer"
 msgstr "Erster Auftrag eines Kunden"
 
-#: app/platform/validation.py:156
+#: app/platform/validation.py:155
 msgid "Subdomain is required."
 msgstr "Die Subdomain ist erforderlich."
 
-#: app/platform/validation.py:160
+#: app/platform/validation.py:159
 #, python-format
 msgid "Subdomain must be at least %(n)s characters long."
 msgstr "Die Subdomain muss mindestens %(n)s Zeichen lang sein."
 
-#: app/platform/validation.py:166
+#: app/platform/validation.py:165
 #, python-format
 msgid "Subdomain can be at most %(n)s characters long."
 msgstr "Die Subdomain darf höchstens %(n)s Zeichen lang sein."
 
-#: app/platform/validation.py:172
+#: app/platform/validation.py:171
 msgid "Subdomain may contain only lowercase letters, digits and hyphens."
 msgstr ""
 "Die Subdomain darf nur Kleinbuchstaben, Ziffern und Bindestriche "
 "enthalten."
 
-#: app/platform/validation.py:175
+#: app/platform/validation.py:174
 msgid "This subdomain is reserved."
 msgstr "Diese Subdomain ist reserviert."
 
-#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:192
+#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:191
 msgid "Password must be at least 8 characters long."
 msgstr "Das Passwort muss mindestens 8 Zeichen lang sein."
 
-#: app/platform/validation.py:194
+#: app/platform/validation.py:193
 msgid "Password is too long."
 msgstr "Das Passwort ist zu lang."
 
-#: app/platform/validation.py:201
+#: app/platform/validation.py:200
 msgid "Password must not start or end with a space."
 msgstr "Das Passwort darf nicht mit einem Leerzeichen beginnen oder enden."
 
-#: app/platform/validation.py:206
+#: app/platform/validation.py:205
 msgid "Password must not contain control characters."
 msgstr "Das Passwort darf keine Steuerzeichen enthalten."
 
-#: app/platform/validation.py:224
+#: app/platform/validation.py:223
 msgid "Password is too weak. Choose a stronger password."
 msgstr "Das Passwort ist zu schwach. Wählen Sie ein stärkeres Passwort."
 
-#: app/platform/validation.py:226
+#: app/platform/validation.py:225
 msgid "Password is too weak."
 msgstr "Das Passwort ist zu schwach."
 
-#: app/platform/validation.py:242 app/routers/customer_team.py:131
+#: app/platform/validation.py:241 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
-#: app/routers/tenant_admin.py:1078 app/routers/www.py:230
+#: app/routers/tenant_admin.py:1078 app/routers/www.py:232
 msgid "Email address is not valid."
 msgstr "Die E-Mail-Adresse ist ungültig."
 
-#: app/platform/validation.py:258
+#: app/platform/validation.py:251
 msgid "Company name is required."
 msgstr "Der Firmenname ist erforderlich."
 
-#: app/platform/validation.py:279
+#: app/platform/validation.py:253
+msgid "Company name is too long."
+msgstr "Der Firmenname ist zu lang."
+
+#: app/platform/validation.py:260
 msgid "You must accept the terms of service."
 msgstr "Sie müssen die Nutzungsbedingungen akzeptieren."
 
@@ -1986,7 +2026,18 @@ msgstr "Der Link ist ungültig oder wurde bereits verwendet."
 msgid "The link to the portal has expired. Open the portal again."
 msgstr "Der Link zum Portal ist abgelaufen. Öffnen Sie das Portal erneut."
 
-#: app/platform/routers/signup.py:204
+#: app/platform/routers/signup.py:221
+#, python-brace-format
+msgid ""
+"We could not verify that a person sent the form, so nothing has been sent"
+" yet. Please send it once more. If it keeps happening, write to us at "
+"{email}."
+msgstr ""
+"Wir konnten nicht prüfen, ob ein Mensch das Formular gesendet hat, "
+"deshalb wurde noch nichts verschickt. Bitte senden Sie es noch einmal. "
+"Wenn es wieder passiert, schreiben Sie uns an {email}."
+
+#: app/platform/routers/signup.py:244
 msgid ""
 "Please use a permanent work email address — we send order notifications "
 "there."
@@ -1994,7 +2045,15 @@ msgstr ""
 "Bitte verwenden Sie eine dauerhafte geschäftliche E-Mail-Adresse — "
 "dorthin senden wir die Auftragsbenachrichtigungen."
 
-#: app/platform/routers/signup.py:252
+#: app/platform/routers/signup.py:278
+msgid "This subdomain is already taken."
+msgstr "Diese Subdomain ist bereits vergeben."
+
+#: app/platform/routers/signup.py:281 app/platform/routers/signup.py:488
+msgid "An account with this email already exists. Please sign in."
+msgstr "Ein Konto mit dieser E-Mail existiert bereits. Bitte melden Sie sich an."
+
+#: app/platform/routers/signup.py:291
 msgid ""
 "This address already tried to sign up today. Try again tomorrow or reset "
 "your password."
@@ -2002,35 +2061,45 @@ msgstr ""
 "Mit dieser Adresse wurde heute bereits eine Registrierung versucht. "
 "Versuchen Sie es morgen erneut oder setzen Sie Ihr Passwort zurück."
 
-#: app/platform/routers/signup.py:293
-msgid "This subdomain is already taken."
-msgstr "Diese Subdomain ist bereits vergeben."
+#: app/platform/routers/signup.py:384
+msgid "We have sent the link again."
+msgstr "Wir haben den Link erneut gesendet."
 
-#: app/platform/routers/signup.py:306
-msgid "An account with this email already exists. Please sign in."
-msgstr "Ein Konto mit dieser E-Mail existiert bereits. Bitte melden Sie sich an."
+#: app/platform/routers/signup.py:386
+msgid "Too many e-mails for today. Please try again tomorrow."
+msgstr ""
+"Für heute wurden zu viele E-Mails gesendet. Bitte versuchen Sie es morgen"
+" erneut."
 
-#: app/platform/routers/signup.py:315
-msgid "Error"
-msgstr "Fehler"
+#: app/platform/routers/signup.py:483
+msgid "This subdomain has been taken in the meantime. Please choose another."
+msgstr "Diese Subdomain wurde inzwischen vergeben. Bitte wählen Sie eine andere."
 
-#: app/platform/routers/signup.py:430
+#: app/platform/routers/signup.py:524
+msgid "Your portal is ready"
+msgstr "Ihr Portal ist bereit"
+
+#: app/platform/routers/signup.py:525
+msgid "The address is confirmed and the password is set."
+msgstr "Die Adresse ist bestätigt und das Passwort gesetzt."
+
+#: app/platform/routers/signup.py:589
 msgid "The verification link has expired. You can request a new one."
 msgstr "Der Bestätigungslink ist abgelaufen. Sie können einen neuen anfordern."
 
-#: app/platform/routers/signup.py:442
+#: app/platform/routers/signup.py:601
 msgid "The verification link is invalid."
 msgstr "Der Bestätigungslink ist ungültig."
 
-#: app/platform/routers/signup.py:456
+#: app/platform/routers/signup.py:615
 msgid "The verification link is malformed."
 msgstr "Der Bestätigungslink ist fehlerhaft."
 
-#: app/platform/routers/signup.py:470
+#: app/platform/routers/signup.py:629
 msgid "The account to verify was not found."
 msgstr "Das zu bestätigende Konto wurde nicht gefunden."
 
-#: app/platform/routers/signup.py:488
+#: app/platform/routers/signup.py:647
 msgid "Your email address has been verified."
 msgstr "Ihre E-Mail-Adresse wurde bestätigt."
 
@@ -2139,7 +2208,7 @@ msgstr ""
 "Zu viele Einladungen in letzter Zeit gesendet. Versuchen Sie es später "
 "erneut."
 
-#: app/routers/customer_team.py:118 app/routers/www.py:216
+#: app/routers/customer_team.py:118 app/routers/www.py:218
 msgid "Please fill in all fields."
 msgstr "Bitte füllen Sie alle Felder aus."
 
@@ -2688,12 +2757,12 @@ msgstr "Unbekannte Zeitzone. Wählen Sie eine aus der Liste."
 msgid "The price note is too long."
 msgstr "Der Preishinweis ist zu lang."
 
-#: app/routers/www.py:219
+#: app/routers/www.py:221
 #, python-brace-format
 msgid "Name may be at most {n} characters."
 msgstr "Der Name darf maximal {n} Zeichen lang sein."
 
-#: app/routers/www.py:223
+#: app/routers/www.py:225
 #, python-brace-format
 msgid "Message may be at most {n} characters."
 msgstr "Die Nachricht darf maximal {n} Zeichen lang sein."
@@ -3467,7 +3536,9 @@ msgstr "Kundenportal"
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:156
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:144
+#: app/templates/platform/signup_complete.html:13
+#: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
 msgid "Sign in"
 msgstr "Anmelden"
@@ -4172,7 +4243,7 @@ msgstr "Aktueller Bestand"
 
 #: app/templates/assets/detail.html:30 app/templates/assets/form.html:46
 #: app/templates/assets/list.html:29 app/templates/assets/list.html:48
-#: app/templates/www/_subprocessors.html:57
+#: app/templates/www/_subprocessors.html:65
 msgid "Location"
 msgstr "Standort"
 
@@ -4310,7 +4381,7 @@ msgid "Sign in to workspace"
 msgstr "Anmeldung im Portal"
 
 #: app/templates/auth/login.html:33 app/templates/platform/login.html:24
-#: app/templates/platform/signup.html:121
+#: app/templates/platform/signup_complete.html:48
 msgid "Password"
 msgstr "Passwort"
 
@@ -4479,7 +4550,7 @@ msgstr "Neuer Kunde"
 #: app/templates/customers/form.html:26
 #: app/templates/platform/admin/tenant_edit.html:33
 #: app/templates/platform/admin/tenants.html:166
-#: app/templates/platform/signup.html:56
+#: app/templates/platform/signup.html:62
 msgid "Company name"
 msgstr "Firmenname"
 
@@ -5308,6 +5379,8 @@ msgid "Create the first order"
 msgstr "Ersten Auftrag erstellen"
 
 #: app/templates/platform/check_email.html:12
+#: app/templates/platform/signup_sent.html:3
+#: app/templates/platform/signup_sent.html:12
 #: app/templates/platform/verify_sent.html:11
 msgid "Check your email"
 msgstr "Prüfen Sie Ihre E-Mails"
@@ -5441,7 +5514,8 @@ msgstr "Sie haben Platform-Admin-Berechtigungen."
 msgid "Manage tenants"
 msgstr "Mandanten verwalten"
 
-#: app/templates/platform/signup.html:3 app/templates/platform/signup.html:150
+#: app/templates/platform/signup.html:3
+#: app/templates/platform/signup_complete.html:56
 msgid "Create portal"
 msgstr "Portal erstellen"
 
@@ -5481,31 +5555,30 @@ msgstr "30 Tage kostenlos"
 msgid "change"
 msgstr "ändern"
 
-#: app/templates/platform/signup.html:57
+#: app/templates/platform/signup.html:63
 msgid "required"
 msgstr "Pflichtfeld"
 
-#: app/templates/platform/signup.html:71
+#: app/templates/platform/signup.html:77
+#: app/templates/platform/signup_complete.html:35
 msgid "Portal subdomain"
 msgstr "Portal-Subdomain"
 
-#: app/templates/platform/signup.html:86
+#: app/templates/platform/signup.html:92
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Optional — leer ergibt sich diese aus dem Firmennamen."
 
-#: app/templates/platform/signup.html:96 app/templates/www/contact.html:107
-msgid "Your name"
-msgstr "Ihr Name"
-
-#: app/templates/platform/signup.html:106
+#: app/templates/platform/signup.html:101
 msgid "Work email"
 msgstr "Geschäftliche E-Mail-Adresse"
 
-#: app/templates/platform/signup.html:128
-msgid "At least 8 characters; avoid common passwords."
-msgstr "Mindestens 8 Zeichen; vermeiden Sie häufige Passwörter."
+#: app/templates/platform/signup.html:109
+msgid "We will send you a link there. You choose the password once you open it."
+msgstr ""
+"Wir senden Ihnen einen Link dorthin. Das Passwort wählen Sie, sobald Sie "
+"ihn öffnen."
 
-#: app/templates/platform/signup.html:140
+#: app/templates/platform/signup.html:121
 msgid ""
 "I agree to the <a href=\"/terms\" target=\"_blank\" class=\"text-"
 "brand-600 hover:text-brand-700\">Terms of Service</a> and the <a "
@@ -5517,9 +5590,77 @@ msgstr ""
 "href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
 "brand-700\">Datenschutzerklärung</a> zu."
 
-#: app/templates/platform/signup.html:155
+#: app/templates/platform/signup.html:133
+msgid ""
+"Please turn JavaScript on, we need it to check that a person is signing "
+"up."
+msgstr ""
+"Bitte aktivieren Sie JavaScript. Wir brauchen es, um zu prüfen, dass sich"
+" ein Mensch registriert."
+
+#: app/templates/platform/signup.html:138
+msgid "Send me the link"
+msgstr "Link zusenden"
+
+#: app/templates/platform/signup.html:143
 msgid "Already have an account?"
 msgstr "Bereits ein Konto?"
+
+#: app/templates/platform/signup_complete.html:9
+msgid "This link no longer works"
+msgstr "Dieser Link funktioniert nicht mehr"
+
+#: app/templates/platform/signup_complete.html:11
+msgid ""
+"It has expired or has already been used. If your portal is set up, sign "
+"in. Otherwise start again, it takes a minute."
+msgstr ""
+"Er ist abgelaufen oder wurde bereits verwendet. Wenn Ihr Portal "
+"eingerichtet ist, melden Sie sich an. Sonst beginnen Sie neu, es dauert "
+"eine Minute."
+
+#: app/templates/platform/signup_complete.html:14
+msgid "Start again"
+msgstr "Neu beginnen"
+
+#: app/templates/platform/signup_complete.html:16
+msgid "Last step: your password"
+msgstr "Letzter Schritt: Ihr Passwort"
+
+#: app/templates/platform/signup_complete.html:42
+#: app/templates/www/contact.html:107
+msgid "Your name"
+msgstr "Ihr Name"
+
+#: app/templates/platform/signup_complete.html:52
+msgid "At least 8 characters; avoid common passwords."
+msgstr "Mindestens 8 Zeichen; vermeiden Sie häufige Passwörter."
+
+#: app/templates/platform/signup_sent.html:14
+msgid "We have sent a link to"
+msgstr "Wir haben einen Link gesendet an"
+
+#: app/templates/platform/signup_sent.html:15
+msgid ""
+"Open it and choose a password, then your portal is ready. The link is "
+"valid for 24 hours."
+msgstr ""
+"Öffnen Sie ihn und wählen Sie ein Passwort, dann ist Ihr Portal bereit. "
+"Der Link gilt 24 Stunden."
+
+#: app/templates/platform/signup_sent.html:18
+msgid "Didn't receive it? Check your spam folder or have it sent again."
+msgstr ""
+"Nicht angekommen? Prüfen Sie den Spam-Ordner oder lassen Sie ihn erneut "
+"senden."
+
+#: app/templates/platform/signup_sent.html:24
+msgid "Send the link again"
+msgstr "Link erneut senden"
+
+#: app/templates/platform/signup_sent.html:28
+msgid "Wrong address? Start again"
+msgstr "Falsche Adresse? Neu beginnen"
 
 #: app/templates/platform/verify_email.html:3
 msgid "Email verification"
@@ -6896,15 +7037,31 @@ msgstr "DNS-Hosting und Domain-Registrar"
 msgid "Public DNS records only — no personal data"
 msgstr "Nur öffentliche DNS-Einträge — keine personenbezogenen Daten"
 
-#: app/templates/www/_subprocessors.html:54
+#: app/templates/www/_subprocessors.html:50
+msgid "Protection of the signup form against bots (Turnstile)"
+msgstr "Schutz des Registrierungsformulars vor Bots (Turnstile)"
+
+#: app/templates/www/_subprocessors.html:51
+msgid ""
+"IP address and technical data about the browser of a visitor on the "
+"signup page"
+msgstr ""
+"IP-Adresse und technische Browserdaten von Besuchern der "
+"Registrierungsseite"
+
+#: app/templates/www/_subprocessors.html:52
+msgid "US and a global network, under SCCs"
+msgstr "USA und weltweites Netz, auf Grundlage von Standardvertragsklauseln"
+
+#: app/templates/www/_subprocessors.html:62
 msgid "Subprocessor"
 msgstr "Auftragsverarbeiter"
 
-#: app/templates/www/_subprocessors.html:55 app/templates/www/cookies.html:33
+#: app/templates/www/_subprocessors.html:63 app/templates/www/cookies.html:33
 msgid "Purpose"
 msgstr "Zweck"
 
-#: app/templates/www/_subprocessors.html:56
+#: app/templates/www/_subprocessors.html:64
 msgid "Data categories"
 msgstr "Datenkategorien"
 
@@ -11826,4 +11983,7 @@ msgstr "Auftragsverarbeitung"
 #~ "Dezember 2026; für früher angelegte "
 #~ "Konten 30 Tage nach der Mitteilung "
 #~ "per E-Mail"
+
+#~ msgid "Error"
+#~ msgstr "Fehler"
 

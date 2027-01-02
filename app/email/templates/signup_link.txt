@@ -1,0 +1,9 @@
+{{ _("Finish setting up your portal") }}
+
+{{ _("Someone asked to set up an Assoluto portal with this email address. If it was you, open the link and choose a password:") }}
+
+    {{ complete_url }}
+
+{{ _("The link is valid for 24 hours.") }}
+
+{{ _("If it was not you, ignore this email. Nothing has been created and the request will be deleted within 8 days.") }}

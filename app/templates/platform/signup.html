@@ -7,11 +7,11 @@
    (in form order) instead of always the company name. #}
 {% set _err = errors or {} %}
 {% set _focus = namespace(field='company_name') %}
-{% for f in ['company_name', 'slug', 'owner_email', 'password', 'terms_accepted'] %}
+{% for f in ['company_name', 'slug', 'owner_email', 'terms_accepted'] %}
     {% if _focus.field == 'company_name' and not _err.get('company_name') and (_err.get(f) or (f == 'owner_email' and _err.get('email'))) %}{% set _focus.field = f %}{% endif %}
 {% endfor %}
 <section class="mx-auto mt-8 max-w-xl">
-    <div class="rounded-lg border border-slate-200 bg-white p-8 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 sm:p-8 shadow-sm dark:bg-slate-900 dark:border-slate-800">
         <h1 class="mb-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ _("Create your portal") }}</h1>
         {# Preserve plan selection from /pricing?plan=pro through signup
            so the post-verify CTA can lead the user straight into checkout.
@@ -31,9 +31,15 @@
             <a href="/pricing" class="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">{{ _("change") }}</a>
         </div>
 
+        {% if errors.form %}
+            <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">{{ errors.form }}</p>
+        {% endif %}
+
         <form method="post" action="/platform/signup" class="space-y-4">
             {{ csrf_input() }}
             <input type="hidden" name="plan" value="{{ preselected_plan }}">
+            {# When the page was rendered, signed (app/security/form_timing.py). #}
+            <input type="hidden" name="form_stamp" value="{{ form.form_stamp or '' }}">
             {# "Powered by Assoluto" attribution (MKT-9) — no cookie, just carried along. #}
             {% if form.ref %}
                 <input type="hidden" name="ref" value="{{ form.ref }}">
@@ -90,51 +96,26 @@
                 {% endif %}
             </div>
 
-            <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="owner_full_name" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                        {{ _("Your name") }}
-                    </label>
-                    <input type="text" id="owner_full_name" name="owner_full_name"
-                           autocomplete="name"
-                           value="{{ form.owner_full_name or '' }}"
-                           placeholder="Jan Novák"
-                           class="mt-1 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-                </div>
-                <div>
-                    <label for="owner_email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                        {{ _("Work email") }} <span class="text-red-500" aria-hidden="true">*</span>
-                    </label>
-                    <input type="email" id="owner_email" name="owner_email" required{% if _focus.field == 'owner_email' %} autofocus{% endif %}{% if errors.owner_email or errors.email %} aria-invalid="true" aria-describedby="owner_email-error"{% endif %}
-                           autocomplete="username"
-                           value="{{ form.owner_email or '' }}"
-                           placeholder="jan@acme.cz"
-                           class="mt-1 block w-full rounded-lg border {% if errors.owner_email or errors.email %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.owner_email or errors.email) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-                    {% if errors.owner_email or errors.email %}
-                        <p id="owner_email-error" class="mt-1 text-xs text-red-600">{{ errors.owner_email or errors.email }}</p>
-                    {% endif %}
-                </div>
-            </div>
-
             <div>
-                <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                    {{ _("Password") }} <span class="text-red-500" aria-hidden="true">*</span>
+                <label for="owner_email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {{ _("Work email") }} <span class="text-red-500" aria-hidden="true">*</span>
                 </label>
-                <input type="password" id="password" name="password" required minlength="8"{% if _focus.field == 'password' %} autofocus{% endif %}{% if errors.password %} aria-invalid="true"{% endif %}
-                       autocomplete="new-password"
-                       aria-describedby="password-help{% if errors.password %} password-error{% endif %}"
-                       class="mt-1 block w-full rounded-lg border {% if errors.password %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.password) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
-                <p id="password-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {{ _("At least 8 characters; avoid common passwords.") }}
+                <input type="email" id="owner_email" name="owner_email" required{% if _focus.field == 'owner_email' %} autofocus{% endif %}{% if errors.owner_email or errors.email %} aria-invalid="true" aria-describedby="owner_email-error"{% endif %}
+                       autocomplete="username"
+                       value="{{ form.owner_email or '' }}"
+                       placeholder="jan@acme.cz"
+                       class="mt-1 block w-full rounded-lg border {% if errors.owner_email or errors.email %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.owner_email or errors.email) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                <p id="owner_email-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {{ _("We will send you a link there. You choose the password once you open it.") }}
                 </p>
-                {% if errors.password %}
-                    <p id="password-error" class="mt-1 text-xs text-red-600">{{ errors.password }}</p>
+                {% if errors.owner_email or errors.email %}
+                    <p id="owner_email-error" class="mt-1 text-xs text-red-600">{{ errors.owner_email or errors.email }}</p>
                 {% endif %}
             </div>
 
             <div>
                 <label class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" name="terms_accepted" value="1" required{% if _focus.field == 'terms_accepted' %} autofocus{% endif %}
+                    <input type="checkbox" name="terms_accepted" value="1" required{% if form.terms_accepted %} checked{% endif %}{% if _focus.field == 'terms_accepted' %} autofocus{% endif %}
                            class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700">
                     <span>
                         {% trans trimmed %}I agree to the <a href="/terms" target="_blank" class="text-brand-600 hover:text-brand-700">Terms of Service</a> and the <a href="/privacy" target="_blank" class="text-brand-600 hover:text-brand-700">Privacy Policy</a>.{% endtrans %}
@@ -145,9 +126,17 @@
                 {% endif %}
             </div>
 
+            {% if turnstile_site_key %}
+                {# Cloudflare Turnstile (app/security/turnstile.py): usually no click needed.
+                   At least 300px wide, hence the negative margin on phones. #}
+                <div class="cf-turnstile -mx-2 sm:mx-0" data-sitekey="{{ turnstile_site_key }}" data-action="signup" data-language="{{ locale or 'auto' }}" data-size="flexible"></div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                <noscript><p class="text-sm text-red-700 dark:text-red-300">{{ _("Please turn JavaScript on, we need it to check that a person is signing up.") }}</p></noscript>
+            {% endif %}
+
             <button type="submit"
                     class="flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 active:bg-brand-800">
-                {{ _("Create portal") }}
+                {{ _("Send me the link") }}
             </button>
         </form>
 

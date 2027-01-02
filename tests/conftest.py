@@ -23,6 +23,9 @@ os.environ.setdefault("READYZ_CHECK_S3", "false")
 # access on explicitly (tests/test_early_access.py) — otherwise results
 # would depend on today's date.
 os.environ.setdefault("EARLY_ACCESS_UNTIL", "")
+# Tests post the signup form at once, as the bots do. The check itself is
+# covered by tests/test_signup_bot_guard.py.
+os.environ.setdefault("SIGNUP_MIN_FILL_SECONDS", "0")
 
 from app.config import Settings, get_settings
 from app.main import create_app
@@ -160,6 +163,7 @@ async def wipe_db(owner_engine):  # type: ignore[misc]
             await conn.execute(text("DELETE FROM platform_invoices"))
             await conn.execute(text("DELETE FROM platform_subscriptions"))
             await conn.execute(text("DELETE FROM platform_stripe_events"))
+            await conn.execute(text("DELETE FROM platform_pending_signups"))
             await conn.execute(text("DELETE FROM platform_tenant_memberships"))
             await conn.execute(text("DELETE FROM platform_identities"))
             await conn.execute(text("DELETE FROM users"))

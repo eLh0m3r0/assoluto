@@ -670,3 +670,58 @@ invoices, because of accounting; the people's platform accounts, which they
 delete themselves in their profile; and database dumps, which expire on
 their own (14 days on the server, 180 days off-site). Tell the customer
 about the dumps.
+
+## 13. Bots on the signup form
+
+Since August 2026 bots have sent the signup form every few days, each time
+from another IP address and with somebody else's e-mail.
+
+**What keeps fake portals out:** the form only mails a link. The portal and
+the account are created after the link is opened and a password chosen, so it
+takes access to the mailbox. Until then there is one row in
+`platform_pending_signups`; the link works for 24 hours and the row is
+deleted after 7 days (daily job `cleanup_abandoned_signups`).
+
+**What keeps our mail away from strangers**, in this order: a hidden field
+only bots fill in, a minimum time between opening and sending the form
+(`SIGNUP_MIN_FILL_SECONDS`), the list of throwaway e-mail domains, Cloudflare
+Turnstile, and three mails per address and day.
+
+**Turn Turnstile on** (free):
+
+1. Cloudflare dashboard → Turnstile → Add widget. Hostname `assoluto.eu`,
+   mode *Managed*. The domain does not have to use Cloudflare DNS.
+2. Put both keys into `/etc/assoluto/env` (§7) and restart the app:
+   `TURNSTILE_SITE_KEY=…`, `TURNSTILE_SECRET_KEY=…`. With only one of them it
+   stays off.
+3. Open `/platform/signup` and sign up once with your own address.
+
+The privacy page then lists Cloudflare among the processors by itself. To
+turn it off, empty both keys and restart.
+
+| Log line | Meaning |
+|---|---|
+| `signup.honeypot_tripped` | the hidden field was filled in |
+| `signup.bot_guard_refused` | `reason` is `too_fast`, `missing`, `expired` or `turnstile` |
+| `signup.requested` | the form passed and the link was mailed |
+| `signup.completed` | the portal was created |
+| `turnstile.unavailable` / `turnstile.misconfigured` | Cloudflare did not answer, or the secret key is wrong. Forms go through without the check; fix it |
+
+Many `signup.requested` with no `signup.completed` means bots get as far as
+the mail: turn Turnstile on, or switch the widget to a stricter mode.
+
+### Fake accounts from before January 2027
+
+The form used to create the portal at once. To delete those nobody confirmed (older than 14 days, never used).
+This cannot be undone:
+
+```bash
+docker exec assoluto-web-1 python -m scripts.purge_unverified_signups --since 2026-08-23
+docker exec assoluto-web-1 python -m scripts.purge_unverified_signups --since 2026-08-23 --confirm <count>
+```
+
+The first command only lists them. The second refuses if the count has
+changed in the meantime. A signup with a confirmed e-mail, a sign-in, a
+client, an order, a product, a second user or anything from billing is never
+touched and is listed as left alone. Database dumps keep the rows until they
+expire (14 days on the server, 180 days off-site).

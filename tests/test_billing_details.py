@@ -22,6 +22,7 @@ from app.models.audit_event import AuditEvent
 from app.models.tenant import Tenant
 from app.platform.flash import read_flash
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import make_unverified, sign_up
 from tests.test_billing import _mark_verified
 
 pytestmark = pytest.mark.postgres
@@ -76,15 +77,10 @@ async def _signup_and_get_tenant(
     company_name: str = "TenantCo",
     slug: str = "tenantco",
 ):
-    """POST /platform/signup, returning the just-created tenant row.
-
-    The signup leaves the Identity unverified by design. Callers that
-    need a verified identity call ``_mark_verified(owner_engine, email)``
-    afterwards.
-    """
+    """Sign up; the client ends up signed in with a verified identity."""
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": company_name,
             "slug": slug,
@@ -93,7 +89,6 @@ async def _signup_and_get_tenant(
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303, resp.text
 
@@ -106,12 +101,15 @@ async def _signup_and_get_tenant(
 HTML_HEADERS = {"Accept": "text/html"}
 
 
-async def test_verify_gate_blocks_select_tenant_for_unverified(billing_client) -> None:
+async def test_verify_gate_blocks_select_tenant_for_unverified(
+    billing_client, owner_engine
+) -> None:
     """GET /platform/select-tenant for an unverified Identity must redirect
     to /platform/verify-sent (the global 403→303 handler kicks in for
     HTML requests; non-HTML requests still see a 403 JSON)."""
     client, _ = billing_client
     await _signup_and_get_tenant(billing_client, email="o@unv1.cz", slug="unv1")
+    await make_unverified(owner_engine, "o@unv1.cz")
 
     resp = await client.get(
         "/platform/select-tenant",
@@ -122,10 +120,11 @@ async def test_verify_gate_blocks_select_tenant_for_unverified(billing_client) -
     assert resp.headers["location"] == "/platform/verify-sent"
 
 
-async def test_verify_gate_blocks_switch_for_unverified(billing_client) -> None:
+async def test_verify_gate_blocks_switch_for_unverified(billing_client, owner_engine) -> None:
     """POST /platform/switch/{slug} for an unverified Identity also bounces."""
     client, _ = billing_client
     await _signup_and_get_tenant(billing_client, email="o@unv2.cz", slug="unv2")
+    await make_unverified(owner_engine, "o@unv2.cz")
 
     resp = await client.post(
         "/platform/switch/unv2",
@@ -137,12 +136,15 @@ async def test_verify_gate_blocks_switch_for_unverified(billing_client) -> None:
     assert resp.headers["location"] == "/platform/verify-sent"
 
 
-async def test_verify_gate_blocks_complete_switch_for_unverified(billing_client) -> None:
+async def test_verify_gate_blocks_complete_switch_for_unverified(
+    billing_client, owner_engine
+) -> None:
     """GET /platform/complete-switch?token=... for an unverified Identity
     bounces too — even if the handoff token were valid the gate fires
     first."""
     client, _ = billing_client
     await _signup_and_get_tenant(billing_client, email="o@unv3.cz", slug="unv3")
+    await make_unverified(owner_engine, "o@unv3.cz")
 
     resp = await client.get(
         "/platform/complete-switch?token=junk",

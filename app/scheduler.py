@@ -17,6 +17,7 @@ from app.email.outbox import deliver_email_outbox
 from app.logging import get_logger
 from app.tasks.periodic import (
     auto_close_delivered_orders,
+    cleanup_abandoned_signups,
     cleanup_old_stripe_events,
     cleanup_stale_invited_contacts,
     enforce_canceled_subscriptions,
@@ -77,6 +78,15 @@ def build_scheduler() -> AsyncIOScheduler:
         cleanup_old_stripe_events,
         trigger=CronTrigger(hour=3, minute=30),  # 03:30 UTC daily
         id="cleanup_old_stripe_events",
+        replace_existing=True,
+        max_instances=1,
+        misfire_grace_time=600,
+    )
+
+    scheduler.add_job(
+        cleanup_abandoned_signups,
+        trigger=CronTrigger(hour=3, minute=15),  # 03:15 UTC daily
+        id="cleanup_abandoned_signups",
         replace_existing=True,
         max_instances=1,
         misfire_grace_time=600,

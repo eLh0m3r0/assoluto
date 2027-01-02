@@ -52,6 +52,7 @@ from app.tasks.periodic import (
     send_trial_nurture_emails,
 )
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import sign_up
 
 EA_UNTIL = date(2027, 1, 31)
 EA_END = early_access_ends_at(EA_UNTIL)
@@ -543,8 +544,8 @@ async def platform_app(settings, wipe_db, owner_engine) -> AsyncIterator[CsrfAwa
 
 
 async def _signup(client, owner_engine, slug: str) -> None:
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": f"{slug} s.r.o.",
             "slug": slug,
@@ -554,7 +555,6 @@ async def _signup(client, owner_engine, slug: str) -> None:
             "terms_accepted": "1",
             "plan": "pro",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     async with owner_engine.begin() as conn:

@@ -39,6 +39,13 @@ class TokenPurpose:
     PASSWORD_RESET = "password-reset"
     EMAIL_VERIFY = "platform-email-verify"
     PLATFORM_PASSWORD_RESET = "platform-password-reset"
+    # When the signup page was rendered (app.security.form_timing).
+    SIGNUP_FORM = "platform-signup-form"
+    # The "check your inbox" page of a pending signup. It reaches the browser
+    # that sent the form, so it must never open the door the mail opens.
+    SIGNUP_SENT = "platform-signup-sent"
+    # The link in the signup mail: proof of access to the mailbox.
+    SIGNUP_COMPLETE = "platform-signup-complete"
     # One-shot handoff from /platform/switch/{slug} on the platform apex
     # to /platform/complete-switch on the target tenant subdomain. Carries
     # the membership id; verifier also re-checks the platform session so

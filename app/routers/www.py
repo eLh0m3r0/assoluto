@@ -65,6 +65,8 @@ def marketing_context(settings: Settings) -> dict:
         **_operator_context(settings),
         "operator_identity_complete": settings.operator_identity_complete,
         "stripe_enabled": settings.stripe_enabled,
+        # Cloudflare is listed on /privacy only where it is really used.
+        "turnstile_enabled": settings.turnstile_enabled,
         # "Try the live demo — no sign-up" (E3); empty hides the button.
         "public_demo_url": public_demo_url(settings),
     }

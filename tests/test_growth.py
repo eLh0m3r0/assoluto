@@ -28,6 +28,7 @@ from app.platform.models import Identity, TenantMembership
 from app.security.passwords import hash_password
 from app.urls import powered_by_url
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import make_unverified, sign_up
 
 # ------------------------------------------------------------ powered-by URL
 
@@ -209,8 +210,8 @@ async def _login_root(client) -> None:
 
 
 async def _signup(client, slug: str, email: str, **extra) -> None:
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": f"Firma {slug}",
             "slug": slug,
@@ -220,7 +221,6 @@ async def _signup(client, slug: str, email: str, **extra) -> None:
             "terms_accepted": "1",
             **extra,
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303, resp.text
     client.cookies.pop("sme_portal_platform", None)
@@ -327,7 +327,8 @@ async def _verify(owner_engine, email: str) -> None:
 async def test_weekly_funnel_excludes_unverified(platform, owner_engine) -> None:
     from app.platform.activation import funnel_totals, weekly_funnel
 
-    await _signup(platform, "bot-shell", "zxqwvbnmlkjh@gmail.com")  # never verifies
+    await _signup(platform, "bot-shell", "zxqwvbnmlkjh@gmail.com")
+    await make_unverified(owner_engine, "zxqwvbnmlkjh@gmail.com")
     await _signup(platform, "invited-only", "a@invited-only.cz")
     await _signup(platform, "activated", "a@activated-firma.cz")
     await _verify(owner_engine, "a@invited-only.cz")
@@ -417,6 +418,7 @@ async def test_mrr_counts_only_paying_subscriptions(platform, owner_engine) -> N
 @pytest.mark.postgres
 async def test_unverified_trial_not_counted_as_trial(platform, owner_engine) -> None:
     await _signup(platform, "bot-trial", "zxqwvbnmlkjh@gmail.com")
+    await make_unverified(owner_engine, "zxqwvbnmlkjh@gmail.com")
     await _login_root(platform)
     resp = await platform.get("/platform/admin/dashboard")
     assert resp.status_code == 200

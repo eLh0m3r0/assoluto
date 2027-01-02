@@ -287,6 +287,32 @@ async def cleanup_old_stripe_events(now: datetime | None = None) -> int:
         await engine.dispose()
 
 
+ABANDONED_SIGNUP_RETENTION = timedelta(days=7)
+
+
+async def cleanup_abandoned_signups(now: datetime | None = None) -> int:
+    """Forget the signups nobody confirmed from the mailbox.
+
+    Bots send them with other people's addresses, so they must not stay.
+    One idempotent DELETE: two workers at once do no harm, no lock needed.
+    """
+    if not get_settings().feature_platform:
+        return 0
+    cutoff = (now or datetime.now(UTC)) - ABANDONED_SIGNUP_RETENTION
+    engine = _owner_engine()
+    try:
+        async with engine.begin() as conn:
+            result = await conn.execute(
+                text("DELETE FROM platform_pending_signups WHERE created_at < :cutoff"),
+                {"cutoff": cutoff},
+            )
+    finally:
+        await engine.dispose()
+    removed = result.rowcount or 0
+    log.info("periodic.abandoned_signups.done", removed=removed)
+    return removed
+
+
 async def expire_demo_trials(now: datetime | None = None) -> int:
     """Cancel local (non-Stripe) subscriptions whose paid-for time ran out.
 

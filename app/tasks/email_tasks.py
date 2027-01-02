@@ -358,6 +358,19 @@ def send_email_verification(
     )
 
 
+def send_signup_link(
+    sender: EmailSender, *, to: str, complete_url: str, locale: str | None = None
+) -> None:
+    """Mail the link that finishes a signup.
+
+    The address may be a stranger's that a bot typed in, so the mail repeats
+    nothing else from the form: it must not carry someone's message.
+    """
+    _render_and_send(
+        sender, "signup_link", "signup_link", to, {"complete_url": complete_url}, locale
+    )
+
+
 def send_staff_invitation(
     sender: EmailSender,
     *,

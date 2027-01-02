@@ -142,3 +142,26 @@ class TenantMembership(Base, TimestampMixin):
 # ``MyEnum.FOO.value`` ceremony.
 MEMBERSHIP_ACCESS_MEMBER = "member"
 MEMBERSHIP_ACCESS_SUPPORT = "support"
+
+
+class PendingSignup(Base, TimestampMixin):
+    """A signup form that was sent but not confirmed from the mailbox yet.
+
+    Nothing else exists until the link in the e-mail is opened and a
+    password chosen: no portal, no account. Rows nobody confirms are deleted
+    after a week (``periodic.cleanup_abandoned_signups``).
+    """
+
+    __tablename__ = "platform_pending_signups"
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, index=True)
+    company_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    slug: Mapped[str] = mapped_column(String(64), nullable=False)
+    plan: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    ref: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    ref_tenant: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    # The consent was given on the form, so it is recorded from there.
+    terms_accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    terms_accepted_version: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    terms_accepted_ip: Mapped[str | None] = mapped_column(String(45), nullable=True)

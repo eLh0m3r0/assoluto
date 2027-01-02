@@ -32,6 +32,7 @@ from app.platform.billing.webhooks import (
     handle_subscription_upserted,
 )
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import sign_up
 
 pytestmark = pytest.mark.postgres
 
@@ -70,8 +71,7 @@ async def _signup(client, owner_engine, *, slug: str, email: str, plan: str | No
     }
     if plan:
         data["plan"] = plan
-    resp = await client.post("/platform/signup", data=data, follow_redirects=False)
-    assert resp.status_code == 303, resp.text
+    await sign_up(client, data=data)
     async with owner_engine.begin() as conn:
         await conn.execute(
             text("UPDATE platform_identities SET email_verified_at = now() WHERE email = :e"),
@@ -187,8 +187,8 @@ async def test_verify_email_primary_cta_goes_to_the_app_not_checkout(
     from app.platform.models import Identity
     from app.platform.routers.signup import _build_verify_url
 
-    resp = await billing_app.post(
-        "/platform/signup",
+    resp = await sign_up(
+        billing_app,
         data={
             "company_name": "Verify Co",
             "slug": "verifyco",
@@ -198,7 +198,6 @@ async def test_verify_email_primary_cta_goes_to_the_app_not_checkout(
             "terms_accepted": "1",
             "plan": "pro",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     sm = async_sessionmaker(owner_engine, expire_on_commit=False)
