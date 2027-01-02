@@ -45,3 +45,8 @@ async def test_case_study_is_in_sitemap_and_footer(www) -> None:  # noqa: F811
 async def test_homepage_links_the_case_study(home) -> None:  # noqa: F811
     html = (await home.get("/", headers={"Accept-Language": "en"})).text
     assert "Read the case study" in html
+
+
+async def test_pictures_are_served_as_images(www) -> None:  # noqa: F811
+    resp = await www.get("/static/img/case-4mex/punching.webp")
+    assert resp.headers["content-type"] == "image/webp"
