@@ -7,7 +7,7 @@
    (in form order) instead of always the company name. #}
 {% set _err = errors or {} %}
 {% set _focus = namespace(field='company_name') %}
-{% for f in ['company_name', 'slug', 'owner_email', 'terms_accepted'] %}
+{% for f in ['company_name', 'slug', 'owner_email'] %}
     {% if _focus.field == 'company_name' and not _err.get('company_name') and (_err.get(f) or (f == 'owner_email' and _err.get('email'))) %}{% set _focus.field = f %}{% endif %}
 {% endfor %}
 <section class="mx-auto mt-8 max-w-xl">
@@ -68,7 +68,7 @@
                        placeholder="ACME s.r.o."
                        class="mt-1 block w-full rounded-lg border {% if errors.company_name %}border-red-400{% else %}border-gray-300{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 {% if not (errors.company_name) %}dark:border-slate-700 {% endif %}dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
                 {% if errors.company_name %}
-                    <p id="company_name-error" class="mt-1 text-xs text-red-600">{{ errors.company_name }}</p>
+                    <p id="company_name-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.company_name }}</p>
                 {% endif %}
             </div>
 
@@ -78,7 +78,6 @@
                 </label>
                 <div class="mt-1 flex rounded-md shadow-sm">
                     <input type="text" id="slug" name="slug"{% if _focus.field == 'slug' %} autofocus{% endif %}{% if errors.slug %} aria-invalid="true"{% endif %}
-                           autocomplete="off"
                            value="{{ form.slug or '' }}"
                            pattern="[a-z0-9\-]*"
                            placeholder="acme"
@@ -92,7 +91,7 @@
                     {{ _("Optional — if empty we derive it from the company name.") }}
                 </p>
                 {% if errors.slug %}
-                    <p id="slug-error" class="mt-1 text-xs text-red-600">{{ errors.slug }}</p>
+                    <p id="slug-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.slug }}</p>
                 {% endif %}
             </div>
 
@@ -109,20 +108,7 @@
                     {{ _("We will send you a link there. You choose the password once you open it.") }}
                 </p>
                 {% if errors.owner_email or errors.email %}
-                    <p id="owner_email-error" class="mt-1 text-xs text-red-600">{{ errors.owner_email or errors.email }}</p>
-                {% endif %}
-            </div>
-
-            <div>
-                <label class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <input type="checkbox" name="terms_accepted" value="1" required{% if form.terms_accepted %} checked{% endif %}{% if _focus.field == 'terms_accepted' %} autofocus{% endif %}
-                           class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700">
-                    <span>
-                        {% trans trimmed %}I agree to the <a href="/terms" target="_blank" class="text-brand-600 hover:text-brand-700">Terms of Service</a> and the <a href="/privacy" target="_blank" class="text-brand-600 hover:text-brand-700">Privacy Policy</a>.{% endtrans %}
-                    </span>
-                </label>
-                {% if errors.terms_accepted %}
-                    <p class="mt-1 text-xs text-red-600">{{ errors.terms_accepted }}</p>
+                    <p id="owner_email-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.owner_email or errors.email }}</p>
                 {% endif %}
             </div>
 
@@ -138,11 +124,14 @@
                     class="flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 active:bg-brand-800">
                 {{ _("Send me the link") }}
             </button>
+            <p class="text-center text-xs text-slate-500 dark:text-slate-400">
+                {% trans trimmed %}We use these details only for the signup, as described in the <a href="/privacy" target="_blank" class="underline">Privacy Policy</a>.{% endtrans %}
+            </p>
         </form>
 
         <p class="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
             {{ _("Already have an account?") }}
-            <a href="/platform/login" class="font-semibold text-brand-600 hover:text-brand-700">{{ _("Sign in") }}</a>
+            <a href="/platform/login" class="font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-400">{{ _("Sign in") }}</a>
         </p>
     </div>
 </section>

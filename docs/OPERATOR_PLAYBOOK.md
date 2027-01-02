@@ -685,9 +685,12 @@ deleted after 7 days (daily job `cleanup_abandoned_signups`).
 **What keeps our mail away from strangers**, in this order: a hidden field
 only bots fill in, a minimum time between opening and sending the form
 (`SIGNUP_MIN_FILL_SECONDS`), the list of throwaway e-mail domains, Cloudflare
-Turnstile, and three mails per address and day.
+Turnstile, and five mails per mailbox and day (`jan+1@` counts as `jan@`;
+a restart of the app resets the count).
 
-**Turn Turnstile on** (free):
+**Turn Turnstile on** (free), not before **2 February 2027**: the privacy page
+promises 30 days' notice of a new processor and announces that date. Write to
+the admins of active portals too.
 
 1. Cloudflare dashboard → Turnstile → Add widget. Hostname `assoluto.eu`,
    mode *Managed*. The domain does not have to use Cloudflare DNS.
@@ -696,13 +699,15 @@ Turnstile, and three mails per address and day.
    stays off.
 3. Open `/platform/signup` and sign up once with your own address.
 
-The privacy page then lists Cloudflare among the processors by itself. To
+The privacy and cookies pages then describe Cloudflare by themselves. Check in
+the browser's developer tools what the widget stores and correct /cookies §3 if
+it says less. To
 turn it off, empty both keys and restart.
 
 | Log line | Meaning |
 |---|---|
 | `signup.honeypot_tripped` | the hidden field was filled in |
-| `signup.bot_guard_refused` | `reason` is `too_fast`, `missing`, `expired` or `turnstile` |
+| `signup.bot_guard_refused` | `reason` is `too_fast`, `missing`, `expired`, `turnstile` or `turnstile_missing` (the widget was blocked in the browser) |
 | `signup.requested` | the form passed and the link was mailed |
 | `signup.completed` | the portal was created |
 | `turnstile.unavailable` / `turnstile.misconfigured` | Cloudflare did not answer, or the secret key is wrong. Forms go through without the check; fix it |

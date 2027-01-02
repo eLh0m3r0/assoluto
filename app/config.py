@@ -179,7 +179,8 @@ class Settings(BaseSettings):
     # 2026.10 = Terms 1.2 + Privacy 1.2 + DPA 1.0 (early access, retention).
     # 2026.12 = Terms 1.3 + Privacy 1.3 + DPA 1.0 (founding price, parties,
     #           log retention wording).
-    legal_doc_version: str = Field(default="2026.12", alias="LEGAL_DOC_VERSION")
+    # 2027.01 = Terms 1.3 + Privacy 1.4 + DPA 1.0 (signup requests).
+    legal_doc_version: str = Field(default="2027.01", alias="LEGAL_DOC_VERSION")
     platform_operator_email: str = Field(
         default="team@assoluto.eu", alias="PLATFORM_OPERATOR_EMAIL"
     )

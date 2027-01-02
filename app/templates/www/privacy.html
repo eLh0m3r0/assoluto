@@ -8,9 +8,10 @@
 <section class="mx-auto max-w-3xl pb-16 text-slate-700 dark:text-slate-300">
     <h1 class="text-3xl font-bold text-slate-900 dark:text-slate-100">{{ _("Privacy Policy") }}</h1>
     <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        {{ _("Version 1.3 · effective from December 23, 2026") }}
+        {{ _("Version 1.4 · effective from January 2, 2027") }}
     </p>
     <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        {{ _("Changes in 1.4: sections 2 and 5 describe signup requests and how long we keep them; section 4 announces a planned subprocessor.") }}
         {{ _("Changes in 1.3: section 5 describes how server logs and the time of the last sign-in are really kept; no new data is collected.") }}
         {{ _("Changes in 1.2: backup retention (14 days on the server, 180 days off-site) and audit-trail deletion stated precisely; breach-notification deadlines aligned with the Data Processing Agreement.") }}
         {{ _("Changes in 1.1: the subprocessor table now correctly states that uploaded files are stored in Hetzner Object Storage in Germany (no new subprocessor was added); wording on backups and invoices corrected.") }}
@@ -45,6 +46,8 @@
             </p>
             <ul class="mt-2 list-disc space-y-1 pl-6">
                 <li>{{ _("Account identification (full name, work email, role, company name, IČO, DIČ if provided) — Article 6(1)(b) GDPR, performance of the contract.") }}</li>
+                <li>{{ _("Signup requests (work email, company name, chosen subdomain and plan, the portal that referred you) — Article 6(1)(b) GDPR, steps before entering into a contract. If somebody else entered your address, we hold it under Article 6(1)(f) GDPR, legitimate interest, only for the period in section 5.") }}</li>
+                <li>{{ _("Record of accepted terms (time, version of the documents, IP address), stored with your account — Article 6(1)(f) GDPR, legitimate interest in proving the contract.") }}</li>
                 <li>{{ _("Login credentials (password stored only as an Argon2id hash; we never see your plaintext password) — Article 6(1)(b) GDPR.") }}</li>
                 <li>{{ _("Content you create in the portal (orders, attachments, comments, customer records, products) — Article 6(1)(b) GDPR. For end-client personal data inside this content we act as a processor on your instructions.") }}</li>
                 <li>{{ _("Billing data (invoice details such as billing name, IČO and address, payment status, invoice history) — Article 6(1)(b) GDPR for the contract; Article 6(1)(c) GDPR for the legal obligation to retain accounting records.") }}</li>
@@ -73,6 +76,11 @@
                 {{ _("We rely on the following subprocessors. Each receives only the data they need to deliver their part of the Service; none have permission to use your data for marketing or to share it onward.") }}
             </p>
             {{ subprocessors.table() }}
+            {% if not turnstile_enabled %}
+            <p class="mt-3">
+                {{ _("Planned change, not before February 2, 2027: Cloudflare, Inc. (US and a global network, under SCCs) will protect the signup form against bots with its Turnstile service. It will receive the IP address and technical data about the browser of visitors on the signup page, not the data in your portal.") }}
+            </p>
+            {% endif %}
             <p class="mt-3 text-xs text-slate-500 dark:text-slate-400">
                 {{ _("Stripe transfers some processing to its US affiliates under Standard Contractual Clauses (SCCs) approved by the European Commission. We rely on Stripe's published transfer impact assessment.") }}
             </p>
@@ -85,6 +93,7 @@
             <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100">{{ _("5. How long we retain data") }}</h2>
             <ul class="mt-2 list-disc space-y-1 pl-6">
                 <li>{{ _("Active account data — for the duration of the active subscription.") }}</li>
+                <li>{{ _("Signup requests nobody confirmed — deleted within 8 days of sending the form; copies in database backups expire with the backups.") }}</li>
                 <li>{{ _("After subscription cancellation — full access continues until the end of the paid period plus a 3-day data-export grace period; afterwards the account is deactivated.") }}</li>
                 <li>{{ _("Manual recovery on request — data remains recoverable on written request for 30 days after deactivation. After that, it is permanently deleted.") }}</li>
                 <li>{{ _("Database backups — encrypted daily copies, kept 14 days on the server and 180 days in a second Hetzner location, then automatically purged. Backup copies of uploaded files are removed at the latest 180 days after the file is deleted.") }}</li>

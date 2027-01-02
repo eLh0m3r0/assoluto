@@ -168,7 +168,6 @@ async def signup_submit(
     company_name: str = Form(...),
     slug: str = Form(""),
     owner_email: str = Form(...),
-    terms_accepted: str = Form(""),
     plan: str = Form(""),
     website: str = Form(""),
     ref: str = Form(""),
@@ -207,7 +206,6 @@ async def signup_submit(
         "plan": _safe_plan_code(plan),
         "ref": clean_ref,
         "ref_t": clean_ref_t,
-        "terms_accepted": bool(terms_accepted),
         # Carried over, so a corrected form is not "too fast" again.
         "form_stamp": form_stamp,
     }
@@ -251,11 +249,21 @@ async def signup_submit(
             company_name=company_name,
             slug=slug,
             owner_email=owner_email,
-            terms_accepted=bool(terms_accepted),
         )
     except SignupValidationError as exc:
         return refuse(exc.field, exc.localized(lambda m: _t(request, m)))
 
+    if settings.turnstile_enabled and not turnstile_token:
+        # A blocker or a company firewall: "send it again" would not help.
+        log.info("signup.bot_guard_refused", reason="turnstile_missing", seconds=timing.seconds)
+        return refuse(
+            "form",
+            _t(
+                request,
+                "The check against bots did not load or has not finished. Wait a moment, or "
+                "allow challenges.cloudflare.com in your browser. Or write to us at {email}.",
+            ).format(email=settings.platform_operator_email),
+        )
     if settings.turnstile_enabled and not await turnstile.verify(
         settings.turnstile_secret_key, turnstile_token
     ):
@@ -269,10 +277,6 @@ async def signup_submit(
             plan=_safe_plan_code(plan),
             ref=clean_ref,
             ref_tenant=clean_ref_t,
-            # The real client, through the same trusted-proxy plumbing as the
-            # rate limiter: part of the consent record (GDPR Art. 7).
-            consent_ip=_client_ip(request),
-            consent_version=settings.legal_doc_version,
         )
     except DuplicateTenantSlug:
         return refuse("slug", _t(request, "This subdomain is already taken."))
@@ -289,8 +293,8 @@ async def signup_submit(
             "owner_email",
             _t(
                 request,
-                "This address already tried to sign up today. "
-                "Try again tomorrow or reset your password.",
+                "We have already sent links to this address today. "
+                "Check your inbox and spam folder, or try again tomorrow.",
             ),
             status_code=429,
         )
@@ -360,7 +364,14 @@ async def signup_sent(
     html = _templates(request).render(
         request,
         "platform/signup_sent.html",
-        {"email": pending.email, "sent_token": token, "principal": None},
+        {
+            "email": pending.email,
+            "sent_token": token,
+            "plan": pending.plan,
+            "principal": None,
+            "notice": request.query_params.get("notice"),
+            "error": request.query_params.get("error"),
+        },
     )
     return HTMLResponse(html)
 
@@ -377,7 +388,7 @@ async def signup_resend(
     pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_SENT, token)
     if pending is None:
         return RedirectResponse(url="/platform/signup", status_code=status.HTTP_303_SEE_OTHER)
-    if VERIFY_RESEND_THROTTLE.allow(pending.email):
+    if SIGNUP_THROTTLE.allow(pending.email):
         # Release the DB connection before the SMTP work (CLAUDE.md §2).
         await db.commit()
         _mail_signup_link(request, background_tasks, settings, pending)
@@ -439,14 +450,19 @@ async def signup_complete_submit(
     full_name: str = Form(""),
     password: str = Form(""),
     slug: str = Form(""),
+    terms_accepted: str = Form(""),
     db: AsyncSession = Depends(get_platform_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
-    """Create the portal and sign its owner in."""
+    """Create the portal and sign its owner in.
+
+    The terms are accepted here and not on the form: anybody can send the
+    form with somebody else's address, and that would not be their consent.
+    """
     pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_COMPLETE, token, lock=True)
     if pending is None:
         return _complete_page(request, settings, None, status_code=400)
-    form = {"full_name": full_name, "slug": slug}
+    form = {"full_name": full_name, "slug": slug, "terms_accepted": bool(terms_accepted)}
 
     def refuse(field: str, message: str) -> HTMLResponse:
         return _complete_page(
@@ -468,13 +484,22 @@ async def signup_complete_submit(
             email=pending.email,
             company_name=pending.company_name,
             slug=chosen_slug,
+            terms_accepted=bool(terms_accepted),
         )
     except SignupValidationError as exc:
         return refuse(exc.field, exc.localized(lambda m: _t(request, m)))
 
     try:
         tenant, identity = await complete_signup(
-            db, pending, slug=chosen_slug, full_name=owner_name, password=owner_password
+            db,
+            pending,
+            slug=chosen_slug,
+            full_name=owner_name,
+            password=owner_password,
+            # The real client, through the same trusted-proxy plumbing as the
+            # rate limiter: part of the consent record (GDPR Art. 7).
+            consent_ip=_client_ip(request),
+            consent_version=settings.legal_doc_version,
         )
     except DuplicateTenantSlug:
         await db.rollback()

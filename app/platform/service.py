@@ -448,8 +448,33 @@ async def _take_over_unverified_identity(
     for the address, so the row gets the password the operator set, its
     sessions and reset links end, and whatever it was linked to before is
     cut loose.
+
+    The tenant accounts behind it get a password nobody knows: until now
+    only the unverified identity kept its creator out of them
+    (``auth_service._has_unverified_identity``). Whoever reads the mailbox
+    can set a new one through the password reset.
     """
+    from secrets import token_urlsafe
+
     from sqlalchemy import update
+
+    await db.execute(
+        update(User)
+        .where(
+            User.id.in_(
+                select(TenantMembership.user_id).where(
+                    TenantMembership.identity_id == identity.id,
+                    TenantMembership.user_id.is_not(None),
+                )
+            ),
+            User.email == identity.email,
+        )
+        .values(
+            password_hash=hash_password(token_urlsafe(32)),
+            session_version=User.session_version + 1,
+        )
+        .execution_options(synchronize_session=False)
+    )
 
     identity.password_hash = hash_password(password)
     identity.session_version += 1
@@ -687,7 +712,6 @@ async def signup_tenant(
     owner_password: str,
     consent_ip: str | None = None,
     consent_version: str | None = None,
-    consent_at: datetime | None = None,
     plan_code: str = "starter",
 ) -> tuple[Tenant, User, Identity]:
     """Create a tenant + admin user + Identity for a confirmed signup.
@@ -734,7 +758,7 @@ async def signup_tenant(
     identity = await find_identity_by_email(db, owner_email)
     assert identity is not None  # just created above
     identity.full_name = owner_full_name.strip() or identity.full_name
-    identity.terms_accepted_at = consent_at or datetime.now(UTC)
+    identity.terms_accepted_at = datetime.now(UTC)
     # Record which version the user ticked + from where, for GDPR
     # consent-proof. Truncate to DB column widths so an unexpectedly
     # long IPv6 literal or a bumped version string doesn't trip the

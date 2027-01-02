@@ -47,11 +47,15 @@ class EmailThrottle:
     # sweep so individual requests don't get slow on big states.
     _EVICT_EVERY_N = 512
 
-    def __init__(self, max_attempts: int, window_seconds: int) -> None:
+    def __init__(
+        self, max_attempts: int, window_seconds: int, *, merge_aliases: bool = False
+    ) -> None:
         if max_attempts <= 0 or window_seconds <= 0:
             raise ValueError("max_attempts and window_seconds must be positive")
         self._max = max_attempts
         self._win = float(window_seconds)
+        # ``jan+1@firma.cz`` and ``jan+2@firma.cz`` land in one mailbox.
+        self._merge_aliases = merge_aliases
         self._buckets: dict[str, deque[float]] = {}
         self._lock = Lock()
         self._hits_since_sweep = 0
@@ -59,6 +63,9 @@ class EmailThrottle:
     def allow(self, email: str) -> bool:
         """Record a new attempt and return whether it's within the cap."""
         key = (email or "").strip().lower()
+        if self._merge_aliases and "@" in key:
+            local, _, domain = key.rpartition("@")
+            key = f"{local.split('+', 1)[0] or local}@{domain}"
         if not key:
             # No email = nothing to throttle on; fall back to per-IP.
             return True
@@ -106,8 +113,9 @@ PASSWORD_RESET_THROTTLE = EmailThrottle(max_attempts=5, window_seconds=60 * 60)
 # 3 invite resends per email per hour. Legitimate flow needs maybe 2.
 INVITE_RESEND_THROTTLE = EmailThrottle(max_attempts=3, window_seconds=60 * 60)
 
-# 3 signups per email per day. Legitimate flow needs 1.
-SIGNUP_THROTTLE = EmailThrottle(max_attempts=3, window_seconds=60 * 60 * 24)
+# 5 signup links per mailbox per day, sent and resent together. Legitimate
+# flow needs 1. Anybody can enter a stranger's address, hence the aliases.
+SIGNUP_THROTTLE = EmailThrottle(max_attempts=5, window_seconds=60 * 60 * 24, merge_aliases=True)
 
 # 5 verification resends per email per day.
 VERIFY_RESEND_THROTTLE = EmailThrottle(max_attempts=5, window_seconds=60 * 60 * 24)

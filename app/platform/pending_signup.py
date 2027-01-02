@@ -10,10 +10,9 @@ theirs and wait for its owner to confirm it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.tenant import Tenant
@@ -43,9 +42,6 @@ class SignupRequest:
     plan: str
     ref: str
     ref_tenant: str
-    terms_accepted_at: datetime
-    terms_accepted_version: str
-    terms_accepted_ip: str | None
 
 
 def _detached(row: PendingSignup) -> SignupRequest:
@@ -57,9 +53,6 @@ def _detached(row: PendingSignup) -> SignupRequest:
         plan=row.plan,
         ref=row.ref,
         ref_tenant=row.ref_tenant,
-        terms_accepted_at=row.terms_accepted_at,
-        terms_accepted_version=row.terms_accepted_version,
-        terms_accepted_ip=row.terms_accepted_ip,
     )
 
 
@@ -70,8 +63,6 @@ async def request_signup(
     plan: str,
     ref: str,
     ref_tenant: str,
-    consent_ip: str | None,
-    consent_version: str,
 ) -> SignupRequest:
     """Store the form. Says early what would only fail after the mail.
 
@@ -91,9 +82,6 @@ async def request_signup(
         plan=plan,
         ref=ref,
         ref_tenant=ref_tenant,
-        terms_accepted_at=datetime.now(UTC),
-        terms_accepted_version=consent_version[:32],
-        terms_accepted_ip=consent_ip[:45] if consent_ip else None,
     )
     db.add(row)
     await db.flush()
@@ -109,14 +97,27 @@ async def _slug_taken(db: AsyncSession, slug: str) -> bool:
 async def find_signup(
     db: AsyncSession, signup_id: UUID, *, lock: bool = False
 ) -> SignupRequest | None:
-    """``lock`` makes a second click on the same link wait for the first."""
+    """``lock`` makes a second click wait for the first, on this link or on
+    another one for the same address. The lock is per address and not on the
+    row: finishing deletes all its rows, so row locks could deadlock."""
     query = select(PendingSignup).where(PendingSignup.id == signup_id)
-    row = (await db.execute(query.with_for_update() if lock else query)).scalar_one_or_none()
+    row = (await db.execute(query)).scalar_one_or_none()
+    if row is not None and lock:
+        await db.execute(select(func.pg_advisory_xact_lock(func.hashtext(f"signup:{row.email}"))))
+        query = query.execution_options(populate_existing=True)
+        row = (await db.execute(query)).scalar_one_or_none()
     return _detached(row) if row is not None else None
 
 
 async def complete_signup(
-    db: AsyncSession, request: SignupRequest, *, slug: str, full_name: str, password: str
+    db: AsyncSession,
+    request: SignupRequest,
+    *,
+    slug: str,
+    full_name: str,
+    password: str,
+    consent_ip: str | None,
+    consent_version: str,
 ) -> tuple[Tenant, Identity]:
     """Create the portal and the account, and use the link up."""
     tenant, _owner, identity = await signup_tenant(
@@ -126,9 +127,8 @@ async def complete_signup(
         owner_email=request.email,
         owner_full_name=full_name,
         owner_password=password,
-        consent_ip=request.terms_accepted_ip,
-        consent_version=request.terms_accepted_version,
-        consent_at=request.terms_accepted_at,
+        consent_ip=consent_ip,
+        consent_version=consent_version,
         plan_code=request.plan or "starter",
     )
     extra: dict[str, object] = {}

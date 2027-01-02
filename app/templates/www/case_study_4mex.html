@@ -1,14 +1,15 @@
 {% extends "www/www_base.html" %}
 
-{# Case study: 4MEX. Company facts come from 4mex.cz, the before / after from
-   4MEX's own account, the figures from its portal (4 May to 9 December 2026:
-   40 orders, all created by clients, 39 with a requested date, 35 closed).
-   Rules in docs/sales/case-study-template.md: no figure nobody measured, no
-   quote nobody said. The screenshot is the public demo and says so. #}
+{# Case study: 4MEX. Company facts come from 4mex.cz, the figures from its
+   portal (4 May to 9 December 2026: 40 orders, all created by its clients, 39
+   with a requested date, 35 closed). The problem is described in general, not
+   as 4MEX's history. Rules in docs/sales/case-study-template.md: no figure
+   nobody measured, no quote nobody said. The screenshot is the public demo and
+   says so. #}
 
 {% block main_class %}w-full flex-1{% endblock %}
 {% block title %}{{ _("Case study: 4MEX") }} · Assoluto{% endblock %}
-{% block meta_description %}{{ _("How the sheet-metal manufacturer 4MEX replaced phone calls and paper records with one portal where its client sees the status of every order.") }}{% endblock %}
+{% block meta_description %}{{ _("How clients of the sheet-metal manufacturer 4MEX place orders in one portal and see the status of each one.") }}{% endblock %}
 
 {% macro img(name) %}{{ url_for('static', path='img/case-4mex/' ~ name ~ '.webp') }}{% endmacro %}
 {% set shot = 'orders-' ~ (locale if locale in ('cs', 'en', 'de') else 'en') %}
@@ -21,8 +22,8 @@
         <div class="mx-auto flex max-w-6xl flex-col justify-center py-12 md:min-h-[30rem] md:py-20">
             <div class="md:w-1/2 md:pr-12">
             <p class="font-semibold text-brand-100">{{ _("Case study: 4MEX") }}</p>
-            <h1 class="mt-3 text-balance text-4xl font-bold tracking-tight lg:text-5xl">{{ _("Order status no longer depends on who is at work today") }}</h1>
-            <p class="mt-5 text-lg leading-relaxed text-brand-100">{{ _("The manufacturer 4MEX replaced phone calls and paper records with one portal. Its client sees the same as 4MEX does: what is in production, what is ready and what has been delivered.") }}</p>
+            <h1 class="mt-3 text-balance text-4xl font-bold tracking-tight lg:text-5xl">{{ _("The client places the order, both sides see its status") }}</h1>
+            <p class="mt-5 text-lg leading-relaxed text-brand-100">{{ _("4MEX makes sheet-metal parts. Its clients place orders in Assoluto and see there what is in production, what is ready and what has been delivered.") }}</p>
             </div>
         </div>
     </div>
@@ -49,33 +50,33 @@
     <div class="mx-auto max-w-6xl">
         <div class="grid items-center gap-8 md:grid-cols-2 md:gap-14">
             <div>
-                <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("Orders lived in phone calls and in people's heads") }}</h2>
-                <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Orders were agreed by phone. Nobody had a clear view of where each one stood, what had already been collected and what was still waiting.") }}</p>
-                <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Some of it was written down on paper, but the papers got lost. Everything depended on particular people. When one of them was away, the stand-in had no overview and could not react.") }}</p>
+                <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("When orders live in phone calls and on paper") }}</h2>
+                <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Many manufacturers agree orders by phone. Then it is hard to say where each one stands, what has been collected and what is still waiting.") }}</p>
+                <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Papers get lost and everything depends on particular people. When one of them is away, the stand-in has nothing to go by.") }}</p>
             </div>
             <img src="{{ img('bending') }}" width="780" height="550" loading="lazy" alt="{{ _("A gloved hand holds a bent sheet-metal part at a press brake") }}" class="w-full rounded-2xl">
         </div>
 
         <table class="mt-14 block w-full border-collapse text-left md:table">
-            <caption class="sr-only">{{ _("Before and today") }}</caption>
+            <caption class="sr-only">{{ _("Phone and paper compared with Assoluto") }}</caption>
             <thead class="sr-only md:not-sr-only md:table-header-group">
                 <tr class="border-b-2 border-slate-900 dark:border-slate-300">
                     <td class="w-52 py-3"></td>
-                    <th scope="col" class="py-3 pr-6 text-sm font-semibold text-slate-600 dark:text-slate-300">{{ _("Before") }}</th>
-                    <th scope="col" class="bg-brand-50 px-6 py-3 text-sm font-semibold text-brand-700 dark:bg-slate-900 dark:text-brand-300">{{ _("Today with Assoluto") }}</th>
+                    <th scope="col" class="py-3 pr-6 text-sm font-semibold text-slate-600 dark:text-slate-300">{{ _("By phone and on paper") }}</th>
+                    <th scope="col" class="bg-brand-50 px-6 py-3 text-sm font-semibold text-brand-700 dark:bg-slate-900 dark:text-brand-300">{{ _("With Assoluto") }}</th>
                 </tr>
             </thead>
             <tbody class="block md:table-row-group">
-            {% for topic, before, today in [
-                (_("Order status"), _("You had to call and ask."), _("It is in the portal, for 4MEX and for the client.")),
-                (_("What has been delivered"), _("Nobody was sure."), _("Delivered orders are marked in the list.")),
-                (_("Records"), _("Paper that got lost."), _("Every order keeps its files and its history in one place.")),
-                (_("Standing in for a colleague"), _("No overview, no answers."), _("They open the portal and see where the orders stand.")),
+            {% for topic, paper, portal in [
+                (_("Order status"), _("You have to call and ask."), _("It is in the portal, for 4MEX and for the client.")),
+                (_("What has been delivered"), _("Somebody has to remember it."), _("Delivered orders are marked in the list.")),
+                (_("Records"), _("Paper that is easy to lose."), _("Every order keeps its files and its history in one place.")),
+                (_("Standing in for a colleague"), _("Depends on what the colleague passed on."), _("They open the portal and see where the orders stand.")),
             ] %}
                 <tr class="block border-b border-slate-200 py-5 md:table-row md:py-0 dark:border-slate-800">
                     <th scope="row" class="block font-semibold text-slate-900 md:table-cell md:py-5 md:pr-6 dark:text-slate-100">{{ topic }}</th>
-                    <td class="mt-1 block text-slate-600 md:table-cell md:py-5 md:pr-6 dark:text-slate-400"><span class="font-semibold md:hidden">{{ _("Before") }}: </span>{{ before }}</td>
-                    <td class="mt-3 block rounded-lg bg-brand-50 px-4 py-3 font-medium text-slate-900 md:table-cell md:rounded-none md:px-6 md:py-5 dark:bg-slate-900 dark:text-slate-100"><span class="font-semibold text-brand-700 md:hidden dark:text-brand-300">{{ _("Today") }}: </span>{{ today }}</td>
+                    <td class="mt-1 block text-slate-600 md:table-cell md:py-5 md:pr-6 dark:text-slate-400"><span class="font-semibold md:hidden">{{ _("By phone and on paper") }}: </span>{{ paper }}</td>
+                    <td class="mt-3 block rounded-lg bg-brand-50 px-4 py-3 font-medium text-slate-900 md:table-cell md:rounded-none md:px-6 md:py-5 dark:bg-slate-900 dark:text-slate-100"><span class="font-semibold text-brand-700 md:hidden dark:text-brand-300">{{ _("With Assoluto") }}: </span>{{ portal }}</td>
                 </tr>
             {% endfor %}
             </tbody>
@@ -102,10 +103,10 @@
         </ol>
         <figure class="mt-10">
             <picture>
-                <source media="(max-width: 767px)" srcset="{{ img(shot ~ '-small') }}">
+                <source media="(max-width: 767px)" srcset="{{ img(shot ~ '-small') }}" width="{{ {'cs': 1068, 'en': 1108, 'de': 1125}[shot[-2:]] }}" height="1038">
                 <img src="{{ img(shot) }}" width="1600" height="754" loading="lazy" alt="{{ _("List of orders in the portal, each with its status") }}" class="h-auto w-full rounded-2xl shadow-xl">
             </picture>
-            <figcaption class="mt-3 text-sm text-slate-600 dark:text-slate-400">{{ _("This is how a client sees their orders. The picture is from the public Assoluto demo, the data is made up.") }}</figcaption>
+            <figcaption class="mt-3 text-sm text-slate-600 dark:text-slate-400">{{ _("This is how a client sees their orders. The picture is from the public Assoluto demo, the data is made up.") }}{% if locale != "cs" %} {{ _("The order names are in Czech.") }}{% endif %}</figcaption>
         </figure>
     </div>
 </section>
@@ -133,9 +134,9 @@
     <div class="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14">
         <img src="{{ img('perforated') }}" width="780" height="550" loading="lazy" alt="{{ _("Perforated sheets with rectangular, hexagonal and round holes") }}" class="w-full rounded-2xl">
         <div>
-            <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("Calmer work, more predictable cooperation") }}</h2>
-            <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("The cooperation is noticeably more stable. Both the client and 4MEX know where each order stands, and nobody has to chase it.") }}</p>
-            <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("And when somebody is away, the orders keep moving. The overview no longer belongs to one person but to the whole company.") }}</p>
+            <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("One overview for both sides") }}</h2>
+            <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Both the client and 4MEX see where each order stands, without calling each other.") }}</p>
+            <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("When somebody is away, a colleague finds the orders in the portal. The overview does not belong to one person but to the whole company.") }}</p>
             <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a href="/platform/signup" class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">{{ _("Try free") }}</a>
                 {% if public_demo_url %}

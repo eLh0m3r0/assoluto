@@ -840,6 +840,15 @@ Every deploy keeps the previous image on the VPS. To roll back:
 # List tags currently pulled on the VPS
 sudo docker image ls | grep sme-client-portal
 
+# If the newer release added a migration, undo it FIRST, while its image is
+# still selected: an older image does not start on a revision it doesn't know.
+# <revision> = the newest file in migrations/versions/ of the older release.
+sudo docker compose --env-file /etc/assoluto/env \
+    -f docker-compose.yml -f docker-compose.prod.yml stop web
+sudo docker compose --env-file /etc/assoluto/env \
+    -f docker-compose.yml -f docker-compose.prod.yml \
+    run --rm --no-deps --entrypoint alembic web downgrade <revision>
+
 # Edit /etc/assoluto/env and set APP_IMAGE_TAG to a previous SHA
 sudo $EDITOR /etc/assoluto/env
 
@@ -848,6 +857,8 @@ sudo docker compose --env-file /etc/assoluto/env \
     -f docker-compose.yml -f docker-compose.prod.yml \
     up -d --no-deps --remove-orphans web
 ```
+
+The deploy workflow does the same by itself when `/healthz` never goes green.
 
 **Migrations that added columns** are safely backward-compatible if
 you added them nullable or with defaults (which Alembic does by

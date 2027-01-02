@@ -383,7 +383,7 @@ async def test_privacy_names_hetzner_storage_not_backblaze(www) -> None:
     assert "Backblaze" not in html
     assert "Object Storage for uploaded files" in html
     assert "encrypted backups" not in html
-    assert "Version 1.3" in html
+    assert "Version 1.4" in html
     assert "tax document" not in html
 
 

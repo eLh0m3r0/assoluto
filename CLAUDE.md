@@ -599,6 +599,8 @@ created portals at once, bots made dozens with strangers' addresses.
 * The browser that sent the form gets a ``SIGNUP_SENT`` token, the mail a
   ``SIGNUP_COMPLETE`` one. Never put the second into a page, a redirect or a
   log: it is the proof of access to the mailbox.
+* The terms are accepted in step two, by the person who proved the mailbox.
+  A tick on the public form would be a stranger's consent.
 * The signup mail repeats nothing typed into the form. It may go to a
   stranger, and would carry a spammer's text in our name.
 * A subdomain is not reserved by the form. Step two asks for another one.

@@ -161,7 +161,3 @@ class PendingSignup(Base, TimestampMixin):
     plan: Mapped[str] = mapped_column(String(32), nullable=False, default="")
     ref: Mapped[str] = mapped_column(String(32), nullable=False, default="")
     ref_tenant: Mapped[str] = mapped_column(String(64), nullable=False, default="")
-    # The consent was given on the form, so it is recorded from there.
-    terms_accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
-    terms_accepted_version: Mapped[str] = mapped_column(String(32), nullable=False, default="")
-    terms_accepted_ip: Mapped[str | None] = mapped_column(String(45), nullable=True)

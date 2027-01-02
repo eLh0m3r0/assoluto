@@ -60,6 +60,10 @@ _IDENTITIES = text(
 _TENANTS = text(
     "SELECT t.id, t.slug, ("
     "  t.stripe_customer_id IS NULL AND t.slug <> :demo "
+    # Made by the same form, not by an operator for somebody whose address a
+    # bot had used before.
+    "  AND t.created_at BETWEEN CAST(:created AS timestamptz) - interval '1 hour' "
+    "    AND CAST(:created AS timestamptz) + interval '1 hour' "
     "  AND NOT EXISTS (SELECT 1 FROM platform_subscriptions s WHERE s.tenant_id = t.id "
     "    AND (s.status NOT IN ('trialing', 'canceled') OR s.stripe_customer_id IS NOT NULL "
     "         OR s.stripe_subscription_id IS NOT NULL OR s.continue_requested_at IS NOT NULL "
@@ -89,7 +93,13 @@ async def _collect(
     for identity in (await conn.execute(_IDENTITIES, {"since": since, "before": before})).all():
         tenants = (
             await conn.execute(
-                _TENANTS, {"email": identity.email, "identity": identity.id, "demo": demo}
+                _TENANTS,
+                {
+                    "email": identity.email,
+                    "identity": identity.id,
+                    "created": identity.created_at,
+                    "demo": demo,
+                },
             )
         ).all()
         signup = Signup(

@@ -97,7 +97,6 @@ def test_validation_parse_signup_form_derives_slug_when_empty() -> None:
         company_name="ACME s.r.o.",
         slug="",
         owner_email="jan@acme.cz",
-        terms_accepted=True,
     )
     # python-slugify keeps each dot as a boundary, so "s.r.o." -> "s-r-o".
     assert form.slug == "acme-s-r-o"
@@ -157,14 +156,16 @@ def test_validation_user_inputs_lower_zxcvbn_score() -> None:
     assert penalised <= baseline
 
 
-def test_validation_parse_signup_form_requires_tos() -> None:
-    from app.platform.validation import SignupValidationError, parse_signup_form
+def test_validation_account_setup_requires_tos() -> None:
+    from app.platform.validation import SignupValidationError, parse_account_setup
 
     with pytest.raises(SignupValidationError) as excinfo:
-        parse_signup_form(
+        parse_account_setup(
+            full_name="Jan",
+            password="correct-horse-battery-staple",
+            email="jan@acme.cz",
             company_name="ACME s.r.o.",
             slug="acme",
-            owner_email="jan@acme.cz",
             terms_accepted=False,
         )
     assert excinfo.value.field == "terms_accepted"
@@ -240,6 +241,12 @@ async def test_the_mailed_link_creates_everything_once(signup_client, owner_engi
         "full_name": "Jan Novák",
         "password": "correct-horse-battery-staple",
     }
+    # Consent is given here, by the owner of the mailbox.
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 400 and 'id="terms-error"' in resp.text
+    assert "Jan Novák" in resp.text and await _count(owner_engine, "tenants") == 0
+
+    data["terms_accepted"] = "1"
     resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
     assert resp.status_code == 303, resp.text
     done = await client.get(resp.headers["location"])
@@ -258,7 +265,6 @@ async def test_the_mailed_link_creates_everything_once(signup_client, owner_engi
         assert identity.email_verified_at is not None
         assert identity.terms_accepted_at is not None
         assert identity.terms_accepted_version and identity.terms_accepted_ip
-        assert identity.terms_accepted_at < identity.email_verified_at
         membership = (await session.execute(select(TenantMembership))).scalar_one()
         assert (membership.identity_id, membership.user_id) == (identity.id, user.id)
 
@@ -272,7 +278,12 @@ async def test_the_mailed_link_creates_everything_once(signup_client, owner_engi
 async def test_weak_password_keeps_the_link_alive(signup_client, owner_engine) -> None:
     client, _ = signup_client
     token = await request_signup(client, ACME)
-    data = {"token": token, "full_name": "Jan Novák", "password": "password123"}
+    data = {
+        "token": token,
+        "full_name": "Jan Novák",
+        "password": "password123",
+        "terms_accepted": "1",
+    }
     resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
     assert resp.status_code == 400
     assert 'id="password-error"' in resp.text and "Jan Novák" in resp.text
@@ -293,7 +304,12 @@ async def test_subdomain_taken_before_the_link_was_opened(signup_client, owner_e
             "password": "correct-horse-battery-staple",
         },
     )
-    data = {"token": slow, "full_name": "Jan", "password": "correct-horse-battery-staple"}
+    data = {
+        "token": slow,
+        "full_name": "Jan",
+        "password": "correct-horse-battery-staple",
+        "terms_accepted": "1",
+    }
     resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
     assert resp.status_code == 400 and 'id="slug-error"' in resp.text
     resp = await client.post(
@@ -328,18 +344,59 @@ async def test_owner_can_reclaim_an_address_a_bot_registered(signup_client, owne
     assert await login("the-bots-own-password-42") != 303
     assert await login("correct-horse-battery-staple") == 303
 
+    # Nor does it open the portal the bot made, which now looks confirmed.
+    client.cookies.clear()
+    resp = await client.post(
+        "/auth/login",
+        data={"email": "owner@acme-test.cz", "password": "the-bots-own-password-42"},
+        headers={"X-Tenant-Slug": "bots-portal"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 401
+
+
+async def test_two_links_for_one_address_at_the_same_moment(signup_client, owner_engine) -> None:
+    """Each request deletes the other one's row: it used to end in a deadlock."""
+    import asyncio
+
+    client, _ = signup_client
+    tokens = [
+        await request_signup(client, {**ACME, "slug": slug}) for slug in ("acme-one", "acme-two")
+    ]
+
+    async def finish(token: str) -> int:
+        resp = await client.post(
+            "/platform/signup/complete",
+            data={
+                "token": token,
+                "full_name": "Jan",
+                "password": "correct-horse-battery-staple",
+                "terms_accepted": "1",
+            },
+            follow_redirects=False,
+        )
+        return resp.status_code
+
+    assert sorted(await asyncio.gather(*map(finish, tokens))) == [303, 400]
+    assert await _count(owner_engine, "tenants") == 1
+
 
 async def test_resend_mails_the_link_again(signup_client) -> None:
     client, capture = signup_client
     resp = await client.post("/platform/signup", data=ACME, follow_redirects=False)
     sent_token = resp.headers["location"].split("token=")[1]
-    for _ in range(7):
+    pages = []
+    for _ in range(5):
         resp = await client.post(
-            "/platform/signup/resend", data={"token": sent_token}, follow_redirects=False
+            "/platform/signup/resend", data={"token": sent_token}, follow_redirects=True
         )
-        assert resp.status_code == 303
-    assert "error=" in resp.headers["location"]
-    assert len(capture.outbox) == 1 + 5  # VERIFY_RESEND_THROTTLE
+        pages.append(resp.text)
+    assert all('role="status"' in page for page in pages[:4])
+    assert 'role="alert"' in pages[4]
+    # The form and the button share one limit, and so do aliases of the mailbox.
+    assert len(capture.outbox) == 5
+    alias = {**ACME, "owner_email": "owner+2@acme-test.cz"}
+    assert (await client.post("/platform/signup", data=alias)).status_code == 429
     resp = await client.post(
         "/platform/signup/resend", data={"token": "junk"}, follow_redirects=False
     )
@@ -723,24 +780,6 @@ async def test_verify_email_success_surfaces_selected_plan_cta(signup_client, ow
     assert resp.text.index("/platform/select-tenant") < resp.text.index('href="/platform/billing"')
 
 
-async def test_signup_rejects_missing_tos(signup_client) -> None:
-    client, _ = signup_client
-    resp = await client.post(
-        "/platform/signup",
-        data={
-            "company_name": "NoTosCo",
-            "slug": "notos",
-            "owner_email": "a@b.cz",
-            "owner_full_name": "A",
-            "password": "correct-horse-battery-staple",
-            # terms_accepted deliberately omitted
-        },
-        follow_redirects=False,
-    )
-    assert resp.status_code == 400
-    assert "podmínkami" in resp.text.lower()
-
-
 async def test_signup_honeypot_returns_fake_success_page(signup_client, owner_engine) -> None:
     """Audit BE-07: the honeypot branch 500'd (UndefinedError: identity),
     telling bots they had been detected. It must look like a success and
@@ -787,7 +826,7 @@ async def test_signup_form_shows_the_chosen_plan(signup_client) -> None:
 
 
 async def test_signup_keeps_the_chosen_plan_after_a_validation_error(signup_client) -> None:
-    """A Pro visitor who forgets the terms checkbox must still be on Pro
+    """A Pro visitor who mistypes the address must still be on Pro
     after the re-render — the hidden field used to come back empty and
     the corrected submit started a Starter trial."""
     client, _ = signup_client
@@ -796,11 +835,8 @@ async def test_signup_keeps_the_chosen_plan_after_a_validation_error(signup_clie
         data={
             "company_name": "Pro Shop s.r.o.",
             "slug": "pro-shop-ux27",
-            "owner_email": "owner@pro-shop-ux27.cz",
-            "owner_full_name": "Jan Novák",
-            "password": "correct-horse-battery-staple",
+            "owner_email": "owner@pro-shop-ux27",
             "plan": "pro",
-            # terms_accepted missing → validation error
         },
     )
     assert resp.status_code == 400

@@ -141,7 +141,7 @@ If running paid subscriptions (`FEATURE_PLATFORM=true` + Stripe live):
 
 Once domains, TMs filed, infrastructure up:
 
-- [ ] Test full flow: signup → email verify → onboarding → first order
+- [ ] Test full flow: signup form → link in the e-mail → password → onboarding → first order
 - [ ] Test billing with Stripe test cards → then switch to live
 - [ ] Set up UptimeRobot monitoring on `https://assoluto.eu/healthz`
 - [ ] Set up Sentry for error tracking (`SENTRY_DSN` env var)

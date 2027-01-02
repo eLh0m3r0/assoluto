@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2027-01-02 10:53+0100\n"
+"POT-Creation-Date: 2027-01-02 11:06+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -62,7 +62,7 @@ msgstr "Fertig"
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
 #: app/templates/orders/detail.html:805
-#: app/templates/www/case_study_4mex.html:93
+#: app/templates/www/case_study_4mex.html:96
 msgid "Delivered"
 msgstr "Geliefert"
 
@@ -1672,69 +1672,65 @@ msgstr "Erste Kundenanmeldung"
 msgid "First order by a customer"
 msgstr "Erster Auftrag eines Kunden"
 
-#: app/platform/validation.py:155
+#: app/platform/validation.py:150
 msgid "Subdomain is required."
 msgstr "Die Subdomain ist erforderlich."
 
-#: app/platform/validation.py:159
+#: app/platform/validation.py:154
 #, python-format
 msgid "Subdomain must be at least %(n)s characters long."
 msgstr "Die Subdomain muss mindestens %(n)s Zeichen lang sein."
 
-#: app/platform/validation.py:165
+#: app/platform/validation.py:160
 #, python-format
 msgid "Subdomain can be at most %(n)s characters long."
 msgstr "Die Subdomain darf höchstens %(n)s Zeichen lang sein."
 
-#: app/platform/validation.py:171
+#: app/platform/validation.py:166
 msgid "Subdomain may contain only lowercase letters, digits and hyphens."
 msgstr ""
 "Die Subdomain darf nur Kleinbuchstaben, Ziffern und Bindestriche "
 "enthalten."
 
-#: app/platform/validation.py:174
+#: app/platform/validation.py:169
 msgid "This subdomain is reserved."
 msgstr "Diese Subdomain ist reserviert."
 
-#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:191
+#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:186
 msgid "Password must be at least 8 characters long."
 msgstr "Das Passwort muss mindestens 8 Zeichen lang sein."
 
-#: app/platform/validation.py:193
+#: app/platform/validation.py:188
 msgid "Password is too long."
 msgstr "Das Passwort ist zu lang."
 
-#: app/platform/validation.py:200
+#: app/platform/validation.py:195
 msgid "Password must not start or end with a space."
 msgstr "Das Passwort darf nicht mit einem Leerzeichen beginnen oder enden."
 
-#: app/platform/validation.py:205
+#: app/platform/validation.py:200
 msgid "Password must not contain control characters."
 msgstr "Das Passwort darf keine Steuerzeichen enthalten."
 
-#: app/platform/validation.py:223
+#: app/platform/validation.py:213
 msgid "Password is too weak. Choose a stronger password."
 msgstr "Das Passwort ist zu schwach. Wählen Sie ein stärkeres Passwort."
 
-#: app/platform/validation.py:225
-msgid "Password is too weak."
-msgstr "Das Passwort ist zu schwach."
-
-#: app/platform/validation.py:241 app/routers/customer_team.py:131
+#: app/platform/validation.py:227 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
 #: app/routers/tenant_admin.py:1078 app/routers/www.py:242
 msgid "Email address is not valid."
 msgstr "Die E-Mail-Adresse ist ungültig."
 
-#: app/platform/validation.py:251
+#: app/platform/validation.py:235
 msgid "Company name is required."
 msgstr "Der Firmenname ist erforderlich."
 
-#: app/platform/validation.py:253
+#: app/platform/validation.py:237
 msgid "Company name is too long."
 msgstr "Der Firmenname ist zu lang."
 
-#: app/platform/validation.py:260
+#: app/platform/validation.py:263
 msgid "You must accept the terms of service."
 msgstr "Sie müssen die Nutzungsbedingungen akzeptieren."
 
@@ -2027,18 +2023,18 @@ msgstr "Der Link ist ungültig oder wurde bereits verwendet."
 msgid "The link to the portal has expired. Open the portal again."
 msgstr "Der Link zum Portal ist abgelaufen. Öffnen Sie das Portal erneut."
 
-#: app/platform/routers/signup.py:221
+#: app/platform/routers/signup.py:219
 #, python-brace-format
 msgid ""
 "We could not verify that a person sent the form, so nothing has been sent"
 " yet. Please send it once more. If it keeps happening, write to us at "
 "{email}."
 msgstr ""
-"Wir konnten nicht prüfen, ob ein Mensch das Formular gesendet hat, "
+"Wir konnten nicht bestätigen, dass ein Mensch das Formular gesendet hat, "
 "deshalb wurde noch nichts verschickt. Bitte senden Sie es noch einmal. "
-"Wenn es wieder passiert, schreiben Sie uns an {email}."
+"Wenn das wieder passiert, schreiben Sie uns an {email}."
 
-#: app/platform/routers/signup.py:244
+#: app/platform/routers/signup.py:242
 msgid ""
 "Please use a permanent work email address — we send order notifications "
 "there."
@@ -2046,61 +2042,72 @@ msgstr ""
 "Bitte verwenden Sie eine dauerhafte geschäftliche E-Mail-Adresse — "
 "dorthin senden wir die Auftragsbenachrichtigungen."
 
-#: app/platform/routers/signup.py:278
+#: app/platform/routers/signup.py:262
+#, python-brace-format
+msgid ""
+"The check against bots did not load or has not finished. Wait a moment, "
+"or allow challenges.cloudflare.com in your browser. Or write to us at "
+"{email}."
+msgstr ""
+"Die Prüfung gegen Bots wurde nicht geladen oder ist noch nicht fertig. "
+"Warten Sie kurz oder erlauben Sie challenges.cloudflare.com in Ihrem "
+"Browser. Oder schreiben Sie uns an {email}."
+
+#: app/platform/routers/signup.py:282
 msgid "This subdomain is already taken."
 msgstr "Diese Subdomain ist bereits vergeben."
 
-#: app/platform/routers/signup.py:281 app/platform/routers/signup.py:488
+#: app/platform/routers/signup.py:285 app/platform/routers/signup.py:513
 msgid "An account with this email already exists. Please sign in."
 msgstr "Ein Konto mit dieser E-Mail existiert bereits. Bitte melden Sie sich an."
 
-#: app/platform/routers/signup.py:291
+#: app/platform/routers/signup.py:295
 msgid ""
-"This address already tried to sign up today. Try again tomorrow or reset "
-"your password."
+"We have already sent links to this address today. Check your inbox and "
+"spam folder, or try again tomorrow."
 msgstr ""
-"Mit dieser Adresse wurde heute bereits eine Registrierung versucht. "
-"Versuchen Sie es morgen erneut oder setzen Sie Ihr Passwort zurück."
+"An diese Adresse haben wir heute bereits Links gesendet. Prüfen Sie "
+"Posteingang und Spam-Ordner oder versuchen Sie es morgen erneut."
 
-#: app/platform/routers/signup.py:384
+#: app/platform/routers/signup.py:395
 msgid "We have sent the link again."
 msgstr "Wir haben den Link erneut gesendet."
 
-#: app/platform/routers/signup.py:386
+#: app/platform/routers/signup.py:397
 msgid "Too many e-mails for today. Please try again tomorrow."
 msgstr ""
-"Für heute wurden zu viele E-Mails gesendet. Bitte versuchen Sie es morgen"
-" erneut."
+"An diese Adresse haben wir heute die Höchstzahl an E-Mails gesendet. "
+"Bitte versuchen Sie es morgen erneut."
 
-#: app/platform/routers/signup.py:483
+#: app/platform/routers/signup.py:508
 msgid "This subdomain has been taken in the meantime. Please choose another."
 msgstr "Diese Subdomain wurde inzwischen vergeben. Bitte wählen Sie eine andere."
 
-#: app/platform/routers/signup.py:524
+#: app/platform/routers/signup.py:549
 msgid "Your portal is ready"
 msgstr "Ihr Portal ist bereit"
 
-#: app/platform/routers/signup.py:525
+#: app/platform/routers/signup.py:550
 msgid "The address is confirmed and the password is set."
 msgstr "Die Adresse ist bestätigt und das Passwort gesetzt."
 
-#: app/platform/routers/signup.py:589
+#: app/platform/routers/signup.py:614
 msgid "The verification link has expired. You can request a new one."
 msgstr "Der Bestätigungslink ist abgelaufen. Sie können einen neuen anfordern."
 
-#: app/platform/routers/signup.py:601
+#: app/platform/routers/signup.py:626
 msgid "The verification link is invalid."
 msgstr "Der Bestätigungslink ist ungültig."
 
-#: app/platform/routers/signup.py:615
+#: app/platform/routers/signup.py:640
 msgid "The verification link is malformed."
 msgstr "Der Bestätigungslink ist fehlerhaft."
 
-#: app/platform/routers/signup.py:629
+#: app/platform/routers/signup.py:654
 msgid "The account to verify was not found."
 msgstr "Das zu bestätigende Konto wurde nicht gefunden."
 
-#: app/platform/routers/signup.py:647
+#: app/platform/routers/signup.py:672
 msgid "Your email address has been verified."
 msgstr "Ihre E-Mail-Adresse wurde bestätigt."
 
@@ -3038,7 +3045,7 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: app/templates/_audit_labels.html:98 app/templates/_audit_labels.html:99
-#: app/templates/www/case_study_4mex.html:142 app/templates/www/contact.html:5
+#: app/templates/www/case_study_4mex.html:145 app/templates/www/contact.html:5
 #: app/templates/www/contact.html:16 app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
@@ -3537,7 +3544,7 @@ msgstr "Kundenportal"
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:145
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:134
 #: app/templates/platform/signup_complete.html:13
 #: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
@@ -4751,7 +4758,7 @@ msgstr "Kollegen einladen"
 msgid "Staff / admin role"
 msgstr "Team / Admin-Rolle"
 
-#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:140
+#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:143
 #: app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Live-Demo"
@@ -5057,7 +5064,7 @@ msgstr ""
 "E-Mail versendet."
 
 #: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
-#: app/templates/www/case_study_4mex.html:68
+#: app/templates/www/case_study_4mex.html:71
 msgid "Order status"
 msgstr "Auftragsstatus"
 
@@ -5518,7 +5525,7 @@ msgid "Manage tenants"
 msgstr "Mandanten verwalten"
 
 #: app/templates/platform/signup.html:3
-#: app/templates/platform/signup_complete.html:56
+#: app/templates/platform/signup_complete.html:69
 msgid "Create portal"
 msgstr "Portal erstellen"
 
@@ -5567,33 +5574,21 @@ msgstr "Pflichtfeld"
 msgid "Portal subdomain"
 msgstr "Portal-Subdomain"
 
-#: app/templates/platform/signup.html:92
+#: app/templates/platform/signup.html:91
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Optional — leer ergibt sich diese aus dem Firmennamen."
 
-#: app/templates/platform/signup.html:101
+#: app/templates/platform/signup.html:100
 msgid "Work email"
 msgstr "Geschäftliche E-Mail-Adresse"
 
-#: app/templates/platform/signup.html:109
+#: app/templates/platform/signup.html:108
 msgid "We will send you a link there. You choose the password once you open it."
 msgstr ""
 "Wir senden Ihnen einen Link dorthin. Das Passwort wählen Sie, sobald Sie "
 "ihn öffnen."
 
-#: app/templates/platform/signup.html:121
-msgid ""
-"I agree to the <a href=\"/terms\" target=\"_blank\" class=\"text-"
-"brand-600 hover:text-brand-700\">Terms of Service</a> and the <a "
-"href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
-"brand-700\">Privacy Policy</a>."
-msgstr ""
-"Ich stimme den <a href=\"/terms\" target=\"_blank\" class=\"text-"
-"brand-600 hover:text-brand-700\">Nutzungsbedingungen</a> und der <a "
-"href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
-"brand-700\">Datenschutzerklärung</a> zu."
-
-#: app/templates/platform/signup.html:134
+#: app/templates/platform/signup.html:120
 msgid ""
 "Please turn JavaScript on, we need it to check that a person is signing "
 "up."
@@ -5601,11 +5596,21 @@ msgstr ""
 "Bitte aktivieren Sie JavaScript. Wir brauchen es, um zu prüfen, dass sich"
 " ein Mensch registriert."
 
-#: app/templates/platform/signup.html:139
+#: app/templates/platform/signup.html:125
 msgid "Send me the link"
 msgstr "Link zusenden"
 
-#: app/templates/platform/signup.html:144
+#: app/templates/platform/signup.html:128
+msgid ""
+"We use these details only for the signup, as described in the <a "
+"href=\"/privacy\" target=\"_blank\" class=\"underline\">Privacy "
+"Policy</a>."
+msgstr ""
+"Wir verwenden diese Angaben nur für die Registrierung, wie in der <a "
+"href=\"/privacy\" target=\"_blank\" "
+"class=\"underline\">Datenschutzerklärung</a> beschrieben."
+
+#: app/templates/platform/signup.html:133
 msgid "Already have an account?"
 msgstr "Bereits ein Konto?"
 
@@ -5638,6 +5643,19 @@ msgstr "Ihr Name"
 #: app/templates/platform/signup_complete.html:52
 msgid "At least 8 characters; avoid common passwords."
 msgstr "Mindestens 8 Zeichen; vermeiden Sie häufige Passwörter."
+
+#: app/templates/platform/signup_complete.html:60
+msgid ""
+"I agree to the <a href=\"/terms\" target=\"_blank\" class=\"text-"
+"brand-600 hover:text-brand-700 dark:text-brand-400\">Terms of Service</a>"
+" and the <a href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 "
+"hover:text-brand-700 dark:text-brand-400\">Privacy Policy</a>."
+msgstr ""
+"Ich stimme den <a href=\"/terms\" target=\"_blank\" class=\"text-"
+"brand-600 hover:text-brand-700 dark:text-"
+"brand-400\">Nutzungsbedingungen</a> und der <a href=\"/privacy\" "
+"target=\"_blank\" class=\"text-brand-600 hover:text-brand-700 dark:text-"
+"brand-400\">Datenschutzerklärung</a> zu."
 
 #: app/templates/platform/signup_sent.html:14
 msgid "We have sent a link to"
@@ -6975,7 +6993,7 @@ msgid "Assoluto is operated by"
 msgstr "Assoluto wird betrieben von"
 
 #: app/templates/www/_plans.html:182 app/templates/www/dpa.html:75
-#: app/templates/www/privacy.html:25 app/templates/www/terms.html:27
+#: app/templates/www/privacy.html:26 app/templates/www/terms.html:27
 msgid "Company ID (IČO)"
 msgstr "Firmennummer (IČO)"
 
@@ -7041,8 +7059,12 @@ msgid "Public DNS records only — no personal data"
 msgstr "Nur öffentliche DNS-Einträge — keine personenbezogenen Daten"
 
 #: app/templates/www/_subprocessors.html:50
-msgid "Protection of the signup form against bots (Turnstile)"
-msgstr "Schutz des Registrierungsformulars vor Bots (Turnstile)"
+msgid ""
+"Protection of the signup form against bots (Turnstile); Cloudflare also "
+"uses the data, as a controller, to improve bot detection"
+msgstr ""
+"Schutz des Registrierungsformulars vor Bots (Turnstile); Cloudflare nutzt"
+" die Daten als Verantwortlicher auch zur Verbesserung der Bot-Erkennung"
 
 #: app/templates/www/_subprocessors.html:51
 msgid ""
@@ -7068,161 +7090,156 @@ msgstr "Zweck"
 msgid "Data categories"
 msgstr "Datenkategorien"
 
-#: app/templates/www/case_study_4mex.html:10
-#: app/templates/www/case_study_4mex.html:22 app/templates/www/index.html:375
+#: app/templates/www/case_study_4mex.html:11
+#: app/templates/www/case_study_4mex.html:24 app/templates/www/index.html:375
 #: app/templates/www/www_base.html:105
 msgid "Case study: 4MEX"
 msgstr "Fallstudie: 4MEX"
 
-#: app/templates/www/case_study_4mex.html:11
+#: app/templates/www/case_study_4mex.html:12
 msgid ""
-"How the sheet-metal manufacturer 4MEX replaced phone calls and paper "
-"records with one portal where its client sees the status of every order."
+"How clients of the sheet-metal manufacturer 4MEX place orders in one "
+"portal and see the status of each one."
 msgstr ""
-"Wie der Blechteilehersteller 4MEX Telefonate und Papierprotokolle durch "
-"ein Portal ersetzt hat, in dem der Kunde den Status jedes Auftrags sieht."
+"Wie Kunden des Blechteileherstellers 4MEX ihre Aufträge in einem Portal "
+"aufgeben und den Status jedes Auftrags sehen."
 
-#: app/templates/www/case_study_4mex.html:23 app/templates/www/index.html:376
-msgid "Order status no longer depends on who is at work today"
-msgstr "Der Auftragsstatus hängt nicht mehr davon ab, wer gerade da ist"
-
-#: app/templates/www/case_study_4mex.html:24
-msgid ""
-"The manufacturer 4MEX replaced phone calls and paper records with one "
-"portal. Its client sees the same as 4MEX does: what is in production, "
-"what is ready and what has been delivered."
-msgstr ""
-"Der Hersteller 4MEX hat Telefonate und Papierprotokolle durch ein Portal "
-"ersetzt. Der Kunde sieht dort dasselbe wie 4MEX: was in Produktion ist, "
-"was bereitsteht und was geliefert wurde."
+#: app/templates/www/case_study_4mex.html:25 app/templates/www/index.html:376
+msgid "The client places the order, both sides see its status"
+msgstr "Der Kunde gibt den Auftrag auf, beide Seiten sehen den Status"
 
 #: app/templates/www/case_study_4mex.html:26
+msgid ""
+"4MEX makes sheet-metal parts. Its clients place orders in Assoluto and "
+"see there what is in production, what is ready and what has been "
+"delivered."
+msgstr ""
+"4MEX fertigt Blechteile. Die Kunden geben ihre Aufträge in Assoluto auf "
+"und sehen dort, was in Produktion ist, was fertig ist und was geliefert "
+"wurde."
+
+#: app/templates/www/case_study_4mex.html:30
 msgid "Punching head of a CNC machine above a steel sheet"
 msgstr "Stanzkopf einer CNC-Maschine über einem Blech"
 
-#: app/templates/www/case_study_4mex.html:33
+#: app/templates/www/case_study_4mex.html:36
 msgid "Since 2016"
 msgstr "Seit 2016"
 
-#: app/templates/www/case_study_4mex.html:33
+#: app/templates/www/case_study_4mex.html:36
 msgid "precise sheet-metal parts made in Ústí nad Labem, Czechia"
 msgstr "präzise Blechteile aus Ústí nad Labem, Tschechien"
 
-#: app/templates/www/case_study_4mex.html:34
+#: app/templates/www/case_study_4mex.html:37
 msgid "7.5 million parts"
 msgstr "7,5 Millionen Teile"
 
-#: app/templates/www/case_study_4mex.html:34
+#: app/templates/www/case_study_4mex.html:37
 msgid "supplied mostly to engineering and construction companies"
-msgstr "geliefert vor allem an Maschinenbau und Bauwesen"
+msgstr "vor allem für Maschinenbau und Bauwirtschaft"
 
-#: app/templates/www/case_study_4mex.html:35
+#: app/templates/www/case_study_4mex.html:38
 msgid "TRUMPF CNC machines"
 msgstr "CNC-Maschinen von TRUMPF"
 
-#: app/templates/www/case_study_4mex.html:35
+#: app/templates/www/case_study_4mex.html:38
 msgid "punching, forming and bending, plus welding"
 msgstr "Stanzen, Umformen und Abkanten, dazu Schweißen"
 
-#: app/templates/www/case_study_4mex.html:36
+#: app/templates/www/case_study_4mex.html:39
 msgid "3 ISO certificates"
 msgstr "3 ISO-Zertifikate"
 
-#: app/templates/www/case_study_4mex.html:50
-msgid "Orders lived in phone calls and in people's heads"
-msgstr "Aufträge lebten in Telefonaten und in den Köpfen"
-
-#: app/templates/www/case_study_4mex.html:51
-msgid ""
-"Orders were agreed by phone. Nobody had a clear view of where each one "
-"stood, what had already been collected and what was still waiting."
-msgstr ""
-"Aufträge wurden telefonisch vereinbart. Niemand hatte einen klaren "
-"Überblick, wie weit jeder war, was schon abgeholt wurde und was noch "
-"wartete."
-
-#: app/templates/www/case_study_4mex.html:52
-msgid ""
-"Some of it was written down on paper, but the papers got lost. Everything"
-" depended on particular people. When one of them was away, the stand-in "
-"had no overview and could not react."
-msgstr ""
-"Manches stand auf Papierprotokollen, doch die gingen verloren. Alles hing"
-" an bestimmten Personen. Fiel jemand aus, hatte die Vertretung keinen "
-"Überblick und konnte nicht reagieren."
+#: app/templates/www/case_study_4mex.html:53
+msgid "When orders live in phone calls and on paper"
+msgstr "Wenn Aufträge nur am Telefon und auf Papier existieren"
 
 #: app/templates/www/case_study_4mex.html:54
+msgid ""
+"Many manufacturers agree orders by phone. Then it is hard to say where "
+"each one stands, what has been collected and what is still waiting."
+msgstr ""
+"Viele Fertigungsbetriebe vereinbaren Aufträge am Telefon. Dann lässt sich"
+" schwer sagen, wie weit welcher Auftrag ist, was schon abgeholt wurde und"
+" was noch wartet."
+
+#: app/templates/www/case_study_4mex.html:55
+msgid ""
+"Papers get lost and everything depends on particular people. When one of "
+"them is away, the stand-in has nothing to go by."
+msgstr ""
+"Papiere gehen verloren und alles hängt an bestimmten Personen. Fällt "
+"jemand aus, hat die Vertretung keine Grundlage."
+
+#: app/templates/www/case_study_4mex.html:57
 msgid "A gloved hand holds a bent sheet-metal part at a press brake"
 msgstr ""
 "Eine Hand im Arbeitshandschuh hält ein gebogenes Blechteil an der "
 "Abkantpresse"
 
-#: app/templates/www/case_study_4mex.html:58
-msgid "Before and today"
-msgstr "Früher und heute"
+#: app/templates/www/case_study_4mex.html:61
+msgid "Phone and paper compared with Assoluto"
+msgstr "Telefon und Papier im Vergleich zu Assoluto"
 
-#: app/templates/www/case_study_4mex.html:62
-#: app/templates/www/case_study_4mex.html:75
-msgid "Before"
-msgstr "Früher"
+#: app/templates/www/case_study_4mex.html:65
+#: app/templates/www/case_study_4mex.html:78
+msgid "By phone and on paper"
+msgstr "Telefon und Papier"
 
-#: app/templates/www/case_study_4mex.html:63
-msgid "Today with Assoluto"
-msgstr "Heute mit Assoluto"
+#: app/templates/www/case_study_4mex.html:66
+#: app/templates/www/case_study_4mex.html:79
+msgid "With Assoluto"
+msgstr "Mit Assoluto"
 
-#: app/templates/www/case_study_4mex.html:68
-msgid "You had to call and ask."
-msgstr "Man musste anrufen und nachfragen."
+#: app/templates/www/case_study_4mex.html:71
+msgid "You have to call and ask."
+msgstr "Man muss anrufen und nachfragen."
 
-#: app/templates/www/case_study_4mex.html:68
+#: app/templates/www/case_study_4mex.html:71
 msgid "It is in the portal, for 4MEX and for the client."
 msgstr "Er steht im Portal, für 4MEX und für den Kunden."
 
-#: app/templates/www/case_study_4mex.html:69
+#: app/templates/www/case_study_4mex.html:72
 msgid "What has been delivered"
-msgstr "Was geliefert ist"
+msgstr "Was schon geliefert ist"
 
-#: app/templates/www/case_study_4mex.html:69
-msgid "Nobody was sure."
-msgstr "Niemand war sich sicher."
+#: app/templates/www/case_study_4mex.html:72
+msgid "Somebody has to remember it."
+msgstr "Jemand muss es im Kopf haben."
 
-#: app/templates/www/case_study_4mex.html:69
+#: app/templates/www/case_study_4mex.html:72
 msgid "Delivered orders are marked in the list."
 msgstr "Gelieferte Aufträge sind in der Liste gekennzeichnet."
 
-#: app/templates/www/case_study_4mex.html:70
+#: app/templates/www/case_study_4mex.html:73
 msgid "Records"
 msgstr "Aufzeichnungen"
 
-#: app/templates/www/case_study_4mex.html:70
-msgid "Paper that got lost."
-msgstr "Papierprotokolle, die verloren gingen."
+#: app/templates/www/case_study_4mex.html:73
+msgid "Paper that is easy to lose."
+msgstr "Papier, das leicht verloren geht."
 
-#: app/templates/www/case_study_4mex.html:70
+#: app/templates/www/case_study_4mex.html:73
 msgid "Every order keeps its files and its history in one place."
 msgstr "Jeder Auftrag hat seine Dateien und seinen Verlauf an einem Ort."
 
-#: app/templates/www/case_study_4mex.html:71
+#: app/templates/www/case_study_4mex.html:74
 msgid "Standing in for a colleague"
 msgstr "Vertretung eines Kollegen"
 
-#: app/templates/www/case_study_4mex.html:71
-msgid "No overview, no answers."
-msgstr "Kein Überblick, keine Antworten."
+#: app/templates/www/case_study_4mex.html:74
+msgid "Depends on what the colleague passed on."
+msgstr "Hängt davon ab, was übergeben wurde."
 
-#: app/templates/www/case_study_4mex.html:71
+#: app/templates/www/case_study_4mex.html:74
 msgid "They open the portal and see where the orders stand."
 msgstr "Ein Blick ins Portal zeigt, wie weit die Aufträge sind."
 
-#: app/templates/www/case_study_4mex.html:76
-msgid "Today"
-msgstr "Heute"
-
-#: app/templates/www/case_study_4mex.html:86
+#: app/templates/www/case_study_4mex.html:89
 msgid "One order, one status, both sides see it"
 msgstr "Ein Auftrag, ein Status, beide Seiten sehen ihn"
 
-#: app/templates/www/case_study_4mex.html:87
+#: app/templates/www/case_study_4mex.html:90
 msgid ""
 "The client installs nothing and calls nobody. They sign in and have all "
 "their orders in front of them."
@@ -7230,39 +7247,41 @@ msgstr ""
 "Der Kunde muss nichts installieren und niemanden anrufen. Er meldet sich "
 "an und hat alle seine Aufträge vor sich."
 
-#: app/templates/www/case_study_4mex.html:90
+#: app/templates/www/case_study_4mex.html:93
 msgid "The client places it"
 msgstr "Der Kunde gibt ihn auf"
 
-#: app/templates/www/case_study_4mex.html:90
+#: app/templates/www/case_study_4mex.html:93
 msgid "They create the order, attach the files and say when they need it."
 msgstr "Er legt den Auftrag an, hängt die Dateien an und nennt den Wunschtermin."
 
-#: app/templates/www/case_study_4mex.html:91
+#: app/templates/www/case_study_4mex.html:94
 msgid "4MEX accepts it"
 msgstr "4MEX nimmt ihn an"
 
-#: app/templates/www/case_study_4mex.html:91
+#: app/templates/www/case_study_4mex.html:94
 msgid "The order is in one place at once, not in somebody's phone."
 msgstr "Der Auftrag ist sofort an einem Ort, nicht in irgendeinem Telefon."
 
-#: app/templates/www/case_study_4mex.html:92
+#: app/templates/www/case_study_4mex.html:95
 msgid "Production runs"
 msgstr "Die Produktion läuft"
 
-#: app/templates/www/case_study_4mex.html:92
+#: app/templates/www/case_study_4mex.html:95
 msgid "4MEX moves the order on and the client sees its current status."
-msgstr "4MEX führt den Auftrag weiter und der Kunde sieht den aktuellen Status."
+msgstr ""
+"4MEX setzt den Auftrag auf den nächsten Status, und der Kunde sieht ihn "
+"sofort im Portal."
 
-#: app/templates/www/case_study_4mex.html:93
+#: app/templates/www/case_study_4mex.html:96
 msgid "Both know what has been delivered and what has not."
 msgstr "Beide wissen, was geliefert ist und was noch nicht."
 
-#: app/templates/www/case_study_4mex.html:104
+#: app/templates/www/case_study_4mex.html:107
 msgid "List of orders in the portal, each with its status"
 msgstr "Auftragsliste im Portal, jeder Auftrag mit seinem Status"
 
-#: app/templates/www/case_study_4mex.html:106
+#: app/templates/www/case_study_4mex.html:109
 msgid ""
 "This is how a client sees their orders. The picture is from the public "
 "Assoluto demo, the data is made up."
@@ -7270,51 +7289,53 @@ msgstr ""
 "So sieht ein Kunde seine Aufträge. Das Bild stammt aus der öffentlichen "
 "Assoluto-Demo, die Daten sind erfunden."
 
-#: app/templates/www/case_study_4mex.html:113
+#: app/templates/www/case_study_4mex.html:109
+msgid "The order names are in Czech."
+msgstr "Die Auftragsnamen sind tschechisch."
+
+#: app/templates/www/case_study_4mex.html:116
 msgid "Clients place the orders themselves"
 msgstr "Die Kunden geben ihre Aufträge selbst auf"
 
-#: app/templates/www/case_study_4mex.html:116
+#: app/templates/www/case_study_4mex.html:119
 msgid "orders have gone through the portal, all of them created by clients"
 msgstr "Aufträge liefen über das Portal, alle von Kunden angelegt"
 
-#: app/templates/www/case_study_4mex.html:117
+#: app/templates/www/case_study_4mex.html:120
 msgid "of them stated the date the client needs"
 msgstr "davon mit dem Wunschtermin des Kunden"
 
-#: app/templates/www/case_study_4mex.html:118
+#: app/templates/www/case_study_4mex.html:121
 msgid "are delivered and closed"
 msgstr "sind geliefert und abgeschlossen"
 
-#: app/templates/www/case_study_4mex.html:126
+#: app/templates/www/case_study_4mex.html:129
 msgid "The 4MEX portal, May to December 2026."
 msgstr "Das 4MEX-Portal, Mai bis Dezember 2026."
 
-#: app/templates/www/case_study_4mex.html:132
+#: app/templates/www/case_study_4mex.html:135
 msgid "Perforated sheets with rectangular, hexagonal and round holes"
 msgstr "Lochbleche mit rechteckigen, sechseckigen und runden Löchern"
 
-#: app/templates/www/case_study_4mex.html:134
-msgid "Calmer work, more predictable cooperation"
-msgstr "Ruhigerer Betrieb, planbarere Zusammenarbeit"
-
-#: app/templates/www/case_study_4mex.html:135
-msgid ""
-"The cooperation is noticeably more stable. Both the client and 4MEX know "
-"where each order stands, and nobody has to chase it."
-msgstr ""
-"Die Zusammenarbeit ist deutlich stabiler. Kunde und 4MEX wissen, wie weit"
-" jeder Auftrag ist, und niemand muss nachforschen."
-
-#: app/templates/www/case_study_4mex.html:136
-msgid ""
-"And when somebody is away, the orders keep moving. The overview no longer"
-" belongs to one person but to the whole company."
-msgstr ""
-"Und wenn jemand fehlt, laufen die Aufträge weiter. Den Überblick hat "
-"nicht mehr eine Person, sondern die ganze Firma."
+#: app/templates/www/case_study_4mex.html:137
+msgid "One overview for both sides"
+msgstr "Ein Überblick für beide Seiten"
 
 #: app/templates/www/case_study_4mex.html:138
+msgid ""
+"Both the client and 4MEX see where each order stands, without calling "
+"each other."
+msgstr "Kunde und 4MEX sehen, wie weit jeder Auftrag ist, ohne sich anzurufen."
+
+#: app/templates/www/case_study_4mex.html:139
+msgid ""
+"When somebody is away, a colleague finds the orders in the portal. The "
+"overview does not belong to one person but to the whole company."
+msgstr ""
+"Fehlt jemand, findet die Vertretung die Aufträge im Portal. Den Überblick"
+" hat nicht eine Person, sondern die ganze Firma."
+
+#: app/templates/www/case_study_4mex.html:141
 #: app/templates/www/www_base.html:87
 msgid "Try free"
 msgstr "Kostenlos testen"
@@ -7414,7 +7435,7 @@ msgstr ""
 msgid "Cookies"
 msgstr "Cookies"
 
-#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:136
+#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:145
 msgid "Cookies policy"
 msgstr "Cookie-Richtlinie"
 
@@ -7534,11 +7555,22 @@ msgstr ""
 "unsere Server gesendet und entfernt, wenn Sie zur Systemeinstellung "
 "zurückkehren oder die Websitedaten löschen."
 
-#: app/templates/www/cookies.html:76
+#: app/templates/www/cookies.html:75
+msgid ""
+"The signup page loads Cloudflare Turnstile from challenges.cloudflare.com"
+" to check that a person is sending the form. Cloudflare may store and "
+"read technical data in your browser for this."
+msgstr ""
+"Die Registrierungsseite lädt Cloudflare Turnstile von "
+"challenges.cloudflare.com, um zu prüfen, dass ein Mensch das Formular "
+"sendet. Cloudflare kann dafür technische Daten in Ihrem Browser speichern"
+" und auslesen."
+
+#: app/templates/www/cookies.html:81
 msgid "4. How to delete cookies"
 msgstr "4. Wie Sie Cookies löschen"
 
-#: app/templates/www/cookies.html:78
+#: app/templates/www/cookies.html:83
 msgid ""
 "You can clear these cookies at any time from your browser's settings. "
 "Deleting the session cookies logs you out. Deleting the language cookie "
@@ -7548,16 +7580,16 @@ msgstr ""
 "löschen. Das Löschen der Sitzungs-Cookies meldet Sie ab. Das Löschen des "
 "Sprach-Cookies stellt die Standardsprache (Tschechisch) wieder her."
 
-#: app/templates/www/cookies.html:83
+#: app/templates/www/cookies.html:88
 msgid "5. Contact"
 msgstr "5. Kontakt"
 
-#: app/templates/www/cookies.html:85
+#: app/templates/www/cookies.html:90
 msgid "Questions about this cookies policy? Write to"
 msgstr "Fragen zu dieser Cookie-Richtlinie? Schreiben Sie an"
 
 #: app/templates/www/dpa.html:27 app/templates/www/dpa.html:54
-#: app/templates/www/privacy.html:34 app/templates/www/security.html:103
+#: app/templates/www/privacy.html:35 app/templates/www/security.html:103
 msgid "Data Processing Agreement"
 msgstr "Auftragsverarbeitungsvertrag"
 
@@ -7600,12 +7632,12 @@ msgstr "1. Vertragsparteien und Geltungsbereich"
 msgid "Processor:"
 msgstr "Auftragsverarbeiter:"
 
-#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:27
+#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:28
 #: app/templates/www/terms.html:29
 msgid "with registered office at"
 msgstr "mit Sitz"
 
-#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:28
+#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:29
 #: app/templates/www/terms.html:31
 msgid "Contact:"
 msgstr "Kontakt:"
@@ -7953,7 +7985,20 @@ msgstr ""
 "vollem Umfang für die Erfüllung der Pflichten des "
 "Unterauftragsverarbeiters."
 
-#: app/templates/www/dpa.html:189
+#: app/templates/www/dpa.html:190
+msgid ""
+"Other service providers named in the Privacy Policy (payment processing, "
+"DNS, bot protection of the signup form) do not process the Personal Data "
+"on the Controller's behalf and are not subprocessors under this "
+"Agreement."
+msgstr ""
+"Andere in der Datenschutzerklärung genannte Dienstleister "
+"(Zahlungsabwicklung, DNS, Bot-Schutz des Registrierungsformulars) "
+"verarbeiten die Personenbezogenen Daten nicht im Auftrag des "
+"Verantwortlichen und sind keine Unterauftragsverarbeiter im Sinne dieses "
+"Vertrags."
+
+#: app/templates/www/dpa.html:192
 msgid ""
 "Other service providers named in the Privacy Policy (payment processing, "
 "DNS) do not process the Personal Data on the Controller's behalf and are "
@@ -7964,11 +8009,11 @@ msgstr ""
 "im Auftrag des Verantwortlichen und sind keine Unterauftragsverarbeiter "
 "im Sinne dieses Vertrags."
 
-#: app/templates/www/dpa.html:194
+#: app/templates/www/dpa.html:198
 msgid "10. Assistance to the Controller"
 msgstr "10. Unterstützung des Verantwortlichen"
 
-#: app/templates/www/dpa.html:196
+#: app/templates/www/dpa.html:200
 msgid ""
 "Data subject requests. Taking into account the nature of the processing, "
 "the Processor assists the Controller in responding to requests from data "
@@ -7980,7 +8025,7 @@ msgstr ""
 " der Beantwortung von Anträgen betroffener Personen nach Kapitel III "
 "DSGVO, vorrangig durch Funktionen des Dienstes:"
 
-#: app/templates/www/dpa.html:199
+#: app/templates/www/dpa.html:203
 msgid ""
 "every staff user and customer contact can download their personal data "
 "(JSON) and delete their account from their own profile — the account is "
@@ -7991,7 +8036,7 @@ msgstr ""
 "löschen — das Konto wird anonymisiert, während Aufträge und deren Verlauf"
 " erhalten bleiben;"
 
-#: app/templates/www/dpa.html:200
+#: app/templates/www/dpa.html:204
 msgid ""
 "administrators can export all data of the portal at any time as a ZIP "
 "archive (business records as CSV plus all uploaded files);"
@@ -7999,7 +8044,7 @@ msgstr ""
 "Administratoren können jederzeit alle Daten des Portals als ZIP-Archiv "
 "exportieren (Geschäftsdaten als CSV sowie alle hochgeladenen Dateien);"
 
-#: app/templates/www/dpa.html:201
+#: app/templates/www/dpa.html:205
 msgid ""
 "administrators can correct or deactivate staff users, client companies "
 "and customer contacts."
@@ -8007,7 +8052,7 @@ msgstr ""
 "Administratoren können Team-Benutzer, Kundenunternehmen und "
 "Kundenkontakte berichtigen oder deaktivieren."
 
-#: app/templates/www/dpa.html:204
+#: app/templates/www/dpa.html:208
 msgid ""
 "If a request cannot be handled with these functions, the Processor will "
 "assist on the Controller's request sent by e-mail. If a data subject "
@@ -8022,7 +8067,7 @@ msgstr ""
 "den Antrag unverzüglich an den Verantwortlichen weiter und beantwortet "
 "ihn nicht selbst, es sei denn, der Verantwortliche weist ihn dazu an."
 
-#: app/templates/www/dpa.html:207
+#: app/templates/www/dpa.html:211
 msgid ""
 "Other obligations. The Processor assists the Controller in ensuring "
 "compliance with Articles 32 to 36 GDPR (security, breach notification, "
@@ -8036,11 +8081,11 @@ msgstr ""
 "32 bis 36 DSGVO genannten Pflichten (Sicherheit, Meldung von "
 "Verletzungen, Datenschutz-Folgenabschätzung und vorherige Konsultation)."
 
-#: app/templates/www/dpa.html:212
+#: app/templates/www/dpa.html:216
 msgid "11. Personal data breach"
 msgstr "11. Verletzung des Schutzes personenbezogener Daten"
 
-#: app/templates/www/dpa.html:214
+#: app/templates/www/dpa.html:218
 msgid ""
 "The Processor will notify the Controller of a personal data breach "
 "affecting the Personal Data without undue delay after becoming aware of "
@@ -8053,7 +8098,7 @@ msgstr ""
 "Fall innerhalb von 48 Stunden, per E-Mail an die hinterlegte Rechnungs-E"
 "-Mail-Adresse des Verantwortlichen und an dessen Administratoren."
 
-#: app/templates/www/dpa.html:217
+#: app/templates/www/dpa.html:221
 msgid ""
 "The notification will describe, as far as known at the time, the nature "
 "of the breach, the categories and approximate number of data subjects and"
@@ -8068,7 +8113,7 @@ msgstr ""
 "Informationen werden ohne weitere unangemessene Verzögerung schrittweise "
 "zur Verfügung gestellt."
 
-#: app/templates/www/dpa.html:220
+#: app/templates/www/dpa.html:224
 msgid ""
 "The Processor documents every breach and takes measures to contain it and"
 " to mitigate its possible adverse effects. Notifying the supervisory "
@@ -8082,11 +8127,11 @@ msgstr ""
 "Verantwortlichen; der Auftragsverarbeiter stellt ihm die dafür "
 "erforderlichen Informationen zur Verfügung."
 
-#: app/templates/www/dpa.html:225
+#: app/templates/www/dpa.html:229
 msgid "12. Return and deletion at the end of the service"
 msgstr "12. Rückgabe und Löschung nach Ende der Leistungserbringung"
 
-#: app/templates/www/dpa.html:227
+#: app/templates/www/dpa.html:231
 msgid ""
 "Return. Until the account is deactivated — including the 3-day export "
 "period after cancellation under the Terms of Service — the Controller can"
@@ -8096,7 +8141,7 @@ msgstr ""
 " Exportfrist nach der Kündigung gemäß den Nutzungsbedingungen — kann der "
 "Verantwortliche alle Daten des Portals als ZIP-Archiv herunterladen."
 
-#: app/templates/www/dpa.html:230
+#: app/templates/www/dpa.html:234
 msgid ""
 "Deletion. After deactivation the data is kept for 30 days, during which "
 "the Controller may request manual recovery. After 30 days an automated "
@@ -8111,7 +8156,7 @@ msgstr ""
 "der Datenbank und dem Dateispeicher, einschließlich der Kopien "
 "hochgeladener Dateien im Backup-Speicher."
 
-#: app/templates/www/dpa.html:233
+#: app/templates/www/dpa.html:237
 msgid ""
 "Database backups are not altered; they are deleted automatically when "
 "their retention period in Annex 1 expires. Until then they are used only "
@@ -8122,7 +8167,7 @@ msgstr ""
 "dahin werden sie ausschließlich zur Wiederherstellung des Dienstes nach "
 "einem Vorfall verwendet."
 
-#: app/templates/www/dpa.html:236
+#: app/templates/www/dpa.html:240
 msgid ""
 "Accounting records about the Customer (such as invoices for the Service) "
 "are kept for the period required by Czech accounting law; they are not "
@@ -8135,11 +8180,11 @@ msgstr ""
 "verarbeiteten Personenbezogenen Daten. Auf Anfrage bestätigt der "
 "Auftragsverarbeiter die Löschung schriftlich."
 
-#: app/templates/www/dpa.html:241
+#: app/templates/www/dpa.html:245
 msgid "13. Information and audits"
 msgstr "13. Informationen und Überprüfungen"
 
-#: app/templates/www/dpa.html:243
+#: app/templates/www/dpa.html:247
 msgid ""
 "The Processor makes available to the Controller all information necessary"
 " to demonstrate compliance with Article 28 GDPR — in particular this "
@@ -8150,11 +8195,11 @@ msgstr ""
 "niedergelegten Pflichten zur Verfügung — insbesondere diesen Vertrag, "
 "Anlage 1, die Sicherheitsübersicht unter"
 
-#: app/templates/www/dpa.html:245
+#: app/templates/www/dpa.html:249
 msgid "and, on request, further documentation."
 msgstr "und auf Anfrage weitere Unterlagen."
 
-#: app/templates/www/dpa.html:248
+#: app/templates/www/dpa.html:252
 msgid ""
 "The source code of the Service is public (AGPL-3.0), so the Controller or"
 " an auditor it mandates can verify how the software processes data."
@@ -8163,7 +8208,7 @@ msgstr ""
 "Verantwortliche oder ein von ihm beauftragter Prüfer nachvollziehen kann,"
 " wie die Software Daten verarbeitet."
 
-#: app/templates/www/dpa.html:251
+#: app/templates/www/dpa.html:255
 msgid ""
 "The Processor allows for and contributes to audits, including "
 "inspections, conducted by the Controller or another auditor mandated by "
@@ -8185,11 +8230,11 @@ msgstr ""
 "der Prüfer muss zur Vertraulichkeit verpflichtet sein. Jede Partei trägt "
 "ihre eigenen Kosten der Überprüfung."
 
-#: app/templates/www/dpa.html:256
+#: app/templates/www/dpa.html:260
 msgid "14. Liability"
 msgstr "14. Haftung"
 
-#: app/templates/www/dpa.html:258
+#: app/templates/www/dpa.html:262
 msgid ""
 "Between the parties, liability under this Agreement is governed by the "
 "Terms of Service, including the limitation of liability in their Section "
@@ -8202,11 +8247,11 @@ msgstr ""
 "Personen nach Art. 82 DSGVO werden durch diesen Vertrag nicht "
 "eingeschränkt."
 
-#: app/templates/www/dpa.html:263
+#: app/templates/www/dpa.html:267
 msgid "15. Final provisions"
 msgstr "15. Schlussbestimmungen"
 
-#: app/templates/www/dpa.html:265
+#: app/templates/www/dpa.html:269
 msgid ""
 "In matters of personal data protection this Agreement prevails over the "
 "Terms of Service."
@@ -8214,7 +8259,7 @@ msgstr ""
 "In Fragen des Schutzes personenbezogener Daten hat dieser Vertrag Vorrang"
 " vor den Nutzungsbedingungen."
 
-#: app/templates/www/dpa.html:268
+#: app/templates/www/dpa.html:272
 msgid ""
 "The Processor may amend this Agreement in the same way as the Terms of "
 "Service, with at least 30 days' prior notice; a change required by law or"
@@ -8227,7 +8272,7 @@ msgstr ""
 " kann früher wirksam werden. Versionsnummer und Datum des Inkrafttretens "
 "oben auf dieser Seite kennzeichnen die aktuelle Fassung."
 
-#: app/templates/www/dpa.html:271
+#: app/templates/www/dpa.html:275
 msgid ""
 "This Agreement is governed by the law of the Czech Republic; jurisdiction"
 " follows the Terms of Service."
@@ -8235,15 +8280,15 @@ msgstr ""
 "Dieser Vertrag unterliegt dem Recht der Tschechischen Republik; der "
 "Gerichtsstand richtet sich nach den Nutzungsbedingungen."
 
-#: app/templates/www/dpa.html:276
+#: app/templates/www/dpa.html:280
 msgid "Annex 1 — Technical and organisational measures"
 msgstr "Anlage 1 — Technische und organisatorische Maßnahmen"
 
-#: app/templates/www/dpa.html:278
+#: app/templates/www/dpa.html:282
 msgid "Separation of customers"
 msgstr "Trennung der Kunden"
 
-#: app/templates/www/dpa.html:280
+#: app/templates/www/dpa.html:284
 msgid ""
 "Each supplier's portal is a separate tenant. PostgreSQL Row-Level "
 "Security filters every query by tenant inside the database, and the "
@@ -8255,7 +8300,7 @@ msgstr ""
 " und die Anwendung verbindet sich mit einer Datenbankrolle, die diese "
 "Richtlinien nicht abschalten kann."
 
-#: app/templates/www/dpa.html:281
+#: app/templates/www/dpa.html:285
 msgid ""
 "Each customer contact sees only the orders, drawings and material of "
 "their own company."
@@ -8263,17 +8308,17 @@ msgstr ""
 "Jeder Kundenkontakt sieht nur die Aufträge, Zeichnungen und das Material "
 "seines eigenen Unternehmens."
 
-#: app/templates/www/dpa.html:284
+#: app/templates/www/dpa.html:288
 msgid "Access control and sign-in"
 msgstr "Zugriffskontrolle und Anmeldung"
 
-#: app/templates/www/dpa.html:286 app/templates/www/security.html:72
+#: app/templates/www/dpa.html:290 app/templates/www/security.html:72
 msgid "Passwords are stored only as Argon2id hashes — never in readable form."
 msgstr ""
 "Passwörter werden nur als Argon2id-Hashes gespeichert — nie in lesbarer "
 "Form."
 
-#: app/templates/www/dpa.html:287 app/templates/www/security.html:73
+#: app/templates/www/dpa.html:291 app/templates/www/security.html:73
 msgid ""
 "Sign-in, signup, password reset and the contact form are rate-limited "
 "against brute force."
@@ -8281,17 +8326,17 @@ msgstr ""
 "Anmeldung, Registrierung, Passwort-Zurücksetzung und das Kontaktformular "
 "sind gegen Brute-Force-Angriffe begrenzt."
 
-#: app/templates/www/dpa.html:288 app/templates/www/security.html:74
+#: app/templates/www/dpa.html:292 app/templates/www/security.html:74
 msgid "Password-reset and invitation links work only once."
 msgstr ""
 "Links zum Zurücksetzen des Passworts und Einladungslinks funktionieren "
 "nur einmal."
 
-#: app/templates/www/dpa.html:289 app/templates/www/security.html:75
+#: app/templates/www/dpa.html:293 app/templates/www/security.html:75
 msgid "Changing a password signs out every existing session."
 msgstr "Eine Passwortänderung meldet alle bestehenden Sitzungen ab."
 
-#: app/templates/www/dpa.html:290 app/templates/www/security.html:76
+#: app/templates/www/dpa.html:294 app/templates/www/security.html:76
 msgid ""
 "Session cookies are HttpOnly and SameSite=Lax, and sent only over HTTPS "
 "in production."
@@ -8299,11 +8344,11 @@ msgstr ""
 "Sitzungs-Cookies sind HttpOnly und SameSite=Lax und werden im "
 "Produktivbetrieb nur über HTTPS gesendet."
 
-#: app/templates/www/dpa.html:291 app/templates/www/security.html:77
+#: app/templates/www/dpa.html:295 app/templates/www/security.html:77
 msgid "Every form is protected against cross-site request forgery (CSRF)."
 msgstr "Jedes Formular ist gegen Cross-Site Request Forgery (CSRF) geschützt."
 
-#: app/templates/www/dpa.html:292
+#: app/templates/www/dpa.html:296
 msgid ""
 "Access to the production server and storage is limited to the Processor; "
 "support access to a portal requires an explicit grant recorded in that "
@@ -8314,11 +8359,11 @@ msgstr ""
 "erfordert eine ausdrückliche Freigabe, die im Audit-Log dieses Portals "
 "protokolliert wird."
 
-#: app/templates/www/dpa.html:295
+#: app/templates/www/dpa.html:299
 msgid "Transmission and hosting"
 msgstr "Übertragung und Hosting"
 
-#: app/templates/www/dpa.html:297 app/templates/www/security.html:82
+#: app/templates/www/dpa.html:301 app/templates/www/security.html:82
 msgid ""
 "All traffic is encrypted with HTTPS (HSTS enabled); pages are served with"
 " a strict Content-Security-Policy."
@@ -8326,7 +8371,7 @@ msgstr ""
 "Der gesamte Datenverkehr ist per HTTPS verschlüsselt (HSTS aktiviert); "
 "Seiten werden mit einer strengen Content-Security-Policy ausgeliefert."
 
-#: app/templates/www/dpa.html:298 app/templates/www/security.html:81
+#: app/templates/www/dpa.html:302 app/templates/www/security.html:81
 msgid ""
 "The application, the database and uploaded files are hosted by Hetzner "
 "Online GmbH in Germany (EU) — a server for the application and database, "
@@ -8336,11 +8381,11 @@ msgstr ""
 "Online GmbH in Deutschland (EU) gehostet — ein Server für Anwendung und "
 "Datenbank, Hetzner Object Storage für Zeichnungen und Anhänge."
 
-#: app/templates/www/dpa.html:301
+#: app/templates/www/dpa.html:305
 msgid "Backups and recovery"
 msgstr "Datensicherung und Wiederherstellung"
 
-#: app/templates/www/dpa.html:303
+#: app/templates/www/dpa.html:307
 msgid ""
 "The database is dumped daily and the dump is encrypted (GPG) as it is "
 "written; the private key needed to decrypt it is not kept on the server."
@@ -8349,7 +8394,7 @@ msgstr ""
 "Schreiben verschlüsselt (GPG); der zur Entschlüsselung benötigte private "
 "Schlüssel wird nicht auf dem Server aufbewahrt."
 
-#: app/templates/www/dpa.html:304
+#: app/templates/www/dpa.html:308
 msgid ""
 "Encrypted dumps and copies of uploaded files are kept in a separate, "
 "private, versioned storage bucket in a different Hetzner location in "
@@ -8360,7 +8405,7 @@ msgstr ""
 "an einem anderen Hetzner-Standort in Deutschland als der Server und der "
 "primäre Dateispeicher."
 
-#: app/templates/www/dpa.html:305
+#: app/templates/www/dpa.html:309
 msgid ""
 "Retention: encrypted daily dumps 14 days on the server and 180 days in "
 "the backup location; database copies taken before each software "
@@ -8370,7 +8415,7 @@ msgstr ""
 "180 Tage am Backup-Standort; vor jedem Software-Deployment erstellte "
 "Datenbankkopien — die jeweils letzten 10, nur auf dem Server."
 
-#: app/templates/www/dpa.html:306
+#: app/templates/www/dpa.html:310
 msgid ""
 "A backup copy of an uploaded file is deleted at the latest 180 days after"
 " the file was deleted from the portal; all copies of a deleted portal are"
@@ -8381,7 +8426,7 @@ msgstr ""
 "gelöschten Portals werden entfernt, wenn die Daten des Portals endgültig "
 "gelöscht werden."
 
-#: app/templates/www/dpa.html:307
+#: app/templates/www/dpa.html:311
 msgid ""
 "Restoring from the off-site backup has been tested, and an automated "
 "check reports a failure when the newest off-site copy is older than 30 "
@@ -8391,11 +8436,11 @@ msgstr ""
 "automatisierte Prüfung meldet einen Fehler, wenn die neueste externe "
 "Kopie älter als 30 Stunden ist."
 
-#: app/templates/www/dpa.html:310
+#: app/templates/www/dpa.html:314
 msgid "Accountability and data lifecycle"
 msgstr "Rechenschaftspflicht und Datenlebenszyklus"
 
-#: app/templates/www/dpa.html:312
+#: app/templates/www/dpa.html:316
 msgid ""
 "Administrative actions inside a portal are recorded in an audit trail "
 "that the portal's administrators can view."
@@ -8403,11 +8448,11 @@ msgstr ""
 "Administrative Aktionen innerhalb eines Portals werden in einem Audit-Log"
 " protokolliert, das die Administratoren des Portals einsehen können."
 
-#: app/templates/www/dpa.html:313
+#: app/templates/www/dpa.html:317
 msgid "Audit trail records of an active portal are kept for 3 years."
 msgstr "Audit-Log-Einträge eines aktiven Portals werden 3 Jahre lang aufbewahrt."
 
-#: app/templates/www/dpa.html:314
+#: app/templates/www/dpa.html:318
 msgid ""
 "Data of a portal deactivated more than 30 days ago is permanently deleted"
 " by an automated daily job — from the database, the file storage and the "
@@ -8417,7 +8462,7 @@ msgstr ""
 "durch einen automatisierten täglichen Job endgültig gelöscht — aus der "
 "Datenbank, dem Dateispeicher und den Dateikopien am Backup-Standort."
 
-#: app/templates/www/dpa.html:315
+#: app/templates/www/dpa.html:319
 msgid ""
 "Self-service export and erasure for every user; whole-portal ZIP export "
 "for administrators (Section 10)."
@@ -8425,17 +8470,17 @@ msgstr ""
 "Export und Löschung in Selbstbedienung für jeden Benutzer; ZIP-Export des"
 " gesamten Portals für Administratoren (Abschnitt 10)."
 
-#: app/templates/www/dpa.html:316 app/templates/www/security.html:96
+#: app/templates/www/dpa.html:320 app/templates/www/security.html:96
 msgid "The source code is open (AGPL-3.0), so anyone can check how it works."
 msgstr ""
 "Der Quellcode ist offen (AGPL-3.0), sodass jeder prüfen kann, wie er "
 "funktioniert."
 
-#: app/templates/www/dpa.html:321
+#: app/templates/www/dpa.html:325
 msgid "Annex 2 — Subprocessors"
 msgstr "Anlage 2 — Unterauftragsverarbeiter"
 
-#: app/templates/www/dpa.html:323
+#: app/templates/www/dpa.html:327
 msgid ""
 "The Controller authorises the following subprocessors (Section 9). The "
 "same list, together with providers that do not process the Personal Data,"
@@ -8445,7 +8490,7 @@ msgstr ""
 "(Abschnitt 9). Dieselbe Liste ist zusammen mit Dienstleistern, die die "
 "Personenbezogenen Daten nicht verarbeiten, veröffentlicht in der"
 
-#: app/templates/www/dpa.html:324 app/templates/www/imprint.html:51
+#: app/templates/www/dpa.html:328 app/templates/www/imprint.html:51
 #: app/templates/www/privacy.html:3 app/templates/www/privacy.html:9
 #: app/templates/www/security.html:101 app/templates/www/terms.html:134
 msgid "Privacy Policy"
@@ -9154,12 +9199,8 @@ msgid "Enterprise plan and full price list →"
 msgstr "Enterprise-Plan und vollständige Preisliste →"
 
 #: app/templates/www/index.html:377
-msgid ""
-"How a sheet-metal manufacturer replaced phone calls and paper records "
-"with one portal."
-msgstr ""
-"Wie ein Blechteilehersteller Telefonate und Papierprotokolle durch ein "
-"Portal ersetzt hat."
+msgid "How a sheet-metal manufacturer takes orders through one portal."
+msgstr "Wie ein Blechteilehersteller Aufträge über ein Portal annimmt."
 
 #: app/templates/www/index.html:378
 msgid "Read the case study"
@@ -9512,11 +9553,20 @@ msgstr ""
 "Einsatzes — üblich ist der halbe Preis, für kleine Organisationen "
 "kostenloser Zugang."
 
-#: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid "Version 1.3 · effective from December 23, 2026"
-msgstr "Version 1.3 · gültig ab 23. Dezember 2026"
+#: app/templates/www/privacy.html:11
+msgid "Version 1.4 · effective from January 2, 2027"
+msgstr "Version 1.4 · gültig ab 2. Januar 2027"
 
 #: app/templates/www/privacy.html:14
+msgid ""
+"Changes in 1.4: sections 2 and 5 describe signup requests and how long we"
+" keep them; section 4 announces a planned subprocessor."
+msgstr ""
+"Änderungen in 1.4: Abschnitte 2 und 5 beschreiben Registrierungsanfragen "
+"und ihre Aufbewahrungsdauer; Abschnitt 4 kündigt einen geplanten "
+"Unterauftragsverarbeiter an."
+
+#: app/templates/www/privacy.html:15
 msgid ""
 "Changes in 1.3: section 5 describes how server logs and the time of the "
 "last sign-in are really kept; no new data is collected."
@@ -9525,7 +9575,7 @@ msgstr ""
 "Zeitpunkt der letzten Anmeldung tatsächlich aufbewahrt werden; es werden "
 "keine neuen Daten erhoben."
 
-#: app/templates/www/privacy.html:15
+#: app/templates/www/privacy.html:16
 msgid ""
 "Changes in 1.2: backup retention (14 days on the server, 180 days off-"
 "site) and audit-trail deletion stated precisely; breach-notification "
@@ -9536,7 +9586,7 @@ msgstr ""
 "die Meldung von Datenschutzverletzungen an den "
 "Auftragsverarbeitungsvertrag angeglichen."
 
-#: app/templates/www/privacy.html:16
+#: app/templates/www/privacy.html:17
 msgid ""
 "Changes in 1.1: the subprocessor table now correctly states that uploaded"
 " files are stored in Hetzner Object Storage in Germany (no new "
@@ -9547,11 +9597,11 @@ msgstr ""
 "gespeichert werden (es kam kein neuer Auftragsverarbeiter hinzu); "
 "Formulierungen zu Backups und Rechnungen korrigiert."
 
-#: app/templates/www/privacy.html:22
+#: app/templates/www/privacy.html:23
 msgid "1. Who is the data controller"
 msgstr "1. Wer ist der Verantwortliche"
 
-#: app/templates/www/privacy.html:24
+#: app/templates/www/privacy.html:25
 msgid ""
 "The data controller for personal data processed when you visit "
 "assoluto.eu and when you operate a Hosted Service account is"
@@ -9560,7 +9610,7 @@ msgstr ""
 "assoluto.eu und beim Betrieb eines Konto auf der gehosteten "
 "Dienstleistung verarbeitet werden, ist"
 
-#: app/templates/www/privacy.html:32
+#: app/templates/www/privacy.html:33
 msgid ""
 "For personal data that you (the Customer) upload about your own end "
 "clients into the portal — order data, contact records, drawings — the "
@@ -9572,11 +9622,11 @@ msgstr ""
 "— handelt der Anbieter als Auftragsverarbeiter nach Art. 28 DSGVO; der "
 "Kunde bleibt Verantwortlicher dieser Daten."
 
-#: app/templates/www/privacy.html:33
+#: app/templates/www/privacy.html:34
 msgid "The terms of that processing are set out in the"
 msgstr "Die Bedingungen dieser Verarbeitung sind festgelegt im"
 
-#: app/templates/www/privacy.html:37
+#: app/templates/www/privacy.html:38
 msgid ""
 "The Provider has not designated a Data Protection Officer because the "
 "size and nature of processing falls below the GDPR Article 37 threshold. "
@@ -9588,13 +9638,13 @@ msgstr ""
 "allen Datenschutzangelegenheiten kontaktieren Sie uns bitte direkt unter "
 "der oben angegebenen E-Mail-Adresse."
 
-#: app/templates/www/privacy.html:42
+#: app/templates/www/privacy.html:43
 msgid "2. What personal data we process and on what legal basis"
 msgstr ""
 "2. Welche personenbezogenen Daten wir verarbeiten und auf welcher "
 "Rechtsgrundlage"
 
-#: app/templates/www/privacy.html:44
+#: app/templates/www/privacy.html:45
 msgid ""
 "We process the following categories of personal data, on the legal bases "
 "set out next to each category:"
@@ -9602,7 +9652,7 @@ msgstr ""
 "Wir verarbeiten folgende Kategorien personenbezogener Daten jeweils auf "
 "der angegebenen Rechtsgrundlage:"
 
-#: app/templates/www/privacy.html:47
+#: app/templates/www/privacy.html:48
 msgid ""
 "Account identification (full name, work email, role, company name, IČO, "
 "DIČ if provided) — Article 6(1)(b) GDPR, performance of the contract."
@@ -9610,7 +9660,31 @@ msgstr ""
 "Kontoidentifikation (Name, geschäftliche E-Mail, Rolle, Firmenname, IČO, "
 "DIČ falls angegeben) — Art. 6 Abs. 1 lit. b DSGVO, Vertragserfüllung."
 
-#: app/templates/www/privacy.html:48
+#: app/templates/www/privacy.html:49
+msgid ""
+"Signup requests (work email, company name, chosen subdomain and plan, the"
+" portal that referred you) — Article 6(1)(b) GDPR, steps before entering "
+"into a contract. If somebody else entered your address, we hold it under "
+"Article 6(1)(f) GDPR, legitimate interest, only for the period in section"
+" 5."
+msgstr ""
+"Registrierungsanfragen (geschäftliche E-Mail, Firmenname, gewählte "
+"Subdomain und Plan, das Portal, über das Sie gekommen sind) — Art. 6 Abs."
+" 1 lit. b DSGVO, vorvertragliche Maßnahmen. Hat jemand anderes Ihre "
+"Adresse eingegeben, speichern wir sie nach Art. 6 Abs. 1 lit. f DSGVO, "
+"berechtigtes Interesse, nur für die in Abschnitt 5 genannte Dauer."
+
+#: app/templates/www/privacy.html:50
+msgid ""
+"Record of accepted terms (time, version of the documents, IP address), "
+"stored with your account — Article 6(1)(f) GDPR, legitimate interest in "
+"proving the contract."
+msgstr ""
+"Nachweis der akzeptierten Bedingungen (Zeitpunkt, Version der Dokumente, "
+"IP-Adresse), gespeichert bei Ihrem Konto — Art. 6 Abs. 1 lit. f DSGVO, "
+"berechtigtes Interesse am Nachweis des Vertrags."
+
+#: app/templates/www/privacy.html:51
 msgid ""
 "Login credentials (password stored only as an Argon2id hash; we never see"
 " your plaintext password) — Article 6(1)(b) GDPR."
@@ -9618,7 +9692,7 @@ msgstr ""
 "Anmeldedaten (Passwort nur als Argon2id-Hash gespeichert; wir sehen Ihr "
 "Klartext-Passwort nie) — Art. 6 Abs. 1 lit. b DSGVO."
 
-#: app/templates/www/privacy.html:49
+#: app/templates/www/privacy.html:52
 msgid ""
 "Content you create in the portal (orders, attachments, comments, customer"
 " records, products) — Article 6(1)(b) GDPR. For end-client personal data "
@@ -9629,7 +9703,7 @@ msgstr ""
 "personenbezogene Daten Ihrer Endkunden in diesen Inhalten handeln wir als"
 " Auftragsverarbeiter nach Ihren Weisungen."
 
-#: app/templates/www/privacy.html:50
+#: app/templates/www/privacy.html:53
 msgid ""
 "Billing data (invoice details such as billing name, IČO and address, "
 "payment status, invoice history) — Article 6(1)(b) GDPR for the contract;"
@@ -9641,7 +9715,7 @@ msgstr ""
 "Vertrag; Art. 6 Abs. 1 lit. c DSGVO für die gesetzliche Pflicht zur "
 "Aufbewahrung von Buchhaltungsunterlagen."
 
-#: app/templates/www/privacy.html:51
+#: app/templates/www/privacy.html:54
 msgid ""
 "Technical/security logs (IP address, User-Agent, request path, login "
 "success/failure, CSRF token activity) — Article 6(1)(f) GDPR, legitimate "
@@ -9652,7 +9726,7 @@ msgstr ""
 " Abs. 1 lit. f DSGVO, berechtigtes Interesse am sicheren Betrieb des "
 "Dienstes."
 
-#: app/templates/www/privacy.html:52
+#: app/templates/www/privacy.html:55
 msgid ""
 "Audit-trail records of administrative actions inside your tenant — "
 "Article 6(1)(b) and (f) GDPR."
@@ -9660,7 +9734,7 @@ msgstr ""
 "Audit-Aufzeichnungen administrativer Aktionen in Ihrem Mandanten — Art. 6"
 " Abs. 1 lit. b und f DSGVO."
 
-#: app/templates/www/privacy.html:55
+#: app/templates/www/privacy.html:58
 msgid ""
 "We do not process any special-category (sensitive) personal data and we "
 "ask that you do not upload such data into the portal."
@@ -9668,11 +9742,11 @@ msgstr ""
 "Wir verarbeiten keine besonderen Kategorien (sensible) personenbezogener "
 "Daten und bitten Sie, solche Daten nicht in das Portal hochzuladen."
 
-#: app/templates/www/privacy.html:60
+#: app/templates/www/privacy.html:63
 msgid "3. Why we process the data (purposes)"
 msgstr "3. Warum wir die Daten verarbeiten (Zwecke)"
 
-#: app/templates/www/privacy.html:62
+#: app/templates/www/privacy.html:65
 msgid ""
 "Operating the Service you ordered — letting you log in, see your orders, "
 "send notifications, generate invoices."
@@ -9680,13 +9754,13 @@ msgstr ""
 "Betrieb des von Ihnen bestellten Dienstes — Anmeldung ermöglichen, "
 "Aufträge anzeigen, Benachrichtigungen senden, Rechnungen erstellen."
 
-#: app/templates/www/privacy.html:63
+#: app/templates/www/privacy.html:66
 msgid "Issuing invoices and meeting Czech accounting and tax obligations."
 msgstr ""
 "Ausstellen von Rechnungen und Erfüllung tschechischer Buchhaltungs- und "
 "Steuerpflichten."
 
-#: app/templates/www/privacy.html:64
+#: app/templates/www/privacy.html:67
 msgid ""
 "Detecting and responding to abuse — brute-force login attempts, spam, "
 "attempts to access other tenants' data."
@@ -9694,7 +9768,7 @@ msgstr ""
 "Erkennen und Reagieren auf Missbrauch — Brute-Force-Anmeldeversuche, "
 "Spam, Versuche auf Daten anderer Mandanten zuzugreifen."
 
-#: app/templates/www/privacy.html:65
+#: app/templates/www/privacy.html:68
 msgid ""
 "Sending operational emails (welcome, password reset, order notifications,"
 " subscription notifications)."
@@ -9702,7 +9776,7 @@ msgstr ""
 "Versand betrieblicher E-Mails (Willkommen, Passwort-Zurücksetzung, "
 "Auftragsbenachrichtigungen, Abonnement-Benachrichtigungen)."
 
-#: app/templates/www/privacy.html:66
+#: app/templates/www/privacy.html:69
 msgid ""
 "Improving the Service based on aggregated usage patterns; we do not "
 "perform automated decision-making with legal effects (no profiling, no "
@@ -9712,11 +9786,11 @@ msgstr ""
 " treffen keine automatisierten Entscheidungen mit Rechtswirkung (kein "
 "Profiling, keine algorithmischen Eignungsentscheidungen)."
 
-#: app/templates/www/privacy.html:71
+#: app/templates/www/privacy.html:74
 msgid "4. Where data is stored and our subprocessors"
 msgstr "4. Wo die Daten gespeichert sind und unsere Auftragsverarbeiter"
 
-#: app/templates/www/privacy.html:73
+#: app/templates/www/privacy.html:76
 msgid ""
 "We rely on the following subprocessors. Each receives only the data they "
 "need to deliver their part of the Service; none have permission to use "
@@ -9726,7 +9800,21 @@ msgstr ""
 "Daten, die für seinen Teil des Dienstes erforderlich sind; keiner darf "
 "Ihre Daten für Marketing nutzen oder weitergeben."
 
-#: app/templates/www/privacy.html:77
+#: app/templates/www/privacy.html:81
+msgid ""
+"Planned change, not before February 2, 2027: Cloudflare, Inc. (US and a "
+"global network, under SCCs) will protect the signup form against bots "
+"with its Turnstile service. It will receive the IP address and technical "
+"data about the browser of visitors on the signup page, not the data in "
+"your portal."
+msgstr ""
+"Geplante Änderung, frühestens ab 2. Februar 2027: Cloudflare, Inc. (USA "
+"und weltweites Netz, auf Basis von Standardvertragsklauseln) schützt das "
+"Registrierungsformular mit dem Dienst Turnstile vor Bots. Cloudflare "
+"erhält die IP-Adresse und technische Daten über den Browser der Besucher "
+"der Registrierungsseite, nicht die Daten in Ihrem Portal."
+
+#: app/templates/www/privacy.html:85
 msgid ""
 "Stripe transfers some processing to its US affiliates under Standard "
 "Contractual Clauses (SCCs) approved by the European Commission. We rely "
@@ -9737,7 +9825,7 @@ msgstr ""
 " von der Europäischen Kommission genehmigt wurden. Wir stützen uns auf "
 "die von Stripe veröffentlichte Transfer-Impact-Bewertung."
 
-#: app/templates/www/privacy.html:80
+#: app/templates/www/privacy.html:88
 msgid ""
 "Subprocessor changes are disclosed at least 30 days in advance by "
 "updating this page and emailing active tenant administrators. The "
@@ -9750,15 +9838,24 @@ msgstr ""
 "Auftragsverarbeiter widersprechen, indem er das Abonnement vor "
 "Wirksamwerden der Änderung kündigt."
 
-#: app/templates/www/privacy.html:85
+#: app/templates/www/privacy.html:93
 msgid "5. How long we retain data"
 msgstr "5. Wie lange wir die Daten aufbewahren"
 
-#: app/templates/www/privacy.html:87
+#: app/templates/www/privacy.html:95
 msgid "Active account data — for the duration of the active subscription."
 msgstr "Daten aktiver Konten — für die Dauer des aktiven Abonnements."
 
-#: app/templates/www/privacy.html:88
+#: app/templates/www/privacy.html:96
+msgid ""
+"Signup requests nobody confirmed — deleted within 8 days of sending the "
+"form; copies in database backups expire with the backups."
+msgstr ""
+"Nicht bestätigte Registrierungsanfragen — werden innerhalb von 8 Tagen "
+"nach Absenden des Formulars gelöscht; Kopien in Datenbank-Backups laufen "
+"mit den Backups ab."
+
+#: app/templates/www/privacy.html:97
 msgid ""
 "After subscription cancellation — full access continues until the end of "
 "the paid period plus a 3-day data-export grace period; afterwards the "
@@ -9768,7 +9865,7 @@ msgstr ""
 "bezahlten Periode plus 3-tägige Schonfrist zum Datenexport; danach wird "
 "das Konto deaktiviert."
 
-#: app/templates/www/privacy.html:89
+#: app/templates/www/privacy.html:98
 msgid ""
 "Manual recovery on request — data remains recoverable on written request "
 "for 30 days after deactivation. After that, it is permanently deleted."
@@ -9777,7 +9874,7 @@ msgstr ""
 "Deaktivierung weitere 30 Tage auf schriftliche Anfrage wiederherstellbar."
 " Danach werden sie unwiderruflich gelöscht."
 
-#: app/templates/www/privacy.html:90
+#: app/templates/www/privacy.html:99
 msgid ""
 "Database backups — encrypted daily copies, kept 14 days on the server and"
 " 180 days in a second Hetzner location, then automatically purged. Backup"
@@ -9789,7 +9886,7 @@ msgstr ""
 "automatisch gelöscht. Backup-Kopien hochgeladener Dateien werden "
 "spätestens 180 Tage nach dem Löschen der Datei entfernt."
 
-#: app/templates/www/privacy.html:93
+#: app/templates/www/privacy.html:102
 msgid ""
 "Server logs (requests, errors, sign-ins and failed sign-in attempts, "
 "including the IP address and the e-mail address entered) are rotated by "
@@ -9802,11 +9899,11 @@ msgstr ""
 "höchstens die neuesten 60 MB, ältere Einträge werden überschrieben. Wie "
 "lange ein Eintrag bleibt, hängt vom Datenverkehr ab."
 
-#: app/templates/www/privacy.html:94
+#: app/templates/www/privacy.html:103
 msgid "Time of your last sign-in: stored as part of your account data."
 msgstr "Zeitpunkt Ihrer letzten Anmeldung: als Teil Ihrer Kontodaten gespeichert."
 
-#: app/templates/www/privacy.html:95
+#: app/templates/www/privacy.html:104
 msgid ""
 "Audit trail of admin actions inside the tenant — for the lifetime of the "
 "tenant, at most 3 years per record; deleted together with the tenant's "
@@ -9816,7 +9913,7 @@ msgstr ""
 " Mandanten, höchstens 3 Jahre pro Eintrag; wird zusammen mit den übrigen "
 "Daten des Mandanten 30 Tage nach dessen Deaktivierung gelöscht."
 
-#: app/templates/www/privacy.html:96
+#: app/templates/www/privacy.html:105
 msgid ""
 "Invoices and accounting records: 10 years from the end of the accounting "
 "period, as required by Czech Act 563/1991 Coll. on Accounting."
@@ -9825,7 +9922,7 @@ msgstr ""
 "Abrechnungsperiode, wie es das tschechische Gesetz Nr. 563/1991 Slg. über"
 " Buchhaltung vorschreibt."
 
-#: app/templates/www/privacy.html:99
+#: app/templates/www/privacy.html:108
 msgid ""
 "Where the law mandates a longer retention (such as billing records), we "
 "retain only what the law requires and isolate it from the operational "
@@ -9835,17 +9932,17 @@ msgstr ""
 "Rechnungsunterlagen), bewahren wir nur das gesetzlich Geforderte auf und "
 "trennen es nach Möglichkeit von den operativen Daten."
 
-#: app/templates/www/privacy.html:104
+#: app/templates/www/privacy.html:113
 msgid "6. Recipients and data sharing"
 msgstr "6. Empfänger und Weitergabe von Daten"
 
-#: app/templates/www/privacy.html:106
+#: app/templates/www/privacy.html:115
 msgid "We do not sell or rent your personal data. We share data only:"
 msgstr ""
 "Wir verkaufen oder vermieten Ihre personenbezogenen Daten nicht. Wir "
 "geben Daten nur weiter:"
 
-#: app/templates/www/privacy.html:109
+#: app/templates/www/privacy.html:118
 msgid ""
 "with the subprocessors listed in Section 4, strictly for the purposes set"
 " out there;"
@@ -9853,13 +9950,13 @@ msgstr ""
 "an die in Abschnitt 4 genannten Auftragsverarbeiter, ausschließlich zu "
 "den dort genannten Zwecken;"
 
-#: app/templates/www/privacy.html:110
+#: app/templates/www/privacy.html:119
 msgid "with public authorities when required by law or by an enforceable order;"
 msgstr ""
 "an Behörden, wenn dies gesetzlich vorgeschrieben ist oder eine "
 "vollstreckbare Anordnung vorliegt;"
 
-#: app/templates/www/privacy.html:111
+#: app/templates/www/privacy.html:120
 msgid ""
 "with our professional advisors (accountant, tax advisor) under "
 "confidentiality, for billing and accounting purposes only."
@@ -9867,11 +9964,11 @@ msgstr ""
 "an unsere Berufsberater (Buchhalter, Steuerberater) unter "
 "Vertraulichkeit, ausschließlich zu Abrechnungs- und Buchhaltungszwecken."
 
-#: app/templates/www/privacy.html:116
+#: app/templates/www/privacy.html:125
 msgid "7. Your rights"
 msgstr "7. Ihre Rechte"
 
-#: app/templates/www/privacy.html:118
+#: app/templates/www/privacy.html:127
 msgid ""
 "Under GDPR Articles 15–22 you have the right to: access your personal "
 "data, rectify inaccurate data, request erasure, restrict processing, "
@@ -9887,11 +9984,11 @@ msgstr ""
 "Datenexport und Kontolöschung stehen im Admin-Profil-Bereich der "
 "Anwendung selbstbedient zur Verfügung."
 
-#: app/templates/www/privacy.html:121
+#: app/templates/www/privacy.html:130
 msgid "To exercise any other right, write to"
 msgstr "Um ein anderes Recht auszuüben, schreiben Sie an"
 
-#: app/templates/www/privacy.html:123
+#: app/templates/www/privacy.html:132
 msgid ""
 "We respond within 30 days of verifying your identity. The response is "
 "free of charge unless the request is manifestly unfounded or excessive "
@@ -9901,7 +9998,7 @@ msgstr ""
 "Antwort ist kostenfrei, sofern die Anfrage nicht offensichtlich "
 "unbegründet oder unverhältnismäßig ist (Art. 12 Abs. 5 DSGVO)."
 
-#: app/templates/www/privacy.html:126
+#: app/templates/www/privacy.html:135
 msgid ""
 "If you believe your rights have been infringed you may lodge a complaint "
 "with the Czech Office for Personal Data Protection"
@@ -9910,15 +10007,15 @@ msgstr ""
 "Sie eine Beschwerde beim tschechischen Amt für den Schutz "
 "personenbezogener Daten einreichen"
 
-#: app/templates/www/privacy.html:128
+#: app/templates/www/privacy.html:137
 msgid "Pplk. Sochora 27, 170 00 Prague 7, Czech Republic."
 msgstr "Pplk. Sochora 27, 170 00 Prag 7, Tschechische Republik."
 
-#: app/templates/www/privacy.html:133
+#: app/templates/www/privacy.html:142
 msgid "8. Cookies and similar technologies"
 msgstr "8. Cookies und ähnliche Technologien"
 
-#: app/templates/www/privacy.html:135
+#: app/templates/www/privacy.html:144
 msgid ""
 "The portal uses only strictly-necessary cookies (login session, CSRF "
 "protection, language preference); your light/dark theme choice stays in "
@@ -9931,11 +10028,11 @@ msgstr ""
 "Analyse- oder Marketing-Cookies ein und verfolgen Sie nicht über andere "
 "Websites hinweg. Vollständige Übersicht:"
 
-#: app/templates/www/privacy.html:141
+#: app/templates/www/privacy.html:150
 msgid "9. Data security"
 msgstr "9. Datensicherheit"
 
-#: app/templates/www/privacy.html:143
+#: app/templates/www/privacy.html:152
 msgid ""
 "We apply the technical and organisational measures appropriate to the "
 "risk: TLS 1.2+ for all traffic, Argon2id password hashing, per-tenant "
@@ -9958,11 +10055,11 @@ msgstr ""
 "Verantwortlicher sind, melden wir sie der Aufsichtsbehörde innerhalb von "
 "72 Stunden gemäß Art. 33 DSGVO."
 
-#: app/templates/www/privacy.html:148
+#: app/templates/www/privacy.html:157
 msgid "10. Changes to this Privacy Policy"
 msgstr "10. Änderungen dieser Datenschutzerklärung"
 
-#: app/templates/www/privacy.html:150
+#: app/templates/www/privacy.html:159
 msgid ""
 "Material changes — new subprocessors, expanded data categories, longer "
 "retention — are announced at least 30 days in advance by updating this "
@@ -10297,6 +10394,10 @@ msgstr ""
 "eine veränderte Version Dritten als Dienst anbieten, müssen Sie Ihre "
 "Änderungen unter derselben Lizenz veröffentlichen. Für einen Closed-"
 "Source-Einsatz kontaktieren Sie uns für eine kommerzielle Lizenz."
+
+#: app/templates/www/terms.html:9
+msgid "Version 1.3 · effective from December 23, 2026"
+msgstr "Version 1.3 · gültig ab 23. Dezember 2026"
 
 #: app/templates/www/terms.html:12
 msgid ""
@@ -12248,4 +12349,52 @@ msgstr "Auftragsverarbeitung"
 
 #~ msgid "Error"
 #~ msgstr "Fehler"
+
+#~ msgid ""
+#~ "This address already tried to sign "
+#~ "up today. Try again tomorrow or "
+#~ "reset your password."
+#~ msgstr ""
+#~ "Mit dieser Adresse wurde heute bereits"
+#~ " eine Registrierung versucht. Versuchen Sie"
+#~ " es morgen erneut oder setzen Sie "
+#~ "Ihr Passwort zurück."
+
+#~ msgid "Protection of the signup form against bots (Turnstile)"
+#~ msgstr "Schutz des Registrierungsformulars vor Bots (Turnstile)"
+
+#~ msgid "Order status no longer depends on who is at work today"
+#~ msgstr "Der Auftragsstatus hängt nicht mehr davon ab, wer gerade da ist"
+
+#~ msgid "Before and today"
+#~ msgstr "Früher und heute"
+
+#~ msgid "Before"
+#~ msgstr "Früher"
+
+#~ msgid "Today with Assoluto"
+#~ msgstr "Heute mit Assoluto"
+
+#~ msgid "Nobody was sure."
+#~ msgstr "Niemand war sich sicher."
+
+#~ msgid "Today"
+#~ msgstr "Heute"
+
+#~ msgid "Calmer work, more predictable cooperation"
+#~ msgstr "Ruhigerer Betrieb, planbarere Zusammenarbeit"
+
+#~ msgid ""
+#~ "The cooperation is noticeably more "
+#~ "stable. Both the client and 4MEX "
+#~ "know where each order stands, and "
+#~ "nobody has to chase it."
+#~ msgstr ""
+#~ "Die Zusammenarbeit ist deutlich stabiler. "
+#~ "Kunde und 4MEX wissen, wie weit "
+#~ "jeder Auftrag ist, und niemand muss "
+#~ "nachforschen."
+
+#~ msgid "Password is too weak."
+#~ msgstr "Das Passwort ist zu schwach."
 

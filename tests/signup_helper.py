@@ -10,7 +10,7 @@ from sqlalchemy import text
 from app.config import get_settings
 from app.security.tokens import TokenPurpose, create_token, verify_token
 
-SECOND_STEP = ("password", "owner_full_name")
+SECOND_STEP = ("password", "owner_full_name", "terms_accepted")
 
 
 async def request_signup(client: AsyncClient, data: dict[str, str]) -> str:
@@ -33,6 +33,7 @@ async def sign_up(client: AsyncClient, *, data: dict[str, str]) -> Response:
             "token": token,
             "full_name": data.get("owner_full_name", ""),
             "password": data["password"],
+            "terms_accepted": "1",
         },
         follow_redirects=False,
     )

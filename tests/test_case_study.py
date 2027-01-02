@@ -1,4 +1,4 @@
-"""The 4MEX case study: reachable, in all languages, only approved claims."""
+"""The 4MEX case study: reachable, in all languages, the demo picture marked."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from tests.test_marketing_truth import _assert_clean, home, www  # noqa: F401
 @pytest.mark.parametrize(
     ("lang", "heading"),
     [
-        ("cs", "Stav zakázky už nezávisí na tom, kdo je zrovna v práci"),
-        ("en", "Order status no longer depends on who is at work today"),
-        ("de", "Der Auftragsstatus hängt nicht mehr davon ab, wer gerade da ist"),
+        ("cs", "Zákazník zadá zakázku a obě strany vidí její stav"),
+        ("en", "The client places the order, both sides see its status"),
+        ("de", "Der Kunde gibt den Auftrag auf, beide Seiten sehen den Status"),
     ],
 )
 async def test_case_study_renders_with_its_images(www, lang, heading) -> None:  # noqa: F811

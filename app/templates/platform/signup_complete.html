@@ -52,6 +52,19 @@
                 <p id="password-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _("At least 8 characters; avoid common passwords.") }}</p>
                 {% if errors.password %}<p id="password-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.password }}</p>{% endif %}
             </div>
+            <div>
+                <label class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" name="terms_accepted" value="1" required{% if form.terms_accepted %} checked{% endif %}{% if errors.terms_accepted %} autofocus aria-invalid="true" aria-describedby="terms-error"{% endif %}
+                           class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700">
+                    <span>
+                        {% trans trimmed %}I agree to the <a href="/terms" target="_blank" class="text-brand-600 hover:text-brand-700 dark:text-brand-400">Terms of Service</a> and the <a href="/privacy" target="_blank" class="text-brand-600 hover:text-brand-700 dark:text-brand-400">Privacy Policy</a>.{% endtrans %}
+                    </span>
+                </label>
+                {% if errors.terms_accepted %}
+                    <p id="terms-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.terms_accepted }}</p>
+                {% endif %}
+            </div>
+
             <button type="submit" class="flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 active:bg-brand-800">
                 {{ _("Create portal") }}
             </button>

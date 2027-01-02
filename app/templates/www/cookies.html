@@ -70,6 +70,11 @@
             <p class="mt-2">
                 {{ _("Your light / dark theme choice is kept in your browser's local storage under the key \"theme\". It is never sent to our servers and is removed when you switch back to the system setting or clear the site data.") }}
             </p>
+            {% if turnstile_enabled %}
+            <p class="mt-2">
+                {{ _("The signup page loads Cloudflare Turnstile from challenges.cloudflare.com to check that a person is sending the form. Cloudflare may store and read technical data in your browser for this.") }}
+            </p>
+            {% endif %}
         </section>
 
         <section>

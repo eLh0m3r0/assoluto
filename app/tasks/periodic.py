@@ -879,7 +879,7 @@ _NURTURE_TENANTS_SQL = text(
     "    EXISTS (SELECT 1 FROM platform_tenant_memberships m "
     "            JOIN platform_identities i ON i.id = m.identity_id "
     "            WHERE m.tenant_id = s.tenant_id AND m.access_type = 'member' "
-    "              AND i.email_verified_at IS NOT NULL) "
+    "              AND m.is_active AND i.email_verified_at IS NOT NULL) "
     "    OR NOT EXISTS (SELECT 1 FROM platform_tenant_memberships m "
     "            WHERE m.tenant_id = s.tenant_id AND m.access_type = 'member')"
     "  )"

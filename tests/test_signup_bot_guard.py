@@ -58,7 +58,6 @@ def _form(**extra: str) -> dict[str, str]:
         "company_name": "Dílna Novák",
         "slug": "dilna-novak",
         "owner_email": "novak@dilna-novak.cz",
-        "terms_accepted": "1",
         "plan": "pro",
         **extra,
     }
@@ -221,9 +220,11 @@ async def test_privacy_page_names_cloudflare_only_when_used(
     settings.platform_operator_name = "Jan Novák"
     settings.platform_operator_ico = "12345678"
     settings.platform_operator_address = "Dílenská 1, Děčín"
-    assert "Cloudflare" not in (await client.get("/privacy")).text
+    page = (await client.get("/privacy")).text
+    assert 'data-subprocessor="Cloudflare' not in page and "Turnstile" in page  # announced
     settings.turnstile_site_key, settings.turnstile_secret_key = "a", "b"
     assert 'data-subprocessor="Cloudflare, Inc."' in (await client.get("/privacy")).text
+    assert "challenges.cloudflare.com" in (await client.get("/cookies")).text
     assert "Cloudflare" not in (await client.get("/dpa")).text
 
 
@@ -266,8 +267,21 @@ async def test_cleanup_takes_only_signups_nobody_used(
     from app.platform.signup_cleanup import CleanupRefused, purge_unverified_signups
 
     client, _ = signup_client
-    for slug in ("bot-one", "bot-emptied", "verified", "signed-in", "has-client", "paying"):
+    for slug in (
+        "bot-one",
+        "bot-emptied",
+        "verified",
+        "signed-in",
+        "has-client",
+        "paying",
+        "older",
+    ):
         await _signup(client, owner_engine, slug)
+    # A portal that did not come from this signup, e.g. made by an operator.
+    await _exec(
+        owner_engine,
+        "UPDATE tenants SET created_at = created_at - interval '1 day' WHERE slug = 'older'",
+    )
     await _exec(
         owner_engine,
         "UPDATE platform_identities SET email_verified_at = now() WHERE email LIKE 'verified@%'",
@@ -300,7 +314,7 @@ async def test_cleanup_takes_only_signups_nobody_used(
     later = datetime.now(UTC) + timedelta(days=15)
     dry = await purge_unverified_signups(owner_engine, since=SINCE, now=later)
     assert sorted(s.slugs[0] for s in dry.signups) == ["bot-emptied", "bot-one"]
-    assert sorted(s.slugs[0] for s in dry.skipped) == ["has-client", "paying", "signed-in"]
+    assert sorted(s.slugs[0] for s in dry.skipped) == ["has-client", "older", "paying", "signed-in"]
     assert not dry.deleted and await _left(owner_engine) == everything
 
     with pytest.raises(CleanupRefused):
@@ -309,7 +323,7 @@ async def test_cleanup_takes_only_signups_nobody_used(
 
     done = await purge_unverified_signups(owner_engine, since=SINCE, confirm=2, now=later)
     assert done.deleted
-    kept = {"verified", "signed-in", "has-client", "paying"}
+    kept = {"verified", "signed-in", "has-client", "paying", "older"}
     assert await _left(owner_engine) == (kept, kept)
 
 
