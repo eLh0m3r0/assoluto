@@ -1,0 +1,150 @@
+{% extends "www/www_base.html" %}
+
+{# Case study: 4MEX. Company facts come from 4mex.cz, the before / after from
+   4MEX's own account, the figures from its portal (4 May to 9 December 2026:
+   40 orders, all created by clients, 39 with a requested date, 35 closed).
+   Rules in docs/sales/case-study-template.md: no figure nobody measured, no
+   quote nobody said. The screenshot is the public demo and says so. #}
+
+{% block main_class %}w-full flex-1{% endblock %}
+{% block title %}{{ _("Case study: 4MEX") }} · Assoluto{% endblock %}
+{% block meta_description %}{{ _("How the sheet-metal manufacturer 4MEX replaced phone calls and paper records with one portal where its client sees the status of every order.") }}{% endblock %}
+
+{% macro img(name) %}{{ url_for('static', path='img/case-4mex/' ~ name ~ '.webp') }}{% endmacro %}
+{% set shot = 'orders-' ~ (locale if locale in ('cs', 'en', 'de') else 'en') %}
+{% set h2 = "text-balance text-3xl font-bold tracking-tight sm:text-4xl" %}
+
+{% block content %}
+<article>
+<header class="relative bg-brand-700 text-white">
+    <div class="px-4 sm:px-6">
+        <div class="mx-auto flex max-w-6xl flex-col justify-center py-12 md:min-h-[30rem] md:py-20">
+            <div class="md:w-1/2 md:pr-12">
+            <p class="font-semibold text-brand-100">{{ _("Case study: 4MEX") }}</p>
+            <h1 class="mt-3 text-balance text-4xl font-bold tracking-tight lg:text-5xl">{{ _("Order status no longer depends on who is at work today") }}</h1>
+            <p class="mt-5 text-lg leading-relaxed text-brand-100">{{ _("The manufacturer 4MEX replaced phone calls and paper records with one portal. Its client sees the same as 4MEX does: what is in production, what is ready and what has been delivered.") }}</p>
+            </div>
+        </div>
+    </div>
+    <img src="{{ img('punching') }}" width="780" height="550" alt="{{ _("Punching head of a CNC machine above a steel sheet") }}" class="h-auto w-full object-cover md:absolute md:inset-y-0 md:right-0 md:h-full md:w-1/2">
+</header>
+
+<div class="bg-brand-50 px-4 py-8 sm:px-6 dark:bg-slate-900">
+    <dl class="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+        {% for term, text in [
+            (_("Since 2016"), _("precise sheet-metal parts made in Ústí nad Labem, Czechia")),
+            (_("7.5 million parts"), _("supplied mostly to engineering and construction companies")),
+            (_("TRUMPF CNC machines"), _("punching, forming and bending, plus welding")),
+            (_("3 ISO certificates"), "9001, 14001, 45001"),
+        ] %}
+            <div>
+                <dt class="text-lg font-bold text-slate-900 sm:text-xl dark:text-slate-100">{{ term }}</dt>
+                <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300">{{ text }}</dd>
+            </div>
+        {% endfor %}
+    </dl>
+</div>
+
+<section class="px-4 py-16 sm:px-6 sm:py-20">
+    <div class="mx-auto max-w-6xl">
+        <div class="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+            <div>
+                <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("Orders lived in phone calls and in people's heads") }}</h2>
+                <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Orders were agreed by phone. Nobody had a clear view of where each one stood, what had already been collected and what was still waiting.") }}</p>
+                <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("Some of it was written down on paper, but the papers got lost. Everything depended on particular people. When one of them was away, the stand-in had no overview and could not react.") }}</p>
+            </div>
+            <img src="{{ img('bending') }}" width="780" height="550" loading="lazy" alt="{{ _("A gloved hand holds a bent sheet-metal part at a press brake") }}" class="w-full rounded-2xl">
+        </div>
+
+        <table class="mt-14 block w-full border-collapse text-left md:table">
+            <caption class="sr-only">{{ _("Before and today") }}</caption>
+            <thead class="sr-only md:not-sr-only md:table-header-group">
+                <tr class="border-b-2 border-slate-900 dark:border-slate-300">
+                    <td class="w-52 py-3"></td>
+                    <th scope="col" class="py-3 pr-6 text-sm font-semibold text-slate-600 dark:text-slate-300">{{ _("Before") }}</th>
+                    <th scope="col" class="bg-brand-50 px-6 py-3 text-sm font-semibold text-brand-700 dark:bg-slate-900 dark:text-brand-300">{{ _("Today with Assoluto") }}</th>
+                </tr>
+            </thead>
+            <tbody class="block md:table-row-group">
+            {% for topic, before, today in [
+                (_("Order status"), _("You had to call and ask."), _("It is in the portal, for 4MEX and for the client.")),
+                (_("What has been delivered"), _("Nobody was sure."), _("Delivered orders are marked in the list.")),
+                (_("Records"), _("Paper that got lost."), _("Every order keeps its files and its history in one place.")),
+                (_("Standing in for a colleague"), _("No overview, no answers."), _("They open the portal and see where the orders stand.")),
+            ] %}
+                <tr class="block border-b border-slate-200 py-5 md:table-row md:py-0 dark:border-slate-800">
+                    <th scope="row" class="block font-semibold text-slate-900 md:table-cell md:py-5 md:pr-6 dark:text-slate-100">{{ topic }}</th>
+                    <td class="mt-1 block text-slate-600 md:table-cell md:py-5 md:pr-6 dark:text-slate-400"><span class="font-semibold md:hidden">{{ _("Before") }}: </span>{{ before }}</td>
+                    <td class="mt-3 block rounded-lg bg-brand-50 px-4 py-3 font-medium text-slate-900 md:table-cell md:rounded-none md:px-6 md:py-5 dark:bg-slate-900 dark:text-slate-100"><span class="font-semibold text-brand-700 md:hidden dark:text-brand-300">{{ _("Today") }}: </span>{{ today }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="bg-brand-50 px-4 py-16 sm:px-6 sm:py-20 dark:bg-slate-900">
+    <div class="mx-auto max-w-6xl">
+        <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("One order, one status, both sides see it") }}</h2>
+        <p class="mt-4 max-w-2xl text-slate-700 dark:text-slate-300">{{ _("The client installs nothing and calls nobody. They sign in and have all their orders in front of them.") }}</p>
+        <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {% for step, text in [
+                (_("The client places it"), _("They create the order, attach the files and say when they need it.")),
+                (_("4MEX accepts it"), _("The order is in one place at once, not in somebody's phone.")),
+                (_("Production runs"), _("4MEX moves the order on and the client sees its current status.")),
+                (_("Delivered"), _("Both know what has been delivered and what has not.")),
+            ] %}
+                <li class="border-t-4 border-brand-600 pt-4 dark:border-brand-400">
+                    <h3 class="font-semibold text-slate-900 dark:text-slate-100">{{ step }}</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{{ text }}</p>
+                </li>
+            {% endfor %}
+        </ol>
+        <figure class="mt-10">
+            <picture>
+                <source media="(max-width: 767px)" srcset="{{ img(shot ~ '-small') }}">
+                <img src="{{ img(shot) }}" width="1600" height="754" loading="lazy" alt="{{ _("List of orders in the portal, each with its status") }}" class="h-auto w-full rounded-2xl shadow-xl">
+            </picture>
+            <figcaption class="mt-3 text-sm text-slate-600 dark:text-slate-400">{{ _("This is how a client sees their orders. The picture is from the public Assoluto demo, the data is made up.") }}</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="bg-brand-700 px-4 py-16 text-white sm:px-6 sm:py-20">
+    <div class="mx-auto max-w-6xl">
+        <h2 class="{{ h2 }}">{{ _("Clients place the orders themselves") }}</h2>
+        <dl class="mt-10 grid gap-10 sm:grid-cols-3">
+            {% for number, text in [
+                (40, _("orders have gone through the portal, all of them created by clients")),
+                (39, _("of them stated the date the client needs")),
+                (35, _("are delivered and closed")),
+            ] %}
+                <div class="flex flex-col-reverse justify-end">
+                    <dt class="mt-3 max-w-xs text-brand-100">{{ text }}</dt>
+                    <dd class="text-7xl font-bold leading-none tracking-tight lg:text-8xl">{{ number }}</dd>
+                </div>
+            {% endfor %}
+        </dl>
+        <p class="mt-10 text-sm text-brand-200">{{ _("The 4MEX portal, May to December 2026.") }}</p>
+    </div>
+</section>
+
+<section class="px-4 py-16 sm:px-6 sm:py-20">
+    <div class="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-2 md:gap-14">
+        <img src="{{ img('perforated') }}" width="780" height="550" loading="lazy" alt="{{ _("Perforated sheets with rectangular, hexagonal and round holes") }}" class="w-full rounded-2xl">
+        <div>
+            <h2 class="{{ h2 }} text-slate-900 dark:text-slate-100">{{ _("Calmer work, more predictable cooperation") }}</h2>
+            <p class="mt-5 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("The cooperation is noticeably more stable. Both the client and 4MEX know where each order stands, and nobody has to chase it.") }}</p>
+            <p class="mt-4 leading-relaxed text-slate-700 dark:text-slate-300">{{ _("And when somebody is away, the orders keep moving. The overview no longer belongs to one person but to the whole company.") }}</p>
+            <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a href="/platform/signup" class="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-700">{{ _("Try free") }}</a>
+                {% if public_demo_url %}
+                    <a href="{{ public_demo_url }}" class="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-6 py-3 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800">{{ _("Live demo") }}</a>
+                {% endif %}
+                <a href="/contact" class="inline-flex items-center justify-center whitespace-nowrap rounded-lg px-6 py-3 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800">{{ _("Contact") }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+</article>
+{% endblock %}

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2027-01-02 09:50+0100\n"
+"POT-Creation-Date: 2027-01-02 10:53+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: cs\n"
@@ -62,6 +62,7 @@ msgstr "Připraveno"
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
 #: app/templates/orders/detail.html:805
+#: app/templates/www/case_study_4mex.html:93
 msgid "Delivered"
 msgstr "Dodáno"
 
@@ -1669,7 +1670,7 @@ msgstr "Heslo je příliš slabé."
 
 #: app/platform/validation.py:241 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
-#: app/routers/tenant_admin.py:1078 app/routers/www.py:232
+#: app/routers/tenant_admin.py:1078 app/routers/www.py:242
 msgid "Email address is not valid."
 msgstr "Zadaný e-mail není platný."
 
@@ -2136,7 +2137,7 @@ msgstr "Příloha smazána."
 msgid "Too many invitations sent recently. Try again later."
 msgstr "V poslední době bylo odesláno příliš mnoho pozvánek. Zkuste to později."
 
-#: app/routers/customer_team.py:118 app/routers/www.py:218
+#: app/routers/customer_team.py:118 app/routers/www.py:228
 msgid "Please fill in all fields."
 msgstr "Vyplňte prosím všechna pole."
 
@@ -2665,12 +2666,12 @@ msgstr "Neznámé časové pásmo. Vyberte některé ze seznamu."
 msgid "The price note is too long."
 msgstr "Poznámka k cenám je příliš dlouhá."
 
-#: app/routers/www.py:221
+#: app/routers/www.py:231
 #, python-brace-format
 msgid "Name may be at most {n} characters."
 msgstr "Jméno může mít nejvýše {n} znaků."
 
-#: app/routers/www.py:225
+#: app/routers/www.py:235
 #, python-brace-format
 msgid "Message may be at most {n} characters."
 msgstr "Zpráva může mít nejvýše {n} znaků."
@@ -2945,8 +2946,8 @@ msgid "Settings"
 msgstr "Nastavení"
 
 #: app/templates/_audit_labels.html:98 app/templates/_audit_labels.html:99
-#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
-#: app/templates/www/www_base.html:71
+#: app/templates/www/case_study_4mex.html:142 app/templates/www/contact.html:5
+#: app/templates/www/contact.html:16 app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -3439,7 +3440,7 @@ msgstr "Zákaznický portál"
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:144
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:145
 #: app/templates/platform/signup_complete.html:13
 #: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
@@ -4645,7 +4646,8 @@ msgstr "Pozvat kolegu"
 msgid "Staff / admin role"
 msgstr "Role pracovník nebo správce"
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
+#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:140
+#: app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Ukázka naživo"
 
@@ -4943,6 +4945,7 @@ msgstr ""
 "nic se neobjedná a žádný e-mail se neodešle."
 
 #: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
+#: app/templates/www/case_study_4mex.html:68
 msgid "Order status"
 msgstr "Stav zakázky"
 
@@ -5406,7 +5409,7 @@ msgstr "Vytvořte si svůj portál"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
 #: app/templates/www/_plans.html:31 app/templates/www/index.html:9
-#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
+#: app/templates/www/index.html:423 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr "Předběžný přístup: zdarma do"
@@ -5469,7 +5472,7 @@ msgstr ""
 "href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
 "brand-700\">Zásadami ochrany osobních údajů</a>."
 
-#: app/templates/platform/signup.html:133
+#: app/templates/platform/signup.html:134
 msgid ""
 "Please turn JavaScript on, we need it to check that a person is signing "
 "up."
@@ -5477,11 +5480,11 @@ msgstr ""
 "Zapněte prosím JavaScript, potřebujeme ho k ověření, že se registruje "
 "člověk."
 
-#: app/templates/platform/signup.html:138
+#: app/templates/platform/signup.html:139
 msgid "Send me the link"
 msgstr "Poslat odkaz"
 
-#: app/templates/platform/signup.html:143
+#: app/templates/platform/signup.html:144
 msgid "Already have an account?"
 msgstr "Už máte účet?"
 
@@ -5546,7 +5549,7 @@ msgstr "E-mail úspěšně ověřen"
 
 #: app/templates/platform/billing/dashboard.html:115
 #: app/templates/platform/billing/dashboard.html:148
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:445
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr "Předběžný přístup zdarma do"
@@ -6632,7 +6635,7 @@ msgstr ""
 "nejpozději do 180 dní."
 
 #: app/templates/www/_plans.html:18 app/templates/www/features.html:229
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Start free"
 msgstr "Začít zdarma"
 
@@ -6922,6 +6925,254 @@ msgstr "Účel"
 #: app/templates/www/_subprocessors.html:64
 msgid "Data categories"
 msgstr "Kategorie dat"
+
+#: app/templates/www/case_study_4mex.html:10
+#: app/templates/www/case_study_4mex.html:22 app/templates/www/index.html:375
+#: app/templates/www/www_base.html:105
+msgid "Case study: 4MEX"
+msgstr "Případová studie: 4MEX"
+
+#: app/templates/www/case_study_4mex.html:11
+msgid ""
+"How the sheet-metal manufacturer 4MEX replaced phone calls and paper "
+"records with one portal where its client sees the status of every order."
+msgstr ""
+"Jak strojírenská firma 4MEX vyměnila telefonáty a papírové protokoly za "
+"jeden portál, kde zákazník vidí stav každé zakázky."
+
+#: app/templates/www/case_study_4mex.html:23 app/templates/www/index.html:376
+msgid "Order status no longer depends on who is at work today"
+msgstr "Stav zakázky už nezávisí na tom, kdo je zrovna v práci"
+
+#: app/templates/www/case_study_4mex.html:24
+msgid ""
+"The manufacturer 4MEX replaced phone calls and paper records with one "
+"portal. Its client sees the same as 4MEX does: what is in production, "
+"what is ready and what has been delivered."
+msgstr ""
+"Strojírenská firma 4MEX vyměnila telefonáty a papírové protokoly za jeden"
+" portál. Zákazník v něm vidí totéž co ona: co se vyrábí, co je připravené"
+" a co už je odvezené."
+
+#: app/templates/www/case_study_4mex.html:26
+msgid "Punching head of a CNC machine above a steel sheet"
+msgstr "Vysekávací hlava CNC stroje nad plechem"
+
+#: app/templates/www/case_study_4mex.html:33
+msgid "Since 2016"
+msgstr "Od roku 2016"
+
+#: app/templates/www/case_study_4mex.html:33
+msgid "precise sheet-metal parts made in Ústí nad Labem, Czechia"
+msgstr "vyrábí přesné díly z plechu v Ústí nad Labem"
+
+#: app/templates/www/case_study_4mex.html:34
+msgid "7.5 million parts"
+msgstr "7,5 milionu dílů"
+
+#: app/templates/www/case_study_4mex.html:34
+msgid "supplied mostly to engineering and construction companies"
+msgstr "dodaných hlavně do strojírenství a stavebnictví"
+
+#: app/templates/www/case_study_4mex.html:35
+msgid "TRUMPF CNC machines"
+msgstr "CNC stroje TRUMPF"
+
+#: app/templates/www/case_study_4mex.html:35
+msgid "punching, forming and bending, plus welding"
+msgstr "vysekávání, tváření a ohraňování, k tomu svařování"
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "3 ISO certificates"
+msgstr "3 certifikace ISO"
+
+#: app/templates/www/case_study_4mex.html:50
+msgid "Orders lived in phone calls and in people's heads"
+msgstr "Zakázky žily v telefonech a v hlavách lidí"
+
+#: app/templates/www/case_study_4mex.html:51
+msgid ""
+"Orders were agreed by phone. Nobody had a clear view of where each one "
+"stood, what had already been collected and what was still waiting."
+msgstr ""
+"Zakázky se domlouvaly po telefonu. Nikdo pořádně neviděl, v jakém je "
+"která stavu, co už je odvezené a co ještě čeká."
+
+#: app/templates/www/case_study_4mex.html:52
+msgid ""
+"Some of it was written down on paper, but the papers got lost. Everything"
+" depended on particular people. When one of them was away, the stand-in "
+"had no overview and could not react."
+msgstr ""
+"Něco zachytily papírové protokoly, jenže ty se ztrácely. Všechno stálo na"
+" konkrétních lidech. Když někdo z nich vypadl, jeho záskok neměl přehled "
+"a nedokázal reagovat."
+
+#: app/templates/www/case_study_4mex.html:54
+msgid "A gloved hand holds a bent sheet-metal part at a press brake"
+msgstr "Ruka v rukavici drží ohnutý plechový díl u ohraňovacího lisu"
+
+#: app/templates/www/case_study_4mex.html:58
+msgid "Before and today"
+msgstr "Předtím a dnes"
+
+#: app/templates/www/case_study_4mex.html:62
+#: app/templates/www/case_study_4mex.html:75
+msgid "Before"
+msgstr "Předtím"
+
+#: app/templates/www/case_study_4mex.html:63
+msgid "Today with Assoluto"
+msgstr "Dnes s Assolutem"
+
+#: app/templates/www/case_study_4mex.html:68
+msgid "You had to call and ask."
+msgstr "Muselo se volat a doptávat."
+
+#: app/templates/www/case_study_4mex.html:68
+msgid "It is in the portal, for 4MEX and for the client."
+msgstr "Je vidět v portálu, pro 4MEX i pro zákazníka."
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "What has been delivered"
+msgstr "Co je odvezené"
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "Nobody was sure."
+msgstr "Nikdo si nebyl jistý."
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "Delivered orders are marked in the list."
+msgstr "Dodané zakázky jsou v seznamu označené."
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Records"
+msgstr "Záznamy"
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Paper that got lost."
+msgstr "Papírové protokoly, které se ztrácely."
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Every order keeps its files and its history in one place."
+msgstr "Každá zakázka má své podklady a historii na jednom místě."
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "Standing in for a colleague"
+msgstr "Zástup za kolegu"
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "No overview, no answers."
+msgstr "Bez přehledu, bez odpovědí."
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "They open the portal and see where the orders stand."
+msgstr "Otevře portál a vidí, jak na tom zakázky jsou."
+
+#: app/templates/www/case_study_4mex.html:76
+msgid "Today"
+msgstr "Dnes"
+
+#: app/templates/www/case_study_4mex.html:86
+msgid "One order, one status, both sides see it"
+msgstr "Jedna zakázka, jeden stav, obě strany u toho"
+
+#: app/templates/www/case_study_4mex.html:87
+msgid ""
+"The client installs nothing and calls nobody. They sign in and have all "
+"their orders in front of them."
+msgstr ""
+"Zákazník nemusí nic instalovat ani nikomu volat. Přihlásí se a má všechny"
+" své zakázky před sebou."
+
+#: app/templates/www/case_study_4mex.html:90
+msgid "The client places it"
+msgstr "Zákazník zadá"
+
+#: app/templates/www/case_study_4mex.html:90
+msgid "They create the order, attach the files and say when they need it."
+msgstr "Založí zakázku, přiloží podklady a napíše, kdy ji potřebuje."
+
+#: app/templates/www/case_study_4mex.html:91
+msgid "4MEX accepts it"
+msgstr "4MEX přijme"
+
+#: app/templates/www/case_study_4mex.html:91
+msgid "The order is in one place at once, not in somebody's phone."
+msgstr "Zakázka je hned na jednom místě, ne v něčím telefonu."
+
+#: app/templates/www/case_study_4mex.html:92
+msgid "Production runs"
+msgstr "Výroba běží"
+
+#: app/templates/www/case_study_4mex.html:92
+msgid "4MEX moves the order on and the client sees its current status."
+msgstr "4MEX zakázku posouvá a zákazník vidí její aktuální stav."
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "Both know what has been delivered and what has not."
+msgstr "Oba vědí, co je odvezené a co ještě ne."
+
+#: app/templates/www/case_study_4mex.html:104
+msgid "List of orders in the portal, each with its status"
+msgstr "Seznam zakázek v portálu, u každé je vidět její stav"
+
+#: app/templates/www/case_study_4mex.html:106
+msgid ""
+"This is how a client sees their orders. The picture is from the public "
+"Assoluto demo, the data is made up."
+msgstr ""
+"Takhle vidí zakázky zákazník. Snímek je z veřejné ukázky Assoluta, data "
+"jsou smyšlená."
+
+#: app/templates/www/case_study_4mex.html:113
+msgid "Clients place the orders themselves"
+msgstr "Zakázky si zadává sám zákazník"
+
+#: app/templates/www/case_study_4mex.html:116
+msgid "orders have gone through the portal, all of them created by clients"
+msgstr "zakázek prošlo portálem, všechny založené zákazníkem"
+
+#: app/templates/www/case_study_4mex.html:117
+msgid "of them stated the date the client needs"
+msgstr "z nich mělo uvedený požadovaný termín"
+
+#: app/templates/www/case_study_4mex.html:118
+msgid "are delivered and closed"
+msgstr "je dodaných a uzavřených"
+
+#: app/templates/www/case_study_4mex.html:126
+msgid "The 4MEX portal, May to December 2026."
+msgstr "Portál 4MEX, květen až prosinec 2026."
+
+#: app/templates/www/case_study_4mex.html:132
+msgid "Perforated sheets with rectangular, hexagonal and round holes"
+msgstr "Děrované plechy s obdélníkovými, šestihrannými a kulatými otvory"
+
+#: app/templates/www/case_study_4mex.html:134
+msgid "Calmer work, more predictable cooperation"
+msgstr "Klidnější provoz, předvídatelnější spolupráce"
+
+#: app/templates/www/case_study_4mex.html:135
+msgid ""
+"The cooperation is noticeably more stable. Both the client and 4MEX know "
+"where each order stands, and nobody has to chase it."
+msgstr ""
+"Spolupráce je výrazně stabilnější. Zákazník i 4MEX vědí, v jakém stavu "
+"která zakázka je, a nikdo to nemusí dohledávat."
+
+#: app/templates/www/case_study_4mex.html:136
+msgid ""
+"And when somebody is away, the orders keep moving. The overview no longer"
+" belongs to one person but to the whole company."
+msgstr ""
+"A když někdo chybí, zakázky běží dál. Přehled už nemá jeden člověk, ale "
+"celá firma."
+
+#: app/templates/www/case_study_4mex.html:138
+#: app/templates/www/www_base.html:87
+msgid "Try free"
+msgstr "Vyzkoušet"
 
 #: app/templates/www/contact.html:6
 msgid ""
@@ -8348,7 +8599,7 @@ msgstr ""
 "výroby — a vidí i materiál, který mají u vás. Vy přestanete pořád zvedat "
 "telefon."
 
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Try free for 30 days"
 msgstr "Vyzkoušet 30 dní zdarma"
 
@@ -8687,25 +8938,37 @@ msgstr "Potřebujete víc?"
 msgid "Enterprise plan and full price list →"
 msgstr "Plán Enterprise a kompletní ceník →"
 
-#: app/templates/www/index.html:383
+#: app/templates/www/index.html:377
+msgid ""
+"How a sheet-metal manufacturer replaced phone calls and paper records "
+"with one portal."
+msgstr ""
+"Jak výrobce dílů z plechu vyměnil telefonáty a papírové protokoly za "
+"jeden portál."
+
+#: app/templates/www/index.html:378
+msgid "Read the case study"
+msgstr "Přečíst případovou studii"
+
+#: app/templates/www/index.html:392
 msgid "Frequently asked questions"
 msgstr "Časté otázky"
 
-#: app/templates/www/index.html:385
+#: app/templates/www/index.html:394
 msgid "Things people actually want to know"
 msgstr "Na co se lidé opravdu ptají"
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:420
 msgid "Ready to stop picking up the phone?"
 msgstr "Připraveni přestat zvedat telefon?"
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 "Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen se zaregistrujte"
 " a vyzkoušejte."
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
@@ -8713,23 +8976,23 @@ msgstr ""
 "30 dní zdarma. Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen "
 "se zaregistrujte a vyzkoušejte."
 
-#: app/templates/www/index.html:422
+#: app/templates/www/index.html:431
 msgid "Or write to us"
 msgstr "Nebo nám napište"
 
-#: app/templates/www/index.html:426
+#: app/templates/www/index.html:435
 msgid "Set it up yourself · Data in the EU (Hetzner DE) · Czech support"
 msgstr "Nastavíte si sami · Data v EU (Hetzner DE) · Česká podpora"
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:445 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr "bez platební karty"
 
-#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr "30denní zkušební verze, bez karty"
 
-#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:456 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -10442,10 +10705,6 @@ msgid ""
 msgstr ""
 "Oznámení se považuje za doručené den po odeslání, pokud odesílatel "
 "neobdrží automatickou zprávu o nedoručení."
-
-#: app/templates/www/www_base.html:87
-msgid "Try free"
-msgstr "Vyzkoušet"
 
 #: app/templates/www/www_base.html:93
 msgid "Terms"

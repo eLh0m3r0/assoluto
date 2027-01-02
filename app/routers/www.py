@@ -136,6 +136,16 @@ async def self_hosted(request: Request, settings: Settings = Depends(get_setting
     return HTMLResponse(html)
 
 
+@router.get("/case-studies/4mex", response_class=HTMLResponse)
+async def case_study_4mex(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> HTMLResponse:
+    html = _templates(request).render(
+        request, "www/case_study_4mex.html", marketing_context(settings)
+    )
+    return HTMLResponse(html)
+
+
 @router.get("/contact", response_class=HTMLResponse)
 async def contact_form(
     request: Request, settings: Settings = Depends(get_settings)
@@ -354,6 +364,7 @@ async def sitemap_xml(request: Request) -> Response:
         ("/", "1.0"),
         ("/features", "0.9"),
         ("/pricing", "0.9"),
+        ("/case-studies/4mex", "0.7"),
         ("/security", "0.6"),
         ("/self-hosted", "0.7"),
         ("/contact", "0.6"),

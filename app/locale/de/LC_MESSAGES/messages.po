@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: assoluto VERSION\n"
 "Report-Msgid-Bugs-To: team@assoluto.eu\n"
-"POT-Creation-Date: 2027-01-02 09:50+0100\n"
+"POT-Creation-Date: 2027-01-02 10:53+0100\n"
 "PO-Revision-Date: 2026-04-26 11:15+0200\n"
 "Last-Translator: Assoluto Team <team@assoluto.eu>\n"
 "Language: de\n"
@@ -62,6 +62,7 @@ msgstr "Fertig"
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
 #: app/templates/orders/detail.html:805
+#: app/templates/www/case_study_4mex.html:93
 msgid "Delivered"
 msgstr "Geliefert"
 
@@ -1721,7 +1722,7 @@ msgstr "Das Passwort ist zu schwach."
 
 #: app/platform/validation.py:241 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
-#: app/routers/tenant_admin.py:1078 app/routers/www.py:232
+#: app/routers/tenant_admin.py:1078 app/routers/www.py:242
 msgid "Email address is not valid."
 msgstr "Die E-Mail-Adresse ist ungültig."
 
@@ -2208,7 +2209,7 @@ msgstr ""
 "Zu viele Einladungen in letzter Zeit gesendet. Versuchen Sie es später "
 "erneut."
 
-#: app/routers/customer_team.py:118 app/routers/www.py:218
+#: app/routers/customer_team.py:118 app/routers/www.py:228
 msgid "Please fill in all fields."
 msgstr "Bitte füllen Sie alle Felder aus."
 
@@ -2757,12 +2758,12 @@ msgstr "Unbekannte Zeitzone. Wählen Sie eine aus der Liste."
 msgid "The price note is too long."
 msgstr "Der Preishinweis ist zu lang."
 
-#: app/routers/www.py:221
+#: app/routers/www.py:231
 #, python-brace-format
 msgid "Name may be at most {n} characters."
 msgstr "Der Name darf maximal {n} Zeichen lang sein."
 
-#: app/routers/www.py:225
+#: app/routers/www.py:235
 #, python-brace-format
 msgid "Message may be at most {n} characters."
 msgstr "Die Nachricht darf maximal {n} Zeichen lang sein."
@@ -3037,8 +3038,8 @@ msgid "Settings"
 msgstr "Einstellungen"
 
 #: app/templates/_audit_labels.html:98 app/templates/_audit_labels.html:99
-#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
-#: app/templates/www/www_base.html:71
+#: app/templates/www/case_study_4mex.html:142 app/templates/www/contact.html:5
+#: app/templates/www/contact.html:16 app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -3536,7 +3537,7 @@ msgstr "Kundenportal"
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:144
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:145
 #: app/templates/platform/signup_complete.html:13
 #: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
@@ -4750,7 +4751,8 @@ msgstr "Kollegen einladen"
 msgid "Staff / admin role"
 msgstr "Team / Admin-Rolle"
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
+#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:140
+#: app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Live-Demo"
 
@@ -5055,6 +5057,7 @@ msgstr ""
 "E-Mail versendet."
 
 #: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
+#: app/templates/www/case_study_4mex.html:68
 msgid "Order status"
 msgstr "Auftragsstatus"
 
@@ -5525,7 +5528,7 @@ msgstr "Erstellen Sie Ihr Portal"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
 #: app/templates/www/_plans.html:31 app/templates/www/index.html:9
-#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
+#: app/templates/www/index.html:423 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr "Early Access: kostenlos bis"
@@ -5590,7 +5593,7 @@ msgstr ""
 "href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
 "brand-700\">Datenschutzerklärung</a> zu."
 
-#: app/templates/platform/signup.html:133
+#: app/templates/platform/signup.html:134
 msgid ""
 "Please turn JavaScript on, we need it to check that a person is signing "
 "up."
@@ -5598,11 +5601,11 @@ msgstr ""
 "Bitte aktivieren Sie JavaScript. Wir brauchen es, um zu prüfen, dass sich"
 " ein Mensch registriert."
 
-#: app/templates/platform/signup.html:138
+#: app/templates/platform/signup.html:139
 msgid "Send me the link"
 msgstr "Link zusenden"
 
-#: app/templates/platform/signup.html:143
+#: app/templates/platform/signup.html:144
 msgid "Already have an account?"
 msgstr "Bereits ein Konto?"
 
@@ -5672,7 +5675,7 @@ msgstr "E-Mail erfolgreich bestätigt"
 
 #: app/templates/platform/billing/dashboard.html:115
 #: app/templates/platform/billing/dashboard.html:148
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:445
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr "Kostenloser Early Access bis"
@@ -6775,7 +6778,7 @@ msgstr ""
 "Stunden, aus den Backups verschwinden sie spätestens nach 180 Tagen."
 
 #: app/templates/www/_plans.html:18 app/templates/www/features.html:229
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Start free"
 msgstr "Kostenlos starten"
 
@@ -7064,6 +7067,257 @@ msgstr "Zweck"
 #: app/templates/www/_subprocessors.html:64
 msgid "Data categories"
 msgstr "Datenkategorien"
+
+#: app/templates/www/case_study_4mex.html:10
+#: app/templates/www/case_study_4mex.html:22 app/templates/www/index.html:375
+#: app/templates/www/www_base.html:105
+msgid "Case study: 4MEX"
+msgstr "Fallstudie: 4MEX"
+
+#: app/templates/www/case_study_4mex.html:11
+msgid ""
+"How the sheet-metal manufacturer 4MEX replaced phone calls and paper "
+"records with one portal where its client sees the status of every order."
+msgstr ""
+"Wie der Blechteilehersteller 4MEX Telefonate und Papierprotokolle durch "
+"ein Portal ersetzt hat, in dem der Kunde den Status jedes Auftrags sieht."
+
+#: app/templates/www/case_study_4mex.html:23 app/templates/www/index.html:376
+msgid "Order status no longer depends on who is at work today"
+msgstr "Der Auftragsstatus hängt nicht mehr davon ab, wer gerade da ist"
+
+#: app/templates/www/case_study_4mex.html:24
+msgid ""
+"The manufacturer 4MEX replaced phone calls and paper records with one "
+"portal. Its client sees the same as 4MEX does: what is in production, "
+"what is ready and what has been delivered."
+msgstr ""
+"Der Hersteller 4MEX hat Telefonate und Papierprotokolle durch ein Portal "
+"ersetzt. Der Kunde sieht dort dasselbe wie 4MEX: was in Produktion ist, "
+"was bereitsteht und was geliefert wurde."
+
+#: app/templates/www/case_study_4mex.html:26
+msgid "Punching head of a CNC machine above a steel sheet"
+msgstr "Stanzkopf einer CNC-Maschine über einem Blech"
+
+#: app/templates/www/case_study_4mex.html:33
+msgid "Since 2016"
+msgstr "Seit 2016"
+
+#: app/templates/www/case_study_4mex.html:33
+msgid "precise sheet-metal parts made in Ústí nad Labem, Czechia"
+msgstr "präzise Blechteile aus Ústí nad Labem, Tschechien"
+
+#: app/templates/www/case_study_4mex.html:34
+msgid "7.5 million parts"
+msgstr "7,5 Millionen Teile"
+
+#: app/templates/www/case_study_4mex.html:34
+msgid "supplied mostly to engineering and construction companies"
+msgstr "geliefert vor allem an Maschinenbau und Bauwesen"
+
+#: app/templates/www/case_study_4mex.html:35
+msgid "TRUMPF CNC machines"
+msgstr "CNC-Maschinen von TRUMPF"
+
+#: app/templates/www/case_study_4mex.html:35
+msgid "punching, forming and bending, plus welding"
+msgstr "Stanzen, Umformen und Abkanten, dazu Schweißen"
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "3 ISO certificates"
+msgstr "3 ISO-Zertifikate"
+
+#: app/templates/www/case_study_4mex.html:50
+msgid "Orders lived in phone calls and in people's heads"
+msgstr "Aufträge lebten in Telefonaten und in den Köpfen"
+
+#: app/templates/www/case_study_4mex.html:51
+msgid ""
+"Orders were agreed by phone. Nobody had a clear view of where each one "
+"stood, what had already been collected and what was still waiting."
+msgstr ""
+"Aufträge wurden telefonisch vereinbart. Niemand hatte einen klaren "
+"Überblick, wie weit jeder war, was schon abgeholt wurde und was noch "
+"wartete."
+
+#: app/templates/www/case_study_4mex.html:52
+msgid ""
+"Some of it was written down on paper, but the papers got lost. Everything"
+" depended on particular people. When one of them was away, the stand-in "
+"had no overview and could not react."
+msgstr ""
+"Manches stand auf Papierprotokollen, doch die gingen verloren. Alles hing"
+" an bestimmten Personen. Fiel jemand aus, hatte die Vertretung keinen "
+"Überblick und konnte nicht reagieren."
+
+#: app/templates/www/case_study_4mex.html:54
+msgid "A gloved hand holds a bent sheet-metal part at a press brake"
+msgstr ""
+"Eine Hand im Arbeitshandschuh hält ein gebogenes Blechteil an der "
+"Abkantpresse"
+
+#: app/templates/www/case_study_4mex.html:58
+msgid "Before and today"
+msgstr "Früher und heute"
+
+#: app/templates/www/case_study_4mex.html:62
+#: app/templates/www/case_study_4mex.html:75
+msgid "Before"
+msgstr "Früher"
+
+#: app/templates/www/case_study_4mex.html:63
+msgid "Today with Assoluto"
+msgstr "Heute mit Assoluto"
+
+#: app/templates/www/case_study_4mex.html:68
+msgid "You had to call and ask."
+msgstr "Man musste anrufen und nachfragen."
+
+#: app/templates/www/case_study_4mex.html:68
+msgid "It is in the portal, for 4MEX and for the client."
+msgstr "Er steht im Portal, für 4MEX und für den Kunden."
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "What has been delivered"
+msgstr "Was geliefert ist"
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "Nobody was sure."
+msgstr "Niemand war sich sicher."
+
+#: app/templates/www/case_study_4mex.html:69
+msgid "Delivered orders are marked in the list."
+msgstr "Gelieferte Aufträge sind in der Liste gekennzeichnet."
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Records"
+msgstr "Aufzeichnungen"
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Paper that got lost."
+msgstr "Papierprotokolle, die verloren gingen."
+
+#: app/templates/www/case_study_4mex.html:70
+msgid "Every order keeps its files and its history in one place."
+msgstr "Jeder Auftrag hat seine Dateien und seinen Verlauf an einem Ort."
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "Standing in for a colleague"
+msgstr "Vertretung eines Kollegen"
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "No overview, no answers."
+msgstr "Kein Überblick, keine Antworten."
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "They open the portal and see where the orders stand."
+msgstr "Ein Blick ins Portal zeigt, wie weit die Aufträge sind."
+
+#: app/templates/www/case_study_4mex.html:76
+msgid "Today"
+msgstr "Heute"
+
+#: app/templates/www/case_study_4mex.html:86
+msgid "One order, one status, both sides see it"
+msgstr "Ein Auftrag, ein Status, beide Seiten sehen ihn"
+
+#: app/templates/www/case_study_4mex.html:87
+msgid ""
+"The client installs nothing and calls nobody. They sign in and have all "
+"their orders in front of them."
+msgstr ""
+"Der Kunde muss nichts installieren und niemanden anrufen. Er meldet sich "
+"an und hat alle seine Aufträge vor sich."
+
+#: app/templates/www/case_study_4mex.html:90
+msgid "The client places it"
+msgstr "Der Kunde gibt ihn auf"
+
+#: app/templates/www/case_study_4mex.html:90
+msgid "They create the order, attach the files and say when they need it."
+msgstr "Er legt den Auftrag an, hängt die Dateien an und nennt den Wunschtermin."
+
+#: app/templates/www/case_study_4mex.html:91
+msgid "4MEX accepts it"
+msgstr "4MEX nimmt ihn an"
+
+#: app/templates/www/case_study_4mex.html:91
+msgid "The order is in one place at once, not in somebody's phone."
+msgstr "Der Auftrag ist sofort an einem Ort, nicht in irgendeinem Telefon."
+
+#: app/templates/www/case_study_4mex.html:92
+msgid "Production runs"
+msgstr "Die Produktion läuft"
+
+#: app/templates/www/case_study_4mex.html:92
+msgid "4MEX moves the order on and the client sees its current status."
+msgstr "4MEX führt den Auftrag weiter und der Kunde sieht den aktuellen Status."
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "Both know what has been delivered and what has not."
+msgstr "Beide wissen, was geliefert ist und was noch nicht."
+
+#: app/templates/www/case_study_4mex.html:104
+msgid "List of orders in the portal, each with its status"
+msgstr "Auftragsliste im Portal, jeder Auftrag mit seinem Status"
+
+#: app/templates/www/case_study_4mex.html:106
+msgid ""
+"This is how a client sees their orders. The picture is from the public "
+"Assoluto demo, the data is made up."
+msgstr ""
+"So sieht ein Kunde seine Aufträge. Das Bild stammt aus der öffentlichen "
+"Assoluto-Demo, die Daten sind erfunden."
+
+#: app/templates/www/case_study_4mex.html:113
+msgid "Clients place the orders themselves"
+msgstr "Die Kunden geben ihre Aufträge selbst auf"
+
+#: app/templates/www/case_study_4mex.html:116
+msgid "orders have gone through the portal, all of them created by clients"
+msgstr "Aufträge liefen über das Portal, alle von Kunden angelegt"
+
+#: app/templates/www/case_study_4mex.html:117
+msgid "of them stated the date the client needs"
+msgstr "davon mit dem Wunschtermin des Kunden"
+
+#: app/templates/www/case_study_4mex.html:118
+msgid "are delivered and closed"
+msgstr "sind geliefert und abgeschlossen"
+
+#: app/templates/www/case_study_4mex.html:126
+msgid "The 4MEX portal, May to December 2026."
+msgstr "Das 4MEX-Portal, Mai bis Dezember 2026."
+
+#: app/templates/www/case_study_4mex.html:132
+msgid "Perforated sheets with rectangular, hexagonal and round holes"
+msgstr "Lochbleche mit rechteckigen, sechseckigen und runden Löchern"
+
+#: app/templates/www/case_study_4mex.html:134
+msgid "Calmer work, more predictable cooperation"
+msgstr "Ruhigerer Betrieb, planbarere Zusammenarbeit"
+
+#: app/templates/www/case_study_4mex.html:135
+msgid ""
+"The cooperation is noticeably more stable. Both the client and 4MEX know "
+"where each order stands, and nobody has to chase it."
+msgstr ""
+"Die Zusammenarbeit ist deutlich stabiler. Kunde und 4MEX wissen, wie weit"
+" jeder Auftrag ist, und niemand muss nachforschen."
+
+#: app/templates/www/case_study_4mex.html:136
+msgid ""
+"And when somebody is away, the orders keep moving. The overview no longer"
+" belongs to one person but to the whole company."
+msgstr ""
+"Und wenn jemand fehlt, laufen die Aufträge weiter. Den Überblick hat "
+"nicht mehr eine Person, sondern die ganze Firma."
+
+#: app/templates/www/case_study_4mex.html:138
+#: app/templates/www/www_base.html:87
+msgid "Try free"
+msgstr "Kostenlos testen"
 
 #: app/templates/www/contact.html:6
 msgid ""
@@ -8553,7 +8807,7 @@ msgstr ""
 " Fertigungsstatus selbst — und sehen das Material, das sie bei Ihnen "
 "lagern. Sie müssen nicht mehr ständig ans Telefon."
 
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Try free for 30 days"
 msgstr "30 Tage kostenlos testen"
 
@@ -8899,25 +9153,37 @@ msgstr "Brauchen Sie mehr?"
 msgid "Enterprise plan and full price list →"
 msgstr "Enterprise-Plan und vollständige Preisliste →"
 
-#: app/templates/www/index.html:383
+#: app/templates/www/index.html:377
+msgid ""
+"How a sheet-metal manufacturer replaced phone calls and paper records "
+"with one portal."
+msgstr ""
+"Wie ein Blechteilehersteller Telefonate und Papierprotokolle durch ein "
+"Portal ersetzt hat."
+
+#: app/templates/www/index.html:378
+msgid "Read the case study"
+msgstr "Fallstudie lesen"
+
+#: app/templates/www/index.html:392
 msgid "Frequently asked questions"
 msgstr "Häufige Fragen"
 
-#: app/templates/www/index.html:385
+#: app/templates/www/index.html:394
 msgid "Things people actually want to know"
 msgstr "Worauf Leute wirklich antworten wollen"
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:420
 msgid "Ready to stop picking up the phone?"
 msgstr "Bereit, das Telefon ruhen zu lassen?"
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 "Keine Karte. Kein „kurzes Gespräch mit dem Vertrieb“. Einfach "
 "registrieren und ausprobieren."
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
@@ -8925,23 +9191,23 @@ msgstr ""
 "30 Tage kostenlos. Keine Karte. Kein „kurzes Gespräch mit dem Vertrieb“. "
 "Einfach registrieren und ausprobieren."
 
-#: app/templates/www/index.html:422
+#: app/templates/www/index.html:431
 msgid "Or write to us"
 msgstr "Oder schreiben Sie uns"
 
-#: app/templates/www/index.html:426
+#: app/templates/www/index.html:435
 msgid "Set it up yourself · Data in the EU (Hetzner DE) · Czech support"
 msgstr "Selbst eingerichtet · Daten in der EU (Hetzner DE) · Tschechischer Support"
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:445 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr "keine Kreditkarte erforderlich"
 
-#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr "30 Tage kostenlos testen, keine Kreditkarte erforderlich"
 
-#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:456 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -10735,10 +11001,6 @@ msgid ""
 msgstr ""
 "Eine Mitteilung gilt am Tag nach dem Versand als zugestellt, sofern der "
 "Absender keinen automatischen Unzustellbarkeits-Report erhält."
-
-#: app/templates/www/www_base.html:87
-msgid "Try free"
-msgstr "Kostenlos testen"
 
 #: app/templates/www/www_base.html:93
 msgid "Terms"
