@@ -108,6 +108,14 @@ class Settings(BaseSettings):
     # if invited contacts never signed in). Same copy-approval rule as
     # TRIAL_NURTURE_ENABLED: off by default. Requires FEATURE_PLATFORM.
     activation_nudges_enabled: bool = Field(default=False, alias="ACTIVATION_NUDGES_ENABLED")
+    # A signup sent sooner than this after the page was rendered is treated
+    # as a bot and asked to send the form again (app.security.form_timing).
+    # 0 = check off.
+    signup_min_fill_seconds: int = Field(default=5, ge=0, alias="SIGNUP_MIN_FILL_SECONDS")
+    # Cloudflare Turnstile on the signup form (app.security.turnstile).
+    # Active when both keys are set; the privacy page then names Cloudflare.
+    turnstile_site_key: str = Field(default="", alias="TURNSTILE_SITE_KEY")
+    turnstile_secret_key: str = Field(default="", alias="TURNSTILE_SECRET_KEY")
     # Early access (CEO decision E1): every hosted signup is free until
     # the END of this day (Europe/Prague). Existing trials are not
     # rewritten — their effective end is max(trial_ends_at, this date),
@@ -171,7 +179,8 @@ class Settings(BaseSettings):
     # 2026.10 = Terms 1.2 + Privacy 1.2 + DPA 1.0 (early access, retention).
     # 2026.12 = Terms 1.3 + Privacy 1.3 + DPA 1.0 (founding price, parties,
     #           log retention wording).
-    legal_doc_version: str = Field(default="2026.12", alias="LEGAL_DOC_VERSION")
+    # 2027.01 = Terms 1.3 + Privacy 1.4 + DPA 1.0 (signup requests).
+    legal_doc_version: str = Field(default="2027.01", alias="LEGAL_DOC_VERSION")
     platform_operator_email: str = Field(
         default="team@assoluto.eu", alias="PLATFORM_OPERATOR_EMAIL"
     )
@@ -304,6 +313,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def turnstile_enabled(self) -> bool:
+        return bool(self.turnstile_site_key and self.turnstile_secret_key)
 
     @property
     def stripe_enabled(self) -> bool:

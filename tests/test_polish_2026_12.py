@@ -420,18 +420,16 @@ async def test_signup_focuses_the_first_invalid_field(settings, wipe_db) -> None
             "/platform/signup",
             data={
                 "company_name": "Firma s.r.o.",
-                "slug": "firma-polish",
+                "slug": "admin",  # reserved
                 "owner_email": "owner@firma-polish.cz",
-                "owner_full_name": "Owner",
-                "password": "short",
                 "terms_accepted": "1",
             },
             follow_redirects=False,
         )
         assert resp.status_code in (200, 400, 422)
         html = resp.text
-        assert 'id="password-error"' in html
-        assert re.search(r'id="password"[^>]*autofocus', html)
+        assert 'id="slug-error"' in html
+        assert re.search(r'id="slug"[^>]*autofocus', html)
         assert not re.search(r'id="company_name"[^>]*autofocus', html)
         assert 'aria-invalid="true"' in html
     reset_platform_engine()

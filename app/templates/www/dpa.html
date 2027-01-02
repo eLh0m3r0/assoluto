@@ -186,7 +186,11 @@
                 {{ _("The Processor imposes on each subprocessor, by contract, data protection obligations that provide at least the same level of protection as this Agreement, and remains fully liable to the Controller for the performance of the subprocessor's obligations.") }}
             </p>
             <p class="mt-2">
+                {% if turnstile_enabled %}
+                {{ _("Other service providers named in the Privacy Policy (payment processing, DNS, bot protection of the signup form) do not process the Personal Data on the Controller's behalf and are not subprocessors under this Agreement.") }}
+                {% else %}
                 {{ _("Other service providers named in the Privacy Policy (payment processing, DNS) do not process the Personal Data on the Controller's behalf and are not subprocessors under this Agreement.") }}
+                {% endif %}
             </p>
         </section>
 

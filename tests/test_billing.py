@@ -14,6 +14,7 @@ from app.main import create_app
 from app.models.tenant import Tenant
 from app.platform.billing.models import Plan, Subscription
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import make_unverified, sign_up
 
 pytestmark = pytest.mark.postgres
 
@@ -89,8 +90,8 @@ async def test_seed_plans_exist(owner_engine) -> None:
 
 async def test_signup_starts_a_trial_subscription(billing_client, owner_engine) -> None:
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "TrialCo",
             "slug": "trialco",
@@ -99,7 +100,6 @@ async def test_signup_starts_a_trial_subscription(billing_client, owner_engine) 
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
 
@@ -126,8 +126,8 @@ async def test_signup_starts_a_trial_subscription(billing_client, owner_engine) 
 
 async def test_billing_dashboard_renders(billing_client, owner_engine) -> None:
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "DashCo",
             "slug": "dashco",
@@ -136,7 +136,6 @@ async def test_billing_dashboard_renders(billing_client, owner_engine) -> None:
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     await _mark_verified(owner_engine, "o@dashco.cz")
@@ -168,8 +167,8 @@ async def test_billing_dashboard_upgrade_vs_downgrade_labels(billing_client, own
     plans — see Option A.
     """
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "UpDnCo",
             "slug": "updn",
@@ -178,7 +177,6 @@ async def test_billing_dashboard_upgrade_vs_downgrade_labels(billing_client, own
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     await _mark_verified(owner_engine, "o@updn.cz")
@@ -200,8 +198,8 @@ async def test_billing_dashboard_upgrade_vs_downgrade_labels(billing_client, own
 async def test_checkout_demo_switches_plan_locally(billing_client, owner_engine) -> None:
     client, _ = billing_client
     # Signup + initial state.
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "UpCo",
             "slug": "upco",
@@ -210,7 +208,6 @@ async def test_checkout_demo_switches_plan_locally(billing_client, owner_engine)
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     await _mark_verified(owner_engine, "o@upco.cz")
@@ -243,8 +240,8 @@ async def test_checkout_refuses_community_with_400(billing_client, owner_engine)
     BillingError 500 path).
     """
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "CommCo",
             "slug": "commco",
@@ -253,7 +250,6 @@ async def test_checkout_refuses_community_with_400(billing_client, owner_engine)
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     await _mark_verified(owner_engine, "o@commco.cz")
@@ -288,8 +284,8 @@ async def test_billing_portal_demo_mode_bounces_back(billing_client, owner_engin
     than try to talk to Stripe."""
     client, _ = billing_client
     # Signup → trial subscription, no Stripe customer yet.
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "PortalCo",
             "slug": "portalco",
@@ -298,7 +294,6 @@ async def test_billing_portal_demo_mode_bounces_back(billing_client, owner_engin
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     await _mark_verified(owner_engine, "o@portalco.cz")
@@ -318,8 +313,8 @@ async def test_post_verify_checkout_completes_full_flow(billing_client, owner_en
     from sqlalchemy import text as _text
 
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "PostVerifyCo",
             "slug": "postverify",
@@ -329,7 +324,6 @@ async def test_post_verify_checkout_completes_full_flow(billing_client, owner_en
             "terms_accepted": "1",
             "plan": "pro",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
     # Auto-verify the identity (simulates clicking the email link).
@@ -366,15 +360,14 @@ async def test_post_verify_checkout_completes_full_flow(billing_client, owner_en
         assert "selected_plan" not in (tenant.settings or {})
 
 
-async def test_billing_dashboard_refuses_unverified(billing_client) -> None:
+async def test_billing_dashboard_refuses_unverified(billing_client, owner_engine) -> None:
     """Billing must be gated behind email verification (PR #5).
 
-    We sign up, do NOT call ``_mark_verified``, and confirm the
-    dashboard responds with 403.
+    Only accounts from before January 2027 can still be unverified.
     """
     client, _ = billing_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "UnverifiedCo",
             "slug": "unverifiedco",
@@ -383,9 +376,9 @@ async def test_billing_dashboard_refuses_unverified(billing_client) -> None:
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
+    await make_unverified(owner_engine, "o@unv.cz")
 
     resp = await client.get("/platform/billing", follow_redirects=False)
     assert resp.status_code == 403

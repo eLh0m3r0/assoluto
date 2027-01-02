@@ -389,8 +389,8 @@ async def create_tenant_with_owner(
     newly-minted Identity is stamped with ``email_verified_at`` so it
     skips the verification gate. Only set this from trusted
     provisioning paths (platform admin creating a tenant on behalf
-    of a customer, CLI bootstrap) — the self-signup flow MUST leave
-    it False and rely on the verification email.
+    of a customer, CLI bootstrap) or once the address is proved by the
+    link in the signup mail — never from an unconfirmed form.
     """
     slug = slug.strip().lower()
     if not slug:
@@ -448,8 +448,33 @@ async def _take_over_unverified_identity(
     for the address, so the row gets the password the operator set, its
     sessions and reset links end, and whatever it was linked to before is
     cut loose.
+
+    The tenant accounts behind it get a password nobody knows: until now
+    only the unverified identity kept its creator out of them
+    (``auth_service._has_unverified_identity``). Whoever reads the mailbox
+    can set a new one through the password reset.
     """
+    from secrets import token_urlsafe
+
     from sqlalchemy import update
+
+    await db.execute(
+        update(User)
+        .where(
+            User.id.in_(
+                select(TenantMembership.user_id).where(
+                    TenantMembership.identity_id == identity.id,
+                    TenantMembership.user_id.is_not(None),
+                )
+            ),
+            User.email == identity.email,
+        )
+        .values(
+            password_hash=hash_password(token_urlsafe(32)),
+            session_version=User.session_version + 1,
+        )
+        .execution_options(synchronize_session=False)
+    )
 
     identity.password_hash = hash_password(password)
     identity.session_version += 1
@@ -666,6 +691,17 @@ async def revoke_platform_admin_support_access(
 # -------------------------------------------------------- self-signup flow
 
 
+def can_be_reclaimed(identity: Identity) -> bool:
+    """Somebody registered this address and never confirmed it.
+
+    Bots did that to strangers. The real owner must still be able to sign
+    up; :func:`_take_over_unverified_identity` cuts the old access off.
+    """
+    return (
+        identity.email_verified_at is None and identity.is_active and not identity.is_platform_admin
+    )
+
+
 async def signup_tenant(
     db: AsyncSession,
     *,
@@ -678,7 +714,7 @@ async def signup_tenant(
     consent_version: str | None = None,
     plan_code: str = "starter",
 ) -> tuple[Tenant, User, Identity]:
-    """Create a tenant + admin user + Identity for the self-signup flow.
+    """Create a tenant + admin user + Identity for a confirmed signup.
 
     Same as :func:`create_tenant_with_owner` but also:
 
@@ -686,14 +722,15 @@ async def signup_tenant(
       signup twice with the same address)
     * stamps ``terms_accepted_at`` on the new Identity
 
-    Caller is responsible for sending the verification email afterwards.
+    Call it only with an address the visitor has proved they can read (the
+    link in the signup mail): the Identity is created verified.
     """
     # Fail fast if the email already has a platform Identity. This is the
     # happy-path check; the IntegrityError catch below handles the race
     # where two concurrent requests both pass this check and only one of
     # them wins the unique-constraint lottery at flush-time.
     existing = await find_identity_by_email(db, owner_email)
-    if existing is not None:
+    if existing is not None and not can_be_reclaimed(existing):
         raise DuplicateIdentityEmail(owner_email.strip().lower())
 
     try:
@@ -704,6 +741,7 @@ async def signup_tenant(
             owner_email=owner_email,
             owner_full_name=owner_full_name,
             owner_password=owner_password,
+            pre_verified_identity=True,
         )
     except IntegrityError as exc:
         # Translate DB-level unique-constraint violations to the same
@@ -719,6 +757,7 @@ async def signup_tenant(
     # `create_tenant_with_owner` already created/linked the Identity.
     identity = await find_identity_by_email(db, owner_email)
     assert identity is not None  # just created above
+    identity.full_name = owner_full_name.strip() or identity.full_name
     identity.terms_accepted_at = datetime.now(UTC)
     # Record which version the user ticked + from where, for GDPR
     # consent-proof. Truncate to DB column widths so an unexpectedly

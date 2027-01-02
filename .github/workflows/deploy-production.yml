@@ -205,8 +205,13 @@ jobs:
                 return 1
             }
 
-            # The entrypoint runs `alembic upgrade head` and there is no
-            # downgrade path in production, so take a dump first. A failed
+            db_revision() {
+                $COMPOSE exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "SELECT version_num FROM alembic_version"' </dev/null | tr -d '[:space:]'
+            }
+            # Where the old image left the schema; the rollback below needs it.
+            PREV_REV=$(db_revision || true)
+
+            # The entrypoint runs `alembic upgrade head`, so take a dump first. A failed
             # dump aborts the deploy (pipefail) — never migrate without one.
             echo ">>> Pre-deploy database dump…"
             BACKUP_DIR="$HOME/predeploy-backups"
@@ -255,11 +260,19 @@ jobs:
 
             if [ -n "$PREV_TAG" ] && [ "$PREV_TAG" != "$IMAGE_TAG" ]; then
                 echo ">>> Rolling back to previous image ${PREV_TAG}…"
+                # The old image refuses to start on a revision it does not
+                # know ("Can't locate revision"), so undo the migrations
+                # while the new image, which has them, is still selected.
+                $COMPOSE stop web || true
+                if [ -n "$PREV_REV" ] && [ "$(db_revision || true)" != "$PREV_REV" ]; then
+                    echo ">>> Downgrading the schema to ${PREV_REV}…"
+                    $COMPOSE run --rm -T --no-deps --entrypoint alembic web downgrade "$PREV_REV" </dev/null \
+                        || echo "!!! Downgrade failed"
+                fi
                 set_tag "$PREV_TAG"
                 $COMPOSE up -d --no-deps web
                 if wait_healthy; then
-                    echo "Rolled back to ${PREV_TAG}. Any migration from ${IMAGE_TAG} is still applied;"
-                    echo "if the old code cannot run on the new schema, restore ${DUMP}."
+                    echo "Rolled back to ${PREV_TAG}, schema at $(db_revision || true). Data as before the deploy: ${DUMP}"
                 else
                     echo "!!! Rollback is unhealthy too. Restore ${DUMP} — see docs/BACKUP_RESTORE.md."
                 fi

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _("Finish setting up your portal") }} · Assoluto{% endblock %}
+
+{% block content %}
+<section class="mx-auto mt-8 max-w-md">
+    <div class="rounded-lg border border-slate-200 bg-white p-8 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+    {% if not pending %}
+        <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">{{ _("This link no longer works") }}</h1>
+        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            {{ _("It has expired or has already been used. If your portal is set up, sign in. Otherwise start again, it takes a minute.") }}
+        </p>
+        <a href="/platform/login" class="mt-6 flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">{{ _("Sign in") }}</a>
+        <a href="/platform/signup" class="mt-3 flex w-full justify-center rounded-lg bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">{{ _("Start again") }}</a>
+    {% else %}
+        <h1 class="mb-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">{{ _("Last step: your password") }}</h1>
+        <p class="mb-6 break-words text-sm text-slate-500 dark:text-slate-400">
+            {{ pending.company_name }} · {{ pending.slug }}.{{ portal_domain }}
+        </p>
+        {% if errors.form %}
+            <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-200">{{ errors.form }}
+                <a href="/platform/login" class="font-semibold underline">{{ _("Sign in") }}</a></p>
+        {% endif %}
+        <form method="post" action="/platform/signup/complete" class="space-y-4">
+            {{ csrf_input() }}
+            <input type="hidden" name="token" value="{{ token }}">
+            {# Lets password managers store the right user name. #}
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _("Email") }}</label>
+                <input type="email" id="email" value="{{ pending.email }}" readonly autocomplete="username"
+                       class="mt-1 block w-full rounded-lg border border-gray-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
+            </div>
+            {% if errors.slug or form.slug %}
+            <div>
+                <label for="slug" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _("Portal subdomain") }}</label>
+                <input type="text" id="slug" name="slug" value="{{ form.slug or pending.slug }}" autocomplete="off" pattern="[a-z0-9\-]*"{% if errors.slug %} autofocus aria-invalid="true" aria-describedby="slug-error"{% endif %}
+                       class="mt-1 block w-full rounded-lg border {% if errors.slug %}border-red-400{% else %}border-gray-300 dark:border-slate-700{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                {% if errors.slug %}<p id="slug-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.slug }}</p>{% endif %}
+            </div>
+            {% endif %}
+            <div>
+                <label for="full_name" class="block text-sm font-medium text-slate-700 dark:text-slate-300">{{ _("Your name") }}</label>
+                <input type="text" id="full_name" name="full_name" value="{{ form.full_name or '' }}" maxlength="255" autocomplete="name" placeholder="Jan Novák"{% if not errors %} autofocus{% endif %}
+                       class="mt-1 block w-full rounded-lg border border-gray-300 dark:border-slate-700 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+            </div>
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                    {{ _("Password") }} <span class="text-red-500" aria-hidden="true">*</span>
+                </label>
+                <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password"{% if errors.password %} autofocus aria-invalid="true"{% endif %} aria-describedby="password-help{% if errors.password %} password-error{% endif %}"
+                       class="mt-1 block w-full rounded-lg border {% if errors.password %}border-red-400{% else %}border-gray-300 dark:border-slate-700{% endif %} bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500">
+                <p id="password-help" class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ _("At least 8 characters; avoid common passwords.") }}</p>
+                {% if errors.password %}<p id="password-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.password }}</p>{% endif %}
+            </div>
+            <div>
+                <label class="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-300">
+                    <input type="checkbox" name="terms_accepted" value="1" required{% if form.terms_accepted %} checked{% endif %}{% if errors.terms_accepted %} autofocus aria-invalid="true" aria-describedby="terms-error"{% endif %}
+                           class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500 dark:border-slate-700">
+                    <span>
+                        {% trans trimmed %}I agree to the <a href="/terms" target="_blank" class="text-brand-600 hover:text-brand-700 dark:text-brand-400">Terms of Service</a> and the <a href="/privacy" target="_blank" class="text-brand-600 hover:text-brand-700 dark:text-brand-400">Privacy Policy</a>.{% endtrans %}
+                    </span>
+                </label>
+                {% if errors.terms_accepted %}
+                    <p id="terms-error" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.terms_accepted }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="flex w-full justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/50 active:bg-brand-800">
+                {{ _("Create portal") }}
+            </button>
+        </form>
+    {% endif %}
+    </div>
+</section>
+{% endblock %}

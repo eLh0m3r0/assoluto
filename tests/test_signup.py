@@ -19,8 +19,10 @@ from app.main import create_app
 from app.models.tenant import Tenant
 from app.models.user import User
 from app.platform.models import Identity, TenantMembership
+from app.security.email_throttle import SIGNUP_THROTTLE, VERIFY_RESEND_THROTTLE
 from app.security.tokens import TokenPurpose, create_token
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import make_unverified, request_signup, sign_up
 
 pytestmark = pytest.mark.postgres
 
@@ -38,6 +40,9 @@ async def signup_client(
 ) -> AsyncIterator[tuple[CsrfAwareClient, CaptureSender]]:
     """Signup-flavoured client: FEATURE_PLATFORM=true + CaptureSender."""
     settings.feature_platform = True
+    # Per-address limits live in the process and would leak between tests.
+    SIGNUP_THROTTLE.reset()
+    VERIFY_RESEND_THROTTLE.reset()
 
     async with owner_engine.begin() as conn:
         await conn.execute(text("DELETE FROM platform_tenant_memberships"))
@@ -92,9 +97,6 @@ def test_validation_parse_signup_form_derives_slug_when_empty() -> None:
         company_name="ACME s.r.o.",
         slug="",
         owner_email="jan@acme.cz",
-        owner_full_name="Jan Novák",
-        password="correct-horse-battery-staple",
-        terms_accepted=True,
     )
     # python-slugify keeps each dot as a boundary, so "s.r.o." -> "s-r-o".
     assert form.slug == "acme-s-r-o"
@@ -154,16 +156,16 @@ def test_validation_user_inputs_lower_zxcvbn_score() -> None:
     assert penalised <= baseline
 
 
-def test_validation_parse_signup_form_requires_tos() -> None:
-    from app.platform.validation import SignupValidationError, parse_signup_form
+def test_validation_account_setup_requires_tos() -> None:
+    from app.platform.validation import SignupValidationError, parse_account_setup
 
     with pytest.raises(SignupValidationError) as excinfo:
-        parse_signup_form(
+        parse_account_setup(
+            full_name="Jan",
+            password="correct-horse-battery-staple",
+            email="jan@acme.cz",
             company_name="ACME s.r.o.",
             slug="acme",
-            owner_email="jan@acme.cz",
-            owner_full_name="Jan Novák",
-            password="correct-horse-battery-staple",
             terms_accepted=False,
         )
     assert excinfo.value.field == "terms_accepted"
@@ -180,64 +182,256 @@ async def test_signup_form_renders(signup_client) -> None:
     assert "csrf_token" in resp.text
 
 
-async def test_signup_creates_tenant_identity_and_sends_verification_email(
+ACME = {
+    "company_name": "ACME s.r.o.",
+    "slug": "acme-test",
+    "owner_email": "owner@acme-test.cz",
+    "terms_accepted": "1",
+}
+
+
+async def _count(owner_engine, table: str) -> int:
+    async with owner_engine.connect() as conn:
+        return (await conn.execute(text(f"SELECT count(*) FROM {table}"))).scalar_one()
+
+
+async def test_sending_the_form_creates_no_portal_and_no_account(
     signup_client, owner_engine
 ) -> None:
     client, capture = signup_client
 
     resp = await client.post(
         "/platform/signup",
-        data={
-            "company_name": "ACME s.r.o.",
-            "slug": "acme-test",
-            "owner_email": "owner@acme-test.cz",
-            "owner_full_name": "Jan Novák",
-            "password": "correct-horse-battery-staple",
-            "terms_accepted": "1",
-        },
+        data={**ACME, "company_name": "WIN http://spam.example s.r.o."},
         follow_redirects=False,
     )
     assert resp.status_code == 303, resp.text
-    assert resp.headers["location"] == "/platform/verify-sent"
+    assert resp.headers["location"].startswith("/platform/signup/sent?token=")
+    assert "sme_portal_platform" not in client.cookies
 
-    # DB state: tenant + user + identity + membership + ToS timestamp.
+    assert await _count(owner_engine, "tenants") == 0
+    assert await _count(owner_engine, "platform_identities") == 0
+    assert await _count(owner_engine, "platform_pending_signups") == 1
+
+    assert [m.to for m in capture.outbox] == ["owner@acme-test.cz"]
+    mail = capture.outbox[0]
+    assert "/platform/signup/complete?token=" in mail.text
+    # The address may be a stranger's: no words of the sender reach it.
+    assert "spam.example" not in mail.text + mail.html + mail.subject
+
+    page = await client.get(resp.headers["location"])
+    assert page.status_code == 200 and "owner@acme-test.cz" in page.text
+    # That page is seen by whoever sent the form. It must not hold the link.
+    assert "/platform/signup/complete" not in page.text
+    sent_token = resp.headers["location"].split("token=")[1]
+    stolen = await client.get(f"/platform/signup/complete?token={sent_token}")
+    assert stolen.status_code == 400
+
+
+async def test_the_mailed_link_creates_everything_once(signup_client, owner_engine) -> None:
+    client, _ = signup_client
+    token = await request_signup(client, ACME)
+    page = await client.get(f"/platform/signup/complete?token={token}")
+    assert page.status_code == 200
+    # Opening the link is not enough, mail scanners do that.
+    assert await _count(owner_engine, "tenants") == 0
+
+    data = {
+        "token": token,
+        "full_name": "Jan Novák",
+        "password": "correct-horse-battery-staple",
+    }
+    # Consent is given here, by the owner of the mailbox.
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 400 and 'id="terms-error"' in resp.text
+    assert "Jan Novák" in resp.text and await _count(owner_engine, "tenants") == 0
+
+    data["terms_accepted"] = "1"
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 303, resp.text
+    done = await client.get(resp.headers["location"])
+    assert done.status_code == 200 and "/platform/select-tenant" in done.text
+
     sm = async_sessionmaker(owner_engine, expire_on_commit=False)
     async with sm() as session:
         tenant = (
             await session.execute(select(Tenant).where(Tenant.slug == "acme-test"))
         ).scalar_one()
         assert tenant.name == "ACME s.r.o."
-
         user = (await session.execute(select(User).where(User.tenant_id == tenant.id))).scalar_one()
-        assert user.email == "owner@acme-test.cz"
-
-        identity = (
-            await session.execute(select(Identity).where(Identity.email == "owner@acme-test.cz"))
-        ).scalar_one()
-        assert identity.email_verified_at is None
+        assert user.email == "owner@acme-test.cz" and user.full_name == "Jan Novák"
+        identity = (await session.execute(select(Identity))).scalar_one()
+        assert identity.email == "owner@acme-test.cz"
+        assert identity.email_verified_at is not None
         assert identity.terms_accepted_at is not None
+        assert identity.terms_accepted_version and identity.terms_accepted_ip
+        membership = (await session.execute(select(TenantMembership))).scalar_one()
+        assert (membership.identity_id, membership.user_id) == (identity.id, user.id)
 
-        membership = (
-            await session.execute(
-                select(TenantMembership).where(
-                    TenantMembership.identity_id == identity.id,
-                    TenantMembership.tenant_id == tenant.id,
+    # The link is used up.
+    again = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert again.status_code == 400
+    assert await _count(owner_engine, "tenants") == 1
+    assert await _count(owner_engine, "platform_pending_signups") == 0
+
+
+async def test_weak_password_keeps_the_link_alive(signup_client, owner_engine) -> None:
+    client, _ = signup_client
+    token = await request_signup(client, ACME)
+    data = {
+        "token": token,
+        "full_name": "Jan Novák",
+        "password": "password123",
+        "terms_accepted": "1",
+    }
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 400
+    assert 'id="password-error"' in resp.text and "Jan Novák" in resp.text
+    assert await _count(owner_engine, "tenants") == 0
+    data["password"] = "correct-horse-battery-staple"
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 303
+
+
+async def test_subdomain_taken_before_the_link_was_opened(signup_client, owner_engine) -> None:
+    client, _ = signup_client
+    slow = await request_signup(client, ACME)
+    await sign_up(
+        client,
+        data={
+            **ACME,
+            "owner_email": "faster@acme-two.cz",
+            "password": "correct-horse-battery-staple",
+        },
+    )
+    data = {
+        "token": slow,
+        "full_name": "Jan",
+        "password": "correct-horse-battery-staple",
+        "terms_accepted": "1",
+    }
+    resp = await client.post("/platform/signup/complete", data=data, follow_redirects=False)
+    assert resp.status_code == 400 and 'id="slug-error"' in resp.text
+    resp = await client.post(
+        "/platform/signup/complete", data={**data, "slug": "acme-two"}, follow_redirects=False
+    )
+    assert resp.status_code == 303, resp.text
+    async with owner_engine.connect() as conn:
+        slugs = (await conn.execute(text("SELECT slug FROM tenants"))).scalars()
+        assert set(slugs) == {"acme-test", "acme-two"}
+
+
+async def test_owner_can_reclaim_an_address_a_bot_registered(signup_client, owner_engine) -> None:
+    """Accounts bots made before January 2027 must not block the real owner,
+    and the bot's password must stop working."""
+    client, _ = signup_client
+    data = {**ACME, "slug": "bots-portal", "password": "the-bots-own-password-42"}
+    await sign_up(client, data=data)
+    await make_unverified(owner_engine, "owner@acme-test.cz")
+    client.cookies.clear()
+
+    await sign_up(client, data={**ACME, "password": "correct-horse-battery-staple"})
+    client.cookies.clear()
+
+    async def login(password: str) -> int:
+        resp = await client.post(
+            "/platform/login",
+            data={"email": "owner@acme-test.cz", "password": password},
+            follow_redirects=False,
+        )
+        return resp.status_code
+
+    assert await login("the-bots-own-password-42") != 303
+    assert await login("correct-horse-battery-staple") == 303
+
+    # Nor does it open the portal the bot made, which now looks confirmed.
+    client.cookies.clear()
+    resp = await client.post(
+        "/auth/login",
+        data={"email": "owner@acme-test.cz", "password": "the-bots-own-password-42"},
+        headers={"X-Tenant-Slug": "bots-portal"},
+        follow_redirects=False,
+    )
+    assert resp.status_code == 401
+
+
+async def test_two_links_for_one_address_at_the_same_moment(signup_client, owner_engine) -> None:
+    """Each request deletes the other one's row: it used to end in a deadlock."""
+    import asyncio
+
+    client, _ = signup_client
+    tokens = [
+        await request_signup(client, {**ACME, "slug": slug}) for slug in ("acme-one", "acme-two")
+    ]
+
+    async def finish(token: str) -> int:
+        resp = await client.post(
+            "/platform/signup/complete",
+            data={
+                "token": token,
+                "full_name": "Jan",
+                "password": "correct-horse-battery-staple",
+                "terms_accepted": "1",
+            },
+            follow_redirects=False,
+        )
+        return resp.status_code
+
+    assert sorted(await asyncio.gather(*map(finish, tokens))) == [303, 400]
+    assert await _count(owner_engine, "tenants") == 1
+
+
+async def test_resend_mails_the_link_again(signup_client) -> None:
+    client, capture = signup_client
+    resp = await client.post("/platform/signup", data=ACME, follow_redirects=False)
+    sent_token = resp.headers["location"].split("token=")[1]
+    pages = []
+    for _ in range(5):
+        resp = await client.post(
+            "/platform/signup/resend", data={"token": sent_token}, follow_redirects=True
+        )
+        pages.append(resp.text)
+    assert all('role="status"' in page for page in pages[:4])
+    assert 'role="alert"' in pages[4]
+    # The form and the button share one limit, and so do aliases of the mailbox.
+    assert len(capture.outbox) == 5
+    alias = {**ACME, "owner_email": "owner+2@acme-test.cz"}
+    assert (await client.post("/platform/signup", data=alias)).status_code == 429
+    resp = await client.post(
+        "/platform/signup/resend", data={"token": "junk"}, follow_redirects=False
+    )
+    assert resp.headers["location"] == "/platform/signup"
+
+
+async def test_abandoned_signups_are_deleted_after_a_week(signup_client, owner_engine) -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from app.tasks.periodic import cleanup_abandoned_signups
+
+    client, _ = signup_client
+    await request_signup(client, ACME)
+    now = datetime.now(UTC)
+    assert await cleanup_abandoned_signups(now + timedelta(days=6)) == 0
+    assert await cleanup_abandoned_signups(now + timedelta(days=8)) == 1
+
+
+async def test_app_role_cannot_read_pending_signups(owner_engine) -> None:
+    async with owner_engine.connect() as conn:
+        allowed = (
+            await conn.execute(
+                text(
+                    "SELECT has_table_privilege('portal_app', 'platform_pending_signups', 'SELECT')"
                 )
             )
         ).scalar_one()
-        assert membership.user_id == user.id
-
-    # Verification email was queued.
-    assert len(capture.outbox) == 1
-    assert capture.outbox[0].to == "owner@acme-test.cz"
-    assert "/platform/verify-email?token=" in capture.outbox[0].text
+    assert allowed is False
 
 
 async def test_signup_duplicate_slug_returns_400(signup_client) -> None:
     client, _ = signup_client
     # First signup (succeeds).
-    resp1 = await client.post(
-        "/platform/signup",
+    resp1 = await sign_up(
+        client,
         data={
             "company_name": "ACME",
             "slug": "acme-dup",
@@ -246,7 +440,6 @@ async def test_signup_duplicate_slug_returns_400(signup_client) -> None:
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp1.status_code == 303
 
@@ -269,8 +462,8 @@ async def test_signup_duplicate_slug_returns_400(signup_client) -> None:
 
 async def test_signup_duplicate_email_returns_400(signup_client) -> None:
     client, _ = signup_client
-    resp1 = await client.post(
-        "/platform/signup",
+    resp1 = await sign_up(
+        client,
         data={
             "company_name": "ACME",
             "slug": "acme-a",
@@ -279,7 +472,6 @@ async def test_signup_duplicate_email_returns_400(signup_client) -> None:
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp1.status_code == 303
 
@@ -307,8 +499,8 @@ async def test_verify_email_marks_identity_verified(signup_client, owner_engine)
     client, _ = signup_client
 
     # Signup first.
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "VerifyCo",
             "slug": "verify-co",
@@ -317,11 +509,11 @@ async def test_verify_email_marks_identity_verified(signup_client, owner_engine)
             "password": "correct-horse-battery-staple",
             "terms_accepted": "1",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
 
-    # Pull the Identity and forge a valid verification token.
+    # An account from before January 2027, still waiting for its link.
+    await make_unverified(owner_engine, "verify@co.cz")
     sm = async_sessionmaker(owner_engine, expire_on_commit=False)
     async with sm() as session:
         identity = (
@@ -491,8 +683,8 @@ async def test_signup_persists_selected_plan_on_tenant(signup_client, owner_engi
     """The ``plan`` query param from /pricing?plan=pro survives the
     signup POST and lands on ``tenant.settings['selected_plan']``."""
     client, _ = signup_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "PlanCo",
             "slug": "planco",
@@ -502,7 +694,6 @@ async def test_signup_persists_selected_plan_on_tenant(signup_client, owner_engi
             "terms_accepted": "1",
             "plan": "pro",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
 
@@ -519,8 +710,8 @@ async def test_signup_rejects_invalid_plan_silently(signup_client, owner_engine)
     is None) rather than stored verbatim. Prevents injecting arbitrary
     strings into per-tenant settings."""
     client, _ = signup_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "BogusCo",
             "slug": "bogusco",
@@ -530,7 +721,6 @@ async def test_signup_rejects_invalid_plan_silently(signup_client, owner_engine)
             "terms_accepted": "1",
             "plan": "../../../etc/passwd",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
 
@@ -550,8 +740,8 @@ async def test_verify_email_success_surfaces_selected_plan_cta(signup_client, ow
     chosen plan. Since the 2026-10-03 audit (UX-01) it is shown as the
     running trial, not as a checkout CTA."""
     client, _ = signup_client
-    resp = await client.post(
-        "/platform/signup",
+    resp = await sign_up(
+        client,
         data={
             "company_name": "FinishCo",
             "slug": "finishco",
@@ -561,7 +751,6 @@ async def test_verify_email_success_surfaces_selected_plan_cta(signup_client, ow
             "terms_accepted": "1",
             "plan": "pro",
         },
-        follow_redirects=False,
     )
     assert resp.status_code == 303
 
@@ -589,24 +778,6 @@ async def test_verify_email_success_surfaces_selected_plan_cta(signup_client, ow
     assert "Pro" in resp.text
     assert "/platform/billing/post-verify-checkout/pro" not in resp.text
     assert resp.text.index("/platform/select-tenant") < resp.text.index('href="/platform/billing"')
-
-
-async def test_signup_rejects_missing_tos(signup_client) -> None:
-    client, _ = signup_client
-    resp = await client.post(
-        "/platform/signup",
-        data={
-            "company_name": "NoTosCo",
-            "slug": "notos",
-            "owner_email": "a@b.cz",
-            "owner_full_name": "A",
-            "password": "correct-horse-battery-staple",
-            # terms_accepted deliberately omitted
-        },
-        follow_redirects=False,
-    )
-    assert resp.status_code == 400
-    assert "podmínkami" in resp.text.lower()
 
 
 async def test_signup_honeypot_returns_fake_success_page(signup_client, owner_engine) -> None:
@@ -655,7 +826,7 @@ async def test_signup_form_shows_the_chosen_plan(signup_client) -> None:
 
 
 async def test_signup_keeps_the_chosen_plan_after_a_validation_error(signup_client) -> None:
-    """A Pro visitor who forgets the terms checkbox must still be on Pro
+    """A Pro visitor who mistypes the address must still be on Pro
     after the re-render — the hidden field used to come back empty and
     the corrected submit started a Starter trial."""
     client, _ = signup_client
@@ -664,11 +835,8 @@ async def test_signup_keeps_the_chosen_plan_after_a_validation_error(signup_clie
         data={
             "company_name": "Pro Shop s.r.o.",
             "slug": "pro-shop-ux27",
-            "owner_email": "owner@pro-shop-ux27.cz",
-            "owner_full_name": "Jan Novák",
-            "password": "correct-horse-battery-staple",
+            "owner_email": "owner@pro-shop-ux27",
             "plan": "pro",
-            # terms_accepted missing → validation error
         },
     )
     assert resp.status_code == 400

@@ -92,9 +92,8 @@ async def require_verified_identity(
 ) -> Identity:
     """Refuse to serve the request when the identity's email isn't verified.
 
-    Guards admin + billing routes against the "typo'd someone else's email
-    and auto-logged in" path: signup issues a platform session cookie
-    pre-verification, so anything irreversible downstream must recheck.
+    Only accounts from before January 2027 can be unverified: the signup
+    used to sign people in before they confirmed the address.
     The verify-sent / verify-resend / verify-email flows themselves use
     plain ``require_identity`` so they remain reachable.
     """

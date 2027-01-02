@@ -8,8 +8,7 @@ Core self-hosted builds never mount this router.
 from __future__ import annotations
 
 import re
-from types import SimpleNamespace
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, Request, status
@@ -22,16 +21,33 @@ from app.i18n import t as _t
 from app.logging import get_logger
 from app.platform.deps import get_current_identity, get_platform_db, require_identity
 from app.platform.models import Identity
+from app.platform.pending_signup import (
+    LINK_MAX_AGE_SECONDS,
+    SignupRequest,
+    complete_signup,
+    find_signup,
+    request_signup,
+)
 from app.platform.service import (
     DuplicateIdentityEmail,
     DuplicateTenantSlug,
     PlatformError,
     mark_email_verified,
-    signup_tenant,
 )
 from app.platform.session import PlatformSession, write_platform_session
-from app.platform.validation import SignupValidationError, parse_signup_form
+from app.platform.validation import (
+    SignupValidationError,
+    parse_account_setup,
+    parse_signup_form,
+    validate_slug,
+)
+from app.security import turnstile
+from app.security.contact_filter import is_disposable_email
 from app.security.csrf import verify_csrf
+from app.security.email_throttle import SIGNUP_THROTTLE, VERIFY_RESEND_THROTTLE
+from app.security.form_timing import check_stamp, issue_stamp
+from app.security.headers import signup_csp
+from app.security.rate_limit import _client_ip
 from app.security.rate_limit import limit as rate_limit
 from app.security.tokens import (
     ExpiredToken,
@@ -40,7 +56,7 @@ from app.security.tokens import (
     create_token,
     verify_token,
 )
-from app.tasks.email_tasks import send_email_verification
+from app.tasks.email_tasks import send_email_verification, send_signup_link
 
 router = APIRouter(tags=["platform-signup"], dependencies=[Depends(verify_csrf)])
 
@@ -64,6 +80,7 @@ def _cookie_domain(settings: Settings) -> str | None:
 async def signup_form(
     request: Request,
     identity: Identity | None = Depends(get_current_identity),
+    settings: Settings = Depends(get_settings),
 ) -> Response:
     """Show the registration form (or bounce to tenant picker if logged in)."""
     if identity is not None:
@@ -71,16 +88,16 @@ async def signup_form(
             url="/platform/select-tenant", status_code=status.HTTP_303_SEE_OTHER
         )
     ref, ref_tenant = _signup_ref_from_request(request)
-    html = _templates(request).render(
+    return _signup_page(
         request,
-        "platform/signup.html",
-        {
-            "errors": {},
-            "form": {"ref": ref, "ref_t": ref_tenant},
-            "principal": None,
+        settings,
+        form={
+            "ref": ref,
+            "ref_t": ref_tenant,
+            "form_stamp": issue_stamp(settings.app_secret_key),
         },
+        errors={},
     )
-    return HTMLResponse(html)
 
 
 # Attribution for the "Powered by Assoluto" footer (MKT-9). The footer
@@ -124,6 +141,25 @@ def _safe_plan_code(plan: str) -> str:
     return plan if plan in allowed else ""
 
 
+def _signup_page(
+    request: Request, settings: Settings, *, form: dict, errors: dict, status_code: int = 200
+) -> HTMLResponse:
+    html = _templates(request).render(
+        request,
+        "platform/signup.html",
+        {
+            "errors": errors,
+            "form": form,
+            "turnstile_site_key": settings.turnstile_site_key if settings.turnstile_enabled else "",
+            "principal": None,
+        },
+    )
+    response = HTMLResponse(html, status_code=status_code)
+    if settings.turnstile_enabled:
+        response.headers["content-security-policy"] = signup_csp(settings.platform_cookie_domain)
+    return response
+
+
 @router.post("/platform/signup", response_class=HTMLResponse)
 @rate_limit("10/15 minutes")
 async def signup_submit(
@@ -132,237 +168,358 @@ async def signup_submit(
     company_name: str = Form(...),
     slug: str = Form(""),
     owner_email: str = Form(...),
-    owner_full_name: str = Form(""),
-    password: str = Form(...),
-    terms_accepted: str = Form(""),
     plan: str = Form(""),
     website: str = Form(""),
     ref: str = Form(""),
     ref_t: str = Form(""),
+    form_stamp: str = Form(""),
+    turnstile_token: str = Form("", alias=turnstile.FORM_FIELD),
     db: AsyncSession = Depends(get_platform_db),
     settings: Settings = Depends(get_settings),
 ) -> Response:
-    # Honeypot — the ``website`` field is hidden from real users via
-    # CSS ``display:none`` and an ``aria-hidden`` label. Bots that
-    # naively fill every field will trip it; pretend the signup
-    # succeeded so the bot doesn't iterate. Real conversions are
-    # never affected because no human sees the field. Logged at info
-    # for ops visibility.
+    """Step one: remember the request and mail a link. Creates no portal.
+
+    The sieves below only save strangers from our mail. What keeps fake
+    portals out is that :func:`signup_complete_submit` needs the mailbox.
+    """
+    log = get_logger("app.platform.signup")
+
+    # Honeypot — a field people never see. Pretend it worked, so the bot
+    # doesn't iterate (audit BE-07).
     if website.strip():
-        get_logger("app.platform.signup").info(
-            "signup.honeypot_tripped",
-            length=len(website),
-        )
+        log.info("signup.honeypot_tripped", length=len(website))
         html = _templates(request).render(
             request,
-            "platform/verify_sent.html",
-            # The template reads ``identity.email``; passing a bare
-            # ``email`` used to raise UndefinedError -> 500, which told
-            # the bot it had been caught (audit BE-07).
-            {
-                "identity": SimpleNamespace(email=owner_email or ""),
-                "email": owner_email or "",
-                "principal": None,
-            },
+            "platform/signup_sent.html",
+            {"email": owner_email or "", "sent_token": "", "principal": None},
         )
         return HTMLResponse(html)
 
+    clean_ref, clean_ref_t = _clean_ref(ref, ref_t)
     form_raw = {
         "company_name": company_name,
         "slug": slug,
         "owner_email": owner_email,
-        "owner_full_name": owner_full_name,
         # Keep the plan picked on /pricing across a validation error —
         # without it the re-rendered form lost ``?plan=pro`` and the
         # corrected submit silently started a Starter trial (UX-27).
         "plan": _safe_plan_code(plan),
-        "ref": ref,
-        "ref_t": ref_t,
-        # Intentionally not echoing the password back.
+        "ref": clean_ref,
+        "ref_t": clean_ref_t,
+        # Carried over, so a corrected form is not "too fast" again.
+        "form_stamp": form_stamp,
     }
 
+    def refuse(field: str, message: str, status_code: int = 400) -> HTMLResponse:
+        return _signup_page(
+            request, settings, form=form_raw, errors={field: message}, status_code=status_code
+        )
+
+    not_verified = _t(
+        request,
+        "We could not verify that a person sent the form, so nothing has been sent yet. "
+        "Please send it once more. If it keeps happening, write to us at {email}.",
+    ).format(email=settings.platform_operator_email)
+
+    # Sent faster than a person can fill it in. Said openly and everything
+    # stays filled in, so a visitor the check gets wrong just sends it again.
+    timing = check_stamp(settings.app_secret_key, form_stamp, settings.signup_min_fill_seconds)
+    if timing.verdict != "ok":
+        log.info("signup.bot_guard_refused", reason=timing.verdict, seconds=timing.seconds)
+        if timing.verdict != "too_fast":
+            form_raw["form_stamp"] = issue_stamp(settings.app_secret_key)
+        return refuse("form", not_verified)
+
     # Throwaway-inbox domains: the same list the contact form drops
-    # silently. Here a real person may be behind it, so say why instead
-    # of pretending success — and never send a verification mail to a
-    # mailbox that will be gone tomorrow (BIZ-09). The random-local-part
-    # heuristic the contact form also uses is NOT applied: it matches
-    # real addresses like ``novakjosef1985@…``, and an unverified signup
-    # can no longer reach nurture mail or the funnel anyway.
-    from app.security.contact_filter import is_disposable_email
-
+    # silently. Here a real person may be behind it, so say why (BIZ-09).
+    # The random-local-part heuristic the contact form also uses is NOT
+    # applied: it matches real addresses like ``novakjosef1985@…``.
     if is_disposable_email(owner_email):
-        get_logger("app.platform.signup").info(
-            "signup.disposable_email_rejected",
-            domain=(owner_email or "").rsplit("@", 1)[-1],
+        log.info("signup.disposable_email_rejected", domain=(owner_email or "").rsplit("@", 1)[-1])
+        return refuse(
+            "owner_email",
+            _t(
+                request,
+                "Please use a permanent work email address — we send order notifications there.",
+            ),
         )
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {
-                    "owner_email": _t(
-                        request,
-                        "Please use a permanent work email address — we send order "
-                        "notifications there.",
-                    )
-                },
-                "form": form_raw,
-                "principal": None,
-            },
-        )
-        return HTMLResponse(html, status_code=400)
 
-    # 1) Validate shape
     try:
         form = parse_signup_form(
             company_name=company_name,
             slug=slug,
             owner_email=owner_email,
-            owner_full_name=owner_full_name,
+        )
+    except SignupValidationError as exc:
+        return refuse(exc.field, exc.localized(lambda m: _t(request, m)))
+
+    if settings.turnstile_enabled and not turnstile_token:
+        # A blocker or a company firewall: "send it again" would not help.
+        log.info("signup.bot_guard_refused", reason="turnstile_missing", seconds=timing.seconds)
+        return refuse(
+            "form",
+            _t(
+                request,
+                "The check against bots did not load or has not finished. Wait a moment, or "
+                "allow challenges.cloudflare.com in your browser. Or write to us at {email}.",
+            ).format(email=settings.platform_operator_email),
+        )
+    if settings.turnstile_enabled and not await turnstile.verify(
+        settings.turnstile_secret_key, turnstile_token
+    ):
+        log.info("signup.bot_guard_refused", reason="turnstile", seconds=timing.seconds)
+        return refuse("form", not_verified)
+
+    try:
+        pending = await request_signup(
+            db,
+            form,
+            plan=_safe_plan_code(plan),
+            ref=clean_ref,
+            ref_tenant=clean_ref_t,
+        )
+    except DuplicateTenantSlug:
+        return refuse("slug", _t(request, "This subdomain is already taken."))
+    except DuplicateIdentityEmail:
+        return refuse(
+            "owner_email", _t(request, "An account with this email already exists. Please sign in.")
+        )
+
+    # The per-IP limit above never sees someone who rotates addresses and
+    # keeps mailing one victim.
+    if not SIGNUP_THROTTLE.allow(form.owner_email):
+        await db.rollback()
+        return refuse(
+            "owner_email",
+            _t(
+                request,
+                "We have already sent links to this address today. "
+                "Check your inbox and spam folder, or try again tomorrow.",
+            ),
+            status_code=429,
+        )
+
+    # Commit BEFORE scheduling the email task (CLAUDE.md §2).
+    await db.commit()
+    # Shows whether SIGNUP_MIN_FILL_SECONDS sits well between bots and people.
+    log.info("signup.requested", seconds=timing.seconds)
+    _mail_signup_link(request, background_tasks, settings, pending)
+    return RedirectResponse(
+        url=_sent_url(settings, pending.id), status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+def _sent_url(settings: Settings, signup_id: UUID) -> str:
+    token = create_token(
+        settings.app_secret_key, TokenPurpose.SIGNUP_SENT, {"signup_id": str(signup_id)}
+    )
+    return f"/platform/signup/sent?token={token}"
+
+
+def _build_complete_url(settings: Settings, signup_id: UUID) -> str:
+    token = create_token(
+        settings.app_secret_key, TokenPurpose.SIGNUP_COMPLETE, {"signup_id": str(signup_id)}
+    )
+    return f"{settings.app_base_url.rstrip('/')}/platform/signup/complete?token={token}"
+
+
+def _mail_signup_link(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    settings: Settings,
+    pending: SignupRequest,
+) -> None:
+    background_tasks.add_task(
+        send_signup_link,
+        request.app.state.email_sender,
+        to=pending.email,
+        complete_url=_build_complete_url(settings, pending.id),
+        locale=getattr(request.state, "locale", settings.default_locale),
+    )
+
+
+async def _signup_from_token(
+    db: AsyncSession, settings: Settings, purpose: str, token: str, *, lock: bool = False
+) -> SignupRequest | None:
+    """The pending signup behind a link, or None: expired, used up, forged."""
+    try:
+        payload = verify_token(settings.app_secret_key, purpose, token, LINK_MAX_AGE_SECONDS)
+        signup_id = UUID(str(payload["signup_id"]))
+    except (ExpiredToken, InvalidToken, KeyError, ValueError):
+        return None
+    return await find_signup(db, signup_id, lock=lock)
+
+
+@router.get("/platform/signup/sent", response_class=HTMLResponse)
+async def signup_sent(
+    request: Request,
+    token: str = "",
+    db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    """ "Check your inbox", with a button to send the link again."""
+    pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_SENT, token)
+    if pending is None:
+        return RedirectResponse(url="/platform/signup", status_code=status.HTTP_303_SEE_OTHER)
+    html = _templates(request).render(
+        request,
+        "platform/signup_sent.html",
+        {
+            "email": pending.email,
+            "sent_token": token,
+            "plan": pending.plan,
+            "principal": None,
+            "notice": request.query_params.get("notice"),
+            "error": request.query_params.get("error"),
+        },
+    )
+    return HTMLResponse(html)
+
+
+@router.post("/platform/signup/resend", response_class=HTMLResponse)
+@rate_limit("3/5 minutes")
+async def signup_resend(
+    request: Request,
+    background_tasks: BackgroundTasks,
+    token: str = Form(""),
+    db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_SENT, token)
+    if pending is None:
+        return RedirectResponse(url="/platform/signup", status_code=status.HTTP_303_SEE_OTHER)
+    if SIGNUP_THROTTLE.allow(pending.email):
+        # Release the DB connection before the SMTP work (CLAUDE.md §2).
+        await db.commit()
+        _mail_signup_link(request, background_tasks, settings, pending)
+        flash = ("notice", _t(request, "We have sent the link again."))
+    else:
+        flash = ("error", _t(request, "Too many e-mails for today. Please try again tomorrow."))
+    return RedirectResponse(
+        url=f"{_sent_url(settings, pending.id)}&{flash[0]}={quote(flash[1])}",
+        status_code=status.HTTP_303_SEE_OTHER,
+    )
+
+
+def _complete_page(
+    request: Request,
+    settings: Settings,
+    pending: SignupRequest | None,
+    *,
+    token: str = "",
+    form: dict | None = None,
+    errors: dict | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    """``pending=None`` renders "the link no longer works"."""
+    html = _templates(request).render(
+        request,
+        "platform/signup_complete.html",
+        {
+            "pending": pending,
+            "token": token,
+            "form": form or {},
+            "errors": errors or {},
+            "portal_domain": (settings.platform_cookie_domain or "assoluto.eu").lstrip("."),
+            "principal": None,
+        },
+    )
+    return HTMLResponse(html, status_code=status_code)
+
+
+@router.get("/platform/signup/complete", response_class=HTMLResponse)
+async def signup_complete_form(
+    request: Request,
+    token: str = "",
+    db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
+) -> HTMLResponse:
+    """Step two, from the mail. Opening the link changes nothing: mail
+    scanners open links too."""
+    pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_COMPLETE, token)
+    return _complete_page(
+        request, settings, pending, token=token, status_code=200 if pending else 400
+    )
+
+
+@router.post("/platform/signup/complete", response_class=HTMLResponse)
+@rate_limit("10/15 minutes")
+async def signup_complete_submit(
+    request: Request,
+    token: str = Form(""),
+    full_name: str = Form(""),
+    password: str = Form(""),
+    slug: str = Form(""),
+    terms_accepted: str = Form(""),
+    db: AsyncSession = Depends(get_platform_db),
+    settings: Settings = Depends(get_settings),
+) -> Response:
+    """Create the portal and sign its owner in.
+
+    The terms are accepted here and not on the form: anybody can send the
+    form with somebody else's address, and that would not be their consent.
+    """
+    pending = await _signup_from_token(db, settings, TokenPurpose.SIGNUP_COMPLETE, token, lock=True)
+    if pending is None:
+        return _complete_page(request, settings, None, status_code=400)
+    form = {"full_name": full_name, "slug": slug, "terms_accepted": bool(terms_accepted)}
+
+    def refuse(field: str, message: str) -> HTMLResponse:
+        return _complete_page(
+            request,
+            settings,
+            pending,
+            token=token,
+            form=form,
+            errors={field: message},
+            status_code=400,
+        )
+
+    try:
+        # Posted only after the chosen subdomain turned out to be taken.
+        chosen_slug = validate_slug(slug.strip().lower()) if slug.strip() else pending.slug
+        owner_name, owner_password = parse_account_setup(
+            full_name=full_name,
             password=password,
+            email=pending.email,
+            company_name=pending.company_name,
+            slug=chosen_slug,
             terms_accepted=bool(terms_accepted),
         )
     except SignupValidationError as exc:
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {exc.field: exc.localized(lambda m: _t(request, m))},
-                "form": form_raw,
-                "principal": None,
-            },
-        )
-        return HTMLResponse(html, status_code=400)
-
-    # Per-email signup rate limit. Per-IP limit @rate_limit("10/15
-    # minutes") above is primary defence; this catches an attacker who
-    # rotates IPs but keeps hammering a single victim email (Identity
-    # has UNIQUE(email) so a duplicate would fail at DB level anyway,
-    # but we want to reject before we enqueue the verify mail to
-    # prevent inbox spam on the second attempt).
-    from app.security.email_throttle import SIGNUP_THROTTLE
-
-    if not SIGNUP_THROTTLE.allow(form.owner_email):
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {
-                    "owner_email": _t(
-                        request,
-                        "This address already tried to sign up today. "
-                        "Try again tomorrow or reset your password.",
-                    )
-                },
-                "form": form_raw,
-                "principal": None,
-            },
-        )
-        return HTMLResponse(html, status_code=429)
-
-    # 2) Provision tenant + owner user + Identity. Capture the consent
-    # version + source IP so we have a defensible GDPR audit trail.
-    # The IP goes through the same trust-proxies plumbing used by the
-    # rate limiter — we read the real client, not the reverse-proxy
-    # container.
-    from app.security.rate_limit import _client_ip as _real_client_ip
-
-    # The plan the visitor clicked on /pricing. It drives BOTH the trial
-    # subscription created below and the "Finish setup" CTA later, so it
-    # has to be resolved before the tenant is created — clicking Pro used
-    # to still start a Starter trial (3 users / 20 contacts).
-    selected_plan = _safe_plan_code(plan)
+        return refuse(exc.field, exc.localized(lambda m: _t(request, m)))
 
     try:
-        tenant, _owner, identity = await signup_tenant(
+        tenant, identity = await complete_signup(
             db,
-            company_name=form.company_name,
-            slug=form.slug,
-            owner_email=form.owner_email,
-            owner_full_name=form.owner_full_name,
-            owner_password=form.password,
-            consent_ip=_real_client_ip(request),
+            pending,
+            slug=chosen_slug,
+            full_name=owner_name,
+            password=owner_password,
+            # The real client, through the same trusted-proxy plumbing as the
+            # rate limiter: part of the consent record (GDPR Art. 7).
+            consent_ip=_client_ip(request),
             consent_version=settings.legal_doc_version,
-            plan_code=selected_plan or "starter",
         )
     except DuplicateTenantSlug:
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {"slug": _t(request, "This subdomain is already taken.")},
-                "form": form_raw,
-                "principal": None,
-            },
+        await db.rollback()
+        return refuse(
+            "slug",
+            _t(request, "This subdomain has been taken in the meantime. Please choose another."),
         )
-        return HTMLResponse(html, status_code=400)
     except DuplicateIdentityEmail:
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {
-                    "owner_email": _t(
-                        request, "An account with this email already exists. Please sign in."
-                    )
-                },
-                "form": form_raw,
-                "principal": None,
-            },
+        await db.rollback()
+        return refuse(
+            "form", _t(request, "An account with this email already exists. Please sign in.")
         )
-        return HTMLResponse(html, status_code=400)
-    except PlatformError as exc:
-        error_label = _t(request, "Error")
-        html = _templates(request).render(
-            request,
-            "platform/signup.html",
-            {
-                "errors": {"company_name": f"{error_label}: {exc}"},
-                "form": form_raw,
-                "principal": None,
-            },
-        )
-        return HTMLResponse(html, status_code=400)
-
-    # Preserve the plan the user clicked on the pricing page so verify-sent /
-    # verify-email can surface a "Finish setup" CTA that leads into checkout.
-    if selected_plan:
-        tenant_settings = dict(tenant.settings or {})
-        tenant_settings["selected_plan"] = selected_plan
-        tenant.settings = tenant_settings
-        await db.flush()
-
-    # Viral-loop attribution (MKT-9): which customer portal sent them.
-    clean_ref, clean_ref_t = _clean_ref(ref, ref_t)
-    if clean_ref:
-        tenant_settings = dict(tenant.settings or {})
-        tenant_settings["signup_ref"] = {"ref": clean_ref, "t": clean_ref_t}
-        tenant.settings = tenant_settings
-        await db.flush()
-        get_logger("app.platform.signup").info(
-            "signup.attributed", ref=clean_ref, referring_tenant=clean_ref_t
-        )
-
-    # 3) Commit BEFORE scheduling the email task (BackgroundTasks run before
-    # the request-scoped session commit; see CLAUDE.md for the pattern).
     await db.commit()
-
-    verify_url = _build_verify_url(settings, identity.id)
-    sender = request.app.state.email_sender
-    locale = getattr(request.state, "locale", settings.default_locale)
-    background_tasks.add_task(
-        send_email_verification,
-        sender,
-        to=identity.email,
-        full_name=identity.full_name,
-        company_name=tenant.name,
-        verify_url=verify_url,
-        locale=locale,
+    get_logger("app.platform.signup").info(
+        "signup.completed", tenant=tenant.slug, ref=pending.ref, referring_tenant=pending.ref_tenant
     )
 
-    # 4) Log the new user straight in via the platform cookie — no need
-    # to make them type their password again.
-    response = RedirectResponse(url="/platform/verify-sent", status_code=status.HTTP_303_SEE_OTHER)
+    # Log the new user straight in via the platform cookie — no need to
+    # make them type the password again.
+    response = RedirectResponse(url="/platform/signup/done", status_code=status.HTTP_303_SEE_OTHER)
     write_platform_session(
         response,
         settings.app_secret_key,
@@ -375,6 +532,33 @@ async def signup_submit(
         secure=settings.is_production,
     )
     return response
+
+
+@router.get("/platform/signup/done", response_class=HTMLResponse)
+async def signup_done(
+    request: Request,
+    identity: Identity = Depends(require_identity),
+    db: AsyncSession = Depends(get_platform_db),
+) -> HTMLResponse:
+    selected_plan, tenant_slug = await _lookup_signup_selected_plan(db, identity.id)
+    html = _templates(request).render(
+        request,
+        "platform/verify_email.html",
+        {
+            "success": True,
+            "heading": _t(request, "Your portal is ready"),
+            "message": _t(request, "The address is confirmed and the password is set."),
+            "selected_plan": selected_plan,
+            "tenant_slug": tenant_slug,
+            "principal": None,
+        },
+    )
+    return HTMLResponse(html)
+
+
+# ------------------------------------------------- accounts from before 2027
+# Until January 2027 the form created the account at once, unverified. The
+# routes below let those people confirm it. New signups never get here.
 
 
 def _build_verify_url(settings: Settings, identity_id: UUID) -> str:
@@ -565,8 +749,6 @@ async def check_email_resend(
     """
     email_norm = (email or "").strip().lower()
 
-    from app.security.email_throttle import VERIFY_RESEND_THROTTLE
-
     sent = False
     if email_norm and VERIFY_RESEND_THROTTLE.allow(email_norm):
         identity = (
@@ -616,8 +798,6 @@ async def resend_verification(
         return RedirectResponse(
             url="/platform/select-tenant", status_code=status.HTTP_303_SEE_OTHER
         )
-    from app.security.email_throttle import VERIFY_RESEND_THROTTLE
-
     if not VERIFY_RESEND_THROTTLE.allow(identity.email):
         # Silently redirect — the endpoint's UX contract is "show
         # verify-sent page again", no need to leak the throttle state.

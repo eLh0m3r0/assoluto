@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-23 00:34+0100\n"
+"POT-Creation-Date: 2027-01-02 11:06+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: en\n"
@@ -62,6 +62,7 @@ msgstr "Ready"
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
 #: app/templates/orders/detail.html:805
+#: app/templates/www/case_study_4mex.html:96
 msgid "Delivered"
 msgstr "Delivered"
 
@@ -507,6 +508,7 @@ msgstr ""
 #: app/templates/me/team.html:49 app/templates/platform/check_email.html:34
 #: app/templates/platform/login.html:18
 #: app/templates/platform/password_reset_request.html:18
+#: app/templates/platform/signup_complete.html:29
 #: app/templates/www/contact.html:34 app/templates/www/contact.html:114
 msgid "Email"
 msgstr "Email"
@@ -550,6 +552,7 @@ msgid "Verify email"
 msgstr ""
 
 #: app/email/templates/email_verification.html:28
+#: app/email/templates/signup_link.html:19
 msgid ""
 "The link is valid for 24 hours. If the button doesn't work, copy this URL"
 " into your browser:"
@@ -570,6 +573,7 @@ msgid "Thank you for registering the portal for your company %(company_name)s."
 msgstr ""
 
 #: app/email/templates/email_verification.txt:11
+#: app/email/templates/signup_link.txt:7
 msgid "The link is valid for 24 hours."
 msgstr ""
 
@@ -1111,6 +1115,35 @@ msgstr ""
 msgid "%(tenant_name)s sent you a quote that has not been confirmed yet."
 msgstr ""
 
+#: app/email/templates/signup_link.html:6
+#: app/email/templates/signup_link.html:10
+#: app/email/templates/signup_link.txt:1
+#: app/templates/platform/signup_complete.html:3
+msgid "Finish setting up your portal"
+msgstr ""
+
+#: app/email/templates/signup_link.html:11
+#: app/email/templates/signup_link.txt:3
+msgid ""
+"Someone asked to set up an Assoluto portal with this email address. If it"
+" was you, open the link and choose a password:"
+msgstr ""
+
+#: app/email/templates/signup_link.html:15
+msgid "Choose a password"
+msgstr ""
+
+#: app/email/templates/signup_link.html:24
+#: app/email/templates/signup_link.txt:9
+msgid ""
+"If it was not you, ignore this email. Nothing has been created and the "
+"request will be deleted within 8 days."
+msgstr ""
+
+#: app/email/templates/signup_link.subject.txt:1
+msgid "Finish setting up your portal — Assoluto"
+msgstr ""
+
 #: app/email/templates/staff_invitation.html:6
 #, python-format
 msgid "Team invitation — %(tenant_name)s"
@@ -1428,63 +1461,63 @@ msgstr ""
 msgid "First order by a customer"
 msgstr ""
 
-#: app/platform/validation.py:156
+#: app/platform/validation.py:150
 msgid "Subdomain is required."
 msgstr ""
 
-#: app/platform/validation.py:160
+#: app/platform/validation.py:154
 #, python-format
 msgid "Subdomain must be at least %(n)s characters long."
 msgstr ""
 
-#: app/platform/validation.py:166
+#: app/platform/validation.py:160
 #, python-format
 msgid "Subdomain can be at most %(n)s characters long."
 msgstr ""
 
-#: app/platform/validation.py:172
+#: app/platform/validation.py:166
 msgid "Subdomain may contain only lowercase letters, digits and hyphens."
 msgstr ""
 
-#: app/platform/validation.py:175
+#: app/platform/validation.py:169
 msgid "This subdomain is reserved."
 msgstr ""
 
-#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:192
+#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:186
 msgid "Password must be at least 8 characters long."
 msgstr ""
 
-#: app/platform/validation.py:194
+#: app/platform/validation.py:188
 msgid "Password is too long."
 msgstr ""
 
-#: app/platform/validation.py:201
+#: app/platform/validation.py:195
 msgid "Password must not start or end with a space."
 msgstr ""
 
-#: app/platform/validation.py:206
+#: app/platform/validation.py:200
 msgid "Password must not contain control characters."
 msgstr ""
 
-#: app/platform/validation.py:224
+#: app/platform/validation.py:213
 msgid "Password is too weak. Choose a stronger password."
 msgstr ""
 
-#: app/platform/validation.py:226
-msgid "Password is too weak."
-msgstr ""
-
-#: app/platform/validation.py:242 app/routers/customer_team.py:131
+#: app/platform/validation.py:227 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
-#: app/routers/tenant_admin.py:1078 app/routers/www.py:230
+#: app/routers/tenant_admin.py:1078 app/routers/www.py:242
 msgid "Email address is not valid."
 msgstr ""
 
-#: app/platform/validation.py:258
+#: app/platform/validation.py:235
 msgid "Company name is required."
 msgstr ""
 
-#: app/platform/validation.py:279
+#: app/platform/validation.py:237
+msgid "Company name is too long."
+msgstr ""
+
+#: app/platform/validation.py:263
 msgid "You must accept the terms of service."
 msgstr ""
 
@@ -1737,47 +1770,79 @@ msgstr ""
 msgid "The link to the portal has expired. Open the portal again."
 msgstr ""
 
-#: app/platform/routers/signup.py:204
+#: app/platform/routers/signup.py:219
+#, python-brace-format
+msgid ""
+"We could not verify that a person sent the form, so nothing has been sent"
+" yet. Please send it once more. If it keeps happening, write to us at "
+"{email}."
+msgstr ""
+
+#: app/platform/routers/signup.py:242
 msgid ""
 "Please use a permanent work email address — we send order notifications "
 "there."
 msgstr ""
 
-#: app/platform/routers/signup.py:252
+#: app/platform/routers/signup.py:262
+#, python-brace-format
 msgid ""
-"This address already tried to sign up today. Try again tomorrow or reset "
-"your password."
+"The check against bots did not load or has not finished. Wait a moment, "
+"or allow challenges.cloudflare.com in your browser. Or write to us at "
+"{email}."
 msgstr ""
 
-#: app/platform/routers/signup.py:293
+#: app/platform/routers/signup.py:282
 msgid "This subdomain is already taken."
 msgstr ""
 
-#: app/platform/routers/signup.py:306
+#: app/platform/routers/signup.py:285 app/platform/routers/signup.py:513
 msgid "An account with this email already exists. Please sign in."
 msgstr ""
 
-#: app/platform/routers/signup.py:315
-msgid "Error"
+#: app/platform/routers/signup.py:295
+msgid ""
+"We have already sent links to this address today. Check your inbox and "
+"spam folder, or try again tomorrow."
 msgstr ""
 
-#: app/platform/routers/signup.py:430
+#: app/platform/routers/signup.py:395
+msgid "We have sent the link again."
+msgstr ""
+
+#: app/platform/routers/signup.py:397
+msgid "Too many e-mails for today. Please try again tomorrow."
+msgstr ""
+
+#: app/platform/routers/signup.py:508
+msgid "This subdomain has been taken in the meantime. Please choose another."
+msgstr ""
+
+#: app/platform/routers/signup.py:549
+msgid "Your portal is ready"
+msgstr ""
+
+#: app/platform/routers/signup.py:550
+msgid "The address is confirmed and the password is set."
+msgstr ""
+
+#: app/platform/routers/signup.py:614
 msgid "The verification link has expired. You can request a new one."
 msgstr ""
 
-#: app/platform/routers/signup.py:442
+#: app/platform/routers/signup.py:626
 msgid "The verification link is invalid."
 msgstr ""
 
-#: app/platform/routers/signup.py:456
+#: app/platform/routers/signup.py:640
 msgid "The verification link is malformed."
 msgstr ""
 
-#: app/platform/routers/signup.py:470
+#: app/platform/routers/signup.py:654
 msgid "The account to verify was not found."
 msgstr ""
 
-#: app/platform/routers/signup.py:488
+#: app/platform/routers/signup.py:672
 msgid "Your email address has been verified."
 msgstr ""
 
@@ -1878,7 +1943,7 @@ msgstr ""
 msgid "Too many invitations sent recently. Try again later."
 msgstr ""
 
-#: app/routers/customer_team.py:118 app/routers/www.py:216
+#: app/routers/customer_team.py:118 app/routers/www.py:228
 msgid "Please fill in all fields."
 msgstr ""
 
@@ -2385,12 +2450,12 @@ msgstr ""
 msgid "The price note is too long."
 msgstr ""
 
-#: app/routers/www.py:219
+#: app/routers/www.py:231
 #, python-brace-format
 msgid "Name may be at most {n} characters."
 msgstr ""
 
-#: app/routers/www.py:223
+#: app/routers/www.py:235
 #, python-brace-format
 msgid "Message may be at most {n} characters."
 msgstr ""
@@ -2665,8 +2730,8 @@ msgid "Settings"
 msgstr ""
 
 #: app/templates/_audit_labels.html:98 app/templates/_audit_labels.html:99
-#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
-#: app/templates/www/www_base.html:71
+#: app/templates/www/case_study_4mex.html:145 app/templates/www/contact.html:5
+#: app/templates/www/contact.html:16 app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr ""
 
@@ -3137,7 +3202,9 @@ msgstr ""
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:156
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:134
+#: app/templates/platform/signup_complete.html:13
+#: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
 msgid "Sign in"
 msgstr "Sign in"
@@ -3783,7 +3850,7 @@ msgstr ""
 
 #: app/templates/assets/detail.html:30 app/templates/assets/form.html:46
 #: app/templates/assets/list.html:29 app/templates/assets/list.html:48
-#: app/templates/www/_subprocessors.html:57
+#: app/templates/www/_subprocessors.html:65
 msgid "Location"
 msgstr ""
 
@@ -3915,7 +3982,7 @@ msgid "Sign in to workspace"
 msgstr ""
 
 #: app/templates/auth/login.html:33 app/templates/platform/login.html:24
-#: app/templates/platform/signup.html:121
+#: app/templates/platform/signup_complete.html:48
 msgid "Password"
 msgstr "Password"
 
@@ -4077,7 +4144,7 @@ msgstr ""
 #: app/templates/customers/form.html:26
 #: app/templates/platform/admin/tenant_edit.html:33
 #: app/templates/platform/admin/tenants.html:166
-#: app/templates/platform/signup.html:56
+#: app/templates/platform/signup.html:62
 msgid "Company name"
 msgstr "Company name"
 
@@ -4265,7 +4332,8 @@ msgstr ""
 msgid "Staff / admin role"
 msgstr ""
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
+#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:143
+#: app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr ""
 
@@ -4533,6 +4601,7 @@ msgid ""
 msgstr ""
 
 #: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
+#: app/templates/www/case_study_4mex.html:71
 msgid "Order status"
 msgstr ""
 
@@ -4843,6 +4912,8 @@ msgid "Create the first order"
 msgstr ""
 
 #: app/templates/platform/check_email.html:12
+#: app/templates/platform/signup_sent.html:3
+#: app/templates/platform/signup_sent.html:12
 #: app/templates/platform/verify_sent.html:11
 msgid "Check your email"
 msgstr "Check your email"
@@ -4961,7 +5032,8 @@ msgstr "You have platform-admin permissions."
 msgid "Manage tenants"
 msgstr "Manage tenants"
 
-#: app/templates/platform/signup.html:3 app/templates/platform/signup.html:150
+#: app/templates/platform/signup.html:3
+#: app/templates/platform/signup_complete.html:69
 msgid "Create portal"
 msgstr "Create portal"
 
@@ -4971,7 +5043,7 @@ msgstr "Create your portal"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
 #: app/templates/www/_plans.html:31 app/templates/www/index.html:9
-#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
+#: app/templates/www/index.html:423 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr ""
@@ -5001,41 +5073,104 @@ msgstr ""
 msgid "change"
 msgstr ""
 
-#: app/templates/platform/signup.html:57
+#: app/templates/platform/signup.html:63
 msgid "required"
 msgstr "required"
 
-#: app/templates/platform/signup.html:71
+#: app/templates/platform/signup.html:77
+#: app/templates/platform/signup_complete.html:35
 msgid "Portal subdomain"
 msgstr "Portal subdomain"
 
-#: app/templates/platform/signup.html:86
+#: app/templates/platform/signup.html:91
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Optional — if empty we derive it from the company name."
 
-#: app/templates/platform/signup.html:96 app/templates/www/contact.html:107
-msgid "Your name"
-msgstr "Your name"
-
-#: app/templates/platform/signup.html:106
+#: app/templates/platform/signup.html:100
 msgid "Work email"
 msgstr "Work email"
 
+#: app/templates/platform/signup.html:108
+msgid "We will send you a link there. You choose the password once you open it."
+msgstr ""
+
+#: app/templates/platform/signup.html:120
+msgid ""
+"Please turn JavaScript on, we need it to check that a person is signing "
+"up."
+msgstr ""
+
+#: app/templates/platform/signup.html:125
+msgid "Send me the link"
+msgstr ""
+
 #: app/templates/platform/signup.html:128
+msgid ""
+"We use these details only for the signup, as described in the <a "
+"href=\"/privacy\" target=\"_blank\" class=\"underline\">Privacy "
+"Policy</a>."
+msgstr ""
+
+#: app/templates/platform/signup.html:133
+msgid "Already have an account?"
+msgstr "Already have an account?"
+
+#: app/templates/platform/signup_complete.html:9
+msgid "This link no longer works"
+msgstr ""
+
+#: app/templates/platform/signup_complete.html:11
+msgid ""
+"It has expired or has already been used. If your portal is set up, sign "
+"in. Otherwise start again, it takes a minute."
+msgstr ""
+
+#: app/templates/platform/signup_complete.html:14
+msgid "Start again"
+msgstr ""
+
+#: app/templates/platform/signup_complete.html:16
+msgid "Last step: your password"
+msgstr ""
+
+#: app/templates/platform/signup_complete.html:42
+#: app/templates/www/contact.html:107
+msgid "Your name"
+msgstr "Your name"
+
+#: app/templates/platform/signup_complete.html:52
 msgid "At least 8 characters; avoid common passwords."
 msgstr "At least 8 characters; avoid common passwords."
 
-#: app/templates/platform/signup.html:140
+#: app/templates/platform/signup_complete.html:60
 msgid ""
 "I agree to the <a href=\"/terms\" target=\"_blank\" class=\"text-"
-"brand-600 hover:text-brand-700\">Terms of Service</a> and the <a "
-"href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
-"brand-700\">Privacy Policy</a>."
+"brand-600 hover:text-brand-700 dark:text-brand-400\">Terms of Service</a>"
+" and the <a href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 "
+"hover:text-brand-700 dark:text-brand-400\">Privacy Policy</a>."
 msgstr ""
 
-#: app/templates/platform/signup.html:155
-msgid "Already have an account?"
-msgstr "Already have an account?"
+#: app/templates/platform/signup_sent.html:14
+msgid "We have sent a link to"
+msgstr ""
+
+#: app/templates/platform/signup_sent.html:15
+msgid ""
+"Open it and choose a password, then your portal is ready. The link is "
+"valid for 24 hours."
+msgstr ""
+
+#: app/templates/platform/signup_sent.html:18
+msgid "Didn't receive it? Check your spam folder or have it sent again."
+msgstr ""
+
+#: app/templates/platform/signup_sent.html:24
+msgid "Send the link again"
+msgstr ""
+
+#: app/templates/platform/signup_sent.html:28
+msgid "Wrong address? Start again"
+msgstr ""
 
 #: app/templates/platform/verify_email.html:3
 msgid "Email verification"
@@ -5047,7 +5182,7 @@ msgstr "Email successfully verified"
 
 #: app/templates/platform/billing/dashboard.html:115
 #: app/templates/platform/billing/dashboard.html:148
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:445
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr ""
@@ -6049,7 +6184,7 @@ msgid ""
 msgstr ""
 
 #: app/templates/www/_plans.html:18 app/templates/www/features.html:229
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Start free"
 msgstr ""
 
@@ -6236,7 +6371,7 @@ msgid "Assoluto is operated by"
 msgstr ""
 
 #: app/templates/www/_plans.html:182 app/templates/www/dpa.html:75
-#: app/templates/www/privacy.html:25 app/templates/www/terms.html:27
+#: app/templates/www/privacy.html:26 app/templates/www/terms.html:27
 msgid "Company ID (IČO)"
 msgstr ""
 
@@ -6295,16 +6430,262 @@ msgstr ""
 msgid "Public DNS records only — no personal data"
 msgstr ""
 
-#: app/templates/www/_subprocessors.html:54
+#: app/templates/www/_subprocessors.html:50
+msgid ""
+"Protection of the signup form against bots (Turnstile); Cloudflare also "
+"uses the data, as a controller, to improve bot detection"
+msgstr ""
+
+#: app/templates/www/_subprocessors.html:51
+msgid ""
+"IP address and technical data about the browser of a visitor on the "
+"signup page"
+msgstr ""
+
+#: app/templates/www/_subprocessors.html:52
+msgid "US and a global network, under SCCs"
+msgstr ""
+
+#: app/templates/www/_subprocessors.html:62
 msgid "Subprocessor"
 msgstr ""
 
-#: app/templates/www/_subprocessors.html:55 app/templates/www/cookies.html:33
+#: app/templates/www/_subprocessors.html:63 app/templates/www/cookies.html:33
 msgid "Purpose"
 msgstr ""
 
-#: app/templates/www/_subprocessors.html:56
+#: app/templates/www/_subprocessors.html:64
 msgid "Data categories"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:11
+#: app/templates/www/case_study_4mex.html:24 app/templates/www/index.html:375
+#: app/templates/www/www_base.html:105
+msgid "Case study: 4MEX"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:12
+msgid ""
+"How clients of the sheet-metal manufacturer 4MEX place orders in one "
+"portal and see the status of each one."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:25 app/templates/www/index.html:376
+msgid "The client places the order, both sides see its status"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:26
+msgid ""
+"4MEX makes sheet-metal parts. Its clients place orders in Assoluto and "
+"see there what is in production, what is ready and what has been "
+"delivered."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:30
+msgid "Punching head of a CNC machine above a steel sheet"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "Since 2016"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "precise sheet-metal parts made in Ústí nad Labem, Czechia"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:37
+msgid "7.5 million parts"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:37
+msgid "supplied mostly to engineering and construction companies"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:38
+msgid "TRUMPF CNC machines"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:38
+msgid "punching, forming and bending, plus welding"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:39
+msgid "3 ISO certificates"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:53
+msgid "When orders live in phone calls and on paper"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:54
+msgid ""
+"Many manufacturers agree orders by phone. Then it is hard to say where "
+"each one stands, what has been collected and what is still waiting."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:55
+msgid ""
+"Papers get lost and everything depends on particular people. When one of "
+"them is away, the stand-in has nothing to go by."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:57
+msgid "A gloved hand holds a bent sheet-metal part at a press brake"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:61
+msgid "Phone and paper compared with Assoluto"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:65
+#: app/templates/www/case_study_4mex.html:78
+msgid "By phone and on paper"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:66
+#: app/templates/www/case_study_4mex.html:79
+msgid "With Assoluto"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "You have to call and ask."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "It is in the portal, for 4MEX and for the client."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "What has been delivered"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "Somebody has to remember it."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "Delivered orders are marked in the list."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Records"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Paper that is easy to lose."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Every order keeps its files and its history in one place."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "Standing in for a colleague"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "Depends on what the colleague passed on."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "They open the portal and see where the orders stand."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:89
+msgid "One order, one status, both sides see it"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:90
+msgid ""
+"The client installs nothing and calls nobody. They sign in and have all "
+"their orders in front of them."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "The client places it"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "They create the order, attach the files and say when they need it."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:94
+msgid "4MEX accepts it"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:94
+msgid "The order is in one place at once, not in somebody's phone."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:95
+msgid "Production runs"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:95
+msgid "4MEX moves the order on and the client sees its current status."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:96
+msgid "Both know what has been delivered and what has not."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:107
+msgid "List of orders in the portal, each with its status"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:109
+msgid ""
+"This is how a client sees their orders. The picture is from the public "
+"Assoluto demo, the data is made up."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:109
+msgid "The order names are in Czech."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:116
+msgid "Clients place the orders themselves"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:119
+msgid "orders have gone through the portal, all of them created by clients"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:120
+msgid "of them stated the date the client needs"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:121
+msgid "are delivered and closed"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:129
+msgid "The 4MEX portal, May to December 2026."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:135
+msgid "Perforated sheets with rectangular, hexagonal and round holes"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:137
+msgid "One overview for both sides"
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:138
+msgid ""
+"Both the client and 4MEX see where each order stands, without calling "
+"each other."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:139
+msgid ""
+"When somebody is away, a colleague finds the orders in the portal. The "
+"overview does not belong to one person but to the whole company."
+msgstr ""
+
+#: app/templates/www/case_study_4mex.html:141
+#: app/templates/www/www_base.html:87
+msgid "Try free"
 msgstr ""
 
 #: app/templates/www/contact.html:6
@@ -6390,7 +6771,7 @@ msgstr ""
 msgid "Cookies"
 msgstr ""
 
-#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:136
+#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:145
 msgid "Cookies policy"
 msgstr ""
 
@@ -6487,27 +6868,34 @@ msgid ""
 "when you switch back to the system setting or clear the site data."
 msgstr ""
 
-#: app/templates/www/cookies.html:76
+#: app/templates/www/cookies.html:75
+msgid ""
+"The signup page loads Cloudflare Turnstile from challenges.cloudflare.com"
+" to check that a person is sending the form. Cloudflare may store and "
+"read technical data in your browser for this."
+msgstr ""
+
+#: app/templates/www/cookies.html:81
 msgid "4. How to delete cookies"
 msgstr ""
 
-#: app/templates/www/cookies.html:78
+#: app/templates/www/cookies.html:83
 msgid ""
 "You can clear these cookies at any time from your browser's settings. "
 "Deleting the session cookies logs you out. Deleting the language cookie "
 "reverts to the default language (Czech)."
 msgstr ""
 
-#: app/templates/www/cookies.html:83
+#: app/templates/www/cookies.html:88
 msgid "5. Contact"
 msgstr ""
 
-#: app/templates/www/cookies.html:85
+#: app/templates/www/cookies.html:90
 msgid "Questions about this cookies policy? Write to"
 msgstr ""
 
 #: app/templates/www/dpa.html:27 app/templates/www/dpa.html:54
-#: app/templates/www/privacy.html:34 app/templates/www/security.html:103
+#: app/templates/www/privacy.html:35 app/templates/www/security.html:103
 msgid "Data Processing Agreement"
 msgstr ""
 
@@ -6544,12 +6932,12 @@ msgstr ""
 msgid "Processor:"
 msgstr ""
 
-#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:27
+#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:28
 #: app/templates/www/terms.html:29
 msgid "with registered office at"
 msgstr ""
 
-#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:28
+#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:29
 #: app/templates/www/terms.html:31
 msgid "Contact:"
 msgstr ""
@@ -6794,18 +7182,26 @@ msgid ""
 " of the subprocessor's obligations."
 msgstr ""
 
-#: app/templates/www/dpa.html:189
+#: app/templates/www/dpa.html:190
+msgid ""
+"Other service providers named in the Privacy Policy (payment processing, "
+"DNS, bot protection of the signup form) do not process the Personal Data "
+"on the Controller's behalf and are not subprocessors under this "
+"Agreement."
+msgstr ""
+
+#: app/templates/www/dpa.html:192
 msgid ""
 "Other service providers named in the Privacy Policy (payment processing, "
 "DNS) do not process the Personal Data on the Controller's behalf and are "
 "not subprocessors under this Agreement."
 msgstr ""
 
-#: app/templates/www/dpa.html:194
+#: app/templates/www/dpa.html:198
 msgid "10. Assistance to the Controller"
 msgstr ""
 
-#: app/templates/www/dpa.html:196
+#: app/templates/www/dpa.html:200
 msgid ""
 "Data subject requests. Taking into account the nature of the processing, "
 "the Processor assists the Controller in responding to requests from data "
@@ -6813,26 +7209,26 @@ msgid ""
 "Service:"
 msgstr ""
 
-#: app/templates/www/dpa.html:199
+#: app/templates/www/dpa.html:203
 msgid ""
 "every staff user and customer contact can download their personal data "
 "(JSON) and delete their account from their own profile — the account is "
 "anonymised, while orders and their history are kept;"
 msgstr ""
 
-#: app/templates/www/dpa.html:200
+#: app/templates/www/dpa.html:204
 msgid ""
 "administrators can export all data of the portal at any time as a ZIP "
 "archive (business records as CSV plus all uploaded files);"
 msgstr ""
 
-#: app/templates/www/dpa.html:201
+#: app/templates/www/dpa.html:205
 msgid ""
 "administrators can correct or deactivate staff users, client companies "
 "and customer contacts."
 msgstr ""
 
-#: app/templates/www/dpa.html:204
+#: app/templates/www/dpa.html:208
 msgid ""
 "If a request cannot be handled with these functions, the Processor will "
 "assist on the Controller's request sent by e-mail. If a data subject "
@@ -6841,7 +7237,7 @@ msgid ""
 "not respond to it on its own unless the Controller instructs it to."
 msgstr ""
 
-#: app/templates/www/dpa.html:207
+#: app/templates/www/dpa.html:211
 msgid ""
 "Other obligations. The Processor assists the Controller in ensuring "
 "compliance with Articles 32 to 36 GDPR (security, breach notification, "
@@ -6850,11 +7246,11 @@ msgid ""
 "Processor."
 msgstr ""
 
-#: app/templates/www/dpa.html:212
+#: app/templates/www/dpa.html:216
 msgid "11. Personal data breach"
 msgstr ""
 
-#: app/templates/www/dpa.html:214
+#: app/templates/www/dpa.html:218
 msgid ""
 "The Processor will notify the Controller of a personal data breach "
 "affecting the Personal Data without undue delay after becoming aware of "
@@ -6862,7 +7258,7 @@ msgid ""
 "billing e-mail address of record and to its administrators."
 msgstr ""
 
-#: app/templates/www/dpa.html:217
+#: app/templates/www/dpa.html:221
 msgid ""
 "The notification will describe, as far as known at the time, the nature "
 "of the breach, the categories and approximate number of data subjects and"
@@ -6871,7 +7267,7 @@ msgid ""
 "phases without further undue delay."
 msgstr ""
 
-#: app/templates/www/dpa.html:220
+#: app/templates/www/dpa.html:224
 msgid ""
 "The Processor documents every breach and takes measures to contain it and"
 " to mitigate its possible adverse effects. Notifying the supervisory "
@@ -6879,18 +7275,18 @@ msgid ""
 "the Processor provides the information the Controller needs for it."
 msgstr ""
 
-#: app/templates/www/dpa.html:225
+#: app/templates/www/dpa.html:229
 msgid "12. Return and deletion at the end of the service"
 msgstr ""
 
-#: app/templates/www/dpa.html:227
+#: app/templates/www/dpa.html:231
 msgid ""
 "Return. Until the account is deactivated — including the 3-day export "
 "period after cancellation under the Terms of Service — the Controller can"
 " download all data of the portal as a ZIP archive."
 msgstr ""
 
-#: app/templates/www/dpa.html:230
+#: app/templates/www/dpa.html:234
 msgid ""
 "Deletion. After deactivation the data is kept for 30 days, during which "
 "the Controller may request manual recovery. After 30 days an automated "
@@ -6899,14 +7295,14 @@ msgid ""
 "storage."
 msgstr ""
 
-#: app/templates/www/dpa.html:233
+#: app/templates/www/dpa.html:237
 msgid ""
 "Database backups are not altered; they are deleted automatically when "
 "their retention period in Annex 1 expires. Until then they are used only "
 "to restore the Service after an incident."
 msgstr ""
 
-#: app/templates/www/dpa.html:236
+#: app/templates/www/dpa.html:240
 msgid ""
 "Accounting records about the Customer (such as invoices for the Service) "
 "are kept for the period required by Czech accounting law; they are not "
@@ -6914,28 +7310,28 @@ msgid ""
 "Processor will confirm the deletion in writing."
 msgstr ""
 
-#: app/templates/www/dpa.html:241
+#: app/templates/www/dpa.html:245
 msgid "13. Information and audits"
 msgstr ""
 
-#: app/templates/www/dpa.html:243
+#: app/templates/www/dpa.html:247
 msgid ""
 "The Processor makes available to the Controller all information necessary"
 " to demonstrate compliance with Article 28 GDPR — in particular this "
 "Agreement, Annex 1, the security overview at"
 msgstr ""
 
-#: app/templates/www/dpa.html:245
+#: app/templates/www/dpa.html:249
 msgid "and, on request, further documentation."
 msgstr ""
 
-#: app/templates/www/dpa.html:248
+#: app/templates/www/dpa.html:252
 msgid ""
 "The source code of the Service is public (AGPL-3.0), so the Controller or"
 " an auditor it mandates can verify how the software processes data."
 msgstr ""
 
-#: app/templates/www/dpa.html:251
+#: app/templates/www/dpa.html:255
 msgid ""
 "The Processor allows for and contributes to audits, including "
 "inspections, conducted by the Controller or another auditor mandated by "
@@ -6947,11 +7343,11 @@ msgid ""
 "of the audit."
 msgstr ""
 
-#: app/templates/www/dpa.html:256
+#: app/templates/www/dpa.html:260
 msgid "14. Liability"
 msgstr ""
 
-#: app/templates/www/dpa.html:258
+#: app/templates/www/dpa.html:262
 msgid ""
 "Between the parties, liability under this Agreement is governed by the "
 "Terms of Service, including the limitation of liability in their Section "
@@ -6959,17 +7355,17 @@ msgid ""
 "Article 82 GDPR."
 msgstr ""
 
-#: app/templates/www/dpa.html:263
+#: app/templates/www/dpa.html:267
 msgid "15. Final provisions"
 msgstr ""
 
-#: app/templates/www/dpa.html:265
+#: app/templates/www/dpa.html:269
 msgid ""
 "In matters of personal data protection this Agreement prevails over the "
 "Terms of Service."
 msgstr ""
 
-#: app/templates/www/dpa.html:268
+#: app/templates/www/dpa.html:272
 msgid ""
 "The Processor may amend this Agreement in the same way as the Terms of "
 "Service, with at least 30 days' prior notice; a change required by law or"
@@ -6977,21 +7373,21 @@ msgid ""
 "and effective date at the top of this page identify the current version."
 msgstr ""
 
-#: app/templates/www/dpa.html:271
+#: app/templates/www/dpa.html:275
 msgid ""
 "This Agreement is governed by the law of the Czech Republic; jurisdiction"
 " follows the Terms of Service."
 msgstr ""
 
-#: app/templates/www/dpa.html:276
+#: app/templates/www/dpa.html:280
 msgid "Annex 1 — Technical and organisational measures"
 msgstr ""
 
-#: app/templates/www/dpa.html:278
+#: app/templates/www/dpa.html:282
 msgid "Separation of customers"
 msgstr ""
 
-#: app/templates/www/dpa.html:280
+#: app/templates/www/dpa.html:284
 msgid ""
 "Each supplier's portal is a separate tenant. PostgreSQL Row-Level "
 "Security filters every query by tenant inside the database, and the "
@@ -6999,149 +7395,149 @@ msgid ""
 "policies off."
 msgstr ""
 
-#: app/templates/www/dpa.html:281
+#: app/templates/www/dpa.html:285
 msgid ""
 "Each customer contact sees only the orders, drawings and material of "
 "their own company."
 msgstr ""
 
-#: app/templates/www/dpa.html:284
+#: app/templates/www/dpa.html:288
 msgid "Access control and sign-in"
 msgstr ""
 
-#: app/templates/www/dpa.html:286 app/templates/www/security.html:72
+#: app/templates/www/dpa.html:290 app/templates/www/security.html:72
 msgid "Passwords are stored only as Argon2id hashes — never in readable form."
 msgstr ""
 
-#: app/templates/www/dpa.html:287 app/templates/www/security.html:73
+#: app/templates/www/dpa.html:291 app/templates/www/security.html:73
 msgid ""
 "Sign-in, signup, password reset and the contact form are rate-limited "
 "against brute force."
 msgstr ""
 
-#: app/templates/www/dpa.html:288 app/templates/www/security.html:74
+#: app/templates/www/dpa.html:292 app/templates/www/security.html:74
 msgid "Password-reset and invitation links work only once."
 msgstr ""
 
-#: app/templates/www/dpa.html:289 app/templates/www/security.html:75
+#: app/templates/www/dpa.html:293 app/templates/www/security.html:75
 msgid "Changing a password signs out every existing session."
 msgstr ""
 
-#: app/templates/www/dpa.html:290 app/templates/www/security.html:76
+#: app/templates/www/dpa.html:294 app/templates/www/security.html:76
 msgid ""
 "Session cookies are HttpOnly and SameSite=Lax, and sent only over HTTPS "
 "in production."
 msgstr ""
 
-#: app/templates/www/dpa.html:291 app/templates/www/security.html:77
+#: app/templates/www/dpa.html:295 app/templates/www/security.html:77
 msgid "Every form is protected against cross-site request forgery (CSRF)."
 msgstr ""
 
-#: app/templates/www/dpa.html:292
+#: app/templates/www/dpa.html:296
 msgid ""
 "Access to the production server and storage is limited to the Processor; "
 "support access to a portal requires an explicit grant recorded in that "
 "portal's audit log."
 msgstr ""
 
-#: app/templates/www/dpa.html:295
+#: app/templates/www/dpa.html:299
 msgid "Transmission and hosting"
 msgstr ""
 
-#: app/templates/www/dpa.html:297 app/templates/www/security.html:82
+#: app/templates/www/dpa.html:301 app/templates/www/security.html:82
 msgid ""
 "All traffic is encrypted with HTTPS (HSTS enabled); pages are served with"
 " a strict Content-Security-Policy."
 msgstr ""
 
-#: app/templates/www/dpa.html:298 app/templates/www/security.html:81
+#: app/templates/www/dpa.html:302 app/templates/www/security.html:81
 msgid ""
 "The application, the database and uploaded files are hosted by Hetzner "
 "Online GmbH in Germany (EU) — a server for the application and database, "
 "Hetzner Object Storage for drawings and attachments."
 msgstr ""
 
-#: app/templates/www/dpa.html:301
+#: app/templates/www/dpa.html:305
 msgid "Backups and recovery"
 msgstr ""
 
-#: app/templates/www/dpa.html:303
+#: app/templates/www/dpa.html:307
 msgid ""
 "The database is dumped daily and the dump is encrypted (GPG) as it is "
 "written; the private key needed to decrypt it is not kept on the server."
 msgstr ""
 
-#: app/templates/www/dpa.html:304
+#: app/templates/www/dpa.html:308
 msgid ""
 "Encrypted dumps and copies of uploaded files are kept in a separate, "
 "private, versioned storage bucket in a different Hetzner location in "
 "Germany than the server and the primary file storage."
 msgstr ""
 
-#: app/templates/www/dpa.html:305
+#: app/templates/www/dpa.html:309
 msgid ""
 "Retention: encrypted daily dumps 14 days on the server and 180 days in "
 "the backup location; database copies taken before each software "
 "deployment — the latest 10, on the server only."
 msgstr ""
 
-#: app/templates/www/dpa.html:306
+#: app/templates/www/dpa.html:310
 msgid ""
 "A backup copy of an uploaded file is deleted at the latest 180 days after"
 " the file was deleted from the portal; all copies of a deleted portal are"
 " removed when the portal's data is purged."
 msgstr ""
 
-#: app/templates/www/dpa.html:307
+#: app/templates/www/dpa.html:311
 msgid ""
 "Restoring from the off-site backup has been tested, and an automated "
 "check reports a failure when the newest off-site copy is older than 30 "
 "hours."
 msgstr ""
 
-#: app/templates/www/dpa.html:310
+#: app/templates/www/dpa.html:314
 msgid "Accountability and data lifecycle"
 msgstr ""
 
-#: app/templates/www/dpa.html:312
+#: app/templates/www/dpa.html:316
 msgid ""
 "Administrative actions inside a portal are recorded in an audit trail "
 "that the portal's administrators can view."
 msgstr ""
 
-#: app/templates/www/dpa.html:313
+#: app/templates/www/dpa.html:317
 msgid "Audit trail records of an active portal are kept for 3 years."
 msgstr ""
 
-#: app/templates/www/dpa.html:314
+#: app/templates/www/dpa.html:318
 msgid ""
 "Data of a portal deactivated more than 30 days ago is permanently deleted"
 " by an automated daily job — from the database, the file storage and the "
 "file copies in the backup location."
 msgstr ""
 
-#: app/templates/www/dpa.html:315
+#: app/templates/www/dpa.html:319
 msgid ""
 "Self-service export and erasure for every user; whole-portal ZIP export "
 "for administrators (Section 10)."
 msgstr ""
 
-#: app/templates/www/dpa.html:316 app/templates/www/security.html:96
+#: app/templates/www/dpa.html:320 app/templates/www/security.html:96
 msgid "The source code is open (AGPL-3.0), so anyone can check how it works."
 msgstr ""
 
-#: app/templates/www/dpa.html:321
+#: app/templates/www/dpa.html:325
 msgid "Annex 2 — Subprocessors"
 msgstr ""
 
-#: app/templates/www/dpa.html:323
+#: app/templates/www/dpa.html:327
 msgid ""
 "The Controller authorises the following subprocessors (Section 9). The "
 "same list, together with providers that do not process the Personal Data,"
 " is published in the"
 msgstr ""
 
-#: app/templates/www/dpa.html:324 app/templates/www/imprint.html:51
+#: app/templates/www/dpa.html:328 app/templates/www/imprint.html:51
 #: app/templates/www/privacy.html:3 app/templates/www/privacy.html:9
 #: app/templates/www/security.html:101 app/templates/www/terms.html:134
 msgid "Privacy Policy"
@@ -7452,7 +7848,7 @@ msgid ""
 "picking up the phone."
 msgstr ""
 
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Try free for 30 days"
 msgstr ""
 
@@ -7756,45 +8152,53 @@ msgstr ""
 msgid "Enterprise plan and full price list →"
 msgstr ""
 
-#: app/templates/www/index.html:383
+#: app/templates/www/index.html:377
+msgid "How a sheet-metal manufacturer takes orders through one portal."
+msgstr ""
+
+#: app/templates/www/index.html:378
+msgid "Read the case study"
+msgstr ""
+
+#: app/templates/www/index.html:392
 msgid "Frequently asked questions"
 msgstr ""
 
-#: app/templates/www/index.html:385
+#: app/templates/www/index.html:394
 msgid "Things people actually want to know"
 msgstr ""
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:420
 msgid "Ready to stop picking up the phone?"
 msgstr ""
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
 msgstr ""
 
-#: app/templates/www/index.html:422
+#: app/templates/www/index.html:431
 msgid "Or write to us"
 msgstr ""
 
-#: app/templates/www/index.html:426
+#: app/templates/www/index.html:435
 msgid "Set it up yourself · Data in the EU (Hetzner DE) · Czech support"
 msgstr ""
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:445 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr ""
 
-#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr ""
 
-#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:456 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -8037,41 +8441,47 @@ msgid ""
 " price is typical, free access for small organisations."
 msgstr ""
 
-#: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid "Version 1.3 · effective from December 23, 2026"
+#: app/templates/www/privacy.html:11
+msgid "Version 1.4 · effective from January 2, 2027"
 msgstr ""
 
 #: app/templates/www/privacy.html:14
+msgid ""
+"Changes in 1.4: sections 2 and 5 describe signup requests and how long we"
+" keep them; section 4 announces a planned subprocessor."
+msgstr ""
+
+#: app/templates/www/privacy.html:15
 msgid ""
 "Changes in 1.3: section 5 describes how server logs and the time of the "
 "last sign-in are really kept; no new data is collected."
 msgstr ""
 
-#: app/templates/www/privacy.html:15
+#: app/templates/www/privacy.html:16
 msgid ""
 "Changes in 1.2: backup retention (14 days on the server, 180 days off-"
 "site) and audit-trail deletion stated precisely; breach-notification "
 "deadlines aligned with the Data Processing Agreement."
 msgstr ""
 
-#: app/templates/www/privacy.html:16
+#: app/templates/www/privacy.html:17
 msgid ""
 "Changes in 1.1: the subprocessor table now correctly states that uploaded"
 " files are stored in Hetzner Object Storage in Germany (no new "
 "subprocessor was added); wording on backups and invoices corrected."
 msgstr ""
 
-#: app/templates/www/privacy.html:22
+#: app/templates/www/privacy.html:23
 msgid "1. Who is the data controller"
 msgstr ""
 
-#: app/templates/www/privacy.html:24
+#: app/templates/www/privacy.html:25
 msgid ""
 "The data controller for personal data processed when you visit "
 "assoluto.eu and when you operate a Hosted Service account is"
 msgstr ""
 
-#: app/templates/www/privacy.html:32
+#: app/templates/www/privacy.html:33
 msgid ""
 "For personal data that you (the Customer) upload about your own end "
 "clients into the portal — order data, contact records, drawings — the "
@@ -8079,11 +8489,11 @@ msgid ""
 "remains the controller of that data."
 msgstr ""
 
-#: app/templates/www/privacy.html:33
+#: app/templates/www/privacy.html:34
 msgid "The terms of that processing are set out in the"
 msgstr ""
 
-#: app/templates/www/privacy.html:37
+#: app/templates/www/privacy.html:38
 msgid ""
 "The Provider has not designated a Data Protection Officer because the "
 "size and nature of processing falls below the GDPR Article 37 threshold. "
@@ -8091,36 +8501,52 @@ msgid ""
 "email above."
 msgstr ""
 
-#: app/templates/www/privacy.html:42
+#: app/templates/www/privacy.html:43
 msgid "2. What personal data we process and on what legal basis"
 msgstr ""
 
-#: app/templates/www/privacy.html:44
+#: app/templates/www/privacy.html:45
 msgid ""
 "We process the following categories of personal data, on the legal bases "
 "set out next to each category:"
 msgstr ""
 
-#: app/templates/www/privacy.html:47
+#: app/templates/www/privacy.html:48
 msgid ""
 "Account identification (full name, work email, role, company name, IČO, "
 "DIČ if provided) — Article 6(1)(b) GDPR, performance of the contract."
 msgstr ""
 
-#: app/templates/www/privacy.html:48
+#: app/templates/www/privacy.html:49
+msgid ""
+"Signup requests (work email, company name, chosen subdomain and plan, the"
+" portal that referred you) — Article 6(1)(b) GDPR, steps before entering "
+"into a contract. If somebody else entered your address, we hold it under "
+"Article 6(1)(f) GDPR, legitimate interest, only for the period in section"
+" 5."
+msgstr ""
+
+#: app/templates/www/privacy.html:50
+msgid ""
+"Record of accepted terms (time, version of the documents, IP address), "
+"stored with your account — Article 6(1)(f) GDPR, legitimate interest in "
+"proving the contract."
+msgstr ""
+
+#: app/templates/www/privacy.html:51
 msgid ""
 "Login credentials (password stored only as an Argon2id hash; we never see"
 " your plaintext password) — Article 6(1)(b) GDPR."
 msgstr ""
 
-#: app/templates/www/privacy.html:49
+#: app/templates/www/privacy.html:52
 msgid ""
 "Content you create in the portal (orders, attachments, comments, customer"
 " records, products) — Article 6(1)(b) GDPR. For end-client personal data "
 "inside this content we act as a processor on your instructions."
 msgstr ""
 
-#: app/templates/www/privacy.html:50
+#: app/templates/www/privacy.html:53
 msgid ""
 "Billing data (invoice details such as billing name, IČO and address, "
 "payment status, invoice history) — Article 6(1)(b) GDPR for the contract;"
@@ -8128,77 +8554,86 @@ msgid ""
 "records."
 msgstr ""
 
-#: app/templates/www/privacy.html:51
+#: app/templates/www/privacy.html:54
 msgid ""
 "Technical/security logs (IP address, User-Agent, request path, login "
 "success/failure, CSRF token activity) — Article 6(1)(f) GDPR, legitimate "
 "interest in operating a secure service."
 msgstr ""
 
-#: app/templates/www/privacy.html:52
+#: app/templates/www/privacy.html:55
 msgid ""
 "Audit-trail records of administrative actions inside your tenant — "
 "Article 6(1)(b) and (f) GDPR."
 msgstr ""
 
-#: app/templates/www/privacy.html:55
+#: app/templates/www/privacy.html:58
 msgid ""
 "We do not process any special-category (sensitive) personal data and we "
 "ask that you do not upload such data into the portal."
 msgstr ""
 
-#: app/templates/www/privacy.html:60
+#: app/templates/www/privacy.html:63
 msgid "3. Why we process the data (purposes)"
 msgstr ""
 
-#: app/templates/www/privacy.html:62
+#: app/templates/www/privacy.html:65
 msgid ""
 "Operating the Service you ordered — letting you log in, see your orders, "
 "send notifications, generate invoices."
 msgstr ""
 
-#: app/templates/www/privacy.html:63
+#: app/templates/www/privacy.html:66
 msgid "Issuing invoices and meeting Czech accounting and tax obligations."
 msgstr ""
 
-#: app/templates/www/privacy.html:64
+#: app/templates/www/privacy.html:67
 msgid ""
 "Detecting and responding to abuse — brute-force login attempts, spam, "
 "attempts to access other tenants' data."
 msgstr ""
 
-#: app/templates/www/privacy.html:65
+#: app/templates/www/privacy.html:68
 msgid ""
 "Sending operational emails (welcome, password reset, order notifications,"
 " subscription notifications)."
 msgstr ""
 
-#: app/templates/www/privacy.html:66
+#: app/templates/www/privacy.html:69
 msgid ""
 "Improving the Service based on aggregated usage patterns; we do not "
 "perform automated decision-making with legal effects (no profiling, no "
 "algorithmic eligibility decisions)."
 msgstr ""
 
-#: app/templates/www/privacy.html:71
+#: app/templates/www/privacy.html:74
 msgid "4. Where data is stored and our subprocessors"
 msgstr ""
 
-#: app/templates/www/privacy.html:73
+#: app/templates/www/privacy.html:76
 msgid ""
 "We rely on the following subprocessors. Each receives only the data they "
 "need to deliver their part of the Service; none have permission to use "
 "your data for marketing or to share it onward."
 msgstr ""
 
-#: app/templates/www/privacy.html:77
+#: app/templates/www/privacy.html:81
+msgid ""
+"Planned change, not before February 2, 2027: Cloudflare, Inc. (US and a "
+"global network, under SCCs) will protect the signup form against bots "
+"with its Turnstile service. It will receive the IP address and technical "
+"data about the browser of visitors on the signup page, not the data in "
+"your portal."
+msgstr ""
+
+#: app/templates/www/privacy.html:85
 msgid ""
 "Stripe transfers some processing to its US affiliates under Standard "
 "Contractual Clauses (SCCs) approved by the European Commission. We rely "
 "on Stripe's published transfer impact assessment."
 msgstr ""
 
-#: app/templates/www/privacy.html:80
+#: app/templates/www/privacy.html:88
 msgid ""
 "Subprocessor changes are disclosed at least 30 days in advance by "
 "updating this page and emailing active tenant administrators. The "
@@ -8206,28 +8641,34 @@ msgid ""
 " before the change takes effect."
 msgstr ""
 
-#: app/templates/www/privacy.html:85
+#: app/templates/www/privacy.html:93
 msgid "5. How long we retain data"
 msgstr ""
 
-#: app/templates/www/privacy.html:87
+#: app/templates/www/privacy.html:95
 msgid "Active account data — for the duration of the active subscription."
 msgstr ""
 
-#: app/templates/www/privacy.html:88
+#: app/templates/www/privacy.html:96
+msgid ""
+"Signup requests nobody confirmed — deleted within 8 days of sending the "
+"form; copies in database backups expire with the backups."
+msgstr ""
+
+#: app/templates/www/privacy.html:97
 msgid ""
 "After subscription cancellation — full access continues until the end of "
 "the paid period plus a 3-day data-export grace period; afterwards the "
 "account is deactivated."
 msgstr ""
 
-#: app/templates/www/privacy.html:89
+#: app/templates/www/privacy.html:98
 msgid ""
 "Manual recovery on request — data remains recoverable on written request "
 "for 30 days after deactivation. After that, it is permanently deleted."
 msgstr ""
 
-#: app/templates/www/privacy.html:90
+#: app/templates/www/privacy.html:99
 msgid ""
 "Database backups — encrypted daily copies, kept 14 days on the server and"
 " 180 days in a second Hetzner location, then automatically purged. Backup"
@@ -8235,7 +8676,7 @@ msgid ""
 "file is deleted."
 msgstr ""
 
-#: app/templates/www/privacy.html:93
+#: app/templates/www/privacy.html:102
 msgid ""
 "Server logs (requests, errors, sign-ins and failed sign-in attempts, "
 "including the IP address and the e-mail address entered) are rotated by "
@@ -8243,59 +8684,59 @@ msgid ""
 "entries are overwritten. How long an entry stays depends on traffic."
 msgstr ""
 
-#: app/templates/www/privacy.html:94
+#: app/templates/www/privacy.html:103
 msgid "Time of your last sign-in: stored as part of your account data."
 msgstr ""
 
-#: app/templates/www/privacy.html:95
+#: app/templates/www/privacy.html:104
 msgid ""
 "Audit trail of admin actions inside the tenant — for the lifetime of the "
 "tenant, at most 3 years per record; deleted together with the tenant's "
 "other data 30 days after the tenant is deactivated."
 msgstr ""
 
-#: app/templates/www/privacy.html:96
+#: app/templates/www/privacy.html:105
 msgid ""
 "Invoices and accounting records: 10 years from the end of the accounting "
 "period, as required by Czech Act 563/1991 Coll. on Accounting."
 msgstr ""
 
-#: app/templates/www/privacy.html:99
+#: app/templates/www/privacy.html:108
 msgid ""
 "Where the law mandates a longer retention (such as billing records), we "
 "retain only what the law requires and isolate it from the operational "
 "dataset where possible."
 msgstr ""
 
-#: app/templates/www/privacy.html:104
+#: app/templates/www/privacy.html:113
 msgid "6. Recipients and data sharing"
 msgstr ""
 
-#: app/templates/www/privacy.html:106
+#: app/templates/www/privacy.html:115
 msgid "We do not sell or rent your personal data. We share data only:"
 msgstr ""
 
-#: app/templates/www/privacy.html:109
+#: app/templates/www/privacy.html:118
 msgid ""
 "with the subprocessors listed in Section 4, strictly for the purposes set"
 " out there;"
 msgstr ""
 
-#: app/templates/www/privacy.html:110
+#: app/templates/www/privacy.html:119
 msgid "with public authorities when required by law or by an enforceable order;"
 msgstr ""
 
-#: app/templates/www/privacy.html:111
+#: app/templates/www/privacy.html:120
 msgid ""
 "with our professional advisors (accountant, tax advisor) under "
 "confidentiality, for billing and accounting purposes only."
 msgstr ""
 
-#: app/templates/www/privacy.html:116
+#: app/templates/www/privacy.html:125
 msgid "7. Your rights"
 msgstr ""
 
-#: app/templates/www/privacy.html:118
+#: app/templates/www/privacy.html:127
 msgid ""
 "Under GDPR Articles 15–22 you have the right to: access your personal "
 "data, rectify inaccurate data, request erasure, restrict processing, "
@@ -8305,32 +8746,32 @@ msgid ""
 "application's admin profile section."
 msgstr ""
 
-#: app/templates/www/privacy.html:121
+#: app/templates/www/privacy.html:130
 msgid "To exercise any other right, write to"
 msgstr ""
 
-#: app/templates/www/privacy.html:123
+#: app/templates/www/privacy.html:132
 msgid ""
 "We respond within 30 days of verifying your identity. The response is "
 "free of charge unless the request is manifestly unfounded or excessive "
 "(Article 12(5) GDPR)."
 msgstr ""
 
-#: app/templates/www/privacy.html:126
+#: app/templates/www/privacy.html:135
 msgid ""
 "If you believe your rights have been infringed you may lodge a complaint "
 "with the Czech Office for Personal Data Protection"
 msgstr ""
 
-#: app/templates/www/privacy.html:128
+#: app/templates/www/privacy.html:137
 msgid "Pplk. Sochora 27, 170 00 Prague 7, Czech Republic."
 msgstr ""
 
-#: app/templates/www/privacy.html:133
+#: app/templates/www/privacy.html:142
 msgid "8. Cookies and similar technologies"
 msgstr ""
 
-#: app/templates/www/privacy.html:135
+#: app/templates/www/privacy.html:144
 msgid ""
 "The portal uses only strictly-necessary cookies (login session, CSRF "
 "protection, language preference); your light/dark theme choice stays in "
@@ -8338,11 +8779,11 @@ msgid ""
 "cookies, and we do not track you across sites. Full inventory:"
 msgstr ""
 
-#: app/templates/www/privacy.html:141
+#: app/templates/www/privacy.html:150
 msgid "9. Data security"
 msgstr ""
 
-#: app/templates/www/privacy.html:143
+#: app/templates/www/privacy.html:152
 msgid ""
 "We apply the technical and organisational measures appropriate to the "
 "risk: TLS 1.2+ for all traffic, Argon2id password hashing, per-tenant "
@@ -8355,11 +8796,11 @@ msgid ""
 " Article 33 GDPR."
 msgstr ""
 
-#: app/templates/www/privacy.html:148
+#: app/templates/www/privacy.html:157
 msgid "10. Changes to this Privacy Policy"
 msgstr ""
 
-#: app/templates/www/privacy.html:150
+#: app/templates/www/privacy.html:159
 msgid ""
 "Material changes — new subprocessors, expanded data categories, longer "
 "retention — are announced at least 30 days in advance by updating this "
@@ -8636,6 +9077,10 @@ msgid ""
 "modified version as a service to third parties, you must publish your "
 "modifications under the same licence. For a closed-source deployment, "
 "contact us for a commercial licence."
+msgstr ""
+
+#: app/templates/www/terms.html:9
+msgid "Version 1.3 · effective from December 23, 2026"
 msgstr ""
 
 #: app/templates/www/terms.html:12
@@ -9110,10 +9555,6 @@ msgstr ""
 msgid ""
 "A notice is deemed delivered the day after it is sent, unless the sender "
 "receives an automatic non-delivery report."
-msgstr ""
-
-#: app/templates/www/www_base.html:87
-msgid "Try free"
 msgstr ""
 
 #: app/templates/www/www_base.html:93
@@ -11405,5 +11846,115 @@ msgstr ""
 #~ " 23, 2026; for accounts created "
 #~ "earlier, 30 days after we notify "
 #~ "them by email"
+#~ msgstr ""
+
+#~ msgid "Error"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "This address already tried to sign "
+#~ "up today. Try again tomorrow or "
+#~ "reset your password."
+#~ msgstr ""
+
+#~ msgid "Protection of the signup form against bots (Turnstile)"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "How the sheet-metal manufacturer 4MEX"
+#~ " replaced phone calls and paper "
+#~ "records with one portal where its "
+#~ "client sees the status of every "
+#~ "order."
+#~ msgstr ""
+
+#~ msgid "Order status no longer depends on who is at work today"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The manufacturer 4MEX replaced phone "
+#~ "calls and paper records with one "
+#~ "portal. Its client sees the same "
+#~ "as 4MEX does: what is in "
+#~ "production, what is ready and what "
+#~ "has been delivered."
+#~ msgstr ""
+
+#~ msgid "Orders lived in phone calls and in people's heads"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Orders were agreed by phone. Nobody "
+#~ "had a clear view of where each "
+#~ "one stood, what had already been "
+#~ "collected and what was still waiting."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "Some of it was written down on "
+#~ "paper, but the papers got lost. "
+#~ "Everything depended on particular people. "
+#~ "When one of them was away, the "
+#~ "stand-in had no overview and could"
+#~ " not react."
+#~ msgstr ""
+
+#~ msgid "Before and today"
+#~ msgstr ""
+
+#~ msgid "Before"
+#~ msgstr ""
+
+#~ msgid "Today with Assoluto"
+#~ msgstr ""
+
+#~ msgid "You had to call and ask."
+#~ msgstr ""
+
+#~ msgid "Nobody was sure."
+#~ msgstr ""
+
+#~ msgid "Paper that got lost."
+#~ msgstr ""
+
+#~ msgid "No overview, no answers."
+#~ msgstr ""
+
+#~ msgid "Today"
+#~ msgstr ""
+
+#~ msgid "Calmer work, more predictable cooperation"
+#~ msgstr ""
+
+#~ msgid ""
+#~ "The cooperation is noticeably more "
+#~ "stable. Both the client and 4MEX "
+#~ "know where each order stands, and "
+#~ "nobody has to chase it."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "And when somebody is away, the "
+#~ "orders keep moving. The overview no "
+#~ "longer belongs to one person but "
+#~ "to the whole company."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "How a sheet-metal manufacturer replaced"
+#~ " phone calls and paper records with"
+#~ " one portal."
+#~ msgstr ""
+
+#~ msgid "Password is too weak."
+#~ msgstr ""
+
+#~ msgid ""
+#~ "I agree to the <a href=\"/terms\" "
+#~ "target=\"_blank\" class=\"text-brand-600 hover"
+#~ ":text-brand-700\">Terms of Service</a> and "
+#~ "the <a href=\"/privacy\" target=\"_blank\" "
+#~ "class=\"text-brand-600 hover:text-"
+#~ "brand-700\">Privacy Policy</a>."
 #~ msgstr ""
 

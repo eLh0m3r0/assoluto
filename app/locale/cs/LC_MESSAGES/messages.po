@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: sme-client-portal 0.1.0\n"
 "Report-Msgid-Bugs-To: opensource@4mex.cz\n"
-"POT-Creation-Date: 2026-12-23 00:34+0100\n"
+"POT-Creation-Date: 2027-01-02 11:06+0100\n"
 "PO-Revision-Date: 2026-04-16 11:10+0000\n"
 "Last-Translator: 4MEX <opensource@4mex.cz>\n"
 "Language: cs\n"
@@ -62,6 +62,7 @@ msgstr "Připraveno"
 #: app/i18n_messages.py:41 app/templates/_audit_labels.html:87
 #: app/templates/orders/_status_badge.html:20
 #: app/templates/orders/detail.html:805
+#: app/templates/www/case_study_4mex.html:96
 msgid "Delivered"
 msgstr "Dodáno"
 
@@ -555,6 +556,7 @@ msgstr "Jméno"
 #: app/templates/me/team.html:49 app/templates/platform/check_email.html:34
 #: app/templates/platform/login.html:18
 #: app/templates/platform/password_reset_request.html:18
+#: app/templates/platform/signup_complete.html:29
 #: app/templates/www/contact.html:34 app/templates/www/contact.html:114
 msgid "Email"
 msgstr "E-mail"
@@ -600,6 +602,7 @@ msgid "Verify email"
 msgstr "Ověřit e-mail"
 
 #: app/email/templates/email_verification.html:28
+#: app/email/templates/signup_link.html:19
 msgid ""
 "The link is valid for 24 hours. If the button doesn't work, copy this URL"
 " into your browser:"
@@ -622,6 +625,7 @@ msgid "Thank you for registering the portal for your company %(company_name)s."
 msgstr "Děkujeme za registraci portálu pro vaši firmu %(company_name)s."
 
 #: app/email/templates/email_verification.txt:11
+#: app/email/templates/signup_link.txt:7
 msgid "The link is valid for 24 hours."
 msgstr "Odkaz je platný 24 hodin."
 
@@ -1215,6 +1219,39 @@ msgstr ""
 msgid "%(tenant_name)s sent you a quote that has not been confirmed yet."
 msgstr "%(tenant_name)s vám poslal nabídku, která zatím nebyla potvrzena."
 
+#: app/email/templates/signup_link.html:6
+#: app/email/templates/signup_link.html:10
+#: app/email/templates/signup_link.txt:1
+#: app/templates/platform/signup_complete.html:3
+msgid "Finish setting up your portal"
+msgstr "Dokončete založení portálu"
+
+#: app/email/templates/signup_link.html:11
+#: app/email/templates/signup_link.txt:3
+msgid ""
+"Someone asked to set up an Assoluto portal with this email address. If it"
+" was you, open the link and choose a password:"
+msgstr ""
+"Někdo požádal o založení portálu Assoluto s touto e-mailovou adresou. "
+"Pokud jste to byli vy, otevřete odkaz a zvolte si heslo:"
+
+#: app/email/templates/signup_link.html:15
+msgid "Choose a password"
+msgstr "Zvolit heslo"
+
+#: app/email/templates/signup_link.html:24
+#: app/email/templates/signup_link.txt:9
+msgid ""
+"If it was not you, ignore this email. Nothing has been created and the "
+"request will be deleted within 8 days."
+msgstr ""
+"Pokud jste to nebyli vy, e-mail ignorujte. Nic se nezaložilo a žádost do "
+"8 dnů smažeme."
+
+#: app/email/templates/signup_link.subject.txt:1
+msgid "Finish setting up your portal — Assoluto"
+msgstr "Dokončete založení portálu — Assoluto"
+
 #: app/email/templates/staff_invitation.html:6
 #, python-format
 msgid "Team invitation — %(tenant_name)s"
@@ -1585,63 +1622,63 @@ msgstr "První přihlášení zákazníka"
 msgid "First order by a customer"
 msgstr "První zakázka od zákazníka"
 
-#: app/platform/validation.py:156
+#: app/platform/validation.py:150
 msgid "Subdomain is required."
 msgstr "Subdoména je povinná."
 
-#: app/platform/validation.py:160
+#: app/platform/validation.py:154
 #, python-format
 msgid "Subdomain must be at least %(n)s characters long."
 msgstr "Subdoména musí mít alespoň %(n)s znaky."
 
-#: app/platform/validation.py:166
+#: app/platform/validation.py:160
 #, python-format
 msgid "Subdomain can be at most %(n)s characters long."
 msgstr "Subdoména může mít nejvýše %(n)s znaků."
 
-#: app/platform/validation.py:172
+#: app/platform/validation.py:166
 msgid "Subdomain may contain only lowercase letters, digits and hyphens."
 msgstr "Subdoména smí obsahovat jen malá písmena, číslice a pomlčky."
 
-#: app/platform/validation.py:175
+#: app/platform/validation.py:169
 msgid "This subdomain is reserved."
 msgstr "Tato subdoména je rezervovaná."
 
-#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:192
+#: app/platform/routers/platform_auth.py:330 app/platform/validation.py:186
 msgid "Password must be at least 8 characters long."
 msgstr "Heslo musí mít alespoň 8 znaků."
 
-#: app/platform/validation.py:194
+#: app/platform/validation.py:188
 msgid "Password is too long."
 msgstr "Heslo je příliš dlouhé."
 
-#: app/platform/validation.py:201
+#: app/platform/validation.py:195
 msgid "Password must not start or end with a space."
 msgstr "Heslo nesmí začínat ani končit mezerou."
 
-#: app/platform/validation.py:206
+#: app/platform/validation.py:200
 msgid "Password must not contain control characters."
 msgstr "Heslo nesmí obsahovat řídicí znaky."
 
-#: app/platform/validation.py:224
+#: app/platform/validation.py:213
 msgid "Password is too weak. Choose a stronger password."
 msgstr "Heslo je příliš slabé. Zvolte silnější heslo."
 
-#: app/platform/validation.py:226
-msgid "Password is too weak."
-msgstr "Heslo je příliš slabé."
-
-#: app/platform/validation.py:242 app/routers/customer_team.py:131
+#: app/platform/validation.py:227 app/routers/customer_team.py:131
 #: app/routers/customers.py:419 app/routers/tenant_admin.py:237
-#: app/routers/tenant_admin.py:1078 app/routers/www.py:230
+#: app/routers/tenant_admin.py:1078 app/routers/www.py:242
 msgid "Email address is not valid."
 msgstr "Zadaný e-mail není platný."
 
-#: app/platform/validation.py:258
+#: app/platform/validation.py:235
 msgid "Company name is required."
 msgstr "Název firmy je povinný."
 
-#: app/platform/validation.py:279
+#: app/platform/validation.py:237
+msgid "Company name is too long."
+msgstr "Název firmy je příliš dlouhý."
+
+#: app/platform/validation.py:263
 msgid "You must accept the terms of service."
 msgstr "Musíte potvrdit souhlas s podmínkami služby."
 
@@ -1919,7 +1956,18 @@ msgstr "Odkaz je neplatný nebo již byl použit."
 msgid "The link to the portal has expired. Open the portal again."
 msgstr "Platnost odkazu do portálu vypršela. Otevřete portál znovu."
 
-#: app/platform/routers/signup.py:204
+#: app/platform/routers/signup.py:219
+#, python-brace-format
+msgid ""
+"We could not verify that a person sent the form, so nothing has been sent"
+" yet. Please send it once more. If it keeps happening, write to us at "
+"{email}."
+msgstr ""
+"Nepodařilo se ověřit, že formulář odeslal člověk, proto jsme zatím nic "
+"neposlali. Odešlete ho prosím ještě jednou. Pokud se to opakuje, napište "
+"nám na {email}."
+
+#: app/platform/routers/signup.py:242
 msgid ""
 "Please use a permanent work email address — we send order notifications "
 "there."
@@ -1927,43 +1975,72 @@ msgstr ""
 "Použijte prosím trvalý pracovní e-mail — posíláme na něj upozornění k "
 "zakázkám."
 
-#: app/platform/routers/signup.py:252
+#: app/platform/routers/signup.py:262
+#, python-brace-format
 msgid ""
-"This address already tried to sign up today. Try again tomorrow or reset "
-"your password."
+"The check against bots did not load or has not finished. Wait a moment, "
+"or allow challenges.cloudflare.com in your browser. Or write to us at "
+"{email}."
 msgstr ""
-"Tato adresa už dnes zkoušela registraci. Zkuste to zítra nebo obnovte "
-"heslo."
+"Ověření proti robotům se nenačetlo nebo ještě neskončilo. Chvíli "
+"počkejte, nebo ve svém prohlížeči povolte adresu "
+"challenges.cloudflare.com. Případně nám napište na {email}."
 
-#: app/platform/routers/signup.py:293
+#: app/platform/routers/signup.py:282
 msgid "This subdomain is already taken."
 msgstr "Tato subdoména je již obsazená."
 
-#: app/platform/routers/signup.py:306
+#: app/platform/routers/signup.py:285 app/platform/routers/signup.py:513
 msgid "An account with this email already exists. Please sign in."
 msgstr "Účet s tímto e-mailem již existuje. Použijte přihlášení."
 
-#: app/platform/routers/signup.py:315
-msgid "Error"
-msgstr "Chyba"
+#: app/platform/routers/signup.py:295
+msgid ""
+"We have already sent links to this address today. Check your inbox and "
+"spam folder, or try again tomorrow."
+msgstr ""
+"Na tuto adresu jsme dnes odkaz už poslali. Podívejte se do pošty i do "
+"spamu, nebo to zkuste zítra."
 
-#: app/platform/routers/signup.py:430
+#: app/platform/routers/signup.py:395
+msgid "We have sent the link again."
+msgstr "Odkaz jsme poslali znovu."
+
+#: app/platform/routers/signup.py:397
+msgid "Too many e-mails for today. Please try again tomorrow."
+msgstr ""
+"Na tuto adresu jsme dnes poslali nejvyšší možný počet e-mailů. Zkuste to "
+"prosím zítra."
+
+#: app/platform/routers/signup.py:508
+msgid "This subdomain has been taken in the meantime. Please choose another."
+msgstr "Tuto subdoménu si mezitím zabral někdo jiný. Zvolte prosím jinou."
+
+#: app/platform/routers/signup.py:549
+msgid "Your portal is ready"
+msgstr "Váš portál je připravený"
+
+#: app/platform/routers/signup.py:550
+msgid "The address is confirmed and the password is set."
+msgstr "E-mail je ověřený a heslo nastavené."
+
+#: app/platform/routers/signup.py:614
 msgid "The verification link has expired. You can request a new one."
 msgstr "Odkaz pro ověření vypršel. Můžete si zažádat o nový."
 
-#: app/platform/routers/signup.py:442
+#: app/platform/routers/signup.py:626
 msgid "The verification link is invalid."
 msgstr "Odkaz pro ověření je neplatný."
 
-#: app/platform/routers/signup.py:456
+#: app/platform/routers/signup.py:640
 msgid "The verification link is malformed."
 msgstr "Odkaz pro ověření je poškozený."
 
-#: app/platform/routers/signup.py:470
+#: app/platform/routers/signup.py:654
 msgid "The account to verify was not found."
 msgstr "Účet k ověření nebyl nalezen."
 
-#: app/platform/routers/signup.py:488
+#: app/platform/routers/signup.py:672
 msgid "Your email address has been verified."
 msgstr "E-mail byl úspěšně ověřen."
 
@@ -2069,7 +2146,7 @@ msgstr "Příloha smazána."
 msgid "Too many invitations sent recently. Try again later."
 msgstr "V poslední době bylo odesláno příliš mnoho pozvánek. Zkuste to později."
 
-#: app/routers/customer_team.py:118 app/routers/www.py:216
+#: app/routers/customer_team.py:118 app/routers/www.py:228
 msgid "Please fill in all fields."
 msgstr "Vyplňte prosím všechna pole."
 
@@ -2598,12 +2675,12 @@ msgstr "Neznámé časové pásmo. Vyberte některé ze seznamu."
 msgid "The price note is too long."
 msgstr "Poznámka k cenám je příliš dlouhá."
 
-#: app/routers/www.py:219
+#: app/routers/www.py:231
 #, python-brace-format
 msgid "Name may be at most {n} characters."
 msgstr "Jméno může mít nejvýše {n} znaků."
 
-#: app/routers/www.py:223
+#: app/routers/www.py:235
 #, python-brace-format
 msgid "Message may be at most {n} characters."
 msgstr "Zpráva může mít nejvýše {n} znaků."
@@ -2878,8 +2955,8 @@ msgid "Settings"
 msgstr "Nastavení"
 
 #: app/templates/_audit_labels.html:98 app/templates/_audit_labels.html:99
-#: app/templates/www/contact.html:5 app/templates/www/contact.html:16
-#: app/templates/www/www_base.html:71
+#: app/templates/www/case_study_4mex.html:145 app/templates/www/contact.html:5
+#: app/templates/www/contact.html:16 app/templates/www/www_base.html:71
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -3372,7 +3449,9 @@ msgstr "Zákaznický portál"
 #: app/templates/auth/login.html:3 app/templates/auth/login.html:12
 #: app/templates/auth/login.html:41 app/templates/index.html:8
 #: app/templates/index.html:25 app/templates/platform/login.html:3
-#: app/templates/platform/login.html:31 app/templates/platform/signup.html:156
+#: app/templates/platform/login.html:31 app/templates/platform/signup.html:134
+#: app/templates/platform/signup_complete.html:13
+#: app/templates/platform/signup_complete.html:22
 #: app/templates/www/www_base.html:84
 msgid "Sign in"
 msgstr "Přihlásit se"
@@ -4066,7 +4145,7 @@ msgstr "Aktuální stav"
 
 #: app/templates/assets/detail.html:30 app/templates/assets/form.html:46
 #: app/templates/assets/list.html:29 app/templates/assets/list.html:48
-#: app/templates/www/_subprocessors.html:57
+#: app/templates/www/_subprocessors.html:65
 msgid "Location"
 msgstr "Lokalita"
 
@@ -4204,7 +4283,7 @@ msgid "Sign in to workspace"
 msgstr "Přihlášení do portálu"
 
 #: app/templates/auth/login.html:33 app/templates/platform/login.html:24
-#: app/templates/platform/signup.html:121
+#: app/templates/platform/signup_complete.html:48
 msgid "Password"
 msgstr "Heslo"
 
@@ -4373,7 +4452,7 @@ msgstr "Nový zákazník"
 #: app/templates/customers/form.html:26
 #: app/templates/platform/admin/tenant_edit.html:33
 #: app/templates/platform/admin/tenants.html:166
-#: app/templates/platform/signup.html:56
+#: app/templates/platform/signup.html:62
 msgid "Company name"
 msgstr "Název firmy"
 
@@ -4576,7 +4655,8 @@ msgstr "Pozvat kolegu"
 msgid "Staff / admin role"
 msgstr "Role pracovník nebo správce"
 
-#: app/templates/demo/enter.html:7 app/templates/www/www_base.html:80
+#: app/templates/demo/enter.html:7 app/templates/www/case_study_4mex.html:143
+#: app/templates/www/www_base.html:80
 msgid "Live demo"
 msgstr "Ukázka naživo"
 
@@ -4874,6 +4954,7 @@ msgstr ""
 "nic se neobjedná a žádný e-mail se neodešle."
 
 #: app/templates/orders/detail.html:277 app/templates/orders/detail.html:313
+#: app/templates/www/case_study_4mex.html:71
 msgid "Order status"
 msgstr "Stav zakázky"
 
@@ -5197,6 +5278,8 @@ msgid "Create the first order"
 msgstr "Vytvořit první zakázku"
 
 #: app/templates/platform/check_email.html:12
+#: app/templates/platform/signup_sent.html:3
+#: app/templates/platform/signup_sent.html:12
 #: app/templates/platform/verify_sent.html:11
 msgid "Check your email"
 msgstr "Zkontrolujte svůj e-mail"
@@ -5324,7 +5407,8 @@ msgstr "Máte oprávnění správce platformy."
 msgid "Manage tenants"
 msgstr "Spravovat tenanty"
 
-#: app/templates/platform/signup.html:3 app/templates/platform/signup.html:150
+#: app/templates/platform/signup.html:3
+#: app/templates/platform/signup_complete.html:69
 msgid "Create portal"
 msgstr "Vytvořit portál"
 
@@ -5334,7 +5418,7 @@ msgstr "Vytvořte si svůj portál"
 
 #: app/templates/platform/signup.html:23 app/templates/www/_plans.html:21
 #: app/templates/www/_plans.html:31 app/templates/www/index.html:9
-#: app/templates/www/index.html:414 app/templates/www/pricing.html:6
+#: app/templates/www/index.html:423 app/templates/www/pricing.html:6
 #: app/templates/www/www_base.html:10
 msgid "Early access: free until"
 msgstr "Předběžný přístup: zdarma do"
@@ -5364,45 +5448,116 @@ msgstr "30 dní zdarma"
 msgid "change"
 msgstr "změnit"
 
-#: app/templates/platform/signup.html:57
+#: app/templates/platform/signup.html:63
 msgid "required"
 msgstr "povinné"
 
-#: app/templates/platform/signup.html:71
+#: app/templates/platform/signup.html:77
+#: app/templates/platform/signup_complete.html:35
 msgid "Portal subdomain"
 msgstr "Subdoména portálu"
 
-#: app/templates/platform/signup.html:86
+#: app/templates/platform/signup.html:91
 msgid "Optional — if empty we derive it from the company name."
 msgstr "Volitelné — pokud necháte prázdné, odvodíme z názvu firmy."
 
-#: app/templates/platform/signup.html:96 app/templates/www/contact.html:107
-msgid "Your name"
-msgstr "Vaše jméno"
-
-#: app/templates/platform/signup.html:106
+#: app/templates/platform/signup.html:100
 msgid "Work email"
 msgstr "Pracovní e-mail"
 
+#: app/templates/platform/signup.html:108
+msgid "We will send you a link there. You choose the password once you open it."
+msgstr "Pošleme vám na něj odkaz. Heslo si zvolíte, až ho otevřete."
+
+#: app/templates/platform/signup.html:120
+msgid ""
+"Please turn JavaScript on, we need it to check that a person is signing "
+"up."
+msgstr ""
+"Zapněte prosím JavaScript, potřebujeme ho k ověření, že se registruje "
+"člověk."
+
+#: app/templates/platform/signup.html:125
+msgid "Send me the link"
+msgstr "Poslat odkaz"
+
 #: app/templates/platform/signup.html:128
+msgid ""
+"We use these details only for the signup, as described in the <a "
+"href=\"/privacy\" target=\"_blank\" class=\"underline\">Privacy "
+"Policy</a>."
+msgstr ""
+"Údaje použijeme jen pro registraci, podrobnosti jsou v <a "
+"href=\"/privacy\" target=\"_blank\" class=\"underline\">zásadách ochrany "
+"osobních údajů</a>."
+
+#: app/templates/platform/signup.html:133
+msgid "Already have an account?"
+msgstr "Už máte účet?"
+
+#: app/templates/platform/signup_complete.html:9
+msgid "This link no longer works"
+msgstr "Odkaz už neplatí"
+
+#: app/templates/platform/signup_complete.html:11
+msgid ""
+"It has expired or has already been used. If your portal is set up, sign "
+"in. Otherwise start again, it takes a minute."
+msgstr ""
+"Vypršel, nebo už byl použitý. Pokud portál máte založený, přihlaste se. "
+"Jinak začněte znovu, zabere to minutu."
+
+#: app/templates/platform/signup_complete.html:14
+msgid "Start again"
+msgstr "Začít znovu"
+
+#: app/templates/platform/signup_complete.html:16
+msgid "Last step: your password"
+msgstr "Poslední krok: vaše heslo"
+
+#: app/templates/platform/signup_complete.html:42
+#: app/templates/www/contact.html:107
+msgid "Your name"
+msgstr "Vaše jméno"
+
+#: app/templates/platform/signup_complete.html:52
 msgid "At least 8 characters; avoid common passwords."
 msgstr "Minimálně 8 znaků; vyhněte se běžným heslům."
 
-#: app/templates/platform/signup.html:140
+#: app/templates/platform/signup_complete.html:60
 msgid ""
 "I agree to the <a href=\"/terms\" target=\"_blank\" class=\"text-"
-"brand-600 hover:text-brand-700\">Terms of Service</a> and the <a "
-"href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
-"brand-700\">Privacy Policy</a>."
+"brand-600 hover:text-brand-700 dark:text-brand-400\">Terms of Service</a>"
+" and the <a href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 "
+"hover:text-brand-700 dark:text-brand-400\">Privacy Policy</a>."
 msgstr ""
 "Souhlasím s <a href=\"/terms\" target=\"_blank\" class=\"text-brand-600 "
-"hover:text-brand-700\">Obchodními podmínkami</a> a se <a "
-"href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover:text-"
-"brand-700\">Zásadami ochrany osobních údajů</a>."
+"hover:text-brand-700 dark:text-brand-400\">Obchodními podmínkami</a> a se"
+" <a href=\"/privacy\" target=\"_blank\" class=\"text-brand-600 hover"
+":text-brand-700 dark:text-brand-400\">Zásadami ochrany osobních "
+"údajů</a>."
 
-#: app/templates/platform/signup.html:155
-msgid "Already have an account?"
-msgstr "Už máte účet?"
+#: app/templates/platform/signup_sent.html:14
+msgid "We have sent a link to"
+msgstr "Poslali jsme odkaz na"
+
+#: app/templates/platform/signup_sent.html:15
+msgid ""
+"Open it and choose a password, then your portal is ready. The link is "
+"valid for 24 hours."
+msgstr "Otevřete ho, zvolte si heslo a portál je hotový. Odkaz platí 24 hodin."
+
+#: app/templates/platform/signup_sent.html:18
+msgid "Didn't receive it? Check your spam folder or have it sent again."
+msgstr "Nepřišel? Podívejte se do spamu, nebo si ho nechte poslat znovu."
+
+#: app/templates/platform/signup_sent.html:24
+msgid "Send the link again"
+msgstr "Poslat odkaz znovu"
+
+#: app/templates/platform/signup_sent.html:28
+msgid "Wrong address? Start again"
+msgstr "Překlep v adrese? Začněte znovu"
 
 #: app/templates/platform/verify_email.html:3
 msgid "Email verification"
@@ -5414,7 +5569,7 @@ msgstr "E-mail úspěšně ověřen"
 
 #: app/templates/platform/billing/dashboard.html:115
 #: app/templates/platform/billing/dashboard.html:148
-#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:436
+#: app/templates/platform/verify_email.html:21 app/templates/www/index.html:445
 #: app/templates/www/www_base.html:62
 msgid "Free early access until"
 msgstr "Předběžný přístup zdarma do"
@@ -6500,7 +6655,7 @@ msgstr ""
 "nejpozději do 180 dní."
 
 #: app/templates/www/_plans.html:18 app/templates/www/features.html:229
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Start free"
 msgstr "Začít zdarma"
 
@@ -6702,7 +6857,7 @@ msgid "Assoluto is operated by"
 msgstr "Assoluto provozuje"
 
 #: app/templates/www/_plans.html:182 app/templates/www/dpa.html:75
-#: app/templates/www/privacy.html:25 app/templates/www/terms.html:27
+#: app/templates/www/privacy.html:26 app/templates/www/terms.html:27
 msgid "Company ID (IČO)"
 msgstr "IČO"
 
@@ -6765,17 +6920,282 @@ msgstr "DNS hosting a registrátor domény"
 msgid "Public DNS records only — no personal data"
 msgstr "Pouze veřejné DNS záznamy — žádné osobní údaje"
 
-#: app/templates/www/_subprocessors.html:54
+#: app/templates/www/_subprocessors.html:50
+msgid ""
+"Protection of the signup form against bots (Turnstile); Cloudflare also "
+"uses the data, as a controller, to improve bot detection"
+msgstr ""
+"Ochrana registračního formuláře proti robotům (Turnstile); Cloudflare "
+"údaje jako správce používá i ke zlepšování rozpoznávání robotů"
+
+#: app/templates/www/_subprocessors.html:51
+msgid ""
+"IP address and technical data about the browser of a visitor on the "
+"signup page"
+msgstr "IP adresa a technické údaje o prohlížeči návštěvníka registrační stránky"
+
+#: app/templates/www/_subprocessors.html:52
+msgid "US and a global network, under SCCs"
+msgstr "USA a celosvětová síť, na základě standardních smluvních doložek"
+
+#: app/templates/www/_subprocessors.html:62
 msgid "Subprocessor"
 msgstr "Zpracovatel"
 
-#: app/templates/www/_subprocessors.html:55 app/templates/www/cookies.html:33
+#: app/templates/www/_subprocessors.html:63 app/templates/www/cookies.html:33
 msgid "Purpose"
 msgstr "Účel"
 
-#: app/templates/www/_subprocessors.html:56
+#: app/templates/www/_subprocessors.html:64
 msgid "Data categories"
 msgstr "Kategorie dat"
+
+#: app/templates/www/case_study_4mex.html:11
+#: app/templates/www/case_study_4mex.html:24 app/templates/www/index.html:375
+#: app/templates/www/www_base.html:105
+msgid "Case study: 4MEX"
+msgstr "Případová studie: 4MEX"
+
+#: app/templates/www/case_study_4mex.html:12
+msgid ""
+"How clients of the sheet-metal manufacturer 4MEX place orders in one "
+"portal and see the status of each one."
+msgstr ""
+"Jak zákazníci strojírenské firmy 4MEX zadávají zakázky v jednom portálu a"
+" vidí stav každé z nich."
+
+#: app/templates/www/case_study_4mex.html:25 app/templates/www/index.html:376
+msgid "The client places the order, both sides see its status"
+msgstr "Zákazník zadá zakázku a obě strany vidí její stav"
+
+#: app/templates/www/case_study_4mex.html:26
+msgid ""
+"4MEX makes sheet-metal parts. Its clients place orders in Assoluto and "
+"see there what is in production, what is ready and what has been "
+"delivered."
+msgstr ""
+"Strojírenská firma 4MEX vyrábí díly z plechu. Zákazníci jí zakázky "
+"zadávají v Assolutu a vidí tam, co se vyrábí, co je hotové a co už je "
+"dodané."
+
+#: app/templates/www/case_study_4mex.html:30
+msgid "Punching head of a CNC machine above a steel sheet"
+msgstr "Vysekávací hlava CNC stroje nad plechem"
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "Since 2016"
+msgstr "Od roku 2016"
+
+#: app/templates/www/case_study_4mex.html:36
+msgid "precise sheet-metal parts made in Ústí nad Labem, Czechia"
+msgstr "vyrábí přesné díly z plechu v Ústí nad Labem"
+
+#: app/templates/www/case_study_4mex.html:37
+msgid "7.5 million parts"
+msgstr "7,5 milionu dílů"
+
+#: app/templates/www/case_study_4mex.html:37
+msgid "supplied mostly to engineering and construction companies"
+msgstr "dodaných hlavně do strojírenství a stavebnictví"
+
+#: app/templates/www/case_study_4mex.html:38
+msgid "TRUMPF CNC machines"
+msgstr "CNC stroje TRUMPF"
+
+#: app/templates/www/case_study_4mex.html:38
+msgid "punching, forming and bending, plus welding"
+msgstr "vysekávání, tváření a ohraňování, k tomu svařování"
+
+#: app/templates/www/case_study_4mex.html:39
+msgid "3 ISO certificates"
+msgstr "3 certifikace ISO"
+
+#: app/templates/www/case_study_4mex.html:53
+msgid "When orders live in phone calls and on paper"
+msgstr "Když jsou zakázky jen v telefonu a na papíře"
+
+#: app/templates/www/case_study_4mex.html:54
+msgid ""
+"Many manufacturers agree orders by phone. Then it is hard to say where "
+"each one stands, what has been collected and what is still waiting."
+msgstr ""
+"Hodně výrobních firem domlouvá zakázky po telefonu. Pak se těžko říká, v "
+"jakém je která stavu, co už je odvezené a co ještě čeká."
+
+#: app/templates/www/case_study_4mex.html:55
+msgid ""
+"Papers get lost and everything depends on particular people. When one of "
+"them is away, the stand-in has nothing to go by."
+msgstr ""
+"Papírové protokoly se ztrácejí a všechno stojí na konkrétních lidech. "
+"Když někdo z nich vypadne, jeho záskok se nemá čeho chytit."
+
+#: app/templates/www/case_study_4mex.html:57
+msgid "A gloved hand holds a bent sheet-metal part at a press brake"
+msgstr "Ruka v rukavici drží ohnutý plechový díl u ohraňovacího lisu"
+
+#: app/templates/www/case_study_4mex.html:61
+msgid "Phone and paper compared with Assoluto"
+msgstr "Telefon a papír ve srovnání s Assolutem"
+
+#: app/templates/www/case_study_4mex.html:65
+#: app/templates/www/case_study_4mex.html:78
+msgid "By phone and on paper"
+msgstr "Po telefonu a na papíře"
+
+#: app/templates/www/case_study_4mex.html:66
+#: app/templates/www/case_study_4mex.html:79
+msgid "With Assoluto"
+msgstr "S Assolutem"
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "You have to call and ask."
+msgstr "Musí se volat a doptávat."
+
+#: app/templates/www/case_study_4mex.html:71
+msgid "It is in the portal, for 4MEX and for the client."
+msgstr "Je vidět v portálu, pro 4MEX i pro zákazníka."
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "What has been delivered"
+msgstr "Co je dodané"
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "Somebody has to remember it."
+msgstr "Někdo si to musí pamatovat."
+
+#: app/templates/www/case_study_4mex.html:72
+msgid "Delivered orders are marked in the list."
+msgstr "Dodané zakázky jsou v seznamu označené."
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Records"
+msgstr "Záznamy"
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Paper that is easy to lose."
+msgstr "Papíry, které se snadno ztratí."
+
+#: app/templates/www/case_study_4mex.html:73
+msgid "Every order keeps its files and its history in one place."
+msgstr "Každá zakázka má své podklady a historii na jednom místě."
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "Standing in for a colleague"
+msgstr "Záskok za kolegu"
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "Depends on what the colleague passed on."
+msgstr "Záleží na tom, co kolega předal."
+
+#: app/templates/www/case_study_4mex.html:74
+msgid "They open the portal and see where the orders stand."
+msgstr "Otevře portál a vidí, jak na tom zakázky jsou."
+
+#: app/templates/www/case_study_4mex.html:89
+msgid "One order, one status, both sides see it"
+msgstr "Jedna zakázka, jeden stav, vidí ho obě strany"
+
+#: app/templates/www/case_study_4mex.html:90
+msgid ""
+"The client installs nothing and calls nobody. They sign in and have all "
+"their orders in front of them."
+msgstr ""
+"Zákazník nemusí nic instalovat ani nikomu volat. Přihlásí se a má všechny"
+" své zakázky před sebou."
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "The client places it"
+msgstr "Zákazník ji zadá"
+
+#: app/templates/www/case_study_4mex.html:93
+msgid "They create the order, attach the files and say when they need it."
+msgstr "Založí zakázku, přiloží podklady a napíše, kdy ji potřebuje."
+
+#: app/templates/www/case_study_4mex.html:94
+msgid "4MEX accepts it"
+msgstr "4MEX ji přijme"
+
+#: app/templates/www/case_study_4mex.html:94
+msgid "The order is in one place at once, not in somebody's phone."
+msgstr "Zakázka je hned na jednom místě, ne v něčím telefonu."
+
+#: app/templates/www/case_study_4mex.html:95
+msgid "Production runs"
+msgstr "Výroba běží"
+
+#: app/templates/www/case_study_4mex.html:95
+msgid "4MEX moves the order on and the client sees its current status."
+msgstr "4MEX zakázku posouvá a zákazník vidí její aktuální stav."
+
+#: app/templates/www/case_study_4mex.html:96
+msgid "Both know what has been delivered and what has not."
+msgstr "Obě strany vědí, co je dodané a co ještě ne."
+
+#: app/templates/www/case_study_4mex.html:107
+msgid "List of orders in the portal, each with its status"
+msgstr "Seznam zakázek v portálu, u každé je vidět její stav"
+
+#: app/templates/www/case_study_4mex.html:109
+msgid ""
+"This is how a client sees their orders. The picture is from the public "
+"Assoluto demo, the data is made up."
+msgstr ""
+"Takhle vidí zakázky zákazník. Snímek je z veřejné ukázky Assoluta, data "
+"jsou smyšlená."
+
+#: app/templates/www/case_study_4mex.html:109
+msgid "The order names are in Czech."
+msgstr "Názvy zakázek jsou česky."
+
+#: app/templates/www/case_study_4mex.html:116
+msgid "Clients place the orders themselves"
+msgstr "Zakázky si zadávají sami zákazníci"
+
+#: app/templates/www/case_study_4mex.html:119
+msgid "orders have gone through the portal, all of them created by clients"
+msgstr "zakázek prošlo portálem, všechny založili zákazníci"
+
+#: app/templates/www/case_study_4mex.html:120
+msgid "of them stated the date the client needs"
+msgstr "z nich mělo uvedený požadovaný termín"
+
+#: app/templates/www/case_study_4mex.html:121
+msgid "are delivered and closed"
+msgstr "je dodaných a uzavřených"
+
+#: app/templates/www/case_study_4mex.html:129
+msgid "The 4MEX portal, May to December 2026."
+msgstr "Portál 4MEX, květen až prosinec 2026."
+
+#: app/templates/www/case_study_4mex.html:135
+msgid "Perforated sheets with rectangular, hexagonal and round holes"
+msgstr "Děrované plechy s obdélníkovými, šestihrannými a kulatými otvory"
+
+#: app/templates/www/case_study_4mex.html:137
+msgid "One overview for both sides"
+msgstr "Jeden přehled pro obě strany"
+
+#: app/templates/www/case_study_4mex.html:138
+msgid ""
+"Both the client and 4MEX see where each order stands, without calling "
+"each other."
+msgstr ""
+"Zákazník i 4MEX vidí, v jakém stavu která zakázka je, a nemusí si kvůli "
+"tomu volat."
+
+#: app/templates/www/case_study_4mex.html:139
+msgid ""
+"When somebody is away, a colleague finds the orders in the portal. The "
+"overview does not belong to one person but to the whole company."
+msgstr ""
+"Když někdo chybí, kolega najde zakázky v portálu. Přehled nemá jeden "
+"člověk, ale celá firma."
+
+#: app/templates/www/case_study_4mex.html:141
+#: app/templates/www/www_base.html:87
+msgid "Try free"
+msgstr "Vyzkoušet"
 
 #: app/templates/www/contact.html:6
 msgid ""
@@ -6872,7 +7292,7 @@ msgstr ""
 msgid "Cookies"
 msgstr "Cookies"
 
-#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:136
+#: app/templates/www/cookies.html:7 app/templates/www/privacy.html:145
 msgid "Cookies policy"
 msgstr "Zásady cookies"
 
@@ -6989,11 +7409,21 @@ msgstr ""
 "odstraní se, když se vrátíte k systémovému nastavení nebo smažete data "
 "webu."
 
-#: app/templates/www/cookies.html:76
+#: app/templates/www/cookies.html:75
+msgid ""
+"The signup page loads Cloudflare Turnstile from challenges.cloudflare.com"
+" to check that a person is sending the form. Cloudflare may store and "
+"read technical data in your browser for this."
+msgstr ""
+"Registrační stránka načítá z challenges.cloudflare.com službu Cloudflare "
+"Turnstile, která ověřuje, že formulář odesílá člověk. Cloudflare si k "
+"tomu může ve vašem prohlížeči ukládat a číst technické údaje."
+
+#: app/templates/www/cookies.html:81
 msgid "4. How to delete cookies"
 msgstr "4. Jak cookies smazat"
 
-#: app/templates/www/cookies.html:78
+#: app/templates/www/cookies.html:83
 msgid ""
 "You can clear these cookies at any time from your browser's settings. "
 "Deleting the session cookies logs you out. Deleting the language cookie "
@@ -7003,16 +7433,16 @@ msgstr ""
 "session cookies se odhlásíte. Smazáním cookie s jazykem se vrátí výchozí "
 "jazyk (čeština)."
 
-#: app/templates/www/cookies.html:83
+#: app/templates/www/cookies.html:88
 msgid "5. Contact"
 msgstr "5. Kontakt"
 
-#: app/templates/www/cookies.html:85
+#: app/templates/www/cookies.html:90
 msgid "Questions about this cookies policy? Write to"
 msgstr "Dotazy k zásadám cookies? Napište nám na"
 
 #: app/templates/www/dpa.html:27 app/templates/www/dpa.html:54
-#: app/templates/www/privacy.html:34 app/templates/www/security.html:103
+#: app/templates/www/privacy.html:35 app/templates/www/security.html:103
 msgid "Data Processing Agreement"
 msgstr "Smlouva o zpracování osobních údajů"
 
@@ -7055,12 +7485,12 @@ msgstr "1. Smluvní strany a působnost"
 msgid "Processor:"
 msgstr "Zpracovatel:"
 
-#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:27
+#: app/templates/www/dpa.html:76 app/templates/www/privacy.html:28
 #: app/templates/www/terms.html:29
 msgid "with registered office at"
 msgstr "se sídlem"
 
-#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:28
+#: app/templates/www/dpa.html:77 app/templates/www/privacy.html:29
 #: app/templates/www/terms.html:31
 msgid "Contact:"
 msgstr "Kontakt:"
@@ -7385,7 +7815,19 @@ msgstr ""
 "smlouva, a za plnění povinností dílčího zpracovatele odpovídá Správci v "
 "plném rozsahu."
 
-#: app/templates/www/dpa.html:189
+#: app/templates/www/dpa.html:190
+msgid ""
+"Other service providers named in the Privacy Policy (payment processing, "
+"DNS, bot protection of the signup form) do not process the Personal Data "
+"on the Controller's behalf and are not subprocessors under this "
+"Agreement."
+msgstr ""
+"Ostatní poskytovatelé uvedení v Zásadách ochrany osobních údajů "
+"(zpracování plateb, DNS, ochrana registračního formuláře proti robotům) "
+"Osobní údaje pro Správce nezpracovávají a nejsou dílčími zpracovateli "
+"podle této smlouvy."
+
+#: app/templates/www/dpa.html:192
 msgid ""
 "Other service providers named in the Privacy Policy (payment processing, "
 "DNS) do not process the Personal Data on the Controller's behalf and are "
@@ -7395,11 +7837,11 @@ msgstr ""
 "(zpracování plateb, DNS) Osobní údaje pro Správce nezpracovávají a nejsou"
 " dílčími zpracovateli podle této smlouvy."
 
-#: app/templates/www/dpa.html:194
+#: app/templates/www/dpa.html:198
 msgid "10. Assistance to the Controller"
 msgstr "10. Součinnost se Správcem"
 
-#: app/templates/www/dpa.html:196
+#: app/templates/www/dpa.html:200
 msgid ""
 "Data subject requests. Taking into account the nature of the processing, "
 "the Processor assists the Controller in responding to requests from data "
@@ -7410,7 +7852,7 @@ msgstr ""
 "Správci nápomocen při vyřizování žádostí subjektů údajů podle kapitoly "
 "III GDPR, především prostřednictvím funkcí služby:"
 
-#: app/templates/www/dpa.html:199
+#: app/templates/www/dpa.html:203
 msgid ""
 "every staff user and customer contact can download their personal data "
 "(JSON) and delete their account from their own profile — the account is "
@@ -7420,7 +7862,7 @@ msgstr ""
 "osobní údaje (JSON) a smazat svůj účet — účet se anonymizuje, zakázky a "
 "jejich historie zůstanou zachovány;"
 
-#: app/templates/www/dpa.html:200
+#: app/templates/www/dpa.html:204
 msgid ""
 "administrators can export all data of the portal at any time as a ZIP "
 "archive (business records as CSV plus all uploaded files);"
@@ -7428,7 +7870,7 @@ msgstr ""
 "administrátoři mohou kdykoli exportovat všechna data portálu jako archiv "
 "ZIP (obchodní záznamy v CSV a všechny nahrané soubory);"
 
-#: app/templates/www/dpa.html:201
+#: app/templates/www/dpa.html:205
 msgid ""
 "administrators can correct or deactivate staff users, client companies "
 "and customer contacts."
@@ -7436,7 +7878,7 @@ msgstr ""
 "administrátoři mohou opravit nebo deaktivovat uživatele, zákaznické firmy"
 " a kontakty zákazníků."
 
-#: app/templates/www/dpa.html:204
+#: app/templates/www/dpa.html:208
 msgid ""
 "If a request cannot be handled with these functions, the Processor will "
 "assist on the Controller's request sent by e-mail. If a data subject "
@@ -7449,7 +7891,7 @@ msgstr ""
 "Osobních údajů přímo na Zpracovatele, Zpracovatel žádost bez zbytečného "
 "odkladu předá Správci a sám na ni neodpovídá, ledaže mu to Správce uloží."
 
-#: app/templates/www/dpa.html:207
+#: app/templates/www/dpa.html:211
 msgid ""
 "Other obligations. The Processor assists the Controller in ensuring "
 "compliance with Articles 32 to 36 GDPR (security, breach notification, "
@@ -7462,11 +7904,11 @@ msgstr ""
 "čl. 32 až 36 GDPR (zabezpečení, ohlašování porušení zabezpečení, "
 "posouzení vlivu na ochranu osobních údajů a předchozí konzultace)."
 
-#: app/templates/www/dpa.html:212
+#: app/templates/www/dpa.html:216
 msgid "11. Personal data breach"
 msgstr "11. Porušení zabezpečení osobních údajů"
 
-#: app/templates/www/dpa.html:214
+#: app/templates/www/dpa.html:218
 msgid ""
 "The Processor will notify the Controller of a personal data breach "
 "affecting the Personal Data without undue delay after becoming aware of "
@@ -7478,7 +7920,7 @@ msgstr ""
 "a to e-mailem na evidovanou fakturační e-mailovou adresu Správce a jeho "
 "administrátorům."
 
-#: app/templates/www/dpa.html:217
+#: app/templates/www/dpa.html:221
 msgid ""
 "The notification will describe, as far as known at the time, the nature "
 "of the breach, the categories and approximate number of data subjects and"
@@ -7492,7 +7934,7 @@ msgstr ""
 " zatím nejsou k dispozici, budou poskytnuty postupně bez dalšího "
 "zbytečného odkladu."
 
-#: app/templates/www/dpa.html:220
+#: app/templates/www/dpa.html:224
 msgid ""
 "The Processor documents every breach and takes measures to contain it and"
 " to mitigate its possible adverse effects. Notifying the supervisory "
@@ -7504,11 +7946,11 @@ msgstr ""
 "úřadu a oznámení subjektům údajů zůstává povinností Správce; Zpracovatel "
 "mu k tomu poskytne potřebné informace."
 
-#: app/templates/www/dpa.html:225
+#: app/templates/www/dpa.html:229
 msgid "12. Return and deletion at the end of the service"
 msgstr "12. Vrácení a výmaz po skončení služby"
 
-#: app/templates/www/dpa.html:227
+#: app/templates/www/dpa.html:231
 msgid ""
 "Return. Until the account is deactivated — including the 3-day export "
 "period after cancellation under the Terms of Service — the Controller can"
@@ -7518,7 +7960,7 @@ msgstr ""
 "zrušení podle Obchodních podmínek — si Správce může stáhnout všechna data"
 " portálu jako archiv ZIP."
 
-#: app/templates/www/dpa.html:230
+#: app/templates/www/dpa.html:234
 msgid ""
 "Deletion. After deactivation the data is kept for 30 days, during which "
 "the Controller may request manual recovery. After 30 days an automated "
@@ -7531,7 +7973,7 @@ msgstr ""
 "Osobní údaje trvale vymaže z databáze a z úložiště souborů, včetně kopií "
 "nahraných souborů v záložním úložišti."
 
-#: app/templates/www/dpa.html:233
+#: app/templates/www/dpa.html:237
 msgid ""
 "Database backups are not altered; they are deleted automatically when "
 "their retention period in Annex 1 expires. Until then they are used only "
@@ -7541,7 +7983,7 @@ msgstr ""
 " uvedené v příloze 1. Do té doby slouží výhradně k obnově služby po "
 "incidentu."
 
-#: app/templates/www/dpa.html:236
+#: app/templates/www/dpa.html:240
 msgid ""
 "Accounting records about the Customer (such as invoices for the Service) "
 "are kept for the period required by Czech accounting law; they are not "
@@ -7552,11 +7994,11 @@ msgstr ""
 "dobu stanovenou českými účetními předpisy; nejde o Osobní údaje "
 "zpracovávané pro Správce. Na žádost Zpracovatel výmaz písemně potvrdí."
 
-#: app/templates/www/dpa.html:241
+#: app/templates/www/dpa.html:245
 msgid "13. Information and audits"
 msgstr "13. Informace a audity"
 
-#: app/templates/www/dpa.html:243
+#: app/templates/www/dpa.html:247
 msgid ""
 "The Processor makes available to the Controller all information necessary"
 " to demonstrate compliance with Article 28 GDPR — in particular this "
@@ -7566,11 +8008,11 @@ msgstr ""
 "splnění povinností podle čl. 28 GDPR — zejména tuto smlouvu, přílohu 1, "
 "přehled zabezpečení na"
 
-#: app/templates/www/dpa.html:245
+#: app/templates/www/dpa.html:249
 msgid "and, on request, further documentation."
 msgstr "a na požádání další dokumentaci."
 
-#: app/templates/www/dpa.html:248
+#: app/templates/www/dpa.html:252
 msgid ""
 "The source code of the Service is public (AGPL-3.0), so the Controller or"
 " an auditor it mandates can verify how the software processes data."
@@ -7578,7 +8020,7 @@ msgstr ""
 "Zdrojový kód služby je veřejný (AGPL-3.0), takže Správce nebo jím "
 "pověřený auditor si může ověřit, jak software s daty zachází."
 
-#: app/templates/www/dpa.html:251
+#: app/templates/www/dpa.html:255
 msgid ""
 "The Processor allows for and contributes to audits, including "
 "inspections, conducted by the Controller or another auditor mandated by "
@@ -7597,11 +8039,11 @@ msgstr ""
 "ani zpřístupnit data jiných zákazníků a auditor musí být vázán "
 "mlčenlivostí. Každá strana nese své náklady auditu."
 
-#: app/templates/www/dpa.html:256
+#: app/templates/www/dpa.html:260
 msgid "14. Liability"
 msgstr "14. Odpovědnost"
 
-#: app/templates/www/dpa.html:258
+#: app/templates/www/dpa.html:262
 msgid ""
 "Between the parties, liability under this Agreement is governed by the "
 "Terms of Service, including the limitation of liability in their Section "
@@ -7612,11 +8054,11 @@ msgstr ""
 "podmínkami, včetně omezení odpovědnosti v jejich článku 10. Nic v této "
 "smlouvě neomezuje práva subjektů údajů podle čl. 82 GDPR."
 
-#: app/templates/www/dpa.html:263
+#: app/templates/www/dpa.html:267
 msgid "15. Final provisions"
 msgstr "15. Závěrečná ustanovení"
 
-#: app/templates/www/dpa.html:265
+#: app/templates/www/dpa.html:269
 msgid ""
 "In matters of personal data protection this Agreement prevails over the "
 "Terms of Service."
@@ -7624,7 +8066,7 @@ msgstr ""
 "Ve věcech ochrany osobních údajů má tato smlouva přednost před Obchodními"
 " podmínkami."
 
-#: app/templates/www/dpa.html:268
+#: app/templates/www/dpa.html:272
 msgid ""
 "The Processor may amend this Agreement in the same way as the Terms of "
 "Service, with at least 30 days' prior notice; a change required by law or"
@@ -7636,7 +8078,7 @@ msgstr ""
 "předpisem nebo dozorovým úřadem může nabýt účinnosti dříve. Aktuální "
 "verzi určuje číslo verze a datum účinnosti v záhlaví této stránky."
 
-#: app/templates/www/dpa.html:271
+#: app/templates/www/dpa.html:275
 msgid ""
 "This Agreement is governed by the law of the Czech Republic; jurisdiction"
 " follows the Terms of Service."
@@ -7644,15 +8086,15 @@ msgstr ""
 "Tato smlouva se řídí právem České republiky; příslušnost soudů se řídí "
 "Obchodními podmínkami."
 
-#: app/templates/www/dpa.html:276
+#: app/templates/www/dpa.html:280
 msgid "Annex 1 — Technical and organisational measures"
 msgstr "Příloha 1 — Technická a organizační opatření"
 
-#: app/templates/www/dpa.html:278
+#: app/templates/www/dpa.html:282
 msgid "Separation of customers"
 msgstr "Oddělení zákazníků"
 
-#: app/templates/www/dpa.html:280
+#: app/templates/www/dpa.html:284
 msgid ""
 "Each supplier's portal is a separate tenant. PostgreSQL Row-Level "
 "Security filters every query by tenant inside the database, and the "
@@ -7663,7 +8105,7 @@ msgstr ""
 "Security filtruje každý dotaz podle tenanta přímo v databázi a aplikace "
 "se připojuje databázovou rolí, která tato pravidla nemůže vypnout."
 
-#: app/templates/www/dpa.html:281
+#: app/templates/www/dpa.html:285
 msgid ""
 "Each customer contact sees only the orders, drawings and material of "
 "their own company."
@@ -7671,15 +8113,15 @@ msgstr ""
 "Každý kontakt zákazníka vidí jen zakázky, výkresy a materiál své vlastní "
 "firmy."
 
-#: app/templates/www/dpa.html:284
+#: app/templates/www/dpa.html:288
 msgid "Access control and sign-in"
 msgstr "Řízení přístupu a přihlašování"
 
-#: app/templates/www/dpa.html:286 app/templates/www/security.html:72
+#: app/templates/www/dpa.html:290 app/templates/www/security.html:72
 msgid "Passwords are stored only as Argon2id hashes — never in readable form."
 msgstr "Hesla ukládáme pouze jako hashe Argon2id — nikdy v čitelné podobě."
 
-#: app/templates/www/dpa.html:287 app/templates/www/security.html:73
+#: app/templates/www/dpa.html:291 app/templates/www/security.html:73
 msgid ""
 "Sign-in, signup, password reset and the contact form are rate-limited "
 "against brute force."
@@ -7687,15 +8129,15 @@ msgstr ""
 "Přihlášení, registrace, obnova hesla i kontaktní formulář mají omezený "
 "počet pokusů jako ochranu proti útokům hrubou silou."
 
-#: app/templates/www/dpa.html:288 app/templates/www/security.html:74
+#: app/templates/www/dpa.html:292 app/templates/www/security.html:74
 msgid "Password-reset and invitation links work only once."
 msgstr "Odkazy na obnovu hesla a pozvánky fungují jen jednou."
 
-#: app/templates/www/dpa.html:289 app/templates/www/security.html:75
+#: app/templates/www/dpa.html:293 app/templates/www/security.html:75
 msgid "Changing a password signs out every existing session."
 msgstr "Změna hesla odhlásí všechna existující přihlášení."
 
-#: app/templates/www/dpa.html:290 app/templates/www/security.html:76
+#: app/templates/www/dpa.html:294 app/templates/www/security.html:76
 msgid ""
 "Session cookies are HttpOnly and SameSite=Lax, and sent only over HTTPS "
 "in production."
@@ -7703,11 +8145,11 @@ msgstr ""
 "Session cookies mají příznaky HttpOnly a SameSite=Lax a v produkci se "
 "posílají jen přes HTTPS."
 
-#: app/templates/www/dpa.html:291 app/templates/www/security.html:77
+#: app/templates/www/dpa.html:295 app/templates/www/security.html:77
 msgid "Every form is protected against cross-site request forgery (CSRF)."
 msgstr "Každý formulář je chráněn proti podvržení požadavku (CSRF)."
 
-#: app/templates/www/dpa.html:292
+#: app/templates/www/dpa.html:296
 msgid ""
 "Access to the production server and storage is limited to the Processor; "
 "support access to a portal requires an explicit grant recorded in that "
@@ -7717,11 +8159,11 @@ msgstr ""
 "podpory do portálu vyžaduje výslovné udělení zapsané v auditním logu "
 "daného portálu."
 
-#: app/templates/www/dpa.html:295
+#: app/templates/www/dpa.html:299
 msgid "Transmission and hosting"
 msgstr "Přenos a hosting"
 
-#: app/templates/www/dpa.html:297 app/templates/www/security.html:82
+#: app/templates/www/dpa.html:301 app/templates/www/security.html:82
 msgid ""
 "All traffic is encrypted with HTTPS (HSTS enabled); pages are served with"
 " a strict Content-Security-Policy."
@@ -7729,7 +8171,7 @@ msgstr ""
 "Veškerý provoz je šifrován přes HTTPS (se zapnutým HSTS); stránky se "
 "odesílají s přísnou Content-Security-Policy."
 
-#: app/templates/www/dpa.html:298 app/templates/www/security.html:81
+#: app/templates/www/dpa.html:302 app/templates/www/security.html:81
 msgid ""
 "The application, the database and uploaded files are hosted by Hetzner "
 "Online GmbH in Germany (EU) — a server for the application and database, "
@@ -7739,11 +8181,11 @@ msgstr ""
 "Německu (EU) — server pro aplikaci a databázi, Hetzner Object Storage pro"
 " výkresy a přílohy."
 
-#: app/templates/www/dpa.html:301
+#: app/templates/www/dpa.html:305
 msgid "Backups and recovery"
 msgstr "Zálohy a obnova"
 
-#: app/templates/www/dpa.html:303
+#: app/templates/www/dpa.html:307
 msgid ""
 "The database is dumped daily and the dump is encrypted (GPG) as it is "
 "written; the private key needed to decrypt it is not kept on the server."
@@ -7751,7 +8193,7 @@ msgstr ""
 "Databáze se denně zálohuje a záloha se šifruje (GPG) už při zápisu; "
 "soukromý klíč potřebný k dešifrování není uložen na serveru."
 
-#: app/templates/www/dpa.html:304
+#: app/templates/www/dpa.html:308
 msgid ""
 "Encrypted dumps and copies of uploaded files are kept in a separate, "
 "private, versioned storage bucket in a different Hetzner location in "
@@ -7761,7 +8203,7 @@ msgstr ""
 "samostatného, neveřejného úložiště s verzováním v jiné lokalitě Hetzner v"
 " Německu, než je server a primární úložiště souborů."
 
-#: app/templates/www/dpa.html:305
+#: app/templates/www/dpa.html:309
 msgid ""
 "Retention: encrypted daily dumps 14 days on the server and 180 days in "
 "the backup location; database copies taken before each software "
@@ -7771,7 +8213,7 @@ msgstr ""
 "záložní lokalitě; kopie databáze pořízené před každým nasazením nové "
 "verze softwaru — posledních 10, pouze na serveru."
 
-#: app/templates/www/dpa.html:306
+#: app/templates/www/dpa.html:310
 msgid ""
 "A backup copy of an uploaded file is deleted at the latest 180 days after"
 " the file was deleted from the portal; all copies of a deleted portal are"
@@ -7781,7 +8223,7 @@ msgstr ""
 " soubor z portálu smazán; všechny kopie smazaného portálu se odstraní při"
 " trvalém výmazu dat portálu."
 
-#: app/templates/www/dpa.html:307
+#: app/templates/www/dpa.html:311
 msgid ""
 "Restoring from the off-site backup has been tested, and an automated "
 "check reports a failure when the newest off-site copy is older than 30 "
@@ -7790,11 +8232,11 @@ msgstr ""
 "Obnova ze vzdálené zálohy byla vyzkoušena a automatická kontrola hlásí "
 "chybu, je-li nejnovější vzdálená záloha starší než 30 hodin."
 
-#: app/templates/www/dpa.html:310
+#: app/templates/www/dpa.html:314
 msgid "Accountability and data lifecycle"
 msgstr "Odpovědnost a životní cyklus dat"
 
-#: app/templates/www/dpa.html:312
+#: app/templates/www/dpa.html:316
 msgid ""
 "Administrative actions inside a portal are recorded in an audit trail "
 "that the portal's administrators can view."
@@ -7802,11 +8244,11 @@ msgstr ""
 "Administrativní úkony v portálu se zapisují do auditní stopy, kterou vidí"
 " administrátoři portálu."
 
-#: app/templates/www/dpa.html:313
+#: app/templates/www/dpa.html:317
 msgid "Audit trail records of an active portal are kept for 3 years."
 msgstr "Záznamy auditní stopy aktivního portálu se uchovávají 3 roky."
 
-#: app/templates/www/dpa.html:314
+#: app/templates/www/dpa.html:318
 msgid ""
 "Data of a portal deactivated more than 30 days ago is permanently deleted"
 " by an automated daily job — from the database, the file storage and the "
@@ -7816,7 +8258,7 @@ msgstr ""
 "automatická denní úloha — z databáze, z úložiště souborů i kopie souborů "
 "v záložní lokalitě."
 
-#: app/templates/www/dpa.html:315
+#: app/templates/www/dpa.html:319
 msgid ""
 "Self-service export and erasure for every user; whole-portal ZIP export "
 "for administrators (Section 10)."
@@ -7824,17 +8266,17 @@ msgstr ""
 "Samoobslužný export a výmaz pro každého uživatele; export celého portálu "
 "v ZIP pro administrátory (článek 10)."
 
-#: app/templates/www/dpa.html:316 app/templates/www/security.html:96
+#: app/templates/www/dpa.html:320 app/templates/www/security.html:96
 msgid "The source code is open (AGPL-3.0), so anyone can check how it works."
 msgstr ""
 "Zdrojový kód je otevřený (AGPL-3.0), takže si kdokoli může ověřit, jak "
 "funguje."
 
-#: app/templates/www/dpa.html:321
+#: app/templates/www/dpa.html:325
 msgid "Annex 2 — Subprocessors"
 msgstr "Příloha 2 — Dílčí zpracovatelé"
 
-#: app/templates/www/dpa.html:323
+#: app/templates/www/dpa.html:327
 msgid ""
 "The Controller authorises the following subprocessors (Section 9). The "
 "same list, together with providers that do not process the Personal Data,"
@@ -7844,7 +8286,7 @@ msgstr ""
 "doplněný o poskytovatele, kteří Osobní údaje nezpracovávají, najdete na "
 "stránce"
 
-#: app/templates/www/dpa.html:324 app/templates/www/imprint.html:51
+#: app/templates/www/dpa.html:328 app/templates/www/imprint.html:51
 #: app/templates/www/privacy.html:3 app/templates/www/privacy.html:9
 #: app/templates/www/security.html:101 app/templates/www/terms.html:134
 msgid "Privacy Policy"
@@ -8202,7 +8644,7 @@ msgstr ""
 "výroby — a vidí i materiál, který mají u vás. Vy přestanete pořád zvedat "
 "telefon."
 
-#: app/templates/www/index.html:44 app/templates/www/index.html:418
+#: app/templates/www/index.html:44 app/templates/www/index.html:427
 msgid "Try free for 30 days"
 msgstr "Vyzkoušet 30 dní zdarma"
 
@@ -8541,25 +8983,33 @@ msgstr "Potřebujete víc?"
 msgid "Enterprise plan and full price list →"
 msgstr "Plán Enterprise a kompletní ceník →"
 
-#: app/templates/www/index.html:383
+#: app/templates/www/index.html:377
+msgid "How a sheet-metal manufacturer takes orders through one portal."
+msgstr "Jak výrobce dílů z plechu přijímá zakázky přes jeden portál."
+
+#: app/templates/www/index.html:378
+msgid "Read the case study"
+msgstr "Přečíst případovou studii"
+
+#: app/templates/www/index.html:392
 msgid "Frequently asked questions"
 msgstr "Časté otázky"
 
-#: app/templates/www/index.html:385
+#: app/templates/www/index.html:394
 msgid "Things people actually want to know"
 msgstr "Na co se lidé opravdu ptají"
 
-#: app/templates/www/index.html:411
+#: app/templates/www/index.html:420
 msgid "Ready to stop picking up the phone?"
 msgstr "Připraveni přestat zvedat telefon?"
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid "No card. No \"quick call with sales\". Just sign up and try it."
 msgstr ""
 "Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen se zaregistrujte"
 " a vyzkoušejte."
 
-#: app/templates/www/index.html:414
+#: app/templates/www/index.html:423
 msgid ""
 "30 days free. No card. No \"quick call with sales\". Just sign up and try"
 " it."
@@ -8567,23 +9017,23 @@ msgstr ""
 "30 dní zdarma. Bez platební karty. Žádný „rychlý hovor s obchodem“. Jen "
 "se zaregistrujte a vyzkoušejte."
 
-#: app/templates/www/index.html:422
+#: app/templates/www/index.html:431
 msgid "Or write to us"
 msgstr "Nebo nám napište"
 
-#: app/templates/www/index.html:426
+#: app/templates/www/index.html:435
 msgid "Set it up yourself · Data in the EU (Hetzner DE) · Czech support"
 msgstr "Nastavíte si sami · Data v EU (Hetzner DE) · Česká podpora"
 
-#: app/templates/www/index.html:436 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:445 app/templates/www/www_base.html:62
 msgid "no credit card required"
 msgstr "bez platební karty"
 
-#: app/templates/www/index.html:438 app/templates/www/www_base.html:62
+#: app/templates/www/index.html:447 app/templates/www/www_base.html:62
 msgid "30-day free trial, no credit card required"
 msgstr "30denní zkušební verze, bez karty"
 
-#: app/templates/www/index.html:447 app/templates/www/www_base.html:56
+#: app/templates/www/index.html:456 app/templates/www/www_base.html:56
 msgid ""
 "The customer portal for make-to-order manufacturers — orders, drawings, "
 "production status, customer-owned material."
@@ -8870,11 +9320,19 @@ msgstr ""
 "Ano. Napište na team@assoluto.eu s popisem účelu — polovina ceny, u "
 "malých organizací přístup zdarma."
 
-#: app/templates/www/privacy.html:11 app/templates/www/terms.html:9
-msgid "Version 1.3 · effective from December 23, 2026"
-msgstr "Verze 1.3 · účinnost od 23. prosince 2026"
+#: app/templates/www/privacy.html:11
+msgid "Version 1.4 · effective from January 2, 2027"
+msgstr "Verze 1.4 · účinná od 2. ledna 2027"
 
 #: app/templates/www/privacy.html:14
+msgid ""
+"Changes in 1.4: sections 2 and 5 describe signup requests and how long we"
+" keep them; section 4 announces a planned subprocessor."
+msgstr ""
+"Změny ve verzi 1.4: články 2 a 5 popisují žádosti o registraci a dobu "
+"jejich uchování; článek 4 oznamuje plánovaného zpracovatele."
+
+#: app/templates/www/privacy.html:15
 msgid ""
 "Changes in 1.3: section 5 describes how server logs and the time of the "
 "last sign-in are really kept; no new data is collected."
@@ -8883,7 +9341,7 @@ msgstr ""
 "serverové logy a čas posledního přihlášení; žádné nové údaje se "
 "nesbírají."
 
-#: app/templates/www/privacy.html:15
+#: app/templates/www/privacy.html:16
 msgid ""
 "Changes in 1.2: backup retention (14 days on the server, 180 days off-"
 "site) and audit-trail deletion stated precisely; breach-notification "
@@ -8894,7 +9352,7 @@ msgstr ""
 "ohlášení porušení zabezpečení sladěny se Smlouvou o zpracování osobních "
 "údajů."
 
-#: app/templates/www/privacy.html:16
+#: app/templates/www/privacy.html:17
 msgid ""
 "Changes in 1.1: the subprocessor table now correctly states that uploaded"
 " files are stored in Hetzner Object Storage in Germany (no new "
@@ -8904,11 +9362,11 @@ msgstr ""
 "nahrané soubory se ukládají v Hetzner Object Storage v Německu (žádný "
 "nový dílčí zpracovatel nepřibyl); opraveno znění o zálohách a fakturách."
 
-#: app/templates/www/privacy.html:22
+#: app/templates/www/privacy.html:23
 msgid "1. Who is the data controller"
 msgstr "1. Kdo je správce osobních údajů"
 
-#: app/templates/www/privacy.html:24
+#: app/templates/www/privacy.html:25
 msgid ""
 "The data controller for personal data processed when you visit "
 "assoluto.eu and when you operate a Hosted Service account is"
@@ -8916,7 +9374,7 @@ msgstr ""
 "Správcem osobních údajů zpracovávaných při návštěvě assoluto.eu a při "
 "provozu účtu na hostované službě je"
 
-#: app/templates/www/privacy.html:32
+#: app/templates/www/privacy.html:33
 msgid ""
 "For personal data that you (the Customer) upload about your own end "
 "clients into the portal — order data, contact records, drawings — the "
@@ -8928,11 +9386,11 @@ msgstr ""
 "Poskytovatel jako zpracovatel podle čl. 28 GDPR; správcem těchto údajů "
 "zůstává Zákazník."
 
-#: app/templates/www/privacy.html:33
+#: app/templates/www/privacy.html:34
 msgid "The terms of that processing are set out in the"
 msgstr "Podmínky tohoto zpracování upravuje"
 
-#: app/templates/www/privacy.html:37
+#: app/templates/www/privacy.html:38
 msgid ""
 "The Provider has not designated a Data Protection Officer because the "
 "size and nature of processing falls below the GDPR Article 37 threshold. "
@@ -8944,11 +9402,11 @@ msgstr ""
 " všech věcech ochrany osobních údajů nás prosím kontaktujte přímo na výše"
 " uvedeném e-mailu."
 
-#: app/templates/www/privacy.html:42
+#: app/templates/www/privacy.html:43
 msgid "2. What personal data we process and on what legal basis"
 msgstr "2. Jaké osobní údaje zpracováváme a na jakém právním základě"
 
-#: app/templates/www/privacy.html:44
+#: app/templates/www/privacy.html:45
 msgid ""
 "We process the following categories of personal data, on the legal bases "
 "set out next to each category:"
@@ -8956,7 +9414,7 @@ msgstr ""
 "Zpracováváme následující kategorie osobních údajů, vždy na právním "
 "základě uvedeném u dané kategorie:"
 
-#: app/templates/www/privacy.html:47
+#: app/templates/www/privacy.html:48
 msgid ""
 "Account identification (full name, work email, role, company name, IČO, "
 "DIČ if provided) — Article 6(1)(b) GDPR, performance of the contract."
@@ -8965,7 +9423,31 @@ msgstr ""
 "IČO, DIČ pokud jste ho uvedli) — čl. 6 odst. 1 písm. b) GDPR, plnění "
 "smlouvy."
 
-#: app/templates/www/privacy.html:48
+#: app/templates/www/privacy.html:49
+msgid ""
+"Signup requests (work email, company name, chosen subdomain and plan, the"
+" portal that referred you) — Article 6(1)(b) GDPR, steps before entering "
+"into a contract. If somebody else entered your address, we hold it under "
+"Article 6(1)(f) GDPR, legitimate interest, only for the period in section"
+" 5."
+msgstr ""
+"Žádosti o registraci (pracovní e-mail, název firmy, zvolená subdoména a "
+"plán, portál, ze kterého jste přišli) — čl. 6 odst. 1 písm. b) GDPR, "
+"kroky před uzavřením smlouvy. Pokud vaši adresu zadal někdo jiný, "
+"uchováváme ji podle čl. 6 odst. 1 písm. f) GDPR, oprávněný zájem, jen po "
+"dobu uvedenou v článku 5."
+
+#: app/templates/www/privacy.html:50
+msgid ""
+"Record of accepted terms (time, version of the documents, IP address), "
+"stored with your account — Article 6(1)(f) GDPR, legitimate interest in "
+"proving the contract."
+msgstr ""
+"Záznam o odsouhlasení podmínek (čas, verze dokumentů, IP adresa) uložený "
+"u vašeho účtu — čl. 6 odst. 1 písm. f) GDPR, oprávněný zájem na prokázání"
+" smlouvy."
+
+#: app/templates/www/privacy.html:51
 msgid ""
 "Login credentials (password stored only as an Argon2id hash; we never see"
 " your plaintext password) — Article 6(1)(b) GDPR."
@@ -8973,7 +9455,7 @@ msgstr ""
 "Přihlašovací údaje (heslo ukládáme pouze jako Argon2id hash; vaše heslo v"
 " čitelné podobě nikdy nevidíme) — čl. 6 odst. 1 písm. b) GDPR."
 
-#: app/templates/www/privacy.html:49
+#: app/templates/www/privacy.html:52
 msgid ""
 "Content you create in the portal (orders, attachments, comments, customer"
 " records, products) — Article 6(1)(b) GDPR. For end-client personal data "
@@ -8984,7 +9466,7 @@ msgstr ""
 "vašich koncových klientů uvnitř tohoto obsahu vystupujeme jako "
 "zpracovatel podle vašich pokynů."
 
-#: app/templates/www/privacy.html:50
+#: app/templates/www/privacy.html:53
 msgid ""
 "Billing data (invoice details such as billing name, IČO and address, "
 "payment status, invoice history) — Article 6(1)(b) GDPR for the contract;"
@@ -8996,7 +9478,7 @@ msgstr ""
 "plnění smlouvy; čl. 6 odst. 1 písm. c) GDPR pro zákonnou povinnost "
 "uchovávat účetní záznamy."
 
-#: app/templates/www/privacy.html:51
+#: app/templates/www/privacy.html:54
 msgid ""
 "Technical/security logs (IP address, User-Agent, request path, login "
 "success/failure, CSRF token activity) — Article 6(1)(f) GDPR, legitimate "
@@ -9006,7 +9488,7 @@ msgstr ""
 "úspěšná/neúspěšná přihlášení, aktivita CSRF tokenu) — čl. 6 odst. 1 písm."
 " f) GDPR, oprávněný zájem na bezpečném provozu služby."
 
-#: app/templates/www/privacy.html:52
+#: app/templates/www/privacy.html:55
 msgid ""
 "Audit-trail records of administrative actions inside your tenant — "
 "Article 6(1)(b) and (f) GDPR."
@@ -9014,7 +9496,7 @@ msgstr ""
 "Auditní záznamy administrativních akcí uvnitř vašeho portálu — čl. 6 "
 "odst. 1 písm. b) a f) GDPR."
 
-#: app/templates/www/privacy.html:55
+#: app/templates/www/privacy.html:58
 msgid ""
 "We do not process any special-category (sensitive) personal data and we "
 "ask that you do not upload such data into the portal."
@@ -9022,11 +9504,11 @@ msgstr ""
 "Nezpracováváme žádné zvláštní kategorie (citlivé) osobních údajů a žádáme"
 " vás, abyste takové údaje do portálu nenahrávali."
 
-#: app/templates/www/privacy.html:60
+#: app/templates/www/privacy.html:63
 msgid "3. Why we process the data (purposes)"
 msgstr "3. Proč osobní údaje zpracováváme (účely)"
 
-#: app/templates/www/privacy.html:62
+#: app/templates/www/privacy.html:65
 msgid ""
 "Operating the Service you ordered — letting you log in, see your orders, "
 "send notifications, generate invoices."
@@ -9034,11 +9516,11 @@ msgstr ""
 "Provoz služby, kterou jste si objednali — abyste se mohli přihlásit, "
 "vidět své zakázky, dostávat notifikace, generovat faktury."
 
-#: app/templates/www/privacy.html:63
+#: app/templates/www/privacy.html:66
 msgid "Issuing invoices and meeting Czech accounting and tax obligations."
 msgstr "Vystavování faktur a plnění českých účetních a daňových povinností."
 
-#: app/templates/www/privacy.html:64
+#: app/templates/www/privacy.html:67
 msgid ""
 "Detecting and responding to abuse — brute-force login attempts, spam, "
 "attempts to access other tenants' data."
@@ -9046,7 +9528,7 @@ msgstr ""
 "Detekce a reakce na zneužívání — pokusy o uhádnutí hesla, spam, pokusy o "
 "přístup k datům jiných tenantů."
 
-#: app/templates/www/privacy.html:65
+#: app/templates/www/privacy.html:68
 msgid ""
 "Sending operational emails (welcome, password reset, order notifications,"
 " subscription notifications)."
@@ -9054,7 +9536,7 @@ msgstr ""
 "Odesílání provozních e-mailů (uvítání, obnova hesla, upozornění k "
 "zakázkám, upozornění k předplatnému)."
 
-#: app/templates/www/privacy.html:66
+#: app/templates/www/privacy.html:69
 msgid ""
 "Improving the Service based on aggregated usage patterns; we do not "
 "perform automated decision-making with legal effects (no profiling, no "
@@ -9064,11 +9546,11 @@ msgstr ""
 "automatizované rozhodování s právními účinky (žádný profiling, žádná "
 "algoritmická rozhodování o způsobilosti)."
 
-#: app/templates/www/privacy.html:71
+#: app/templates/www/privacy.html:74
 msgid "4. Where data is stored and our subprocessors"
 msgstr "4. Kde se data uchovávají a naši dílčí zpracovatelé"
 
-#: app/templates/www/privacy.html:73
+#: app/templates/www/privacy.html:76
 msgid ""
 "We rely on the following subprocessors. Each receives only the data they "
 "need to deliver their part of the Service; none have permission to use "
@@ -9078,7 +9560,21 @@ msgstr ""
 "která potřebuje pro svou roli ve službě; žádný nemá oprávnění používat "
 "vaše data pro marketing ani je dál sdílet."
 
-#: app/templates/www/privacy.html:77
+#: app/templates/www/privacy.html:81
+msgid ""
+"Planned change, not before February 2, 2027: Cloudflare, Inc. (US and a "
+"global network, under SCCs) will protect the signup form against bots "
+"with its Turnstile service. It will receive the IP address and technical "
+"data about the browser of visitors on the signup page, not the data in "
+"your portal."
+msgstr ""
+"Plánovaná změna, nejdříve od 2. února 2027: registrační formulář bude "
+"proti robotům chránit služba Turnstile společnosti Cloudflare, Inc. (USA "
+"a celosvětová síť, podle standardních smluvních doložek). Dostane IP "
+"adresu a technické údaje o prohlížeči návštěvníků registrační stránky, ne"
+" data z vašeho portálu."
+
+#: app/templates/www/privacy.html:85
 msgid ""
 "Stripe transfers some processing to its US affiliates under Standard "
 "Contractual Clauses (SCCs) approved by the European Commission. We rely "
@@ -9088,7 +9584,7 @@ msgstr ""
 "základě standardních smluvních doložek (SCC) schválených Evropskou "
 "komisí. Spoléháme na zveřejněné posouzení dopadu převodu od Stripe."
 
-#: app/templates/www/privacy.html:80
+#: app/templates/www/privacy.html:88
 msgid ""
 "Subprocessor changes are disclosed at least 30 days in advance by "
 "updating this page and emailing active tenant administrators. The "
@@ -9100,15 +9596,23 @@ msgstr ""
 "Zákazníka. Zákazník může proti novému dílčímu zpracovateli vznést námitku"
 " zrušením předplatného před účinností změny."
 
-#: app/templates/www/privacy.html:85
+#: app/templates/www/privacy.html:93
 msgid "5. How long we retain data"
 msgstr "5. Jak dlouho údaje uchováváme"
 
-#: app/templates/www/privacy.html:87
+#: app/templates/www/privacy.html:95
 msgid "Active account data — for the duration of the active subscription."
 msgstr "Data aktivního účtu — po dobu trvání aktivního předplatného."
 
-#: app/templates/www/privacy.html:88
+#: app/templates/www/privacy.html:96
+msgid ""
+"Signup requests nobody confirmed — deleted within 8 days of sending the "
+"form; copies in database backups expire with the backups."
+msgstr ""
+"Nepotvrzené žádosti o registraci — mažeme do 8 dnů od odeslání formuláře;"
+" kopie v zálohách databáze zanikají spolu se zálohami."
+
+#: app/templates/www/privacy.html:97
 msgid ""
 "After subscription cancellation — full access continues until the end of "
 "the paid period plus a 3-day data-export grace period; afterwards the "
@@ -9118,7 +9622,7 @@ msgstr ""
 "období plus 3denní ochranná lhůta na export dat; poté je účet "
 "deaktivován."
 
-#: app/templates/www/privacy.html:89
+#: app/templates/www/privacy.html:98
 msgid ""
 "Manual recovery on request — data remains recoverable on written request "
 "for 30 days after deactivation. After that, it is permanently deleted."
@@ -9126,7 +9630,7 @@ msgstr ""
 "Ruční obnova na vyžádání — po deaktivaci jsou data ještě 30 dní "
 "obnovitelná na základě písemné žádosti. Poté jsou nevratně smazána."
 
-#: app/templates/www/privacy.html:90
+#: app/templates/www/privacy.html:99
 msgid ""
 "Database backups — encrypted daily copies, kept 14 days on the server and"
 " 180 days in a second Hetzner location, then automatically purged. Backup"
@@ -9138,7 +9642,7 @@ msgstr ""
 "kopie nahraných souborů se odstraní nejpozději 180 dní po smazání "
 "souboru."
 
-#: app/templates/www/privacy.html:93
+#: app/templates/www/privacy.html:102
 msgid ""
 "Server logs (requests, errors, sign-ins and failed sign-in attempts, "
 "including the IP address and the e-mail address entered) are rotated by "
@@ -9150,11 +9654,11 @@ msgstr ""
 "podle času: každá služba si nechává nejvýše posledních 60 MB a starší "
 "záznamy se přepisují. Jak dlouho záznam zůstane, závisí na provozu."
 
-#: app/templates/www/privacy.html:94
+#: app/templates/www/privacy.html:103
 msgid "Time of your last sign-in: stored as part of your account data."
 msgstr "Čas vašeho posledního přihlášení: uložený jako součást údajů o účtu."
 
-#: app/templates/www/privacy.html:95
+#: app/templates/www/privacy.html:104
 msgid ""
 "Audit trail of admin actions inside the tenant — for the lifetime of the "
 "tenant, at most 3 years per record; deleted together with the tenant's "
@@ -9164,7 +9668,7 @@ msgstr ""
 "portálu, nejvýše 3 roky u každého záznamu; vymaže se spolu s ostatními "
 "daty portálu 30 dní po jeho deaktivaci."
 
-#: app/templates/www/privacy.html:96
+#: app/templates/www/privacy.html:105
 msgid ""
 "Invoices and accounting records: 10 years from the end of the accounting "
 "period, as required by Czech Act 563/1991 Coll. on Accounting."
@@ -9172,7 +9676,7 @@ msgstr ""
 "Faktury a účetní záznamy: 10 let od konce účetního období, jak vyžaduje "
 "zákon č. 563/1991 Sb. o účetnictví."
 
-#: app/templates/www/privacy.html:99
+#: app/templates/www/privacy.html:108
 msgid ""
 "Where the law mandates a longer retention (such as billing records), we "
 "retain only what the law requires and isolate it from the operational "
@@ -9182,15 +9686,15 @@ msgstr ""
 "uchováváme pouze to, co zákon vyžaduje, a pokud je to možné, oddělíme to "
 "od provozních dat."
 
-#: app/templates/www/privacy.html:104
+#: app/templates/www/privacy.html:113
 msgid "6. Recipients and data sharing"
 msgstr "6. Příjemci osobních údajů a sdílení"
 
-#: app/templates/www/privacy.html:106
+#: app/templates/www/privacy.html:115
 msgid "We do not sell or rent your personal data. We share data only:"
 msgstr "Vaše osobní údaje neprodáváme ani nepronajímáme. Sdílíme je pouze:"
 
-#: app/templates/www/privacy.html:109
+#: app/templates/www/privacy.html:118
 msgid ""
 "with the subprocessors listed in Section 4, strictly for the purposes set"
 " out there;"
@@ -9198,13 +9702,13 @@ msgstr ""
 "s dílčími zpracovateli uvedenými v sekci 4, výhradně pro tam uvedené "
 "účely;"
 
-#: app/templates/www/privacy.html:110
+#: app/templates/www/privacy.html:119
 msgid "with public authorities when required by law or by an enforceable order;"
 msgstr ""
 "s orgány veřejné moci, pokud to vyžaduje zákon nebo vykonatelné "
 "rozhodnutí;"
 
-#: app/templates/www/privacy.html:111
+#: app/templates/www/privacy.html:120
 msgid ""
 "with our professional advisors (accountant, tax advisor) under "
 "confidentiality, for billing and accounting purposes only."
@@ -9212,11 +9716,11 @@ msgstr ""
 "s našimi profesními poradci (účetní, daňový poradce) za podmínky "
 "mlčenlivosti, výhradně pro fakturační a účetní účely."
 
-#: app/templates/www/privacy.html:116
+#: app/templates/www/privacy.html:125
 msgid "7. Your rights"
 msgstr "7. Vaše práva"
 
-#: app/templates/www/privacy.html:118
+#: app/templates/www/privacy.html:127
 msgid ""
 "Under GDPR Articles 15–22 you have the right to: access your personal "
 "data, rectify inaccurate data, request erasure, restrict processing, "
@@ -9231,11 +9735,11 @@ msgstr ""
 "zpracování na základě oprávněného zájmu. Akce export dat a smazání účtu "
 "jsou dostupné samoobslužně v sekci admin profilu."
 
-#: app/templates/www/privacy.html:121
+#: app/templates/www/privacy.html:130
 msgid "To exercise any other right, write to"
 msgstr "Pro uplatnění jakéhokoli dalšího práva napište na"
 
-#: app/templates/www/privacy.html:123
+#: app/templates/www/privacy.html:132
 msgid ""
 "We respond within 30 days of verifying your identity. The response is "
 "free of charge unless the request is manifestly unfounded or excessive "
@@ -9244,7 +9748,7 @@ msgstr ""
 "Odpovíme do 30 dní od ověření vaší totožnosti. Odpověď je zdarma, pokud "
 "žádost není zjevně nedůvodná nebo nepřiměřená (čl. 12 odst. 5 GDPR)."
 
-#: app/templates/www/privacy.html:126
+#: app/templates/www/privacy.html:135
 msgid ""
 "If you believe your rights have been infringed you may lodge a complaint "
 "with the Czech Office for Personal Data Protection"
@@ -9252,15 +9756,15 @@ msgstr ""
 "Pokud se domníváte, že vaše práva byla porušena, můžete podat stížnost u "
 "Úřadu pro ochranu osobních údajů"
 
-#: app/templates/www/privacy.html:128
+#: app/templates/www/privacy.html:137
 msgid "Pplk. Sochora 27, 170 00 Prague 7, Czech Republic."
 msgstr "Pplk. Sochora 27, 170 00 Praha 7, Česká republika."
 
-#: app/templates/www/privacy.html:133
+#: app/templates/www/privacy.html:142
 msgid "8. Cookies and similar technologies"
 msgstr "8. Cookies a podobné technologie"
 
-#: app/templates/www/privacy.html:135
+#: app/templates/www/privacy.html:144
 msgid ""
 "The portal uses only strictly-necessary cookies (login session, CSRF "
 "protection, language preference); your light/dark theme choice stays in "
@@ -9272,11 +9776,11 @@ msgstr ""
 "místním úložišti vašeho prohlížeče. Nepoužíváme analytické ani "
 "marketingové cookies a nesledujeme vás napříč weby. Úplný seznam:"
 
-#: app/templates/www/privacy.html:141
+#: app/templates/www/privacy.html:150
 msgid "9. Data security"
 msgstr "9. Bezpečnost dat"
 
-#: app/templates/www/privacy.html:143
+#: app/templates/www/privacy.html:152
 msgid ""
 "We apply the technical and organisational measures appropriate to the "
 "risk: TLS 1.2+ for all traffic, Argon2id password hashing, per-tenant "
@@ -9298,11 +9802,11 @@ msgstr ""
 "zpracování osobních údajů); tam, kde jsme správcem, oznámíme porušení "
 "dozorovému úřadu do 72 hodin podle čl. 33 GDPR."
 
-#: app/templates/www/privacy.html:148
+#: app/templates/www/privacy.html:157
 msgid "10. Changes to this Privacy Policy"
 msgstr "10. Změny těchto zásad ochrany osobních údajů"
 
-#: app/templates/www/privacy.html:150
+#: app/templates/www/privacy.html:159
 msgid ""
 "Material changes — new subprocessors, expanded data categories, longer "
 "retention — are announced at least 30 days in advance by updating this "
@@ -9630,6 +10134,10 @@ msgstr ""
 "nabízíte jako službu třetím stranám, musíte své úpravy zveřejnit pod "
 "stejnou licencí. Pro uzavřené nasazení nás kontaktujte pro komerční "
 "licenci."
+
+#: app/templates/www/terms.html:9
+msgid "Version 1.3 · effective from December 23, 2026"
+msgstr "Verze 1.3 · účinnost od 23. prosince 2026"
 
 #: app/templates/www/terms.html:12
 msgid ""
@@ -10296,10 +10804,6 @@ msgid ""
 msgstr ""
 "Oznámení se považuje za doručené den po odeslání, pokud odesílatel "
 "neobdrží automatickou zprávu o nedoručení."
-
-#: app/templates/www/www_base.html:87
-msgid "Try free"
-msgstr "Vyzkoušet"
 
 #: app/templates/www/www_base.html:93
 msgid "Terms"
@@ -12388,4 +12892,53 @@ msgstr "Smlouva o zpracování"
 #~ "Verze 1.3 · účinnost od 23. "
 #~ "prosince 2026; pro dříve založené účty"
 #~ " 30 dní po oznámení e-mailem"
+
+#~ msgid "Error"
+#~ msgstr "Chyba"
+
+#~ msgid ""
+#~ "This address already tried to sign "
+#~ "up today. Try again tomorrow or "
+#~ "reset your password."
+#~ msgstr ""
+#~ "Tato adresa už dnes zkoušela registraci."
+#~ " Zkuste to zítra nebo obnovte heslo."
+
+#~ msgid "Protection of the signup form against bots (Turnstile)"
+#~ msgstr "Ochrana registračního formuláře proti robotům (Turnstile)"
+
+#~ msgid "Order status no longer depends on who is at work today"
+#~ msgstr "Stav zakázky už nezávisí na tom, kdo je zrovna v práci"
+
+#~ msgid "Before and today"
+#~ msgstr "Předtím a dnes"
+
+#~ msgid "Before"
+#~ msgstr "Předtím"
+
+#~ msgid "Today with Assoluto"
+#~ msgstr "Dnes s Assolutem"
+
+#~ msgid "Nobody was sure."
+#~ msgstr "Nikdo si nebyl jistý."
+
+#~ msgid "Today"
+#~ msgstr "Dnes"
+
+#~ msgid "Calmer work, more predictable cooperation"
+#~ msgstr "Klidnější provoz, předvídatelnější spolupráce"
+
+#~ msgid ""
+#~ "The cooperation is noticeably more "
+#~ "stable. Both the client and 4MEX "
+#~ "know where each order stands, and "
+#~ "nobody has to chase it."
+#~ msgstr ""
+#~ "Spolupráce je výrazně stabilnější. Zákazník"
+#~ " i 4MEX vědí, v jakém stavu "
+#~ "která zakázka je, a nikdo to "
+#~ "nemusí dohledávat."
+
+#~ msgid "Password is too weak."
+#~ msgstr "Heslo je příliš slabé."
 

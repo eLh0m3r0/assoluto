@@ -15,6 +15,8 @@ from slugify import slugify
 # Minimum length for the tenant slug. Too short = collision-prone + bad UX.
 SLUG_MIN_LEN = 3
 SLUG_MAX_LEN = 40
+# Width of the name columns.
+COMPANY_NAME_MAX_LEN = 255
 
 # Reserved words that must never become tenant slugs. Includes our own
 # hostnames, generic DNS/marketing names, and anything that could create
@@ -95,9 +97,6 @@ class SignupForm:
     company_name: str
     slug: str
     owner_email: str
-    owner_full_name: str
-    password: str
-    terms_accepted: bool
 
 
 def _(msg: str) -> str:
@@ -127,17 +126,12 @@ class SignupValidationError(Exception):
         self.field = field
         self.message = message
         self.params = params or {}
-        #: Untranslatable tail appended after the localised message (the
-        #: zxcvbn hint is English-only text from the library).
-        self.detail = ""
 
     def localized(self, translate) -> str:
         """Return the message translated by ``translate(msgid)``."""
         text = translate(self.message)
         if self.params:
             text = text % self.params
-        if self.detail:
-            text = f"{text} {self.detail}"
         return text
 
 
@@ -214,19 +208,10 @@ def validate_password(password: str, *, user_inputs: list[str] | None = None) ->
     result = zxcvbn(password, user_inputs=user_inputs or [])
     score = int(result.get("score", 0))
     if score < 2:
-        # Surface the zxcvbn warning when present; it is short English
-        # text from the library (e.g. "This is a top-10 common password"),
-        # so it rides along untranslated after the localised framing.
-        feedback = result.get("feedback", {}) or {}
-        warning = feedback.get("warning") or ""
-        err = SignupValidationError(
-            "password",
-            _("Password is too weak. Choose a stronger password.")
-            if not warning
-            else _("Password is too weak."),
+        # zxcvbn's own hint is English only, so it stays out of the message.
+        raise SignupValidationError(
+            "password", _("Password is too weak. Choose a stronger password.")
         )
-        err.detail = warning
-        raise err
     return password
 
 
@@ -243,46 +228,44 @@ def validate_email(email: str) -> str:
     return info.normalized
 
 
-def parse_signup_form(
-    *,
-    company_name: str,
-    slug: str,
-    owner_email: str,
-    owner_full_name: str,
-    password: str,
-    terms_accepted: bool,
-) -> SignupForm:
-    """Validate every field; normalise where possible."""
-    company_name = (company_name or "").strip()
+def parse_signup_form(*, company_name: str, slug: str, owner_email: str) -> SignupForm:
+    """Validate the signup form; normalise where possible."""
+    company_name = " ".join((company_name or "").split())
     if len(company_name) < 2:
         raise SignupValidationError("company_name", _("Company name is required."))
+    if len(company_name) > COMPANY_NAME_MAX_LEN:
+        raise SignupValidationError("company_name", _("Company name is too long."))
 
     # If the user left the slug blank, derive one from the company name.
     slug_candidate = (slug or "").strip().lower() or normalise_slug(company_name)
     validated_slug = validate_slug(slug_candidate)
     validated_email = validate_email(owner_email)
-    # Feed user-supplied context into zxcvbn so passwords derived from
-    # the signup form itself score lower.
-    validated_password = validate_password(
+    return SignupForm(company_name=company_name, slug=validated_slug, owner_email=validated_email)
+
+
+def parse_account_setup(
+    *,
+    full_name: str,
+    password: str,
+    email: str,
+    company_name: str,
+    slug: str,
+    terms_accepted: bool,
+) -> tuple[str, str]:
+    """Validate the second step: who the owner is and their password."""
+    local_part = email.split("@", 1)[0]
+    # Feed what we know about them into zxcvbn, so passwords derived from
+    # the signup itself score lower.
+    validated = validate_password(
         password or "",
         user_inputs=[
             company_name,
-            validated_slug,
-            validated_email,
-            validated_email.split("@", 1)[0],
+            normalise_slug(company_name).replace("-", ""),
+            slug,
+            email,
+            local_part,
         ],
     )
-
-    full_name = (owner_full_name or "").strip() or validated_email.split("@", 1)[0]
-
     if not terms_accepted:
         raise SignupValidationError("terms_accepted", _("You must accept the terms of service."))
-
-    return SignupForm(
-        company_name=company_name,
-        slug=validated_slug,
-        owner_email=validated_email,
-        owner_full_name=full_name,
-        password=validated_password,
-        terms_accepted=True,
-    )
+    return (full_name or "").strip()[:COMPANY_NAME_MAX_LEN] or local_part, validated

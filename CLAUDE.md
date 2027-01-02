@@ -589,6 +589,27 @@ whole round of visual review chase phantom bugs. After changing classes in
 templates or ``app/static/js``, run ``./scripts/build_tailwind.sh`` and
 commit the result — CI fails on a stale build.
 
+### 23. Signup creates nothing until the mailed link is used
+
+``POST /platform/signup`` stores a ``PendingSignup`` and mails a link.
+``/platform/signup/complete`` creates the tenant, user and identity, already
+verified (``app/platform/pending_signup.py``). Keep it that way: when the form
+created portals at once, bots made dozens with strangers' addresses.
+
+* The browser that sent the form gets a ``SIGNUP_SENT`` token, the mail a
+  ``SIGNUP_COMPLETE`` one. Never put the second into a page, a redirect or a
+  log: it is the proof of access to the mailbox.
+* The terms are accepted in step two, by the person who proved the mailbox.
+  A tick on the public form would be a stranger's consent.
+* The signup mail repeats nothing typed into the form. It may go to a
+  stranger, and would carry a spammer's text in our name.
+* A subdomain is not reserved by the form. Step two asks for another one.
+* Turnstile (``app/security/turnstile.py``) is on when both keys are set and
+  lets people through when Cloudflare fails. Only the signup page's CSP
+  admits Cloudflare (``headers.signup_csp``).
+* Tests sign up with ``tests/signup_helper.sign_up``; an unverified identity
+  exists only in accounts from before January 2027 (``make_unverified``).
+
 ## Test fixtures quick reference
 
 | Fixture | Needs PG | What |

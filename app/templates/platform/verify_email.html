@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ _("Email verification") }} · Assoluto{% endblock %}
+{% block title %}{{ heading or _("Email verification") }} · Assoluto{% endblock %}
 
 {% block content %}
 <section class="mx-auto mt-12 max-w-md">
@@ -9,7 +9,7 @@
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" class="mx-auto mb-4 h-12 w-12 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
-            <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">{{ _("Email successfully verified") }}</h1>
+            <h1 class="text-xl font-semibold text-slate-900 dark:text-slate-100">{{ heading or _("Email successfully verified") }}</h1>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">{{ message }}</p>
             {% if selected_plan and tenant_slug %}
                 {# UX-01: the pricing page promises "30 days free, no card".

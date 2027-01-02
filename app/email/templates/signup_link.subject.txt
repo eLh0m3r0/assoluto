@@ -1,0 +1,1 @@
+{{ _("Finish setting up your portal — Assoluto") }}

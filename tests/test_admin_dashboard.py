@@ -14,6 +14,7 @@ from app.main import create_app
 from app.platform.models import Identity
 from app.security.passwords import hash_password
 from tests.conftest import CsrfAwareClient
+from tests.signup_helper import sign_up
 
 pytestmark = pytest.mark.postgres
 
@@ -86,8 +87,8 @@ async def test_admin_dashboard_reflects_recent_signups(admin_client) -> None:
 
     # Sign up a couple of tenants via the public signup form.
     for i in range(3):
-        resp = await admin_client.post(
-            "/platform/signup",
+        resp = await sign_up(
+            admin_client,
             data={
                 "company_name": f"ACME-{i}",
                 "slug": f"acme-{i}",
@@ -96,7 +97,6 @@ async def test_admin_dashboard_reflects_recent_signups(admin_client) -> None:
                 "password": "correct-horse-battery-staple",
                 "terms_accepted": "1",
             },
-            follow_redirects=False,
         )
         assert resp.status_code == 303
         # Signup logs us in — clear platform cookie so next signup works.

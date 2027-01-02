@@ -21,13 +21,16 @@ from __future__ import annotations
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+TURNSTILE_ORIGIN = "https://challenges.cloudflare.com"
 
-def _build_csp(subdomain_apex: str | None) -> bytes:
+
+def _build_csp(subdomain_apex: str | None, *, turnstile: bool = False) -> bytes:
     """Compose the CSP string, adding a subdomain wildcard to ``form-action``
     when a platform apex (e.g. ``assoluto.eu``) is supplied.
 
     Everything else stays strict — script/style/default stays 'self' only,
     because subdomains serve the same app image from the same static prefix.
+    ``turnstile`` admits the Cloudflare widget; only the signup page asks for it.
     """
     apex = (subdomain_apex or "").strip().lstrip(".")
     # Stripe Checkout: a 303 redirect from our checkout endpoint sends the
@@ -44,17 +47,23 @@ def _build_csp(subdomain_apex: str | None) -> bytes:
     # classes rendered inline. Drop when the inline <style> is removed.
     csp = (
         "default-src 'self'; "
-        "script-src 'self'; "
+        f"script-src 'self'{f' {TURNSTILE_ORIGIN}' if turnstile else ''}; "
         "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data:; "
         "font-src 'self' data:; "
         "connect-src 'self'; "
+        f"{f'frame-src {TURNSTILE_ORIGIN}; ' if turnstile else ''}"
         "object-src 'none'; "
         "frame-ancestors 'none'; "
         f"form-action {form_action_sources}; "
         "base-uri 'self'"
     )
     return csp.encode("ascii")
+
+
+def signup_csp(subdomain_apex: str | None) -> str:
+    """CSP for the signup page with Turnstile on. The middleware leaves it be."""
+    return _build_csp(subdomain_apex, turnstile=True).decode("ascii")
 
 
 class SecurityHeadersMiddleware:

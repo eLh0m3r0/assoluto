@@ -3,11 +3,29 @@
 from __future__ import annotations
 
 import logging
+import re
 import sys
 
 import structlog
 
 from app.config import Settings
+
+_TOKEN_IN_URL = re.compile(r"([?&]token=)[^&\s]+")
+
+
+class _HideTokens(logging.Filter):
+    """Mailed links carry a secret in ``?token=``; keep it out of the access log."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(
+                _TOKEN_IN_URL.sub(r"\1***", arg) if isinstance(arg, str) else arg
+                for arg in record.args
+            )
+        return True
+
+
+_hide_tokens = _HideTokens()
 
 
 def configure_logging(settings: Settings) -> None:
@@ -30,6 +48,9 @@ def configure_logging(settings: Settings) -> None:
     # failures still surface: they log at ERROR and reach the operator via
     # the scheduler's error listener (OPS_ALERT_EMAIL).
     logging.getLogger("apscheduler").setLevel(max(level, logging.WARNING))
+
+    # Added once, however often the app is created (addFilter checks identity).
+    logging.getLogger("uvicorn.access").addFilter(_hide_tokens)
 
     shared_processors: list[structlog.typing.Processor] = [
         structlog.contextvars.merge_contextvars,

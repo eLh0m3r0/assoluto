@@ -65,6 +65,8 @@ def marketing_context(settings: Settings) -> dict:
         **_operator_context(settings),
         "operator_identity_complete": settings.operator_identity_complete,
         "stripe_enabled": settings.stripe_enabled,
+        # Cloudflare is listed on /privacy only where it is really used.
+        "turnstile_enabled": settings.turnstile_enabled,
         # "Try the live demo — no sign-up" (E3); empty hides the button.
         "public_demo_url": public_demo_url(settings),
     }
@@ -131,6 +133,16 @@ async def security_txt(request: Request) -> PlainTextResponse:
 @router.get("/self-hosted", response_class=HTMLResponse)
 async def self_hosted(request: Request, settings: Settings = Depends(get_settings)) -> HTMLResponse:
     html = _templates(request).render(request, "www/self_hosted.html", marketing_context(settings))
+    return HTMLResponse(html)
+
+
+@router.get("/case-studies/4mex", response_class=HTMLResponse)
+async def case_study_4mex(
+    request: Request, settings: Settings = Depends(get_settings)
+) -> HTMLResponse:
+    html = _templates(request).render(
+        request, "www/case_study_4mex.html", marketing_context(settings)
+    )
     return HTMLResponse(html)
 
 
@@ -352,6 +364,7 @@ async def sitemap_xml(request: Request) -> Response:
         ("/", "1.0"),
         ("/features", "0.9"),
         ("/pricing", "0.9"),
+        ("/case-studies/4mex", "0.7"),
         ("/security", "0.6"),
         ("/self-hosted", "0.7"),
         ("/contact", "0.6"),

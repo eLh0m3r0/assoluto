@@ -211,8 +211,8 @@ Either path can be wired later without a schema change — the
 
 - `https://assoluto.eu` → marketing landing
 - `https://assoluto.eu/platform/signup` → registration form
-- Sign up a test tenant; check MailHog / Resend for the verification
-  email; click the link; watch `email_verified_at` get stamped.
+- Sign up a test tenant; check MailHog / Resend for the signup mail; open
+  the link and choose a password. Only then does the tenant exist.
 - `https://testco.assoluto.eu` → tenant portal login
 - `https://assoluto.eu/platform/billing` → subscription dashboard
   (Demo badge gone, Stripe prices visible)
