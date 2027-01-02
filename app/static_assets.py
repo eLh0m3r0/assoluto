@@ -22,6 +22,7 @@ HTML is unaffected: authenticated pages keep ``no-store`` from
 from __future__ import annotations
 
 import hashlib
+import mimetypes
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -54,6 +55,11 @@ def asset_version(build_id: str | None = None, directory: Path = STATIC_DIR) -> 
     """Cache-busting token for ``/static`` URLs."""
     cleaned = _SAFE.sub("", (build_id or "").strip())[:40]
     return cleaned or _content_hash(str(directory))
+
+
+# Python 3.12, which the Docker image runs, does not know WebP and would send
+# ``application/octet-stream``.
+mimetypes.add_type("image/webp", ".webp")
 
 
 class CachedStaticFiles(StaticFiles):
